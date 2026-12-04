@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00a86b">
+<title>抗炎日记</title>
+<script>
+// 在 claude.ai 里（页面套在框里）才加载 Google 字体；单独打开的离线版不连任何外网，国内也能秒开，并挂上装到桌面用的清单和图标
+(function(){var f=true;try{f=window.self!==window.top}catch(e){}
+var d=document,h=d.head,add=function(t,a){var e=d.createElement(t);for(var k in a)e.setAttribute(k,a[k]);h.appendChild(e)};
+d.documentElement.setAttribute('data-env',f?'art':'app');
+if(f)add('link',{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Schibsted+Grotesk:wght@400;700;800&display=swap'});
+else{add('link',{rel:'manifest',href:'manifest.webmanifest'});add('link',{rel:'icon',href:'icon-192.png'});add('link',{rel:'apple-touch-icon',href:'icon-180.png'});
+add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'抗炎日记'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'})}
+})();
+</script>
+<style>
+/* VOICE  everyday health log: calm, exact, used one-handed on a phone
+   IDEA   a pharmacy label crossed with the balanced-diet plate: each day is one plate cut in four
+   PICTURE today's plate, four wedges (饮食 训练 护肤 作息) that fill as you log, the score in its hole
+   COLOUR white ground, emerald #00a86b field, pale pink #ffd6e0 for skin, black ink; night #04140d
+   TYPE   Schibsted Grotesk for figures and Latin, Noto Sans SC for Chinese
+   LAYOUT one 640px column; emerald band on top with the first card resting on it; tab bar fixed at the bottom */
+:root{color-scheme:light;--bg:#fff;--ink:#0b0f0d;--mut:#4b5a53;--line:#d9e5df;--card:#fff;--soft:#f0f6f3;--emi:#00744a;--pk:#ffd6e0;--pki:#8a1f45;--tint:#9fdcc0;--warn:#9a5b00;--bad:#b42318;--em:#00a86b;--pkw:#ff8fb0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#04140d;--ink:#e4f1ea;--mut:#9fb8ac;--line:#1d4031;--card:#071d14;--soft:#0c2c20;--emi:#45d6a0;--pk:#4d2230;--pki:#ffc4d3;--tint:#2f8a66;--warn:#f3b45b;--bad:#ff8f85}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#04140d;--ink:#e4f1ea;--mut:#9fb8ac;--line:#1d4031;--card:#071d14;--soft:#0c2c20;--emi:#45d6a0;--pk:#4d2230;--pki:#ffc4d3;--tint:#2f8a66;--warn:#f3b45b;--bad:#ff8f85}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+body.timing{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--emi)}
+img{max-width:100%}
+.wrap{max-width:640px;margin:0 auto}
+.top{background:var(--em);color:#04140d;padding:calc(env(safe-area-inset-top,0px) + 20px) max(16px,env(safe-area-inset-right,0px)) 62px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:900;font-size:clamp(32px,9vw,44px);line-height:1.05;letter-spacing:-.02em}
+.date{font-weight:700;margin-top:6px}
+.sync{font-size:13px;font-weight:700;border:1.5px solid #04140d;border-radius:999px;padding:3px 10px;white-space:nowrap}
+main{margin-top:-44px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.view{display:none}
+.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.card.pk{background:var(--pk);border-color:var(--pk)}
+h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
+.sub,.d{color:var(--mut);font-size:15px;margin:0 0 6px}
+.card.pk .sub,.card.pk .d,.card.pk .lab{color:var(--ink)}
+.lab{display:block;font-size:13px;color:var(--mut);font-weight:700;margin:14px 0 6px}
+.big{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:900;font-size:clamp(28px,7.5vw,36px);line-height:1.1;margin:0 0 8px}
+.foot{font-size:13px;color:var(--mut);margin:4px 4px 20px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1 1 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:15px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.btn{display:block;width:100%;min-height:50px;padding:12px 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;margin-top:14px;text-align:center}
+.btn.em{background:var(--em);color:#04140d}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.mini{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;white-space:nowrap}
+.mini:disabled{opacity:.6}
+textarea,input[type=text],input[type=number],input[type=date],input[type=time],select{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea{min-height:84px;resize:vertical;display:block}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.hide{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.ref{display:inline-flex;align-items:center;gap:5px;min-height:30px;margin:6px 6px 0 0;padding:2px 9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:13px;cursor:pointer;white-space:nowrap;vertical-align:middle}
+.ref b{color:var(--emi)}
+.card.pk .ref{border-color:color-mix(in srgb,var(--ink) 25%,transparent);color:var(--ink)}
+.list{margin:0;padding:0;list-style:none}
+.it{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it p{margin:0}
+.t{font-weight:700;margin:0}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--em)}
+.it.w .dot{background:var(--warn)}
+.it.b .dot{background:var(--bad)}
+.it.n .dot{background:var(--mut)}
+.plate{display:grid;grid-template-columns:minmax(140px,190px) minmax(0,1fr);gap:18px;align-items:center}
+.pl{position:relative;aspect-ratio:1/1}
+.pl svg{position:absolute;inset:0;width:100%;height:100%}
+.pl .sc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pl .sc b{font:800 40px/1 "Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.02em}
+.pl .sc span{font-size:13px;color:var(--mut);margin-top:2px}
+.leg{display:grid;gap:10px}
+.lg{display:grid;grid-template-columns:12px minmax(0,1fr) auto;column-gap:8px;align-items:center}
+.lg i{width:12px;height:12px;border-radius:3px}
+.lg .v{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg .v small{font-size:13px;color:var(--mut);font-weight:700}
+.lg .s{grid-column:2/-1;color:var(--mut);font-size:13px}
+@media (max-width:400px){.plate{grid-template-columns:minmax(0,1fr)}.pl{width:min(220px,100%);margin:0 auto}}
+.ws{font:800 clamp(52px,15vw,68px)/1 "Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.ws small{font-size:16px;font-weight:700;color:var(--mut);letter-spacing:0;margin:0 8px 0 4px}
+.dlt{display:inline-block;vertical-align:middle;font-size:13px;font-weight:800;letter-spacing:0;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.dlt.up{background:var(--em);color:#04140d}
+.dlt.dn{background:#ffd9d4;color:#7a1a10}
+.wr{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;column-gap:10px;align-items:center;margin-top:12px}
+.wr .meter{margin-top:0}
+.wr b{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wr b small{font-size:13px;color:var(--mut);font-weight:700}
+.wr .s{grid-column:2/-1;color:var(--mut);font-size:13px;margin-top:3px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:24px;line-height:1;cursor:pointer}
+.step output{min-width:6.5em;text-align:center;font-weight:800;font-size:20px;white-space:nowrap}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:118px;margin-top:8px}
+.wk>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.wk .bar{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--em)}
+.wk .bar.e{background:var(--line)}
+.wk .n{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;line-height:1.2}
+.wk .now .n{color:var(--ink);font-weight:800}
+.meal{border-top:1px solid var(--line);padding:6px 0}
+.meal:first-of-type{border-top:0}
+.meal summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;list-style:none;min-height:52px}
+.meal summary::-webkit-details-marker{display:none}
+.meal summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 6px 4px}
+.meal[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.mt{display:grid}
+.mt .slot{font-size:13px;font-weight:700;color:var(--mut)}
+.mt .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-grid;place-items:center;min-width:46px;height:34px;padding:0 8px;border-radius:9px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--em);color:#04140d}
+.badge.w{background:#f6c36b;color:#2a1800}
+.badge.b{background:#ff9b91;color:#3a0a05}
+.badge.n{background:var(--soft);color:var(--mut)}
+.ai{margin-top:10px;padding:12px;border-radius:12px;background:var(--soft)}
+.ai p{margin:0 0 4px}
+.meter{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;border:1px solid var(--line);margin-top:6px}
+.meter i{display:block;height:100%;background:var(--em)}
+.wg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wg button{min-height:66px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mut)}
+.wg button b{font-size:14px;color:var(--ink);line-height:1.2;text-align:center}
+.wg .done{background:var(--em);border-color:var(--em);color:#04140d}
+.wg .done b{color:#04140d}
+.wg [aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:1px}
+.ex{padding:14px 0;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0}
+.exh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nm{font-weight:700;font-size:17px}
+.tg{color:var(--mut);font-size:14px}
+.kg{display:flex;align-items:center;gap:6px;flex:none;color:var(--mut);font-size:14px}
+.kg input{width:5.2em;text-align:right;padding:8px 10px}
+.sets{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.set{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:transparent;font-weight:800;cursor:pointer;font-size:15px}
+.set[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#04140d}
+.ck{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.ck:first-child{border-top:0}
+.box{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.box svg{width:22px;height:22px;stroke:#04140d;stroke-width:3;fill:none;opacity:0}
+.box[aria-pressed=true]{background:var(--em);border-color:var(--em)}
+.box[aria-pressed=true] svg{opacity:1}
+.prev{width:132px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;margin-top:12px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.thumbs figure{margin:0}
+.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.cmp{position:relative;aspect-ratio:3/4;max-height:72vh;background:var(--soft);border-radius:14px;overflow:hidden;margin-top:12px}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .tp{position:absolute;inset:0}
+.cmp .ln{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cmp .tag{position:absolute;top:10px;background:rgba(4,20,13,.78);color:#fff;font-size:13px;padding:2px 8px;border-radius:6px}
+.cmp input{position:absolute;left:12px;right:12px;bottom:8px;width:calc(100% - 24px)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:rgba(255,255,255,.75)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--em);border:3px solid #fff;margin-top:-12px}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:rgba(255,255,255,.75)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--em);border:3px solid #fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mut);border-top:0}
+th:first-child,td:first-child{text-align:left}
+details.card>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
+details.card[open]>summary{margin-bottom:6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--emi)}
+.timer{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom,0px));z-index:19;padding:0 max(12px,env(safe-area-inset-left,0px));display:none}
+.timer.on{display:block}
+.tbox{max-width:640px;margin:0 auto 8px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.tt{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.tl{font-size:13px;opacity:.8}
+.tbox button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:40px;padding:4px 12px;cursor:pointer}
+.pr{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(127,127,127,.35);overflow:hidden}
+.pr i{display:block;height:100%;width:100%;background:var(--em);transition:width .25s linear}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
+.toast.on{display:flex}
+.toast button{background:transparent;border:0;color:var(--em);font-weight:800;cursor:pointer;min-height:36px}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.pane{width:100%;max-width:640px;max-height:82vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.lv{display:inline-block;font-weight:800;border-radius:6px;padding:0 7px;margin-right:6px;background:var(--em);color:#04140d}
+.lv.B{background:var(--tint);color:#04140d}
+.lv.C{background:var(--pk);color:var(--pki)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.two .btn{margin-top:0}
+.cd{font:800 clamp(34px,10vw,46px)/1.05 "Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:2px 0 4px}
+.sl7{display:grid;gap:2px;margin-top:4px}
+.slr,.slx{display:grid;grid-template-columns:2.8em minmax(0,1fr) 3.2em;gap:8px;align-items:center}
+.slr{min-height:32px;padding:0;border:0;background:none;color:var(--mut);font-size:13px;cursor:pointer;text-align:left}
+.slr b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.slt{position:relative;height:12px;border-radius:6px;background:var(--soft)}
+.slt i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--tint)}
+.slx{font-size:12px;color:var(--mut)}
+.ax{position:relative;height:16px}
+.ax i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.ax i:first-child{transform:none}
+.ax i:last-child{transform:translateX(-100%)}
+.night{position:fixed;inset:0;z-index:50;background:#020a06;color:#8fa79b;display:none;overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+.night.on{display:flex;flex-direction:column;justify-content:center}
+.night .in{max-width:520px;margin:0 auto;width:100%}
+.night .clk{font:800 clamp(56px,18vw,88px)/1 "Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:#c9dbd2;margin:0 0 14px}
+.night .nt{font-size:24px;font-weight:700;color:#d5e6dd;margin:0 0 8px}
+.night p{margin:0 0 10px}
+.night .btn{background:#1f6b4c;color:#e4f1ea}
+.night .btn.ghost{background:transparent;border:1.5px solid #2c5a46;color:#9fb8ac}
+textarea.note{min-height:64px}
+.nl{font-weight:700;color:var(--ink);margin-right:6px}
+.night .lab{color:#8fa79b}
+.night textarea{background:#071d14;border-color:#1d4031;color:#c9dbd2;margin-bottom:6px}
+.night .lk{display:block;background:none;border:0;padding:0;color:#7d968a;text-decoration:underline;min-height:44px;cursor:pointer;font-size:15px;text-align:left}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div><h1>抗炎日记</h1><div class="date" id="date">今天</div></div><span class="sync" id="sync" role="status">连接中…</span></div></header>
+<main><div class="wrap">
+
+<section class="view on" id="v-today">
+ <div class="card pk" id="inst" hidden></div>
+ <div class="card" id="wkc"></div>
+ <div class="card">
+  <h2>今天</h2>
+  <div class="plate"><div class="pl" id="plate" role="img" aria-label="今日习惯餐盘"></div><div class="leg" id="legend"></div></div>
+  <p class="lab" style="margin-bottom:0">抗炎习惯分按你的记录算，是自评分，不是验血的炎症指标（比如 hs-CRP）。</p>
+ </div>
+ <div class="card"><h2>接下来做什么</h2><ul class="list" id="next"></ul></div>
+ <div class="card">
+  <h2>作息</h2>
+  <div id="tonite"></div>
+  <div id="lastn"></div>
+  <div id="sl7"></div>
+  <span class="lab">今天的压力（1 很轻松，5 很大）</span>
+  <div class="chips" id="stress"></div>
+ </div>
+ <div class="card">
+  <h2>今天的补充</h2>
+  <label class="lab" for="dnote" style="margin-top:0">选项说不清的，写在这里（可选，会自动保存）</label>
+  <textarea id="dnote" class="note" data-note="day" maxlength="500" placeholder="比如：考试周压力大、吃了火锅、熬夜赶作业、哪里不舒服"></textarea>
+ </div>
+ <div class="card" id="bak"></div>
+ <p class="foot">不是医疗诊断。长结节或囊肿、开始留疤，或规范用药 12 周没改善，去看皮肤科。<br><span id="footx">当手机 app 用：用手机浏览器打开这个页面并登录 Claude，点浏览器的「添加到主屏幕」，以后从桌面图标打开。</span></p>
+</section>
+
+<section class="view" id="v-food">
+ <div class="card">
+  <h2>这一顿吃了什么</h2>
+  <div class="chips" id="slots"></div>
+  <label class="lab" for="meal">菜名、食材或外卖名，怎么做的也写上</label>
+  <textarea id="meal" maxlength="300" placeholder="例：黄焖鸡米饭，米饭吃了一半，加了一份青菜，喝无糖茶"></textarea>
+  <span class="lab">做法（可多选）</span>
+  <div class="chips" id="methods"></div>
+  <div id="recent"></div>
+  <button class="btn em" type="button" data-act="addmeal">记录并评估</button>
+ </div>
+ <div class="card"><h2>今天吃的</h2><div id="meals"></div></div>
+ <div class="card"><h2>下一顿怎么吃</h2><div id="nextmeal"></div></div>
+ <div class="card"><h2>补剂</h2><div id="sups"></div></div>
+ <div class="card"><h2>这一周</h2><div id="foodweek"></div></div>
+ <details class="card"><summary>这些判断的依据</summary><ul class="list" id="foodwhy"></ul></details>
+</section>
+
+<section class="view" id="v-train">
+ <div class="card">
+  <h2>本周安排</h2>
+  <p class="sub">3 天力量 + 2 天有氧 + 2 天休息。力量 A、B 是两套全身训练，单双周轮换。点某一天看那天练什么。</p>
+  <div class="wg" id="wgrid"></div>
+  <span class="lab" id="swaplab">这天改成</span>
+  <div class="chips" id="swap"></div>
+ </div>
+ <div class="card" id="session"></div>
+ <div class="card">
+  <label class="lab" for="tnote" id="tnotelab" style="margin-top:0">今天训练的补充（可选）</label>
+  <textarea id="tnote" class="note" data-note="train" maxlength="500" placeholder="比如：深蹲加到 40 kg、膝盖有点酸、今天状态很好、换了动作"></textarea>
+ </div>
+ <div class="card"><h2>本周有氧</h2><div id="cardio"></div></div>
+ <details class="card"><summary>为什么这样练</summary><ul class="list" id="trainwhy"></ul></details>
+ <div class="card"><h2>训练和痘</h2><ul class="list" id="trainacne"></ul></div>
+</section>
+
+<section class="view" id="v-skin">
+ <div class="card pk" id="tonight"></div>
+ <div class="card"><h2>早上</h2><ul class="list" id="am"></ul></div>
+ <div class="card"><h2>晚上</h2><ul class="list" id="pm"></ul></div>
+ <div class="card">
+  <label class="lab" for="cnote" style="margin-top:0">今天护肤的补充（可选）</label>
+  <textarea id="cnote" class="note" data-note="care" maxlength="500" placeholder="比如：换了洗面奶、涂药后有点刺痛、下巴冒了两颗、忘了涂防晒"></textarea>
+ </div>
+ <div class="card">
+  <h2>用药开始日期</h2>
+  <label class="lab" for="rxd">开始用阿达帕林/BPO 的那天</label>
+  <div class="row"><input type="date" id="rxd" style="flex:1 1 12em"><button type="button" class="mini" data-act="rxclear">还没开始</button></div>
+  <p class="d" style="margin-top:10px">阿达帕林/BPO 是处方药，先找皮肤科医生开，常见浓度 0.1%/2.5%。填了日期，上面会自动算每晚用不用：前 2 周每周一三五，第 3–4 周隔天，之后每晚。</p>
+  <div id="rxref"></div>
+ </div>
+ <div class="card"><h2>每天的习惯</h2><ul class="list" id="habits"></ul></div>
+</section>
+
+<section class="view" id="v-change">
+ <div class="card pk">
+  <h2>今天的皮肤记录</h2>
+  <p class="sub">不用每天，一周 1–2 次就够。每次同一个位置、白天窗边自然光、不开闪光、素颜、手机离脸一臂远。</p>
+  <span class="lab">角度</span><div class="chips" id="angles"></div>
+  <input class="hide" type="file" id="photo" accept="image/*">
+  <label class="btn ghost" for="photo" id="photobtn">拍照或选照片</label>
+  <div id="photoprev"></div>
+  <span class="lab">今天新冒的痘</span><div class="chips" id="spots"></div>
+  <span class="lab">刺激感（刺痛、脱皮、泛红）</span><div class="chips" id="irr"></div>
+  <label class="lab" for="snote">备注（比如：停喝牛奶第 2 周）</label>
+  <input type="text" id="snote" maxlength="200">
+  <button class="btn" type="button" data-act="saveskin" id="saveskin">保存记录</button>
+  <p class="d" id="phnote" style="margin-top:10px"></p>
+ </div>
+ <div class="card"><h2>前后对比</h2><div id="compare"></div></div>
+ <div class="card"><h2>记录</h2><div id="skinlog"></div></div>
+ <div class="card"><h2>最近 8 周</h2><div id="trend"></div></div>
+ <div class="card"><h2>最近两周写的补充</h2><div id="notes"></div></div>
+ <div class="card"><h2>什么时候考虑医美</h2><ul class="list" id="proc"></ul></div>
+</section>
+
+</div></main>
+
+<div class="timer" id="timer" role="timer" aria-live="polite"><div class="tbox"><div><div class="tt" id="tmt">2:00</div><div class="tl" id="tml">组间休息</div></div><button type="button" data-act="tskip">结束休息</button><div class="pr"><i id="tmp"></i></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="tst"></span><button type="button" id="tsu">撤销</button></div>
+<div class="sheet" id="sheet"><div class="pane" id="pane" role="dialog" aria-modal="true" aria-labelledby="sh-t"></div></div>
+<div class="night" id="night" role="dialog" aria-modal="true" aria-labelledby="nt-t"><div class="in" id="nightin"></div></div>
+
+<nav class="tabs" aria-label="页面"><div class="wrap">
+ <a href="#today" id="n-today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>综合</a>
+ <a href="#food" id="n-food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-2 1.5-3.5M14 7c0-1.5 1.5-2 1.5-3.5"/></svg>饮食</a>
+ <a href="#train" id="n-train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>训练</a>
+ <a href="#skin" id="n-skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11z"/></svg>护肤</a>
+ <a href="#change" id="n-change"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>变化</a>
+</div></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const dow=s=>(parse(s).getDay()+6)%7;
+const mon=s=>add(s,-dow(s));
+const gap=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const md=s=>{const d=parse(s);return (d.getMonth()+1)+'月'+d.getDate()+'日'};
+const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pm=q=>'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(q);
+const WD='一二三四五六日';
+const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+let TODAY=ymd(new Date());
+// ART：在 claude.ai 里运行（记录存 Claude 的存储）。否则是单独打开的离线版（记录和照片存在手机的 IndexedDB 里）
+const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
+// 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
+if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
+const VER='2026-12-04';
+const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
+
+/* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
+const SRC={
+smith:['Smith 2007','B','Am J Clin Nutr · 随机对照试验','43 名 15–25 岁男性，12 周低 GL（升糖负荷）饮食组的痘痘比对照组减少更多。','https://doi.org/10.1093/ajcn/86.1.107'],
+kwon:['Kwon 2012','B','Acta Derm Venereol · 随机对照试验','韩国痤疮患者 10 周低 GL 饮食：炎症性痘痘减少，皮脂腺变小。',pm('Kwon 2012 low glycaemic load diet acne vulgaris Korean randomized controlled trial')],
+meix:['Meixiong 2022','A','JAAD International · 系统综述','高 GI/GL 饮食和痤疮及其严重度相关，有随机试验支持；乳制品证据不一致，可能因人群而异。','https://pmc.ncbi.nlm.nih.gov/articles/PMC8971946/'],
+juhl:['Juhl 2018','B','Nutrients · 观察研究 meta 分析','14 项研究、78,529 名 7–30 岁人群：任何乳制品 OR 1.25，牛奶 OR 1.28。研究间差异大，只能说明相关。','https://doi.org/10.3390/nu10081049'],
+ukb:['Li 2026','B','JEADV · UK Biobank 横断面研究','约 20 万英国成人：越接近地中海式饮食，痤疮几率越低；脱脂奶、奶制甜品和痤疮更相关，奶酪和酸奶反而相关更低。只能说明相关。','https://www.ukbiobank.ac.uk/publications/associations-between-diet-quality-and-adult-acne-a-cross-sectional-study-in-the-uk-biobank/'],
+penso:['Penso 2020','B','JAMA Dermatol · 前瞻队列','法国约 2.4 万名成人：高脂高糖食物、含糖饮料、牛奶和当前痤疮相关。',pm('Penso 2020 adult acne dietary behaviors NutriNet-Sante JAMA Dermatology')],
+medmeta:['Nutr Metab 2025','B','Nutrition & Metabolism · meta 分析','地中海饮食依从度和痤疮严重度弱负相关（r = −0.29），研究少、差异大。','https://pmc.ncbi.nlm.nih.gov/articles/PMC12587681/'],
+jung:['Jung 2014','B','Acta Derm Venereol · 双盲随机对照','45 名患者 10 周：每天 2 g EPA+DHA（omega-3）或 400 mg GLA，炎症和非炎症痘痘都减少。',pm('Jung 2014 omega-3 fatty acid gamma-linolenic acid acne vulgaris randomised double-blind')],
+guert:['Guertler 2024','C','J Cosmet Dermatol · 无对照干预研究','60 名患者 16 周，地中海饮食加藻油 omega-3：98% 的人基线 omega-3 不足，达到目标水平的人痤疮改善。','https://pubmed.ncbi.nlm.nih.gov/38982829/'],
+whey:['Sompochpruetikul 2024','B','J Dermatol · 双盲随机对照','49 名男性 6 个月：乳清蛋白组的痤疮没有比对照组更差。早前的病例报告和观察研究提示可能有关。','https://pubmed.ncbi.nlm.nih.gov/38291989/'],
+aaddiet:['AAD 患者指南：饮食','C','美国皮肤科学会','小型研究提示低升糖饮食可能减少痤疮；喝牛奶可能和爆痘增加有关；没有证据显示酸奶或奶酪会增加爆痘。','https://www.aad.org/public/diseases/acne/causes/diet'],
+schw:['Schwingshackl 2014','A','Nutr Metab Cardiovasc Dis · 干预试验 meta','地中海饮食让 CRP、IL-6 等炎症指标下降。',pm('Schwingshackl Hoffmann 2014 Mediterranean dietary pattern inflammation endothelial function meta-analysis intervention trials')],
+lane:['Lane 2024','B','BMJ · 伞式综述','超加工食品和多种不良健康结局相关，比如心血管死亡、2 型糖尿病、焦虑抑郁。','https://doi.org/10.1136/bmj-2023-077310'],
+uri:['Uribarri 2010','B','J Am Diet Assoc · 食物 AGE 实测数据','煎、烤、炸等干热高温做法产生的 AGE（糖基化终产物）远多于蒸、煮、炖。',pm('Uribarri 2010 advanced glycation end products in foods practical guide to their reduction in the diet')],
+age:['Van Puyvelde 2014','B','Nutr Rev · 系统综述','多数人体试验里低 AGE 饮食让炎症指标下降，但受试者多是糖尿病或肾病患者。','https://pubmed.ncbi.nlm.nih.gov/25231200/'],
+shukla:['Shukla 2015','B','Diabetes Care · 小样本交叉试验','11 名 2 型糖尿病患者：先吃蔬菜和蛋白、后吃主食，餐后血糖和胰岛素更低。人群不同，仅供参考。',pm('Shukla 2015 food order postprandial glucose insulin Diabetes Care')],
+dga:['美国膳食指南 2025–2030','A','USDA/HHS（AAFP 摘要）','每餐优先蛋白质（1.2–1.6 g/kg/天）；每天 3 份蔬菜、2 份水果、2–4 份全谷物；避免添加糖，非要吃每餐不超过 10 g；少吃高度加工食品；乳制品每天 3 份（无糖全脂）。','https://www.aafp.org/pubs/afp/issues/2026/0700/practice-guidelines-dietary-guidelines.html'],
+cn:['中国居民膳食指南 2022','A','中国营养学会','蔬菜每天 300–500 g（深色占一半）、水果 200–350 g、全谷物和杂豆 50–150 g；每周吃鱼 2 次或 300–500 g；奶 300–500 g；添加糖 <50 g，最好 <25 g；盐 <5 g；烹调油 25–30 g；成年人如饮酒，每天酒精不超过 15 g。','http://dg.cnsoc.org/'],
+irwin:['Irwin 2016','B','Biol Psychiatry · meta 分析','睡眠质量差和 CRP、IL-6 升高相关；长期睡太长也相关。','https://doi.org/10.1016/j.biopsych.2015.05.014'],
+watson:['AASM/SRS 2015','A','Sleep · 专业学会共识','成年人每晚至少睡 7 小时，长期少于 7 小时和多种健康问题相关。','https://doi.org/10.5665/sleep.4716'],
+windred:['Windred 2024','B','Sleep · 前瞻队列研究','英国约 6.1 万名中老年人戴手环测一周睡眠：睡和起的时间越规律，之后的全因死亡风险越低，规律性比睡多久更能预测风险。只能说明相关。','https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/'],
+chiu:['Chiu 2003','B','Arch Dermatol · 观察研究','大学生考试期间压力越大，痤疮越重。样本小。',pm('Chiu Chon Kimball 2003 response of skin disease to stress acne vulgaris examination stress')],
+fedewa:['Fedewa 2017','A','Br J Sports Med · meta 分析','规律运动训练后 CRP 下降，体重和体脂下降更多的人降得更明显。',pm('Fedewa 2017 effect of exercise training on C reactive protein systematic review meta-analysis')],
+who:['WHO 2020','A','世界卫生组织身体活动指南','成年人每周 150–300 分钟中等强度或 75–150 分钟高强度有氧，加上每周至少 2 天全身力量训练。','https://doi.org/10.1136/bjsports-2020-102955'],
+acsm:['ACSM 2026','A','美国运动医学会立场声明 · 综合 137 篇系统综述','每周至少 2 天练全身主要肌群；增力用约 80% 1RM、每个动作 2–3 组；增肌每个肌群每周约 10 组；练到力竭、器械种类和复杂周期化没有稳定的额外好处。','https://acsm.org/resistance-training-guidelines-update-2026/'],
+schoen:['Schoenfeld 2017','A','J Sports Sci · meta 分析','每个肌群每周组数越多增肌越多，每周 10 组以上效果更明显。','https://doi.org/10.1080/02640414.2016.1210197'],
+refalo:['Refalo 2023','A','Sports Med · meta 分析','练到力竭和留几次不力竭相比，增肌效果相近。',pm('Refalo 2023 resistance training proximity-to-failure skeletal muscle hypertrophy meta-analysis')],
+singer:['Singer 2024','A','Front Sports Act Living · 贝叶斯 meta 分析','组间休息超过 60 秒对增肌略好，超过 90 秒差别不大。',pm('Singer 2024 give it a rest inter-set rest interval muscle hypertrophy Bayesian meta-analysis')],
+morton:['Morton 2018','A','Br J Sports Med · 49 项 RCT 的 meta 分析','做力量训练时补充蛋白质有帮助，总摄入约 1.6 g/kg/天 以后收益变平。','https://doi.org/10.1136/bjsports-2017-097608'],
+cdc:['CDC 运动强度','C','美国疾控中心','中等强度：能说话但唱不了歌；高强度：说不了几个词就要换气。','https://www.cdc.gov/physical-activity-basics/measuring/index.html'],
+aadwork:['AAD 患者指南：运动','C','美国皮肤科学会','运动后尽快冲澡或洗脸，换掉汗湿的衣服；头盔、下巴带等摩擦加出汗会引发摩擦性痤疮（acne mechanica）。','https://www.aad.org/public/diseases/acne/causes/workouts'],
+aadskin:['AAD 患者指南：护肤习惯','C','美国皮肤科学会','别挤痘，挤会加重炎症、留印留疤；洗脸用温和洁面和指腹，每天最多两次，出汗后再洗一次。','https://www.aad.org/public/diseases/acne/skin-care/habits-stop'],
+aad24:['AAD 2024 指南','A','J Am Acad Dermatol · GRADE 指南','强烈推荐外用维A酸类（如阿达帕林）、过氧化苯甲酰（BPO），以及两者的固定复方。','https://doi.org/10.1016/j.jaad.2023.12.017'],
+eu:['EuroGuiDerm 2025','A','JEADV · 欧洲痤疮指南更新','轻中度痤疮首选外用固定复方，例如阿达帕林 + BPO。','https://doi.org/10.1111/jdv.70331'],
+apig:['APIG 2025','A','Acta Derm Venereol · 痘印色沉专家共识（Galderma 资助）','所有人用 SPF50+ 防晒，最好是含氧化铁的有色防晒；中度痘印用维A酸类或它和 BPO 的复方，加淡斑功效护肤品；二线才是换肤、激光、口服氨甲环酸。','https://doi.org/10.2340/actadv.v105.42925'],
+nice:['NICE NG198','A','英国国家卫生与临床优化研究所','首选治疗 12 周时复查效果，效果不好再调整。','https://www.nice.org.uk/guidance/ng198'],
+fdabpo:['FDA 2025 BPO 检测','B','美国食品药品监督管理局','2025 年抽检 BPO 痤疮产品，少数批次苯含量超标，已召回。',''],
+expert:['临床常规做法','C','专家经验或产品说明书','没有专门的高质量试验，属于临床上普遍采用的做法。',''],
+marsch:['Marsch 2020','A','Dermatol Ther · meta 分析','补锌的人炎症性丘疹减少更多，副作用和对照差不多。试验都不大。','https://pubmed.ncbi.nlm.nih.gov/32860489/'],
+zincul:['NIH 锌说明','A','美国国立卫生研究院膳食补充剂办公室','成人锌的可耐受上限是每天 40 mg，长期过量会导致铜缺乏。','https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/'],
+lim:['Lim 2016','B','PLoS ONE · 小型随机试验','痤疮患者维生素 D 缺乏更常见；缺乏的人每天补 1000 IU、两个月，炎症痘减少。样本小。','https://pmc.ncbi.nlm.nih.gov/articles/PMC4999291/'],
+ruik:['Ruikchuchit 2024','B','Int J Womens Dermatol · 双盲随机对照','44 名患者在用 BPO 的基础上补维生素 D，炎症痘复发更少。','https://pmc.ncbi.nlm.nih.gov/articles/PMC11216666/'],
+vitdul:['NIH 维生素 D 说明','A','美国国立卫生研究院膳食补充剂办公室','成人维生素 D 可耐受上限是每天 4000 IU。','https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/'],
+kreider:['ISSN 2017 肌酸立场','A','J Int Soc Sports Nutr · 立场声明','一水肌酸是证据最充分的力量训练补剂，能提高力量和训练表现，健康成人长期吃是安全的。','https://doi.org/10.1186/s12970-017-0173-z'],
+creathair:['肌酸 12 周 RCT 2025','B','随机对照试验','健康年轻男性吃肌酸 12 周，DHT 等激素和头发指标都没有变化。没有痤疮相关数据。','https://pmc.ncbi.nlm.nih.gov/articles/PMC12020143/'],
+pae22:['痘印红斑综述 2022','B','系统综述（18 项研究）','红色痘印最常用光电治疗，其中脉冲染料激光（PDL）最多；外用氨甲环酸、羟甲唑啉、溴莫尼定有初步证据。还需要更多随机试验。','https://pubmed.ncbi.nlm.nih.gov/35076997/'],
+pih24:['色沉治疗综述 2024','B','系统综述','炎症后色沉（褐印）现有各种治疗的完全清除率都不高。','https://pubmed.ncbi.nlm.nih.gov/37843491/'],
+mn22:['微针 meta 2022','A','12 项 RCT、414 人','单独做微针（不带射频）对痘坑有改善；射频微针在合并分析里没达到统计学显著。','https://pubmed.ncbi.nlm.nih.gov/35426044/'],
+frm24:['射频微针综述 2024','B','系统综述','射频微针单用对痘坑有改善，但和点阵激光、联合治疗相比的证据不一致。','https://pmc.ncbi.nlm.nih.gov/articles/PMC11706011/'],
+co2m:['CO2 点阵对比微针 2026','A','8 项 RCT、249 人的 meta 分析','CO2 点阵激光对痘坑改善更多、满意度更高，但更痛、色沉风险更高；另一篇 2026 综述没看到总体差别。','https://www.emjreviews.com/dermatology/news/fractional-co2-laser-versus-microneedling-for-acne-scars/'],
+start:['START 2023','B','Dermatol Ther · 24 周双盲半脸试验（药企资助）','121 名中重度痤疮伴痘坑的成人：外用 trifarotene 一侧痘坑减少 5.9 个，对照侧 2.7 个。','https://pmc.ncbi.nlm.nih.gov/articles/PMC10689318/']
+};
+const R=ids=>(ids||[]).filter(i=>SRC[i]).map(i=>`<button type="button" class="ref" data-act="ref" data-v="${i}"><b>${SRC[i][1]}</b>${esc(SRC[i][0])}</button>`).join('');
+const DIET=['smith','kwon','meix','juhl','ukb','penso','medmeta','jung','guert','whey','aaddiet','schw','lane','uri','age','shukla','dga','cn','morton'];
+
+/* ---------- 食物关键词 ---------- */
+const W=o=>{const r={};for(const k in o)r[k]=o[k].split(' ').filter(Boolean);return r};
+const has=(t,l)=>l.some(w=>t.includes(w));
+const strip=(t,l)=>l.reduce((s,w)=>s.split(w).join('|'),t);
+const K=W({
+refined:'米饭 白饭 炒饭 盖饭 盖浇饭 拌饭 焖饭 煲仔饭 饭团 咖喱饭 卤肉饭 猪脚饭 烧腊饭 叉烧饭 鸡腿饭 便当 粥 面条 拉面 挂面 方便面 泡面 炒面 汤面 拌面 凉面 刀削面 牛肉面 担担面 热干面 油泼面 乌冬 意面 意大利面 米粉 米线 河粉 肠粉 粉丝 宽粉 螺蛳粉 酸辣粉 炒粉 馒头 包子 花卷 饺子 水饺 煎饺 锅贴 馄饨 云吞 烧卖 生煎 小笼包 面包 吐司 贝果 三明治 汉堡 披萨 热狗 煎饼 手抓饼 葱油饼 烧饼 鸡蛋灌饼 肉夹馍 凉皮 糯米 粽子 年糕 汤圆 元宵 糍粑 土豆泥 薯条 寿司 发糕 玉米片 即食燕麦 面 盒饭 泡饭 烩饭 焗饭 蛋包饭 馕 烙饼 麻团 可颂',
+whole:'糙米 燕麦 藜麦 荞麦 全麦 杂粮 粗粮 黑米 紫米 红米 玉米 窝头 青稞 薏米 红薯 紫薯 山药 芋头 小米 鹰嘴豆 红豆 绿豆 芸豆 扁豆 黑豆 豆子',
+notwhole:'燕麦奶 燕麦拿铁 燕麦乳 玉米片 即食燕麦',
+veg:'青菜 蔬菜 绿叶菜 时蔬 素菜 白菜 菠菜 生菜 油麦菜 西兰花 西蓝花 花菜 菜花 芥兰 菜心 空心菜 韭菜 芹菜 黄瓜 番茄 西红柿 胡萝卜 萝卜 洋葱 青椒 彩椒 茄子 豆角 四季豆 荷兰豆 秋葵 苦瓜 冬瓜 丝瓜 南瓜 西葫芦 莴笋 包菜 卷心菜 甘蓝 芦笋 蘑菇 香菇 金针菇 平菇 杏鲍菇 菌 木耳 银耳 海带 紫菜 裙带菜 豆芽 沙拉 娃娃菜 上海青 小白菜 莲藕 藕 竹笋 苋菜 茼蒿 蒜苗 豆苗',
+fruit:'苹果 梨 橙 橘 桔 柚 蓝莓 草莓 树莓 樱桃 车厘子 猕猴桃 奇异果 桃 李子 杏 葡萄 西瓜 哈密瓜 香蕉 芒果 菠萝 凤梨 荔枝 龙眼 火龙果 石榴 柿子 水果',
+pro:'蛋 鸡 牛肉 牛排 羊肉 猪肉 瘦肉 里脊 排骨 鸭 鹅 鱼 虾 蟹 贝 蛤 生蚝 牡蛎 鱿鱼 墨鱼 章鱼 豆腐 豆干 豆皮 腐竹 千张 豆浆 毛豆 黄豆 鹰嘴豆 酸奶 奶酪 芝士 肉 蛋白粉 乳清 牛奶',
+fish:'三文鱼 鲑鱼 沙丁鱼 鲭鱼 青花鱼 秋刀鱼 鲱鱼 鳟鱼 金枪鱼 鳗鱼 带鱼 黄花鱼 鲈鱼 鳕鱼 马鲛 鲅鱼 鲫鱼 草鱼 鲤鱼 鳜鱼 鲳鱼 罗非鱼 巴沙鱼 鱼',
+notfish:'鱼丸 鱼豆腐 鱼香 鱿鱼 墨鱼 章鱼 甲鱼 鲍鱼 鱼板 鱼饼 鱼糕 鱼翅 鱼露 鱼油',
+fat:'坚果 核桃 杏仁 腰果 开心果 榛子 亚麻籽 奇亚籽 橄榄油 牛油果 鳄梨',
+drink:'奶茶 可乐 雪碧 汽水 果汁 橙汁 苹果汁 鲜榨 饮料 冰红茶 柠檬茶 运动饮料 能量饮料 红牛 脉动 酸梅汤 椰汁 奶昔 星冰乐 糖水 蜂蜜水 乳酸菌 养乐多 优酸乳 珍珠 奶盖 杨枝甘露 冰沙 果茶',
+sweet:'蛋糕 甜品 甜点 冰淇淋 冰激凌 雪糕 巧克力 糖果 甜甜圈 马卡龙 布丁 蛋挞 月饼 饼干 曲奇 麻薯 双皮奶 糖葫芦 蜜饯 果干 奶油 提拉米苏 慕斯 泡芙 豆沙 烧仙草 芋圆 蛋黄派 沙琪玛 华夫 松饼 可颂 菠萝包 加糖 白糖 冰糖 红糖 糖浆 炼乳 蜂蜜',
+sugarcook:'糖醋 拔丝 蜜汁 叉烧 照烧 可乐鸡翅 红烧 锅包肉',
+milk:'牛奶 纯奶 鲜奶 牛乳 脱脂奶 低脂奶 全脂奶 奶粉 早餐奶 风味奶 调制乳 拿铁 奶茶 摩卡 卡布奇诺 澳白 奶咖',
+skim:'脱脂 低脂奶 低脂牛奶',
+whey:'乳清 蛋白粉 whey',
+ferm:'酸奶 奶酪 芝士',
+fried:'炸 油条 麻花 薯条 薯片 天妇罗 酥肉 鸡米花 鸡排 春卷 薄脆 油饼 锅包肉',
+notfried:'炸酱',
+upf:'方便面 泡面 火腿肠 香肠 烤肠 热狗 培根 午餐肉 腊肉 腊肠 火腿 辣条 薯片 膨化 速冻 自热 鱼丸 牛肉丸 贡丸 撒尿牛丸 蟹棒 鱼豆腐 肉松 蛋黄派 沙琪玛 预制菜 鸡块 鸡米花 肯德基 麦当劳 华莱士 塔斯汀 德克士 汉堡王 汉堡 披萨',
+dry:'煎 烤 烧烤 铁板 干锅 串 焗',
+notdry:'煎饼 煎饺 生煎 串串',
+moist:'蒸 煮 炖 白灼 凉拌 汆 焯 清汤 卤',
+notmoist:'水煮鱼 水煮肉 水煮牛肉 煮面 煮方便面 煮泡面',
+oily:'水煮鱼 水煮肉 水煮牛肉 干锅 香锅 地三鲜 油泼 毛血旺 红油 酸菜鱼',
+alcohol:'啤酒 白酒 红酒 葡萄酒 黄酒 米酒 烧酒 清酒 威士忌 鸡尾酒 伏特加 喝酒',
+nottext:'菜单 午饭 晚饭 早饭 蛋白质'
+});
+const FT=[
+['方便面 泡面','选非油炸面饼，调料包放一半，加 1–2 个蛋和一把青菜，汤别喝完。'],
+['螺蛳粉 酸辣粉 米线 米粉 河粉','粉只吃一半，加蛋和青菜；炸腐竹、花生少放，汤少喝。'],
+['麻辣烫 冒菜 关东煮 串串','多夹绿叶菜、菌菇、豆腐、鲜肉或虾；少夹丸子、宽粉和方便面；清汤或番茄锅底。'],
+['火锅','清汤或番茄锅底，先吃菜和肉再吃主食，少丸子和午餐肉；蘸料用醋、蒜、葱，少放麻酱和香油。'],
+['黄焖鸡 盖饭 盖浇饭 便当 外卖 煲仔饭 卤肉饭','米饭吃半份，加一份青菜，汤汁别拌饭。'],
+['汉堡 炸鸡 鸡排 肯德基 麦当劳 华莱士 塔斯汀 德克士','选烤鸡腿堡或烤鸡，薯条换玉米或沙拉，饮料换无糖。'],
+['便利店 饭团 三明治','饭团或三明治配茶叶蛋和一份沙拉，饮料选无糖茶或无糖豆浆。'],
+['煎饼 手抓饼 鸡蛋灌饼','不要薄脆，多加蛋和生菜，酱少刷。'],
+['饺子 水饺 馄饨 云吞 包子','配一盘青菜或凉拌菜；蘸醋，少蘸酱。'],
+['奶茶','能换就换无糖茶；要喝就小杯、无糖或三分糖、不加珍珠和奶盖。'],
+['粥 肠粉','白粥、肠粉升糖快：配鸡蛋或无糖豆浆，再加一份青菜。'],
+['披萨','吃 1–2 块，选薄底、鸡肉和蔬菜的，配沙拉。'],
+['自热','自热火锅和自热米饭钠很高：偶尔吃，加蛋和青菜，汤底别喝。'],
+['寿司','米饭为主：配刺身、毛豆、海藻沙拉和味噌汤。']
+].map(([k,t])=>({k:k.split(' '),t}));
+/* 精制主食：最长词先占位，连在一起的算一样主食，同名的只算一次（"乌冬面"算 1 样，"面条和馒头"算 2 样） */
+const RW=K.refined.slice().sort((a,b)=>b.length-a.length);
+function staples(t){
+ const cov=new Uint8Array(t.length);
+ for(const w of RW)for(let i=t.indexOf(w);i>=0;i=t.indexOf(w,i+1)){let free=1;for(let j=i;j<i+w.length;j++)if(cov[j]){free=0;break}if(free)cov.fill(1,i,i+w.length)}
+ const seg=new Set();let s=-1;
+ for(let i=0;i<=t.length;i++){if(i<t.length&&cov[i]){if(s<0)s=i}else if(s>=0){seg.add(t.slice(s,i));s=-1}}
+ return [...seg];
+}
+
+function analyze(text,ms,slot){
+ ms=Array.isArray(ms)?ms:[];
+ const snack=slot==='加餐';
+ const raw=String(text||'').toLowerCase();
+ const t=strip(raw,K.nottext)+' '+ms.join(' ');
+ const parts=raw.split(/[，,、;；。.\n+＋&]|和|配|还有/).filter(Boolean);
+ const neg=/无糖|零糖|0糖|零度|不加糖|无蔗糖|代糖|zero|不要糖|0卡/;
+ let drink=false,sweet=false,milk=false,ferm=false,fermSweet=false;
+ for(const p of parts){
+  if(has(strip(p,K.sugarcook),K.drink)&&!neg.test(p))drink=true;
+  if(has(p,K.sweet)&&!neg.test(p))sweet=true;
+  if(has(p,K.milk)&&!/燕麦拿铁|燕麦奶|豆奶|生椰|椰奶|豆乳/.test(p))milk=true;
+  if(has(p,K.ferm)&&!/蛋糕|披萨|焗/.test(p)){ferm=true;if(p.includes('酸奶')&&!neg.test(p))fermSweet=true}
+ }
+ const skim=milk&&has(t,K.skim);
+ const whey=has(t,K.whey);
+ const t2=strip(t,K.sweet);
+ const pro=has(t2,K.pro);
+ const fish=has(strip(t,K.notfish),K.fish);
+ const veg=has(t,K.veg);
+ const fat=has(t,K.fat);
+ const fruit=has(strip(strip(t,K.fat),K.drink),K.fruit);
+ const whole=has(strip(t,K.notwhole),K.whole);
+ const ref=staples(t);
+ const fried=has(strip(t,K.notfried),K.fried);
+ const upf=has(t,K.upf);
+ const dry=!fried&&has(strip(t,K.notdry),K.dry);
+ const moist=!fried&&has(strip(t,K.notmoist),K.moist);
+ const oily=has(t,K.oily);
+ const sugarcook=has(t,K.sugarcook);
+ const alcohol=has(t,K.alcohol);
+ const fast=ms.includes('外卖/速食')||FT.some(f=>has(t,f.k));
+ const solidPro=has(strip(strip(t2,K.milk),K.ferm),K.pro);
+ const drinkOnly=!veg&&!fruit&&!whole&&!ref.length&&!fried&&!upf&&!fish&&!solidPro&&!fat&&(drink||milk||ferm||alcohol||whey);
+ let gl=0;if(ref.length)gl=ref.length>=2?3:(whole?1:(veg&&pro?1:2));
+ const any=veg||fruit||pro||fish||fat||whole||ref.length>0||drink||sweet||milk||ferm||fried||upf||alcohol||whey||fast||dry||moist;
+ const F=[];const f=(k,x,r)=>F.push({k,t:x,r});
+ if(drink)f('b','含糖饮料：法国 2.4 万人队列里和痤疮相关，美国新指南建议不喝添加糖',['penso','dga']);
+ if(sweet)f(drink?'w':'b','甜品或添加糖：非要吃，每餐添加糖不超过 10 g',['dga','penso']);
+ if(gl===3)f('b','两种以上精制主食叠在一起，升糖负荷高',['smith','meix']);
+ if(gl===2)f('w','精制主食为主、升糖快：主食减半或换糙米杂粮，先吃菜和肉',['smith','kwon','shukla']);
+ if(milk)f(skim?'b':'w',skim?'脱脂或低脂奶：研究里和痤疮的关联最明显，换无糖酸奶或豆浆':'牛奶：观察研究里和痤疮相关；补钙可以换无糖酸奶、奶酪或豆腐',['juhl','ukb','aaddiet']);
+ if(whey)f('w','乳清蛋白：2024 年双盲试验没看到加重痤疮；觉得练后冒痘多，可以停 4–8 周拍照对比',['whey']);
+ if(fried)f('b','油炸：高脂高糖食物和痤疮相关，高温油炸的 AGE（糖基化终产物）也多',['penso','uri']);
+ if(upf)f(fried?'w':'b','超加工食品（方便面、香肠、丸子、快餐等）：和多种不良健康结局相关',['lane','dga']);
+ if(dry)f('w','煎、烤：干热高温做法 AGE 多，能蒸煮炖就换',['uri','age']);
+ if(oily)f('w','重油做法：一天烹调油 25–30 g 就够',['cn']);
+ if(sugarcook)f('w','糖醋、红烧、蜜汁这类菜加糖多，偶尔吃',['dga']);
+ if(alcohol)f('w','喝酒：成年人如饮酒，每天酒精不超过 15 g',['cn']);
+ if(fermSweet)f('w','市售酸奶多数加了糖，选无糖的',['dga']);
+ if(veg)f('','有蔬菜：地中海式吃法和更低的 CRP、更少的痤疮相关',['schw','ukb']);
+ else if(any&&!drinkOnly&&!snack)f('w','这顿没看到蔬菜：下一顿补两拳头',['cn']);
+ if(pro)f('','有蛋白质：美国新指南建议每餐优先蛋白',['dga']);
+ else if(any&&!drinkOnly&&!snack)f('w','蛋白质不够：加一掌心的鱼、蛋、豆腐或瘦肉',['dga']);
+ if(whole)f('','有全谷物、薯类或豆类：升糖更慢',['smith','kwon']);
+ if(fish)f('','有鱼：omega-3 在小型试验里减少痘痘',['jung','cn']);
+ if(fat)f('','坚果或橄榄油：地中海饮食的一部分',['schw']);
+ if(fruit)f('','整个水果没问题，果汁不算',['dga','cn']);
+ if(moist)f('','蒸、煮、炖、白灼：AGE 少',['uri']);
+ if(ferm&&!fermSweet)f('','无糖酸奶或奶酪：目前没有证据显示会加重痤疮',['aaddiet','ukb']);
+ const ord={b:0,w:1,'':2};F.sort((a,b)=>ord[a.k]-ord[b.k]);
+ let s=drinkOnly?80:snack?75:70;
+ if(veg)s+=10;else if(!drinkOnly&&!snack)s-=5;
+ if(pro)s+=8;if(whole)s+=5;if(fish)s+=5;if(fat)s+=3;if(fruit)s+=3;if(moist)s+=3;
+ if(gl===2)s-=10;if(gl===3)s-=18;
+ if(drink)s-=18;if(sweet)s-=12;if(sugarcook)s-=4;
+ if(milk)s-=skim?10:6;if(fried)s-=12;else if(dry)s-=4;if(upf)s-=8;if(oily)s-=5;if(alcohol)s-=8;if(fermSweet)s-=3;
+ s=Math.max(5,Math.min(100,Math.round(s)));
+ const tips=FT.filter(x=>has(t,x.k)).map(x=>x.t).slice(0,2);
+ return{score:any?s:null,flags:F,tips,veg,pro,fish,whole,fruit,fat,gl,drink,sweet,milk,skim,ferm,fried,upf,dry,moist,oily,sugarcook,alcohol,whey,fast};
+}
+const AC=new Map();
+const A=m=>{const k=(m.text||'')+'|'+(m.ms||[]).join(',')+'|'+(m.slot||'');let v=AC.get(k);if(!v){v=analyze(m.text,m.ms,m.slot);AC.set(k,v)}return v};
+
+const DISH=[
+{n:'清蒸鲈鱼 + 蒜蓉西兰花 + 半碗糙米饭',tg:['fish','veg','pro','low','steam'],s:'LD'},
+{n:'番茄炖牛肉 + 凉拌菠菜 + 半碗杂粮饭',tg:['pro','veg','low','steam'],s:'LD'},
+{n:'萝卜炖带鱼 + 蒜蓉生菜 + 半碗糙米饭',tg:['fish','veg','pro','low','steam'],s:'LD'},
+{n:'白灼虾 + 清炒油麦菜 + 蒸红薯一个',tg:['pro','veg','low','steam'],s:'LD'},
+{n:'香菇豆腐鸡蛋羹 + 凉拌木耳黄瓜 + 半碗燕麦饭',tg:['pro','veg','low','steam'],s:'LD'},
+{n:'鸡胸肉蔬菜沙拉 + 鹰嘴豆 + 橄榄油醋汁',tg:['pro','veg','low','fat'],s:'LD'},
+{n:'速食：便利店茶叶蛋 2 个 + 关东煮（萝卜、海带、豆腐）+ 无糖茶',tg:['pro','veg','quick','steam'],s:'LD'},
+{n:'速食：即食鸡胸 + 袋装沙拉 + 玉米一根',tg:['pro','veg','low','quick'],s:'LD'},
+{n:'速食：水浸金枪鱼罐头拌袋装沙拉 + 全麦面包一片',tg:['fish','veg','pro','low','quick'],s:'LD'},
+{n:'燕麦片（非即食）煮粥 + 水煮蛋 2 个 + 一把蓝莓',tg:['pro','low','steam'],s:'B'},
+{n:'鸡蛋 + 无糖豆浆 + 小番茄 + 半个杂粮馒头',tg:['pro','low','veg','steam'],s:'B'},
+{n:'速食：全麦面包 + 茶叶蛋 2 个 + 无糖豆浆 + 一个苹果',tg:['pro','low','quick'],s:'B'}
+];
+
+/* ---------- 训练 ---------- */
+const EX={
+sq:{n:'深蹲',alt:'高脚杯深蹲',sets:3,reps:'6–10 次',rest:120},
+bp:{n:'卧推',alt:'俯卧撑',sets:3,reps:'6–10 次',rest:120},
+row:{n:'划船',alt:'哑铃单臂划船',sets:3,reps:'8–12 次',rest:90},
+rdl:{n:'罗马尼亚硬拉',alt:'哑铃版',sets:2,reps:'8–10 次',rest:120},
+plank:{n:'平板支撑',alt:'',sets:2,reps:'30–45 秒',rest:60,bw:1},
+ss:{n:'保加利亚分腿蹲',alt:'箭步蹲',sets:3,reps:'每侧 8–12 次',rest:90},
+ohp:{n:'站姿推举',alt:'坐姿哑铃推举',sets:3,reps:'6–10 次',rest:120},
+pull:{n:'引体向上',alt:'高位下拉',sets:3,reps:'6–12 次',rest:120},
+ht:{n:'臀推',alt:'臀桥',sets:2,reps:'8–12 次',rest:90},
+dbug:{n:'死虫',alt:'',sets:2,reps:'每侧 8 次',rest:60,bw:1}
+};
+const SES={A:{n:'力量 A',ex:['sq','bp','row','rdl','plank']},B:{n:'力量 B',ex:['ss','ohp','pull','ht','dbug']},C:{n:'有氧'},R:{n:'休息'}};
+const ROT=[['A','C','B','R','A','C','R'],['B','C','A','R','B','C','R']];
+
+/* ---------- 护肤、补剂、医美 ---------- */
+const AM=[
+{k:'wash',t:'温和洁面，或只用清水',d:'用指腹，别用毛巾搓。',r:['aadskin']},
+{k:'serum',t:'淡印精华：烟酰胺或 thiamidol',d:'针对褐色痘印，坚持 8–12 周再看效果。',r:['apig']},
+{k:'moist',t:'保湿',d:'维A酸和 BPO 容易让皮肤干，保湿能减少刺激。',r:['expert']},
+{k:'spf',t:'有色防晒 SPF50+（含氧化铁）',d:'淡化痘印的基础，阴天也涂；户外每 2 小时补一次。',r:['apig','expert']}
+];
+const PM=[
+{k:'wash',t:'洁面，洗掉防晒',d:'',r:['aadskin']},
+{k:'rx',t:'阿达帕林/BPO：豌豆大小，薄涂全脸',d:'涂整片长痘的区域，不只点在痘上；避开眼周、嘴角和鼻翼沟。',r:['aad24','eu','expert']},
+{k:'moist',t:'保湿',d:'刺痛、脱皮时先涂保湿，再上药。',r:['expert']}
+];
+const HAB=[
+['别挤、别抠痘，会加重炎症，更容易留印留疤',['aadskin']],
+['洗脸每天最多两次，出汗后再加一次',['aadskin','aadwork']],
+['BPO 会漂白毛巾、枕套和衣服，换成白色的',['expert']],
+['BPO 放阴凉处，别放车里或浴室高温处',['fdabpo','expert']],
+['用药满 12 周，用「变化」里的照片对比；没改善或长结节，去皮肤科',['nice','aad24']]
+];
+const SUP=[
+{k:'omega',n:'鱼油或藻油（omega-3）',dose:'EPA+DHA 合计每天 1–2 g',when:'午餐',how:'随有油的一餐吃',who:'一周吃鱼少于 2 次的人优先',warn:'在吃抗凝药或准备手术，先问医生',r:['jung','guert']},
+{k:'zinc',n:'锌（葡萄糖酸锌）',dose:'元素锌每天 15–30 mg',when:'晚餐',how:'随餐吃，空腹容易恶心；和钙片、铁剂隔开 2 小时',who:'炎症痘多、想加一个辅助手段',warn:'长期别超过 40 mg/天，会影响铜吸收；吃 8–12 周没效果就停',r:['marsch','zincul']},
+{k:'vitd',n:'维生素 D',dose:'先查血 25(OH)D，缺乏才补，每天 1000–2000 IU',when:'早餐',how:'随含脂肪的一餐吃',who:'查出缺乏、很少晒太阳的人',warn:'没查血就别长期超过 2000 IU',r:['lim','ruik','vitdul']},
+{k:'creat',n:'肌酸（一水肌酸）',dose:'每天 3–5 g',when:'练后',how:'每天固定吃，时间点不重要',who:'做力量训练、想练得更好的人',warn:'没有和痤疮相关的数据；12 周 RCT 没看到 DHT 升高',r:['kreider','creathair']},
+{k:'prot',n:'蛋白粉（乳清或植物蛋白）',dose:'饮食不到 1.6 g/kg 时补 20–30 g',when:'练后',how:'练后或加餐时喝',who:'吃不够蛋白质的时候',warn:'觉得乳清让你冒痘，换豌豆或大豆蛋白，拍照对比',r:['morton','whey']}
+];
+const PROC=[
+['先把活动痘控制住','红肿痘多的时候不做微针和点阵激光，先规范用药 12 周；12 周没改善或长结节，找皮肤科谈口服药。',['nice','aad24','expert']],
+['红印（按压会变淡的红色、粉色印）','很多几个月内会自己淡。3 个月以上还明显：脉冲染料激光（PDL）证据最多，强脉冲光（IPL）也常用；外用氨甲环酸有初步证据。',['pae22']],
+['褐印（棕色，按压不褪）','防晒加外用 8–12 周是一线。二线：水杨酸或果酸换肤（20% 以上）、低能量调 Q 或皮秒激光、口服氨甲环酸（先评估血栓风险）。偏深的肤色激光能量太高反而加重色沉，要找有经验的医生。',['apig','pih24']],
+['凹陷痘坑','外用 trifarotene 能减少新坑。已经形成的坑：微针在 12 项 RCT 的 meta 里有效；射频微针、点阵激光也常用，CO2 点阵改善可能更多，但更痛、色沉风险更高，偏深肤色要谨慎。一般 3–5 次，间隔 4–6 周。',['start','mn22','frm24','co2m','expert']],
+['在哪做','正规医疗机构、执业医生操作；做完严格防晒。',['expert']]
+];
+const PROCOPT=['暂时不需要医美，先控制痘痘','脉冲染料激光 PDL（红印）','强脉冲光 IPL（红印）','水杨酸或果酸换肤（褐印）','低能量调 Q 或皮秒激光（褐印）','微针（痘坑）','射频微针（痘坑）','点阵激光（痘坑）'];
+const PROCREF=[['nice','aad24'],['pae22'],['pae22'],['apig','pih24'],['apig','pih24'],['mn22'],['frm24','mn22'],['co2m']];
+const FOODWHY=[
+['升糖负荷（GL）：两项小型 RCT 里低 GL 饮食减少痘痘。主食减半或换糙米、杂粮、薯类，先吃菜和肉再吃主食。',['smith','kwon','meix','shukla']],
+['牛奶：观察研究里牛奶、尤其脱脂奶和痤疮相关；酸奶和奶酪证据不一致，最新英国数据反而相关更低。',['juhl','ukb','aaddiet']],
+['指南之间有冲突：中美膳食指南都建议喝奶（中国 300–500 g，美国 3 份）。长痘的人折中做法：奶主要换成无糖酸奶、奶酪，钙和蛋白再从豆腐、豆浆、深绿叶菜补；想确认自己是否敏感，停 4–8 周，在「变化」里拍照对比。',['cn','dga','expert']],
+['添加糖和含糖饮料：和痤疮相关，美国新指南建议不吃添加糖，非要吃每餐不超过 10 g。',['penso','dga']],
+['鱼和 omega-3：每周吃鱼 2 次；小型 RCT 里补 omega-3 减少痘痘。',['cn','jung','guert']],
+['地中海式吃法（蔬菜、豆类、全谷物、鱼、橄榄油、坚果）：干预试验里 CRP、IL-6 下降，英国约 20 万人的数据里痤疮更少。',['schw','ukb','medmeta']],
+['超加工食品：和多种不良健康结局相关。',['lane','dga']],
+['做法：蒸、煮、炖、白灼优先，少煎炸烤，AGE 更少。',['uri','age']],
+[ART?'这里按关键词粗算，复杂的菜点「Claude 细看」。':'这里按关键词粗算。复杂的菜点「问 AI」，把整理好的提问粘贴给你常用的 AI app。',[]]
+];
+const TRAINWHY=[
+['每周 3 天全身力量 + 2 天有氧 + 2 天休息，能达到 WHO 的每周 150 分钟有氧和至少 2 天力量。',['who','acsm']],
+['每个动作 2–3 组，每组留 1–3 次（RIR 1–3）不练到力竭：增肌效果接近力竭，恢复更快。',['acsm','refalo']],
+['每个大肌群每周 6–10 组；练熟 8–12 周后，主要动作加到 4 组，接近每周 10 组。',['schoen','acsm']],
+['组间休息：大动作 2 分钟，小动作 90 秒，核心 60 秒。',['singer']],
+['加重：所有组都做到次数上限、还能多做 1–2 次时，下次加一点重量（约 2.5–5%）。',['acsm','expert']],
+['有氧用中等强度：能说话但唱不了歌。',['cdc','who']],
+['规律训练让 CRP 下降，体重和体脂降得多的人降得更明显。',['fedewa']],
+['蛋白质：练力量时全天约 1.6 g/kg（60 kg 约 96 g），分到三餐。',['morton','dga']]
+];
+const TRAINACNE=[
+['练完尽快冲澡或洗脸，换掉汗湿的衣服；来不及就先用干净毛巾按干，别来回擦。',['aadwork']],
+['头带、帽子、口罩、器械长时间压着摩擦的地方容易冒痘，尽量减少压迫，保持干净。',['aadwork']],
+['乳清蛋白：2024 年双盲试验没看到加重痤疮。你如果觉得练后冒得多，停 4–8 周，在「变化」里拍照对比。',['whey','expert']]
+];
+const SLOTS=['早餐','午餐','晚餐','加餐'];
+const METHODS=['蒸','煮','炖','凉拌','清炒','红烧','煎','烤','炸','外卖/速食'];
+const ANG={front:'正面',left:'左脸',right:'右脸'};
+const SPOTS=['0','1–2','3–5','6+'];
+const SPOTN={'0':0,'1–2':1.5,'3–5':4,'6+':7};
+const IRR=['无','轻','明显'];
+
+/* ---------- 状态和存储 ---------- */
+const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set()};
+const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const blank=dt=>({type:'day',date:dt,meals:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
+const NOTEK={day:'今日',train:'训练',care:'护肤'};
+function norm(v,dt){
+ const d=Object.assign(blank(dt),v&&typeof v==='object'?v:{});d.date=dt;
+ if(!Array.isArray(d.meals))d.meals=[];d.meals=d.meals.filter(m=>m&&typeof m.text==='string');
+ for(const k of['am','pm','sets','sup'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};
+ if(typeof d.cardio!=='number')d.cardio=0;if(typeof d.sleep!=='number')d.sleep=null;if(typeof d.stress!=='number')d.stress=null;
+ const sl=d.sl;d.sl=sl&&typeof sl==='object'&&Number.isFinite(sl.b)&&Number.isFinite(sl.w)&&sl.w>sl.b?{b:sl.b,w:sl.w,n:Number(sl.n)||0,by:String(sl.by||''),note:typeof sl.note==='string'?sl.note.slice(0,500):''}:null;
+ const nt=d.notes&&typeof d.notes==='object'&&!Array.isArray(d.notes)?d.notes:{};d.notes={};
+ for(const k in NOTEK)if(typeof nt[k]==='string'&&nt[k].trim())d.notes[k]=nt[k].slice(0,500);
+ if(!d.skin||typeof d.skin!=='object')d.skin=null;
+ else{if(!d.skin.ph||typeof d.skin.ph!=='object')d.skin.ph={};if(!d.skin.ai||typeof d.skin.ai!=='object')d.skin.ai={}}
+ return d;
+}
+function normSet(v){const s=Object.assign({w:{},ov:{},sup:{}},v&&typeof v==='object'?v:{});for(const k of['w','ov','sup'])if(!s[k]||typeof s[k]!=='object')s[k]={};s.night=normNight(s.night);return s}
+// 今晚的睡眠状态：idle 没开始 / plan 倒计时中 / bed 点了「要睡了」。iv 是页面离开屏幕的时段 [离开, 回来]
+function normNight(n){
+ const o={u:0,st:'idle',iv:[]};if(!n||typeof n!=='object')return o;
+ o.u=Number(n.u)||0;
+ for(const k of['plan','bed','cand','done','noteAt'])if(Number.isFinite(n[k]))o[k]=n[k];
+ if(typeof n.note==='string'&&n.note.trim())o.note=n.note.slice(0,500);
+ if(['plan','bed'].includes(n.st))o.st=n.st;
+ if(Array.isArray(n.iv))o.iv=n.iv.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])).map(x=>[x[0],Number.isFinite(x[1])?x[1]:null]).slice(-40);
+ if((o.st==='plan'&&!o.plan)||(o.st==='bed'&&!o.bed))o.st='idle';
+ return o;
+}
+function nMerge(x){if(!x)return false;const v=normNight(x);if(v.u>(S.set.night.u||0)){S.set.night=v;return true}return false}
+const peek=dt=>S.days[dt];
+const day=dt=>S.days[dt]||(S.days[dt]=blank(dt));
+const PT={},BUSY={},RETRY={};let CT=null;
+function setSync(x){$('#sync').textContent=x}
+const STORE=()=>S.mode==='db'||S.mode==='idb';
+function save(key){
+ // 离线版给每条记录打上修改时间 u：启动时 localStorage 和 IndexedDB 两份里取新的那份
+ if(!ART){const o=key==='settings'?S.set:day(key);o.u=Date.now()}
+ clearTimeout(CT);CT=setTimeout(lsSave,300);
+ if(S.mode==='boot'){S.dirty.add(key);return}
+ if(!STORE())return;
+ clearTimeout(PT[key]);PT[key]=setTimeout(()=>{PT[key]=null;flush(key)},450);
+}
+function lsSave(){if(!LS.set('cache',{days:S.days,set:S.set})&&!ART&&S.mode==='local'){setSync('保存失败');toast('手机存储满了：先导出备份，再删掉一些旧记录')}}
+// 页面离开屏幕时把还没写出去的改动马上存掉（手机可能随后冻结或关掉页面）
+function flushAll(){
+ clearTimeout(CT);lsSave();
+ if(!STORE())return;
+ for(const k in PT)if(PT[k]){clearTimeout(PT[k]);PT[k]=null;flush(k)}
+}
+// 文字补充：输入时直接写进记录，不重画页面（避免打字时丢焦点）
+function setNote(kind,k,v){
+ v=String(v||'').slice(0,500);
+ if(kind==='night'){const n=S.set.night;if(v.trim()){n.note=v;n.noteAt=Date.now()}else{delete n.note;delete n.noteAt}nSave(false);return}
+ if(!DATE_RE.test(k||''))return;
+ if(kind==='sl'){const d=peek(k);if(d&&d.sl){d.sl.note=v;save(k)}return}
+ if(!NOTEK[kind])return;
+ const d=day(k);if(v.trim())d.notes[kind]=v;else delete d.notes[kind];save(k);
+}
+async function flush(key){
+ if(BUSY[key]){BUSY[key]=2;return}
+ BUSY[key]=1;
+ try{
+  if(S.mode==='idb')await IDB.put('docs',key==='settings'?'settings':'d'+key,clone(key==='settings'?S.set:day(key)));
+  else if(key==='settings')await S.col.doc('settings').set(Object.assign(clone(S.set),{type:'settings'}));
+  else{const d=clone(day(key));d.type='day';d.date=key;d.ph=!!(d.skin&&d.skin.ph&&Object.keys(d.skin.ph).length);await S.col.doc('d'+key).set(d)}
+  RETRY[key]=0;setSync(S.mode==='idb'?'存在本机':'已同步');
+ }catch(e){
+  const c=e&&e.code;
+  if(S.mode==='idb'){setSync('保存失败');if(e&&e.name==='QuotaExceededError')toast('手机存储满了：先导出备份，再删掉一些旧照片');else if((RETRY[key]||0)<3){RETRY[key]=(RETRY[key]||0)+1;setTimeout(()=>flush(key),1500)}}
+  else if(c==='unavailable'&&(RETRY[key]||0)<3){RETRY[key]=(RETRY[key]||0)+1;setTimeout(()=>flush(key),1500+Math.random()*1500)}
+  else if(c==='quota_exceeded'){setSync('保存失败');toast('存储满了：删掉一些旧照片或记录再试')}
+  else if(c==='revoked'){S.mode='local';setSync('仅本机')}
+  else setSync('保存失败');
+ }
+ const again=BUSY[key]===2;BUSY[key]=0;if(again)flush(key);
+}
+async function boot(){
+ const c=LS.get('cache');
+ if(c&&c.days&&typeof c.days==='object'){for(const k in c.days)if(DATE_RE.test(k))S.days[k]=norm(c.days[k],k);S.set=normSet(c.set)}
+ nMerge(LS.get('night'));
+ if(!document.hidden)nVisible(Date.now(),true);
+ render();
+ const fin=()=>{render();if(!document.hidden)nVisible(VIS||Date.now())};
+ if(!ART){await bootLocal();fin();return}
+ const C=window.claude;
+ if(!C||typeof C.use!=='function'){S.mode='local';setSync('仅本机');fin();return}
+ const use=n=>Promise.resolve().then(()=>C.use(n)).catch(()=>null);
+ const [db,user,assets,sample]=await Promise.all([use('db'),use('user'),use('assets'),use('sample')]);
+ S.assets=assets||null;S.sample=sample||null;
+ if(sample&&typeof sample.limits==='function'){try{const l=await sample.limits();S.img=!!(l&&l.images)}catch(e){}}
+ let uid=null;if(user&&typeof user.id==='function'){try{uid=await user.id()}catch(e){}}
+ if(!db||!uid){S.mode='local';setSync('仅本机');fin();return}
+ S.col=db.collection('data/users/'+uid);
+ setSync('读取中…');
+ const to=setTimeout(()=>setSync('存储连不上，先存本机'),10000);
+ try{
+  const start=add(mon(TODAY),-49);
+  const [q1,q2,st]=await Promise.all([S.col.where('date','>=',start).get(),S.col.where('ph','==',true).get(),S.col.doc('settings').get()]);
+  clearTimeout(to);
+  const days={};
+  for(const sn of q1.docs.concat(q2.docs)){const v=sn.data();if(v&&typeof v.date==='string'&&DATE_RE.test(v.date))days[v.date]=norm(clone(v),v.date)}
+  const fresh=!q1.size&&!q2.size&&!st.exists;
+  if(fresh){for(const k in S.days)S.dirty.add(k);S.dirty.add('settings')}
+  else{for(const k of S.dirty)if(k!=='settings'&&S.days[k])days[k]=S.days[k];S.days=days;if(!S.dirty.has('settings'))S.set=st.exists?normSet(clone(st.data())):normSet({})}
+  if(nMerge(LS.get('night')))S.dirty.add('settings');else LS.set('night',S.set.night);
+  S.mode='db';setSync('已同步');
+  for(const k of S.dirty)flush(k);
+  S.dirty.clear();
+ }catch(e){clearTimeout(to);S.mode='local';setSync('仅本机')}
+ fin();
+}
+
+/* ---------- 离线版的本机存储：IndexedDB 里 docs 存记录（d日期、settings），ph 存照片 ---------- */
+const IDB={db:null,
+ open(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('kyrj',1)}catch(e){rej(e);return}
+  r.onupgradeneeded=()=>{const d=r.result;for(const s of['docs','ph'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s)};
+  r.onsuccess=()=>{IDB.db=r.result;res(r.result)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})},
+ run(st,mode,fn){return new Promise((res,rej)=>{let t,out;try{t=IDB.db.transaction(st,mode)}catch(e){rej(e);return}
+  const q=fn(t.objectStore(st));if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'))})},
+ get:(st,k)=>IDB.run(st,'readonly',s=>s.get(k)),
+ put:(st,k,v)=>IDB.run(st,'readwrite',s=>s.put(v,k)),
+ del:(st,k)=>IDB.run(st,'readwrite',s=>s.delete(k)),
+ keys:st=>IDB.run(st,'readonly',s=>s.getAllKeys()),
+ all(st){return new Promise((res,rej)=>{let t;try{t=IDB.db.transaction(st,'readonly')}catch(e){rej(e);return}
+  const o={},c=t.objectStore(st).openCursor();c.onsuccess=()=>{const x=c.result;if(x){o[x.key]=x.value;x.continue()}};t.oncomplete=()=>res(o);t.onerror=()=>rej(t.error)})}
+};
+async function bootLocal(){
+ setSync('读取中…');
+ let docs;
+ try{if(!window.indexedDB)throw 0;await IDB.open();docs=await IDB.all('docs')}catch(e){IDB.db=null;S.mode='local';setSync('仅本机');return}
+ const days={};
+ for(const k in docs)if(k[0]==='d'&&DATE_RE.test(k.slice(1)))days[k.slice(1)]=norm(docs[k],k.slice(1));
+ // localStorage 里那份更新（上次关页面前 IndexedDB 没写完）就用它，并补写进 IndexedDB
+ for(const k in S.days){const a=S.days[k],b=days[k];if(!b||(a.u||0)>(b.u||0)){days[k]=a;S.dirty.add(k)}}
+ S.days=days;
+ if(docs.settings&&(docs.settings.u||0)>=(S.set.u||0)){const n=S.set.night;S.set=normSet(docs.settings);nMerge(n)}else S.dirty.add('settings');
+ if(nMerge(LS.get('night')))S.dirty.add('settings');else LS.set('night',S.set.night);
+ S.mode='idb';setSync('存在本机');
+ for(const k of S.dirty)flush(k);
+ S.dirty.clear();
+ try{const s=navigator.storage;if(s&&s.persist)s.persisted().then(p=>p||s.persist()).then(p=>{S.pst=!!p;render()}).catch(()=>{})}catch(e){}
+}
+// 照片：claude.ai 版用 /_blob/ 链接；离线版从 IndexedDB 读出来，转成 blob: 地址
+const PID=/^[\w.-]{1,120}$/;
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const URLS=new Map(),PEND=new Set();
+const toBuf=b=>b.arrayBuffer?b.arrayBuffer():new Response(b).arrayBuffer();
+const PH={
+ ok:()=>!!S.assets||S.mode==='idb',
+ url(id){if(ART)return '/_blob/'+id;const u=URLS.get(id);if(u)return u;if(IDB.db)phLoad(id);return BLANK},
+ async put(blob){
+  if(S.assets){const r=await S.assets.upload(blob);return r.id}
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  await IDB.put('ph',id,{t:blob.type||'image/jpeg',b:await toBuf(blob)});URLS.set(id,URL.createObjectURL(blob));return id},
+ async del(id){
+  if(S.assets){await S.assets.delete(id);return}
+  if(ART||!IDB.db)return;
+  await IDB.del('ph',id);const u=URLS.get(id);if(u&&u!==BLANK)URL.revokeObjectURL(u);URLS.delete(id)},
+ async blob(id){
+  if(!ART){if(!IDB.db)throw{code:'missing'};const v=await IDB.get('ph',id);if(!v||!v.b)throw{code:'missing'};return new Blob([v.b],{type:v.t||'image/jpeg'})}
+  const r=await fetch('/_blob/'+encodeURIComponent(id));if(!r.ok)throw{code:'fetch'};return r.blob()}
+};
+function phLoad(id){
+ if(PEND.has(id))return;PEND.add(id);
+ PH.blob(id).then(b=>URL.createObjectURL(b),()=>BLANK).then(u=>{URLS.set(id,u);PEND.delete(id);for(const im of document.querySelectorAll('img[data-ph]'))if(im.dataset.ph===id)im.src=u});
+}
+const phImg=(id,alt,extra)=>`<img src="${esc(PH.url(id))}" data-ph="${esc(id)}" alt="${esc(alt)}"${extra||''}>`;
+
+/* ---------- 计算 ---------- */
+const planOf=dt=>{const o=S.set.ov&&S.set.ov[dt];if(o&&SES[o])return o;const wi=Math.floor(gap('2024-01-01',mon(dt))/7);return ROT[((wi%2)+2)%2][dow(dt)]};
+function setsDone(d,tp){let done=0,total=0;for(const k of SES[tp].ex){const e=EX[k];total+=e.sets;const s=d&&d.sets&&d.sets[k];if(Array.isArray(s))for(let i=0;i<e.sets;i++)if(s[i])done++}return{done,total}}
+function rx(st,dt){
+ if(!st.rxStart||!DATE_RE.test(st.rxStart))return{set:false,on:false,why:'还没设置开始日期'};
+ const n=gap(st.rxStart,dt);
+ if(n<0)return{set:true,on:false,why:'还没到开始日期（'+md(st.rxStart)+'）'};
+ if(st.irrUntil&&dt<=st.irrUntil)return{set:true,on:false,irr:true,why:'皮肤有刺激，停到 '+md(st.irrUntil)+'，只涂保湿'};
+ const w=Math.floor(n/7)+1;
+ if(w<=2)return{set:true,w,on:[0,2,4].includes(dow(dt)),why:'第 '+w+' 周：每周一、三、五晚上用'};
+ if(w<=4)return{set:true,w,on:n%2===0,why:'第 '+w+' 周：隔天一次'};
+ return{set:true,w,on:true,why:'第 '+w+' 周：每晚用'};
+}
+function score(dt){
+ const d=peek(dt);
+ let food=0,fs='还没记录';
+ if(d&&d.meals.length){const sc=d.meals.map(m=>A(m).score).filter(x=>x!=null);if(sc.length){const av=sc.reduce((a,b)=>a+b,0)/sc.length;food=Math.round(av/4);fs=d.meals.length+' 顿 · 平均 '+Math.round(av)+' 分'}else fs=d.meals.length+' 顿，没认出食材'}
+ const tp=planOf(dt);let tr=0,ts='';
+ if(tp==='R'){tr=25;ts='休息日'}
+ else if(tp==='C'){const m=(d&&d.cardio)||0;tr=Math.round(25*Math.min(1,m/40));ts=m?'有氧 '+m+' 分钟':'有氧还没做'}
+ else{const s=setsDone(d,tp);tr=Math.round(25*s.done/s.total);ts=SES[tp].n+' '+s.done+'/'+s.total+' 组'}
+ const r=rx(S.set,dt);const items=AM.length+(r.on?3:2);let dn=0;
+ if(d){dn+=AM.filter(x=>d.am[x.k]).length;dn+=PM.filter(x=>(x.k!=='rx'||r.on)&&d.pm[x.k]).length}
+ const sk=Math.round(25*dn/items);const ss=dn+'/'+items+' 步';
+ let rs=0,rss='还没填';
+ if(d&&d.sleep!=null)rs+=d.sleep>=7&&d.sleep<=9?15:d.sleep>9?10:d.sleep>=6?9:3;
+ if(d&&d.stress!=null)rs+=[10,10,6,3,0][d.stress-1]||0;
+ if(d&&(d.sleep!=null||d.stress!=null))rss=[d.sleep!=null?'睡 '+d.sleep+' 小时':'',d.stress!=null?'压力 '+d.stress:''].filter(Boolean).join(' · ');
+ return{food,tr,sk,rs,total:food+tr+sk+rs,fs,ts,ss,rss};
+}
+function weekStats(){
+ const m=mon(TODAY);let fish=0,sug=0,fry=0,vegM=0,n=0;
+ for(let i=0;i<7;i++){const d=peek(add(m,i));if(!d)continue;for(const x of d.meals){const a=A(x);if(a.score==null)continue;if(a.fish)fish++;if(a.drink||a.sweet)sug++;if(a.fried||a.upf)fry++;if(x.slot!=='加餐'){n++;if(a.veg)vegM++}}}
+ return{fish,sug,fry,vegM,n};
+}
+function guessSlot(){const h=new Date().getHours();return h<10?'早餐':h<15?'午餐':h<17?'加餐':h<21?'晚餐':'加餐'}
+function nextMeal(){
+ const d=peek(TODAY),meals=d?d.meals:[],h=new Date().getHours();
+ const last=meals[meals.length-1];
+ const byTime=()=>h<10?'早餐':h<14?'午餐':h<20?'晚餐':'明天早餐';
+ let slot=!last||last.slot==='加餐'?byTime():({早餐:'午餐',午餐:'晚餐',晚餐:'明天早餐'})[last.slot]||byTime();
+ if(slot==='早餐'&&meals.some(m=>m.slot==='早餐'))slot='午餐';
+ const la=last?A(last):null,ws=weekStats(),need=[];
+ const main=meals.filter(m=>m.slot!=='加餐'),vegM=main.filter(m=>A(m).veg).length;
+ if(main.length&&vegM<main.length)need.push(['veg','今天有 '+(main.length-vegM)+' 顿没蔬菜：这顿放两拳头，深色绿叶菜优先',['cn','schw']]);
+ if(la&&la.score!=null&&!la.pro&&last.slot!=='加餐')need.push(['pro','上一顿蛋白质不够：放一掌心的鱼、蛋、豆腐或瘦肉',['dga']]);
+ if(la&&(la.gl>=2||la.drink||la.sweet))need.push(['low','上一顿升糖偏快：主食减半或换糙米、杂粮、薯类，先吃菜和肉再吃主食',['smith','kwon','shukla']]);
+ if(la&&(la.fried||la.upf))need.push(['steam','上一顿油炸或超加工：这顿用蒸、煮、炖、白灼',['uri','age']]);
+ if(ws.fish<2&&!slot.includes('早餐'))need.push(['fish','本周吃鱼 '+ws.fish+'/2 次：安排一顿清蒸或炖的鱼',['cn','jung']]);
+ if(!need.length)need.push(['veg','照这个节奏：半盘蔬菜、四分之一蛋白质、四分之一全谷物',['cn','dga']]);
+ const sk=slot.includes('早餐')?'B':'LD',tags=need.map(x=>x[0]),fast=meals.some(m=>A(m).fast);
+ const rank=DISH.filter(x=>x.s===sk).map(x=>({x,s:tags.filter(t=>x.tg.includes(t)).length+(x.tg.includes('quick')&&fast?.5:0)})).sort((a,b)=>b.s-a.s);
+ const home=rank.find(r=>!r.x.tg.includes('quick')),quick=rank.find(r=>r.x.tg.includes('quick'));
+ return{slot,need,ideas:[home,quick].filter(Boolean).map(r=>r.x)};
+}
+function lastSkin(){return Object.keys(S.days).filter(k=>{const s=S.days[k].skin;return s&&Object.keys(s.ph).length}).sort().pop()||null}
+function actions(){
+ const out=[],d=peek(TODAY),r=rx(S.set,TODAY),tp=planOf(TODAY);
+ const ng=S.set.night,hr=new Date().getHours();
+ if(ng.st==='plan')out.push(['','计划 '+tm(ng.plan)+' 睡','到点时会再问你一次；成年人每晚至少睡 7 小时。',['watson']]);
+ else if(ng.st==='bed')out.push(['','起床后点「起床了」','起床时间按第一次打开这个页面的时刻算。',['watson']]);
+ else if(!d||d.sleep==null){if(hr>=5)out.push(['n','昨晚的睡眠没记','在下面「作息」里补记；今晚睡前点「要睡了」，会自动记下睡觉和起床时间。',['irwin']])}
+ else if(d.sleep<7)out.push(['w','今晚提前 30–60 分钟上床','昨晚 '+d.sleep+' 小时，成年人至少要 7 小时。',['watson','irwin']]);
+ const n=nextMeal();
+ out.push(['',n.slot+'：'+(n.ideas[0]?n.ideas[0].n:'半盘菜、一掌心蛋白、一拳主食'),n.need[0][1],n.need[0][2]]);
+ if(tp==='A'||tp==='B'){const s=setsDone(d,tp);if(s.done<s.total)out.push(['','今天练'+SES[tp].n,s.done?'还差 '+(s.total-s.done)+' 组':'5 个动作，约 50 分钟。',['acsm','who']])}
+ else if(tp==='C'){if(!d||(d.cardio||0)<30)out.push(['','今天有氧 40–50 分钟','中等强度：能说话但唱不了歌。',['who','cdc']])}
+ else out.push(['','今天休息','散步 20–30 分钟就好，明天继续。',['who']]);
+ if(!r.set)out.push(['n','设置阿达帕林/BPO 的开始日期','在「护肤」里填，会自动算每晚用不用。',['aad24']]);
+ else out.push(['',r.on?'今晚用阿达帕林/BPO':'今晚只保湿，不用药',r.why,r.on?['aad24','eu']:['expert']]);
+ const due=SUP.filter(s=>S.set.sup[s.k]&&!(d&&d.sup&&d.sup[s.k]));
+ if(due.length)out.push(['','今天还没吃的补剂',due.map(s=>s.when+'：'+s.n).join('；'),[]]);
+ if(d&&d.stress>=4)out.push(['w','压力大：今晚优先保证睡眠，白天动一动','考试期压力越大痤疮越重；规律运动能降低 CRP。',['chiu','fedewa']]);
+ const ls=lastSkin();
+ if(!ls)out.push(['n','拍一张基线照片','以后看效果全靠和它对比，在「变化」里拍。',['expert']]);
+ else if(gap(ls,TODAY)>=7)out.push(['n','距上次拍照 '+gap(ls,TODAY)+' 天','拍一张同角度的，和之前对比。',['expert']]);
+ if(S.mode==='idb'){const b=S.set.bak,nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length;
+  if(nd>=3&&(!b||Date.now()-b>14*864e5))out.push(['w',b?'该备份了':'备份一下记录',(b?'上次备份是 '+gap(ymd(new Date(b)),TODAY)+' 天前。':'记录只存在这台手机上。')+'在本页最下面点「导出备份」。',[]])}
+ return out;
+}
+
+/* ---------- 一周综合分析：先攒够一周的记录，再打分、排出下周最该改的事 ---------- */
+// 窗口是「昨天往前数 7 天」：今天还没过完，没做完的训练、护肤不该拉低分数
+const W_NEED=5;// 7 天里至少有 5 天有记录才出分析
+const avgOf=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const relM=ms=>{const d=new Date(ms);let m=d.getHours()*60+d.getMinutes();if(m<720)m+=1440;return m};// 睡下时刻，过了午夜接着往后数
+const dayM=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()};
+const clk=m=>{m=Math.round(m);return pad(Math.floor(m/60)%24)+':'+pad(m%60)};
+function weekly(end){
+ const days=Array.from({length:7},(_,i)=>add(end,i-6));
+ const R={s:days[0],e:end,days,logged:days.filter(k=>hasData(peek(k))).length};
+ R.ok=R.logged>=W_NEED;
+ // 饮食：每顿关键词分的平均 ÷ 4；至少 5 顿、3 天才算
+ const f={n:0,main:0,vegM:0,fish:0,sug:0,fry:0,hgl:0,milk:0,skim:0,alc:0,days:0},sc=[];
+ for(const k of days){const d=peek(k);if(!d||!d.meals.length)continue;f.days++;
+  for(const m of d.meals){const a=A(m);if(a.score==null)continue;sc.push(a.score);f.n++;
+   if(m.slot!=='加餐'){f.main++;if(a.veg)f.vegM++;if(a.gl>=2)f.hgl++}
+   if(a.fish)f.fish++;if(a.drink||a.sweet)f.sug++;if(a.fried||a.upf)f.fry++;if(a.milk)f.milk++;if(a.skim)f.skim++;if(a.alcohol)f.alc++}}
+ f.avg=sc.length?avgOf(sc):null;f.ok=f.n>=5&&f.days>=3;f.sc=f.ok?Math.round(f.avg/4):null;R.food=f;
+ // 训练：力量按计划组数的完成比例（15 分），有氧按每周 150 分钟（10 分）
+ const t={plan:0,did:0,done:0,total:0,cmin:0};
+ for(const k of days){const tp=planOf(k),d=peek(k);t.cmin+=(d&&d.cardio)||0;
+  if(tp==='A'||tp==='B'){const s=setsDone(d,tp);t.plan++;t.done+=s.done;t.total+=s.total;if(s.done)t.did++}}
+ t.sc=Math.round((t.total?15*Math.min(1,t.done/t.total):0)+10*Math.min(1,t.cmin/150));R.train=t;
+ // 护肤：早晚步骤打勾的比例；另外数防晒天数、该用药的晚上用了几晚
+ const c={done:0,items:0,spf:0,rxPlan:0,rxDone:0,irr:0};
+ for(const k of days){const d=peek(k),r=rx(S.set,k);c.items+=AM.length+(r.on?3:2);if(r.on)c.rxPlan++;
+  if(d){c.done+=AM.filter(x=>d.am[x.k]).length+PM.filter(x=>(x.k!=='rx'||r.on)&&d.pm[x.k]).length;if(d.am.spf)c.spf++;if(r.on&&d.pm.rx)c.rxDone++;if(d.skin&&d.skin.irr==='明显')c.irr++}}
+ c.pct=c.items?c.done/c.items:0;c.sc=Math.round(25*c.pct);R.care=c;
+ // 作息：每晚睡眠时长分（7–9 小时满分，15 分）+ 压力分（10 分）；各自至少记 3 天才算
+ const z={hs:[],bs:[],ws:[],st:[]};
+ for(const k of days){const d=peek(k);if(!d)continue;if(d.sleep!=null)z.hs.push(d.sleep);if(d.sl){z.bs.push(relM(d.sl.b));z.ws.push(dayM(d.sl.w))}if(d.stress!=null)z.st.push(d.stress)}
+ z.nights=z.hs.length;z.sleepOk=z.nights>=3;z.stressOk=z.st.length>=3;
+ z.avg=z.nights?avgOf(z.hs):null;z.stressAvg=z.st.length?avgOf(z.st):null;
+ z.wakeR=z.ws.length>=3?Math.max(...z.ws)-Math.min(...z.ws):null;z.avgBed=z.bs.length>=3?avgOf(z.bs):null;
+ const sp=z.sleepOk?avgOf(z.hs.map(h=>h>=7&&h<=9?15:h>9?10:h>=6?9:3)):null,xp=z.stressOk?avgOf(z.st.map(s=>[10,10,6,3,0][s-1]||0)):null;
+ z.ok=z.sleepOk||z.stressOk;z.sc=!z.ok?null:Math.round(sp!=null&&xp!=null?sp+xp:sp!=null?sp/15*25:xp/10*25);R.rest=z;
+ // 皮肤是结果，不算进习惯分
+ const o={n:0,sp:[],ph:0};
+ for(const k of days){const d=peek(k),s=d&&d.skin;if(!s)continue;o.n++;if(s.spots!=null&&SPOTN[s.spots]!=null)o.sp.push(SPOTN[s.spots]);o.ph+=Object.keys(s.ph).length}
+ o.avg=o.sp.length?avgOf(o.sp):null;R.out=o;
+ // 总分：记得太少的那项不算，按算进去的几项折成 100 分
+ const parts=[['饮食',f.sc],['训练',t.sc],['护肤',c.sc],['作息',z.sc]],inc=parts.filter(p=>p[1]!=null);
+ R.total=Math.round(inc.reduce((x,p)=>x+p[1],0)/(inc.length*25)*100);R.skip=parts.filter(p=>p[1]==null).map(p=>p[0]);
+ return R;
+}
+// 建议：每条有基础权重 p（对痤疮和炎症多重要、证据多强）× 离目标多远，排序后取前 3 条
+function weekTips(w){
+ const f=w.food,t=w.train,c=w.care,z=w.rest,tips=[],good=[];
+ const T=(p,s,title,detail,refs)=>tips.push({w:p*Math.max(.3,Math.min(1,s)),title,detail,refs});
+ const G=(p,text,refs)=>good.push({w:p,text,refs});
+ if(z.sleepOk&&z.avg<7)T(9,(7-z.avg)/1.5,'每晚睡够 7 小时','这周平均 '+z.avg.toFixed(1)+' 小时'+(z.avgBed!=null?'，平均 '+clk(z.avgBed)+' 睡下。下周 '+clk(z.avgBed-30)+' 前上床':'。下周提前 30 分钟上床')+'。',['watson','irwin']);
+ else if(z.sleepOk&&z.avg>9)T(3,.6,'别睡太久','这周平均 '+z.avg.toFixed(1)+' 小时。长期睡太久也和炎症指标升高相关，把起床时间固定下来。',['irwin','windred']);
+ else if(z.sleepOk)G(9,'睡眠平均 '+z.avg.toFixed(1)+' 小时，够 7 小时',['watson']);
+ if(!z.sleepOk)T(5,1,'睡前点「要睡了」','这周只记了 '+z.nights+' 晚睡眠。睡前点一下，早上打开一次，时间会自动记下，下周才能分析睡眠。',[]);
+ if(z.wakeR!=null&&z.wakeR>=90)T(6,z.wakeR/180,'每天同一时间起床','这周起床时间前后差了 '+durS(z.wakeR*MIN)+'。周末也按平时的点起，前后别超过 1 小时。',['windred','expert']);
+ else if(z.wakeR!=null&&z.wakeR<=60)G(6,'起床时间规律，前后只差 '+durS(z.wakeR*MIN),['windred']);
+ if(z.stressOk&&z.stressAvg>=3.5)T(5,(z.stressAvg-3)/2,'压力大：先保睡眠，每天动一动','这周压力平均 '+z.stressAvg.toFixed(1)+'（满分 5）。考试期压力越大痤疮越重；规律运动能降低 CRP。',['chiu','fedewa']);
+ if(!f.ok)T(6,1,'每一顿都记一下','这周只记了 '+f.n+' 顿。记全了，饮食分和建议才准。',[]);
+ else{
+  if(f.sug>=2)T(8,f.sug/5,'含糖饮料和甜品减到每周 1 次以内','这周 '+f.sug+' 次。奶茶换无糖茶，甜品换整个水果。',['penso','dga']);
+  else if(!f.sug)G(7,'这周没喝含糖饮料、没吃甜品',['penso','dga']);
+  if(f.main>=3&&f.hgl/f.main>=.4)T(8,f.hgl/f.main,'主食减半，或换糙米、杂粮、薯类','这周 '+f.hgl+'/'+f.main+' 顿正餐以精制主食为主。先吃菜和肉，再吃主食。',['smith','kwon','shukla']);
+  if(f.main>=3&&f.vegM/f.main<.7)T(6,1-f.vegM/f.main,'每顿放两拳头蔬菜','这周 '+(f.main-f.vegM)+'/'+f.main+' 顿正餐没蔬菜，深色绿叶菜优先。',['cn','schw']);
+  else if(f.main>=3&&f.vegM/f.main>=.85)G(6,f.vegM+'/'+f.main+' 顿正餐有蔬菜',['cn','schw']);
+  if(f.fry>=3)T(6,f.fry/7,'油炸和超加工减半','这周 '+f.fry+' 次，下周控制在 '+Math.floor(f.fry/2)+' 次以内。外卖优先选蒸、煮、炖的菜。',['penso','lane','uri']);
+  if(f.fish<2)T(4,(2-f.fish)/2,'下周吃 2 次鱼','这周 '+f.fish+' 次。清蒸或炖都行；实在吃不到，「饮食」页补剂里有鱼油或藻油。',['cn','jung']);
+  else G(5,'吃了 '+f.fish+' 次鱼',['cn','jung']);
+  if(f.milk>=3)T(5,f.milk/7,'牛奶换成无糖酸奶或豆浆，试 4–8 周','这周 '+f.milk+' 次'+(f.skim?'，其中有脱脂或低脂奶':'')+'。观察研究里牛奶、尤其脱脂奶和痤疮相关；换掉后在「变化」里拍照对比。',['juhl','ukb','expert']);
+  if(f.alc>=2)T(3,f.alc/5,'少喝酒','这周 '+f.alc+' 次。成年人如饮酒，每天酒精不超过 15 g。',['cn']);
+ }
+ if(t.did<2)T(7,(2-t.did)/2,'下周至少练 2 次力量','这周练了 '+t.did+' 次（计划 '+t.plan+' 次）。时间紧就每个动作只做 2 组，仍在指南范围内。',['who','acsm']);
+ else G(7,'力量练了 '+t.did+' 次',['who','acsm']);
+ if(t.cmin<150)T(6,1-t.cmin/150,'有氧补到每周 150 分钟','这周 '+t.cmin+' 分钟，还差 '+(150-t.cmin)+' 分钟。快走、骑车都算，强度是能说话但唱不了歌。',['who','cdc','fedewa']);
+ else G(6,'有氧 '+t.cmin+' 分钟，够每周 150 分钟',['who']);
+ if(c.irr)T(5,1,'皮肤有刺激，先减量','这周有 '+c.irr+' 天刺激明显。用药改隔天，先涂保湿再上药，好了再恢复。',['expert']);
+ if(c.rxPlan>=2&&c.rxDone/c.rxPlan<.8)T(8,1-c.rxDone/c.rxPlan,'按计划用阿达帕林/BPO','该用药的 '+c.rxPlan+' 晚只记到 '+c.rxDone+' 晚。坚持满 12 周再判断效果；刺痛就先涂保湿再上药。',['aad24','eu','nice','expert']);
+ else if(c.rxPlan>=2)G(8,'该用药的晚上按计划用了（'+c.rxDone+'/'+c.rxPlan+'）',['aad24']);
+ if(c.spf<6)T(6,(7-c.spf)/7,'每天早上涂防晒','这周记到 '+c.spf+'/7 天。SPF50+，最好是含氧化铁的有色防晒，痘印才不会加深。',['apig']);
+ else G(5,'防晒 '+c.spf+'/7 天',['apig']);
+ tips.sort((a,b)=>b.w-a.w);good.sort((a,b)=>b.w-a.w);
+ return{tips,good};
+}
+// 给 AI 写周评用的记录摘要；json=true 给 Claude，false 复制给别的 AI app
+function weekPrompt(w,json){
+ const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out,pv=weekly(add(w.e,-7)),tips=weekTips(w).tips,who=json?'用户':'我';
+ const refs=[...new Set(tips.flatMap(x=>x.refs).concat(['watson','who','dga','aad24']))].filter(k=>SRC[k]&&k!=='expert');
+ return '你是营养、运动和皮肤健康助手。'+who+'想减少痤疮、降低全身炎症，也在做力量训练。请根据下面一周的记录做周评。只能依据给出的证据要点，不要编造研究或数字。'
+  +'\n时间：'+md(w.s)+'–'+md(w.e)
+  +'\n记录程序算的抗炎习惯分：'+w.total+'/100'+(w.skip.length?'（'+w.skip.join('、')+'记得太少没算）':'')+(pv.ok?'，之前 7 天 '+pv.total:'')
+  +'\n饮食：'+(f.ok?f.n+' 顿，平均 '+Math.round(f.avg)+' 分；含糖饮料或甜品 '+f.sug+' 次，油炸或超加工 '+f.fry+' 次，吃鱼 '+f.fish+' 次，精制主食为主的正餐 '+f.hgl+'/'+f.main+'，没蔬菜的正餐 '+(f.main-f.vegM)+'/'+f.main+'，牛奶 '+f.milk+' 次':'只记了 '+f.n+' 顿')
+  +'\n训练：力量 '+t.did+'/'+t.plan+' 次（组数完成 '+t.done+'/'+t.total+'），有氧 '+t.cmin+' 分钟'
+  +'\n护肤：步骤完成 '+Math.round(c.pct*100)+'%，防晒 '+c.spf+'/7 天'+(c.rxPlan?'，该用药 '+c.rxPlan+' 晚、用了 '+c.rxDone+' 晚':'，还没开始外用药')+(c.irr?'，刺激明显 '+c.irr+' 天':'')
+  +'\n睡眠和压力：'+(z.sleepOk?'平均 '+z.avg.toFixed(1)+' 小时（'+z.nights+' 晚）':'睡眠只记了 '+z.nights+' 晚')+(z.avgBed!=null?'，平均 '+clk(z.avgBed)+' 睡下':'')+(z.wakeR!=null?'，起床时间前后差 '+z.wakeR+' 分钟':'')+(z.stressOk?'，压力平均 '+z.stressAvg.toFixed(1)+'/5':'')
+  +'\n皮肤：'+(o.n?'记了 '+o.n+' 次'+(o.avg!=null?'，新痘平均 '+o.avg.toFixed(1)+' 个/次':'')+(pv.out.avg!=null?'（之前 7 天 '+pv.out.avg.toFixed(1)+'）':''):'没记')
+  +'\n'+who+'每天写的补充：\n'+(recentNotes(w.e,7)||'无')
+  +'\n程序按规则排的建议：\n'+(tips.map((x,i)=>(i+1)+'. '+x.title+'：'+x.detail).join('\n')||'无')
+  +'\n证据要点（'+(json?'id：':'')+'简称，结论）：\n'+refs.map(k=>(json?k+'：':'')+SRC[k][0]+'，'+SRC[k][3]).join('\n')
+  +(json?'':'\n\n请用中文回答：\n1. 两三句总评\n2. 下周最该做的 3 件事：具体做什么、做到什么程度、为什么\n3. 补充里提到的情况和皮肤变化之间，有没有值得留意的联系（一周数据很少，只说可能，不下结论）\n4. 需不需要看皮肤科\n不做医疗诊断。');
+}
+async function aiWeek(b){
+ const w=weekly(add(TODAY,-1));if(!w.ok||!S.sample)return;
+ b.disabled=true;b.textContent='Claude 在看…';
+ try{
+  const v=await callJSON(weekPrompt(w,true)+'\n\n只输出 JSON，不要别的文字：{"summary":"两三句总评","actions":[{"do":"下周具体做什么、做到什么程度","why":"为什么","refs":["从上面的 id 里选"]}],"links":["补充里的情况和皮肤变化之间可能的联系，最多 2 条；一周数据很少，只说可能"],"doctor":true或false}\nactions 最多 3 条，do 和 why 各不超过 40 字。用中文。不做医疗诊断。',{modelTier:'default'});
+  const ok=r=>(Array.isArray(r)?r:[]).filter(x=>typeof x==='string'&&SRC[x]).slice(0,4);
+  S.set.wrev={e:w.e,summary:str(v.summary,200),actions:(Array.isArray(v.actions)?v.actions:[]).slice(0,3).map(a=>({do:str(a&&a.do,80),why:str(a&&a.why,80),refs:ok(a&&a.refs)})).filter(a=>a.do),links:arr(v.links,2),doctor:v.doctor===true};
+  save('settings');render();
+ }catch(e){aiErr(e);b.disabled=false;b.textContent='Claude 写周评'}
+}
+function weekHTML(){
+ const w=weekly(add(TODAY,-1)),range=md(w.s)+'–'+md(w.e);
+ const bars=`<div class="wk" style="height:92px">${w.days.map(k=>{const s=hasData(peek(k))?score(k).total:null;return `<div><span class="n">${s==null?'':s}</span><span class="bar ${s==null?'e':''}" style="height:${s==null?4:Math.max(4,Math.round(s*.56))}px"></span><span class="n">${WD[dow(k)]}</span></div>`}).join('')}</div>`;
+ if(!w.ok){
+  const left=W_NEED-w.logged;
+  const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['早晚护肤打勾','「护肤」页'],['练完点组数，做了有氧选分钟','「训练」页'],['一周拍 1–2 次皮肤照片','「变化」页，同一角度、自然光']];
+  return `<span class="lab" style="margin-top:0">综合分析 · 先记一周</span><p class="big">还要记 ${left} 天</p><p class="sub">最近 7 天（${range}）有 ${w.logged} 天有记录。记满 ${W_NEED} 天就出第一份分析：按一周的记录打分，排出下周最该改的几件事，之后每天更新。今天记的明天算进去。</p>${bars}<span class="lab">每天记这些，分析才准</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul>`;
+ }
+ const pv=weekly(add(w.e,-7)),dl=pv.ok?w.total-pv.total:null,{tips,good}=weekTips(w);
+ const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out;
+ const row=(n,sc,st)=>`<div class="wr"><span class="t">${n}</span><span class="meter"><i style="width:${sc==null?0:sc*4}%"></i></span><b>${sc==null?'—':sc}<small>/25</small></b><span class="s">${st}</span></div>`;
+ const rows=row('饮食',f.sc,f.ok?f.n+' 顿，平均 '+Math.round(f.avg)+' 分':'只记了 '+f.n+' 顿，没算进总分')
+  +row('训练',t.sc,'力量 '+t.did+'/'+t.plan+' 次 · 有氧 '+t.cmin+'/150 分钟')
+  +row('护肤',c.sc,'步骤完成 '+Math.round(c.pct*100)+'% · 防晒 '+c.spf+'/7 天'+(c.rxPlan?' · 用药 '+c.rxDone+'/'+c.rxPlan+' 晚':''))
+  +row('作息',z.sc,z.ok?[z.sleepOk?'平均睡 '+z.avg.toFixed(1)+' 小时':'睡眠只记了 '+z.nights+' 晚',z.wakeR!=null?'起床前后差 '+durS(z.wakeR*MIN):'',z.stressOk?'压力 '+z.stressAvg.toFixed(1):''].filter(Boolean).join(' · '):'睡眠和压力记得太少，没算进总分');
+ // 拍照是为了看结果，不算行动建议，提醒放在这里
+ const skin=(o.n?'记了 '+o.n+' 次'+(o.avg!=null?'，新痘平均 '+o.avg.toFixed(1)+' 个/次'+(pv.out.avg!=null?'（之前 7 天 '+pv.out.avg.toFixed(1)+'）':''):'')+(o.ph?'，拍了 '+o.ph+' 张照片。':'，没拍照片。'):'这 7 天没记。')
+  +(o.ph?'':'在「变化」页一周拍 1–2 次，同一角度、白天自然光，前后才比得出来。');
+ const li=(x,k)=>`<li class="it ${k}"><span class="dot"></span><div><p class="t">${esc(x.title||x.text)}</p>${x.detail?`<p class="d">${esc(x.detail)}</p>`:''}${R(x.refs)}</div></li>`;
+ const rv=S.set.wrev&&S.set.wrev.e===w.e&&Array.isArray(S.set.wrev.actions)?S.set.wrev:null;
+ const rvHTML=rv?`<div class="ai"><p class="t">Claude 周评</p>${rv.summary?`<p class="d">${esc(rv.summary)}</p>`:''}<ul class="list">${rv.actions.map(a=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(a.do)}</p>${a.why?`<p class="d">${esc(a.why)}</p>`:''}${R(a.refs)}</div></li>`).join('')}</ul>${(Array.isArray(rv.links)?rv.links:[]).map(x=>`<p class="d">可能有关：${esc(x)}</p>`).join('')}${rv.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}</div>`:'';
+ const aiBtn=rv?'':S.sample?'<button type="button" class="mini" data-act="aiweek">Claude 写周评</button>':ART&&S.mode==='boot'?'':'<button type="button" class="mini" data-act="askweek">问 AI 写周评</button>';
+ return `<span class="lab" style="margin-top:0">最近 7 天综合分析 · ${range}</span><p class="ws">${w.total}<small>/100</small>${dl!=null?`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl:dl<0?'−'+(-dl):'持平'} 比之前 7 天</span>`:''}</p>${w.skip.length?`<p class="d">${w.skip.join('、')}记得太少，总分只按其余几项算。</p>`:''}${rows}${bars}<span class="lab">${tips.length?'下周最该做的 '+Math.min(3,tips.length)+' 件事':'下周'}</span>${tips.length?`<ul class="list">${tips.slice(0,3).map(x=>li(x,'w')).join('')}</ul>`:'<p class="d">这周各项都达标了，照这个节奏继续。</p>'}${good.length?`<span class="lab">做得好的</span><ul class="list">${good.slice(0,3).map(x=>li(x,'')).join('')}</ul>`:''}<span class="lab">皮肤变化（结果，不算分）</span><p class="d">${skin}看效果至少要 6–8 周。</p>${rvHTML}${aiBtn?`<div class="row" style="margin-top:12px">${aiBtn}</div>`:''}<details style="margin-top:12px"><summary class="lab" style="cursor:pointer;margin:0">${tips.length>3?'其他可以改的、':''}分数怎么算的</summary>${tips.length>3?`<ul class="list">${tips.slice(3).map(x=>li(x,'w')).join('')}</ul>`:''}<p class="d" style="margin-top:8px">只算到昨天：今天还没过完，不算进去。饮食 = 这几天每顿关键词分的平均 ÷ 4（至少 5 顿、3 天）；训练 = 力量按计划组数完成比例（15 分）+ 有氧分钟 ÷ 150（10 分）；护肤 = 早晚步骤打勾的比例；作息 = 睡眠时长（7–9 小时满分，15 分）+ 压力（10 分），各自至少记 3 天。建议按「对痤疮和炎症多重要、证据多强」×「离目标多远」排序。</p>${R(['watson','who','acsm','apig','aad24'])}</details>`;
+}
+
+/* ---------- 画图和片段 ---------- */
+function arc(r0,r1,a0,a1){
+ const P=(r,a)=>(100+r*Math.cos(a*Math.PI/180)).toFixed(2)+' '+(100+r*Math.sin(a*Math.PI/180)).toFixed(2);
+ return 'M'+P(r0,a0)+'L'+P(r1,a0)+'A'+r1+' '+r1+' 0 0 1 '+P(r1,a1)+'L'+P(r0,a1)+'A'+r0+' '+r0+' 0 0 0 '+P(r0,a0)+'Z';
+}
+function plateSVG(parts){
+ let s='<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+ parts.forEach((p,i)=>{const a0=-90+i*90+3,a1=-90+(i+1)*90-3,ri=44,R0=92;
+  s+='<path d="'+arc(ri,R0,a0,a1)+'" fill="var(--soft)"/>';
+  const r=ri+(R0-ri)*Math.max(0,Math.min(1,p.v/25));
+  if(p.v>0)s+='<path d="'+arc(ri,r,a0,a1)+'" fill="'+p.c+'"/>';
+ });
+ return s+'</svg>';
+}
+const chipRow=(act,opts,cur)=>opts.map(o=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(o)}" aria-pressed="${o===cur}">${esc(o)}</button>`).join('');
+const ckHTML=(p,x,on)=>`<li class="ck"><button type="button" class="box" data-act="ck" data-p="${p}" data-v="${x.k}" aria-pressed="${!!on}" aria-label="${esc(x.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><div><p class="t">${esc(x.t)}</p>${x.d?`<p class="d">${esc(x.d)}</p>`:''}${R(x.r)}</div></li>`;
+const whyList=L=>L.map(x=>`<li class="it"><span class="dot"></span><div><p>${esc(x[0])}</p>${R(x[1])}</div></li>`).join('');
+function mealHTML(m,demo){
+ const a=A(m),sc=a.score,cls=sc==null?'n':sc>=80?'':sc>=60?'w':'b';
+ const flags=a.flags.map(x=>`<li class="it ${x.k}"><span class="dot"></span><div><p>${esc(x.t)}</p>${R(x.r)}</div></li>`).join('')||`<li class="it n"><span class="dot"></span><p>没认出具体食材，换个写法，或者点「${S.sample?'Claude 细看':'问 AI'}」。</p></li>`;
+ const tips=a.tips.length?`<span class="lab">这类吃法怎么更好</span>${a.tips.map(x=>`<p class="d">${esc(x)}</p>`).join('')}${R(['smith','dga','cn'])}`:'';
+ const tools=demo?'':`<div class="row" style="margin-top:12px">${m.ai?'':S.sample?`<button type="button" class="mini" data-act="aimeal" data-v="${esc(m.id)}">Claude 细看</button>`:ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askai" data-v="${esc(m.id)}">问 AI</button>`}<span class="sp"></span><button type="button" class="mini" data-act="delmeal" data-v="${esc(m.id)}">删除</button></div>`;
+ return `<details class="meal"${demo||S.open===m.id?' open':''}><summary><span class="badge ${cls}">${sc==null?'?':sc}</span><span class="mt"><span class="slot">${esc(m.slot)} ${esc(m.t||'')}</span><span class="tx">${esc(m.text)}</span></span></summary><ul class="list">${flags}</ul>${tips}${m.ai?aiMealHTML(m.ai):''}${tools}</details>`;
+}
+function aiMealHTML(a){
+ const li=(arr,k)=>arr.map(x=>`<li class="it ${k}"><span class="dot"></span><p>${esc(x)}</p></li>`).join('');
+ return `<div class="ai"><p class="t">Claude 细看${a.score!=null?' · '+esc(a.score)+' 分':''}</p>${a.summary?`<p class="d">${esc(a.summary)}</p>`:''}<ul class="list">${li(a.watch,'w')}${li(a.good,'')}</ul>${a.better?`<p class="d"><b>同样这顿更好的吃法：</b>${esc(a.better)}</p>`:''}${a.next&&a.next.ideas.length?`<p class="d"><b>${esc(a.next.slot||'下一顿')}：</b>${a.next.ideas.map(i=>esc(i.dish)+(i.why?'（'+esc(i.why)+'）':'')).join('；')}</p>`:''}${R(a.refs)}</div>`;
+}
+function aiSkinHTML(a){
+ const v=x=>x==null||x===''?'—':esc(x);
+ const pr=(a.procedures||[]).map(p=>{const i=PROCOPT.indexOf(p.name);return `<li class="it"><span class="dot"></span><div><p class="t">${esc(p.name)}</p>${p.why?`<p class="d">${esc(p.why)}</p>`:''}${R(i>=0?PROCREF[i]:[])}</div></li>`}).join('');
+ return `<div class="ai"><p class="d">IGA ${v(a.iga)} · 炎症痘 ${v(a.inflam)} · 粉刺 ${v(a.comedones)} · 红印 ${v(a.pie)} · 褐印 ${v(a.pih)} · 痘坑 ${v(a.scars)} · 刺激 ${v(a.irritation)} · 和上次比 ${v(a.change)}</p>${(a.notes||[]).map(x=>`<p class="d">${esc(x)}</p>`).join('')}${(a.tips||[]).map(x=>`<p class="d">建议：${esc(x)}</p>`).join('')}${pr?`<span class="lab">医美参考</span><ul class="list">${pr}</ul>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}${a.photo_quality?`<p class="d" style="margin-top:6px">照片：${esc(a.photo_quality)}</p>`:''}</div>`;
+}
+
+/* ---------- 文字补充 ---------- */
+// 页面里固定的补充框：换日期时换内容，正在输入时不覆盖
+function noteBox(sel,k,v){const el=$(sel);if(!el)return;if(document.activeElement===el&&el.dataset.k===k)return;el.dataset.k=k;el.value=v||''}
+function dayNotes(k){
+ const d=peek(k);if(!d)return[];
+ const out=[];
+ if(d.sl&&d.sl.note)out.push(['睡眠',d.sl.note]);
+ for(const x in NOTEK)if(d.notes[x])out.push([NOTEK[x],d.notes[x]]);
+ if(d.skin&&d.skin.note)out.push(['皮肤记录',d.skin.note]);
+ return out;
+}
+function notesHTML(){
+ const rows=[];
+ for(let i=0;i<14;i++){const k=add(TODAY,-i),L=dayNotes(k);if(L.length)rows.push(`<div class="ex"><b>${md(k)} 周${WD[dow(k)]}</b>${L.map(x=>`<p class="d" style="margin-top:4px"><span class="nl">${x[0]}</span>${esc(x[1])}</p>`).join('')}</div>`)}
+ return rows.length?rows.join(''):'<p class="d">还没写过补充。今日、训练、护肤页和睡眠弹窗里都能写，写了会出现在这里；让 AI 看照片时也会带上。</p>';
+}
+function recentNotes(k,n){
+ const out=[];
+ for(let i=0;i<n;i++){const dt=add(k,-i),L=dayNotes(dt);if(L.length)out.push(md(dt)+'：'+L.map(x=>x[0]+'「'+x[1].slice(0,80)+'」').join('；'))}
+ return out.join('\n');
+}
+
+/* ---------- 各页渲染 ---------- */
+function rToday(){
+ const s=score(TODAY);
+ const P=[['饮食','var(--em)',s.food,s.fs],['训练','var(--ink)',s.tr,s.ts],['护肤','var(--pkw)',s.sk,s.ss],['作息','var(--tint)',s.rs,s.rss]];
+ const pl=$('#plate');
+ pl.innerHTML=plateSVG(P.map(p=>({v:p[2],c:p[1]})))+`<div class="sc"><b>${s.total}</b><span>抗炎习惯分</span></div>`;
+ pl.setAttribute('aria-label','今日抗炎习惯分 '+s.total+' 分：'+P.map(p=>p[0]+' '+p[2]+'/25').join('，'));
+ $('#legend').innerHTML=P.map(p=>`<div class="lg"><i style="background:${p[1]}"></i><span class="t">${p[0]}</span><span class="v">${p[2]}<small>/25</small></span><span class="s">${esc(p[3])}</span></div>`).join('');
+ $('#next').innerHTML=actions().map(a=>`<li class="it ${a[0]}"><span class="dot"></span><div><p class="t">${esc(a[1])}</p><p class="d">${esc(a[2])}</p>${R(a[3])}</div></li>`).join('');
+ const d=peek(TODAY);
+ $('#tonite').innerHTML=tonightHTML();
+ $('#lastn').innerHTML=lastHTML();
+ $('#sl7').innerHTML=sl7HTML();
+ noteBox('#dnote',TODAY,d&&d.notes.day);
+ $('#stress').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-act="stress" data-v="${n}" aria-pressed="${!!d&&d.stress===n}">${n}</button>`).join('');
+ $('#wkc').innerHTML=weekHTML();
+ const ic=$('#inst'),showI=!ART&&!installed();ic.hidden=!showI;if(showI)ic.innerHTML=instHTML();
+ const bk=bakHTML(),bc=$('#bak');bc.hidden=!bk;bc.innerHTML=bk;
+}
+function recentMeals(){
+ const seen=new Set(),out=[];
+ for(const k of Object.keys(S.days).sort().reverse().slice(0,14))for(const m of S.days[k].meals.slice().reverse()){const t=m.text.trim();if(t&&!seen.has(t)){seen.add(t);out.push(t)}}
+ return out.slice(0,6);
+}
+function nextHTML(){
+ const n=nextMeal();
+ return `<p class="big" style="font-size:24px">${esc(n.slot)}</p><ul class="list">${n.ideas.map(x=>`<li class="it"><span class="dot"></span><p class="t">${esc(x.n)}</p></li>`).join('')}</ul><span class="lab">为什么这样配</span>${n.need.map(x=>`<p class="d" style="margin-top:6px">${esc(x[1])}</p>${R(x[2])}`).join('')}<span class="lab">想吃零食</span><p class="d">一小把原味坚果（约 20 g）加一个苹果，或者无糖酸奶加一把蓝莓。</p>${R(['schw','aaddiet'])}`;
+}
+function supHTML(){
+ const on=SUP.filter(s=>S.set.sup[s.k]),d=peek(TODAY);
+ const today=on.length?`<span class="lab" style="margin-top:0">今天要吃的</span><ul class="list">${['早餐','午餐','晚餐','练后'].map(w=>on.filter(s=>s.when===w).map(s=>ckHTML('sup',{k:s.k,t:w+'：'+s.n,d:s.dose,r:[]},d&&d.sup[s.k])).join('')).join('')}</ul>`:'<p class="d">在下面点「我在吃」，这里会按时间列出今天要吃的。</p>';
+ const all=SUP.map(s=>`<div class="ex"><div class="exh"><div><div class="nm">${esc(s.n)}</div><div class="tg">${esc(s.dose)} · ${esc(s.when)}</div></div><button type="button" class="chip" data-act="supon" data-v="${s.k}" aria-pressed="${!!S.set.sup[s.k]}">${S.set.sup[s.k]?'在吃':'我在吃'}</button></div><p class="d" style="margin-top:6px">适合：${esc(s.who)}。${esc(s.how)}。</p><p class="d">注意：${esc(s.warn)}。</p>${R(s.r)}</div>`).join('');
+ return today+`<span class="lab">可以考虑的</span>${all}<p class="d" style="margin-top:12px">不建议自己吃口服维生素 A（过量有毒，以后如果用异维A酸更不能一起吃），也别吃成分不明的「祛痘胶囊」。</p>${R(['expert'])}<p class="d" style="margin-top:8px">这个页面没法给手机推送提醒；要准点提醒，在手机闹钟或提醒事项里设一下。</p>`;
+}
+function foodWeekHTML(){
+ const w=weekStats();
+ const row=(lab,v,goal,pct,refs,bad)=>`<div style="margin:12px 0 4px"><div class="row"><span>${lab}</span><span class="sp"></span><b>${v}</b><span class="lab" style="margin:0">${goal}</span></div><div class="meter"><i style="width:${Math.round(pct)}%;${bad?'background:var(--bad)':''}"></i></div>${R(refs)}</div>`;
+ return row('吃鱼',w.fish+' 次','目标 ≥2',Math.min(100,w.fish/2*100),['cn','jung'])+row('有蔬菜的餐',w.vegM+'/'+w.n,'目标每餐都有',w.n?w.vegM/w.n*100:0,['cn','schw'])+row('含糖饮料和甜品',w.sug+' 次','目标 0',Math.min(100,w.sug*20),['penso','dga'],true)+row('油炸和超加工',w.fry+' 次','越少越好',Math.min(100,w.fry*20),['lane','penso'],true);
+}
+function rFood(){
+ const cur=S.slot||guessSlot();
+ $('#slots').innerHTML=chipRow('slot',SLOTS,cur);
+ $('#methods').innerHTML=METHODS.map(x=>`<button type="button" class="chip" data-act="method" data-v="${x}" aria-pressed="${S.ms.includes(x)}">${x}</button>`).join('');
+ const rec=recentMeals();
+ $('#recent').innerHTML=rec.length?`<span class="lab">最近吃过的，点一下填进去</span><div class="chips">${rec.map(t=>`<button type="button" class="chip" data-act="recent" data-v="${esc(t)}">${esc(t.length>14?t.slice(0,14)+'…':t)}</button>`).join('')}</div>`:'';
+ const d=peek(TODAY),ms=d?d.meals.slice().reverse():[];
+ const anyMeals=Object.keys(S.days).some(k=>S.days[k].meals.length);
+ $('#meals').innerHTML=ms.length?ms.map(m=>mealHTML(m,false)).join(''):(anyMeals?'<p class="d">今天还没记录。</p>':`<p class="lab" style="margin-top:0">示例，不会存进你的记录</p>${mealHTML({id:'demo',slot:'午餐',t:'12:30',text:'螺蛳粉加炸蛋，一杯全糖奶茶',ms:['外卖/速食']},true)}`);
+ $('#nextmeal').innerHTML=nextHTML();
+ $('#sups').innerHTML=supHTML();
+ $('#foodweek').innerHTML=foodWeekHTML();
+ $('#foodwhy').innerHTML=whyList(FOODWHY);
+}
+function weekGrid(){
+ const m=mon(TODAY);
+ return Array.from({length:7},(_,i)=>{const dt=add(m,i),tp=planOf(dt),d=peek(dt);let done=false;
+  if(d){if(tp==='C')done=(d.cardio||0)>=30;else if(tp!=='R'){const s=setsDone(d,tp);done=s.done>=s.total}}
+  const lab={A:'力量A',B:'力量B',C:'有氧',R:'休息'}[tp];
+  return `<button type="button" data-act="selday" data-v="${dt}" class="${done?'done':''}" aria-pressed="${dt===S.selDay}" aria-label="周${WD[i]} ${lab}${done?' 已完成':''}"><span>${dt===TODAY?'今天':'周'+WD[i]}</span><b>${lab}</b></button>`}).join('');
+}
+function sessionHTML(dt){
+ const tp=planOf(dt),d=peek(dt);
+ const head=`<h2>${dt===TODAY?'今天':md(dt)+' 周'+WD[dow(dt)]} · ${SES[tp].n}</h2>`;
+ const cm=(d&&d.cardio)||0;
+ const cbox=`<span class="lab">${tp==='C'?'做了多少分钟':'练完加有氧（可选，算进每周 150 分钟）'}</span><div class="chips">${[15,20,30,45,60].map(n=>`<button type="button" class="chip" data-act="cmin" data-v="${n}" aria-pressed="${cm===n}">${n} 分钟</button>`).join('')}${cm?'<button type="button" class="chip" data-act="cmin" data-v="0" aria-pressed="false">清零</button>':''}</div>`;
+ if(tp==='R')return head+`<p class="sub">休息日：散步 20–30 分钟可以，晚上睡够 7 小时。肌肉在休息时恢复，下一次才练得动。</p>${R(['who','watson'])}`;
+ if(tp==='C')return head+`<p class="sub">中等强度 40–50 分钟：快走上坡、慢跑、单车、游泳都行，强度是能说话但唱不了歌。两次有氧加上力量日后的 10–15 分钟，一周就够 150 分钟。</p>${R(['who','cdc'])}`+cbox;
+ const s=setsDone(d,tp);
+ const ex=SES[tp].ex.map(k=>{const e=EX[k],st=(d&&d.sets[k])||[],w=S.set.w[k];
+  const dots=Array.from({length:e.sets},(_,i)=>`<button type="button" class="set" data-act="set" data-v="${k}" data-i="${i}" aria-pressed="${!!st[i]}" aria-label="${e.n} 第 ${i+1} 组">${i+1}</button>`).join('');
+  return `<div class="ex"><div class="exh"><div><div class="nm">${e.n}</div><div class="tg">${e.sets} 组 × ${e.reps} · 休息 ${e.rest>=120?e.rest/60+' 分钟':e.rest+' 秒'}${e.alt?' · 没器械：'+e.alt:''}</div></div>${e.bw?'':`<label class="kg"><input type="number" inputmode="decimal" step="0.5" min="0" data-w="${k}" value="${w!=null?esc(w):''}" aria-label="${e.n} 重量，公斤">kg</label>`}</div><div class="sets">${dots}</div></div>`}).join('');
+ return head+`<p class="sub">每组留 1–3 次（RIR 1–3），不用练到力竭。点圆圈记一组，会自动开始组间休息计时。已完成 ${s.done}/${s.total} 组。</p>${R(['acsm','refalo','singer'])}`+ex+cbox;
+}
+function cardioHTML(){
+ const m=mon(TODAY);let t=0;for(let i=0;i<7;i++){const d=peek(add(m,i));if(d)t+=d.cardio||0}
+ return `<div class="row"><b style="font-size:20px">${t} / 150 分钟</b><span class="sp"></span><span class="lab" style="margin:0">目标每周 150–300 分钟</span></div><div class="meter" role="img" aria-label="本周有氧 ${t} 分钟"><i style="width:${Math.min(100,Math.round(t/150*100))}%"></i></div>${R(['who','fedewa'])}`;
+}
+function rTrain(){
+ if(!S.selDay||gap(mon(TODAY),S.selDay)<0||gap(mon(TODAY),S.selDay)>6)S.selDay=TODAY;
+ $('#wgrid').innerHTML=weekGrid();
+ const ov=S.set.ov[S.selDay];
+ $('#swaplab').textContent=(S.selDay===TODAY?'今天':md(S.selDay))+'改成';
+ $('#swap').innerHTML=[['P','按计划'],['A','力量 A'],['B','力量 B'],['C','有氧'],['R','休息']].map(([k,l])=>`<button type="button" class="chip" data-act="swap" data-v="${k}" aria-pressed="${k==='P'?!ov:ov===k}">${l}</button>`).join('');
+ $('#session').innerHTML=sessionHTML(S.selDay);
+ const sd=peek(S.selDay);$('#tnotelab').textContent=(S.selDay===TODAY?'今天':md(S.selDay))+'训练的补充（可选）';
+ noteBox('#tnote',S.selDay,sd&&sd.notes.train);
+ $('#cardio').innerHTML=cardioHTML();
+ $('#trainwhy').innerHTML=whyList(TRAINWHY);
+ $('#trainacne').innerHTML=whyList(TRAINACNE);
+}
+function rSkin(){
+ const r=rx(S.set,TODAY);let big,sub,btn='';
+ if(!r.set){big='还没设置开始日期';sub='在下面填开始用阿达帕林/BPO 的日期，这里会算出每晚用不用。'}
+ else if(r.irr){big='今晚只保湿';sub=r.why+'。';btn='<button class="btn ghost" type="button" data-act="irroff">已经好了，恢复用药</button>'}
+ else{big=r.on?'今晚用阿达帕林/BPO':'今晚休息，只保湿';sub=r.why+'。';btn='<button class="btn ghost" type="button" data-act="irr">今天刺痛、脱皮了</button>'}
+ if(r.w>=12)sub+=' 已满 12 周：去「变化」对比照片，改善不明显就找皮肤科调整。';
+ $('#tonight').innerHTML=`<span class="lab" style="margin-top:0">今晚</span><p class="big">${esc(big)}</p><p class="sub">${esc(sub)}</p>${btn}${R(r.set?['aad24','eu','expert']:['aad24'])}`;
+ const d=peek(TODAY);
+ $('#am').innerHTML=AM.map(x=>ckHTML('am',x,d&&d.am[x.k])).join('');
+ $('#pm').innerHTML=PM.filter(x=>x.k!=='rx'||r.on).map(x=>ckHTML('pm',x,d&&d.pm[x.k])).join('')+(r.on?'':'<li class="it n"><span class="dot"></span><p class="d">今晚不用药：洁面后直接保湿。</p></li>');
+ const rxd=$('#rxd');if(document.activeElement!==rxd)rxd.value=S.set.rxStart||'';
+ $('#rxref').innerHTML=R(['aad24','eu']);
+ noteBox('#cnote',TODAY,d&&d.notes.care);
+ $('#habits').innerHTML=whyList(HAB);
+}
+function compareHTML(){
+ const ang=S.cmp.ang;
+ const ds=Object.keys(S.days).filter(k=>{const s=S.days[k].skin;return s&&s.ph[ang]}).sort();
+ const ch=`<div class="chips">${Object.keys(ANG).map(k=>`<button type="button" class="chip" data-act="cang" data-v="${k}" aria-pressed="${k===ang}">${ANG[k]}</button>`).join('')}</div>`;
+ if(ds.length<2)return ch+`<p class="d" style="margin-top:12px">${ds.length?'再拍一张同角度的照片，就能拖动对比。':'还没有这个角度的照片。'}</p>`;
+ let a=S.cmp.a,b=S.cmp.b;if(!ds.includes(a))a=ds[0];if(!ds.includes(b))b=ds[ds.length-1];
+ const opt=sel=>ds.map(x=>`<option value="${x}"${x===sel?' selected':''}>${md(x)}</option>`).join('');
+ return ch+`<div class="row" style="margin-top:12px"><label class="sp"><span class="lab" style="margin-top:0">左边</span><select id="ca">${opt(a)}</select></label><label class="sp"><span class="lab" style="margin-top:0">右边</span><select id="cb">${opt(b)}</select></label></div><div class="cmp">${phImg(S.days[a].skin.ph[ang],md(a)+' 的照片')}<div class="tp" id="ctp" style="clip-path:inset(0 0 0 50%)">${phImg(S.days[b].skin.ph[ang],md(b)+' 的照片')}</div><span class="ln" id="cln" style="left:50%"></span><span class="tag" style="left:10px">${md(a)}</span><span class="tag" style="right:10px">${md(b)}</span><input type="range" id="cr" min="0" max="100" value="50" aria-label="左右拖动对比两张照片"></div>`;
+}
+function logHTML(){
+ const ds=Object.keys(S.days).filter(k=>S.days[k].skin).sort().reverse();
+ if(!ds.length)return '<p class="d">还没有记录。拍的第一张就是基线。</p>';
+ return ds.slice(0,30).map(k=>{const s=S.days[k].skin,ph=s.ph;
+  const pics=Object.keys(ANG).filter(a=>ph[a]).map(a=>`<figure>${phImg(ph[a],md(k)+' '+ANG[a],' loading="lazy"')}<figcaption class="lab" style="margin:4px 0">${ANG[a]}</figcaption>${S.sample&&S.img?(s.ai[a]?'':`<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">Claude 看看</button>`):(ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">问 AI</button>`)}</figure>`).join('');
+  const ai=Object.keys(ANG).filter(a=>s.ai[a]).map(a=>`<span class="lab">${ANG[a]} · Claude 粗估，不是诊断</span>`+aiSkinHTML(s.ai[a])).join('');
+  return `<div class="ex"><div class="row"><b>${md(k)}</b><span class="sp"></span><span class="d" style="margin:0">新痘 ${esc(s.spots==null?'—':s.spots)} · 刺激 ${esc(s.irr==null?'—':s.irr)}</span></div>${s.note?`<p class="d" style="margin-top:4px">${esc(s.note)}</p>`:''}${pics?`<div class="thumbs">${pics}</div>`:''}${ai}<button type="button" class="mini" data-act="delskin" data-v="${k}" style="margin-top:10px">删除这条</button></div>`}).join('');
+}
+function trendHTML(){
+ const m=mon(TODAY);let rows='';
+ const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ for(let w=0;w<8;w++){const s0=add(m,-7*w);const sc=[],sl=[],sp=[];let ph=0;
+  for(let i=0;i<7;i++){const dt=add(s0,i);if(dt>TODAY)break;const d=peek(dt);if(!d)continue;sc.push(score(dt).total);if(d.sleep!=null)sl.push(d.sleep);if(d.skin){if(d.skin.spots!=null&&SPOTN[d.skin.spots]!=null)sp.push(SPOTN[d.skin.spots]);ph+=Object.keys(d.skin.ph).length}}
+  rows+=`<tr><td>${md(s0)}</td><td>${sc.length?Math.round(av(sc)):'—'}</td><td>${sl.length?av(sl).toFixed(1):'—'}</td><td>${sp.length?av(sp).toFixed(1):'—'}</td><td>${ph||'—'}</td></tr>`;
+ }
+ return `<div class="scroll"><table><thead><tr><th>从哪周起</th><th>习惯分</th><th>睡眠 h</th><th>新痘/次</th><th>照片</th></tr></thead><tbody>${rows}</tbody></table></div><p class="d" style="margin-top:10px">看效果至少要 6–8 周；维A酸刚开始的几周可能先冒一阵，12 周再下结论。</p>${R(['nice','expert'])}`;
+}
+function rChange(){
+ const d=peek(TODAY),s=d&&d.skin;
+ if(S.sk.day!==TODAY){S.sk.day=TODAY;S.sk.spots=s?s.spots:null;S.sk.irr=s?s.irr:null;const n=$('#snote');if(document.activeElement!==n)n.value=s&&s.note||''}
+ $('#angles').innerHTML=Object.keys(ANG).map(k=>`<button type="button" class="chip" data-act="ang" data-v="${k}" aria-pressed="${k===S.sk.ang}">${ANG[k]}</button>`).join('');
+ const cur=s&&s.ph[S.sk.ang];
+ $('#photoprev').innerHTML=S.sk.url?`<img class="prev" src="${esc(S.sk.url)}" alt="待保存的照片">`:cur?`${phImg(cur,'今天已存的'+ANG[S.sk.ang]+'照片',' class="prev"')}<p class="d" style="margin-top:6px">今天已有这个角度的照片，再选一张会替换它。</p>`:'';
+ $('#photobtn').textContent=S.sk.url?'换一张':'拍照或选照片';
+ $('#spots').innerHTML=chipRow('spots',SPOTS,S.sk.spots);
+ $('#irr').innerHTML=chipRow('irrlv',IRR,S.sk.irr);
+ $('#phnote').textContent=S.mode==='boot'?'':S.assets?'照片上传前会压缩，并去掉拍摄位置等信息，存在这个页面自己的存储里。页面默认只有你能打开；分享给别人时别给编辑权限。':S.mode==='idb'?'照片会压缩，并去掉拍摄位置等信息，只存在这台手机上，不上传。记得定期在「今日」页最下面导出备份。':ART?'照片要在 Claude 里登录后才能保存；新痘数和备注照常记录在本机。':'这个浏览器存不了照片，换 Safari 或 Chrome 试试；新痘数和备注照常记录。';
+ $('#compare').innerHTML=compareHTML();
+ $('#skinlog').innerHTML=logHTML();
+ $('#trend').innerHTML=trendHTML();
+ $('#notes').innerHTML=notesHTML();
+ $('#proc').innerHTML=PROC.map(p=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(p[0])}</p><p class="d">${esc(p[1])}</p>${R(p[2])}</div></li>`).join('');
+}
+function render(){
+ $('#date').textContent=md(TODAY)+' · 星期'+WD[dow(TODAY)];
+ const f={today:rToday,food:rFood,train:rTrain,skin:rSkin,change:rChange}[S.tab];
+ try{f()}catch(err){console.error(err);const v=$('#v-'+S.tab);if(v&&!v.querySelector('.err'))v.insertAdjacentHTML('afterbegin','<p class="card err">这一页出了点问题，刷新试试。</p>')}
+}
+
+/* ---------- 弹层、提示、计时 ---------- */
+let TT=null,ASK=null,TM=null;
+function toast(msg,undo){const t=$('#toast'),u=$('#tsu');$('#tst').textContent=msg;u.hidden=!undo;u.onclick=()=>{t.classList.remove('on');if(undo)undo()};t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),undo?6000:2600)}
+function sheet(html){$('#pane').innerHTML=html;$('#sheet').classList.add('on');const f=$('#pane button');if(f)f.focus()}
+function closeSheet(v){$('#sheet').classList.remove('on');if(ASK){const r=ASK;ASK=null;r(!!v)}}
+function ask(q,ok){return new Promise(res=>{if(ASK)ASK(false);ASK=res;sheet(`<h2 id="sh-t">${esc(q)}</h2><button class="btn" type="button" data-act="askyes" style="background:var(--bad);color:#fff">${esc(ok)}</button><button class="btn ghost" type="button" data-act="close">取消</button>`)})}
+function openRef(id){const s=SRC[id];if(!s)return;sheet(`<span class="lab" style="margin-top:0"><span class="lv ${s[1]}">${s[1]}</span>${esc(s[2])}</span><h2 id="sh-t">${esc(s[0])}</h2><p>${esc(s[3])}</p>${s[4]?`<p><a href="${esc(s[4])}" target="_blank" rel="noopener">打开原文或摘要</a></p>`:''}<p class="lab">A 强：指南、权威共识、随机试验的系统综述 · B 中：小型随机试验、观察研究和它们的综述 · C 弱：专家建议、无对照研究</p><button class="btn ghost" type="button" data-act="close">关闭</button>`)}
+const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
+function startTimer(sec,label){
+ stopTimer();TM={end:Date.now()+sec*1000,sec,label,iv:setInterval(tick,250)};
+ $('#tml').textContent=label;$('#timer').classList.add('on');document.body.classList.add('timing');tick();
+}
+function tick(){
+ if(!TM)return;const ms=TM.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+ $('#tmt').textContent=left?'休息 '+fmt(left):'休息好了，开始下一组';
+ $('#tmp').style.width=Math.max(0,ms/(TM.sec*10)).toFixed(1)+'%';
+ if(!left&&TM.iv){clearInterval(TM.iv);TM.iv=null;try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}setTimeout(()=>{if(TM&&!TM.iv)stopTimer()},8000)}
+}
+function stopTimer(){if(TM&&TM.iv)clearInterval(TM.iv);TM=null;$('#timer').classList.remove('on');document.body.classList.remove('timing')}
+
+/* ---------- 睡眠：睡前确认、倒计时、起床时间 ---------- */
+// 网页读不到手机锁屏、开机的时刻，只知道这个页面什么时候离开屏幕、什么时候回到屏幕。
+// 所以点「要睡了」后把页面留在屏幕上再锁屏：锁屏那一刻算睡下，早上第一次解锁看到它的那一刻算起床。
+const HR=36e5,MIN=6e4,AWAY=20*MIN;
+const tm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const durS=ms=>{const m=Math.max(0,Math.round(ms/MIN));return Math.floor(m/60)+' 小时'+(m%60?' '+m%60+' 分':'')};
+const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const nightOf=k=>k===TODAY?'昨晚':md(add(k,-1))+'晚上';
+const SLBY={auto:'自动记的',lock:'按锁屏时间记的',plan:'按计划时间记的',edit:'手动填的'};
+let NV=null,VIS=0,SHOWN=null,MISS=null,AUD=null;
+function nSave(now){const n=S.set.night;n.u=Date.now();LS.set('night',n);if(S.mode==='boot')return;save('settings');if(now&&STORE()){clearTimeout(PT.settings);flush('settings')}}
+function nReset(n,w){n.st='idle';if(w)n.done=w;delete n.plan;delete n.bed;delete n.cand;delete n.note;delete n.noteAt;n.iv=[]}
+// 睡前写的补充，18 小时内有效（防止把很久以前写的挂到下一晚）
+function freshNote(n,t){if(n.note&&(t||Date.now())-(n.noteAt||0)<=18*HR)return n.note;delete n.note;delete n.noteAt;return ''}
+const nightNote=lab=>`<label class="lab" for="nn">${lab}</label><textarea id="nn" class="note" data-note="night" maxlength="500" placeholder="比如：还在赶 assignment、睡不着、刚喝了咖啡、今天压力大">${esc(freshNote(S.set.night))}</textarea>`;
+const slNote=(k,v)=>`<label class="lab" for="sn">这一晚的补充（可选）</label><textarea id="sn" class="note" data-note="sl" data-k="${k}" maxlength="500" placeholder="睡得怎么样：做梦多、半夜被吵醒、起来头疼、精神不错">${esc(v||'')}</textarea>`;
+// 点了「要睡了」之后，第一次离开屏幕 20 分钟以上的起点算睡下；没有就用点按钮的时刻
+function onsetOf(n,upto){for(const x of n.iv){if(x[0]<n.bed)continue;if((x[1]==null?upto:x[1])-x[0]>=AWAY)return x[0]}return n.bed}
+const slept=n=>n.iv.some(x=>x[0]>=n.bed&&x[1]!=null&&x[1]-x[0]>=AWAY);
+const wakingsOf=(n,b,w)=>Math.max(0,n.iv.filter(x=>x[0]>=b&&x[1]!=null&&x[1]<=w&&x[1]-x[0]>=AWAY).length-1);
+function nHidden(t){
+ const n=S.set.night;if(n.st==='idle')return;
+ const L=n.iv[n.iv.length-1];if(!L||L[1]!=null)n.iv.push([t,null]);
+ if(n.iv.length>40)n.iv.splice(0,n.iv.length-40);
+ nSave(true);LS.set('cache',{days:S.days,set:S.set});
+}
+function nVisible(t,quiet){
+ VIS=t;SHOWN=null;
+ const n=S.set.night,L=n.iv[n.iv.length-1];
+ if(n.st!=='idle'&&L&&L[1]==null){L[1]=Math.max(t,L[0]);nSave(false)}
+ if(!quiet)nCheck(t);
+}
+function nCheck(t){
+ const n=S.set.night,h=new Date(t).getHours();
+ if(n.st==='bed'){
+  if(t-onsetOf(n,t)>12*HR){NV=null;nightUI();missedWake(n);return}
+  if(slept(n)){if(!n.cand){n.cand=t;nSave(false)}NV={m:'wk'}}else NV={m:'gn'};
+  nightUI();return;
+ }
+ NV=null;nightUI();
+ if(n.st==='plan'){
+  if(t<n.plan)return;
+  if(t-n.plan>=3*HR&&h>=4&&h<15){missedBed(n,t);return}
+  if(t-n.plan<12*HR){dueSheet(n);return}
+  nReset(n);nSave(false);
+ }
+ if((h>=21||h<5)&&!(n.done&&t-n.done<6*HR)&&!$('#sheet').classList.contains('on')){
+  const a=Number(LS.get('ask'))||0;if(t-a>30*MIN){LS.set('ask',t);askSheet()}
+ }
+}
+function openSheet(h){if(ASK){const r=ASK;ASK=null;r(false)}sheet(h)}
+function askSheet(){openSheet(`<span class="lab" style="margin-top:0">现在 ${hm()}</span><h2 id="sh-t">要睡了吗？</h2><button class="btn em" type="button" data-act="nsleep">要睡了</button><button class="btn ghost" type="button" data-act="nlater">还没</button>${nightNote('也可以写几句：在干嘛、为什么还没睡、身体感觉（可选）')}`)}
+function laterSheet(){
+ const opt=[[30,'30 分钟'],[60,'1 小时'],[90,'1.5 小时'],[120,'2 小时'],[180,'3 小时']];
+ openSheet(`<h2 id="sh-t">大概多久以后睡？</h2><div class="chips">${opt.map(o=>`<button type="button" class="chip" data-act="nplan" data-v="${o[0]}">${o[1]}</button>`).join('')}</div><label class="lab" for="npt">或者直接选几点睡</label><div class="row"><input type="time" id="npt" style="flex:1 1 9em"><button type="button" class="mini" data-act="nplant">确定</button></div>${nightNote('还没睡的原因，或者想补充的（可选）')}<p class="d" style="margin-top:12px">到点时这个页面开着，会响一声再问你；锁屏或在别的 app 里时网页提醒不了，下次打开时再问。要准点提醒，手机上同时开一个计时器。</p><button class="btn ghost" type="button" data-act="close">取消</button>`);
+}
+function dueSheet(n){
+ const key='due'+n.plan;if(SHOWN===key)return;SHOWN=key;chime();
+ openSheet(`<span class="lab" style="margin-top:0">计划 ${tm(n.plan)} 睡</span><h2 id="sh-t">到点了，要睡了吗？</h2><button class="btn em" type="button" data-act="nsleep">要睡了</button><div class="two"><button class="btn ghost" type="button" data-act="nplan" data-v="30">再过 30 分钟</button><button class="btn ghost" type="button" data-act="nplan" data-v="60">再过 1 小时</button></div><button class="btn ghost" type="button" data-act="nlater">换个时间</button>${nightNote('想补充的（可选）')}`);
+}
+function missedBed(n,t){
+ if(SHOWN==='mb')return;SHOWN='mb';
+ const L=n.iv[n.iv.length-1],lk=L&&L[1]===t&&L[0]>=n.plan-3*HR&&t-L[0]>=HR?L[0]:null;
+ MISS={plan:n.plan,at:t,lock:lk};
+ openSheet(`<span class="lab" style="margin-top:0">早上好</span><h2 id="sh-t">昨晚几点睡的？</h2><p class="sub">计划 ${tm(n.plan)} 睡，后来没点「要睡了」。起床时间按你现在第一次打开算：${tm(t)}。</p>${lk?`<button class="btn em" type="button" data-act="nplanok" data-v="lock">${tm(lk)}，这个页面最后一次离开屏幕</button>`:''}<button class="btn ${lk?'ghost':'em'}" type="button" data-act="nplanok" data-v="plan">${tm(n.plan)} 左右，按计划</button><button class="btn ghost" type="button" data-act="nmissed">手动填时间</button><button class="btn ghost" type="button" data-act="ncancel">这晚不记了</button>`);
+}
+function missedWake(n){
+ if(SHOWN==='mw')return;SHOWN='mw';
+ const b=onsetOf(n,Date.now()),w=b+8*HR;
+ editSheet(ymd(new Date(w)),{b,w,end:true,note:freshNote(n,w),title:'几点起的床？',sub:tm(b)+' 睡下以后，一直没记到起床时间。'});
+}
+function nSleep(){const n=S.set.night;n.st='bed';n.bed=Date.now();n.iv=[];delete n.cand;nSave(true);closeSheet(false);NV={m:'gn'};nightUI();render()}
+function nPlan(at){const n=S.set.night;n.st='plan';n.plan=at;n.iv=[];delete n.bed;delete n.cand;nSave(true);unlockAudio();closeSheet(false);NV=null;nightUI();render();toast(tm(at)+' 到点会再问你')}
+function nCancel(){nReset(S.set.night);nSave(true);closeSheet(false);NV=null;nightUI();render()}
+function finishNight(b,w,nw,by){
+ const note=freshNote(S.set.night,w);
+ nReset(S.set.night,w);nSave(true);NV=null;nightUI();closeSheet(false);
+ if(w-b<HR){render();toast('不到 1 小时，这次没记');return}
+ const k=ymd(new Date(w)),d=day(k);
+ d.sl={b,w,n:nw||0,by,note};d.sleep=Math.round((w-b)/HR*10)/10;save(k);render();summarySheet(k);
+}
+function nWake(now){const n=S.set.night;if(n.st!=='bed')return;const w=now?Date.now():(n.cand||Date.now()),b=onsetOf(n,w);finishNight(b,w,wakingsOf(n,b,w),'auto')}
+function summarySheet(k){
+ const d=peek(k),sl=d&&d.sl;if(!sl)return;
+ const how={auto:'按这个页面离开屏幕、回到屏幕的时刻估算',lock:'睡下按这个页面最后一次离开屏幕算，起床按第一次打开算',plan:'睡下按计划时间算，起床按第一次打开算'}[sl.by]||'';
+ openSheet(`<span class="lab" style="margin-top:0">${nightOf(k)}</span><h2 id="sh-t">睡了 ${durS(sl.w-sl.b)}</h2><p class="sub">${tm(sl.b)} 睡下 → ${tm(sl.w)} 起床${sl.n?'，夜里醒了 '+sl.n+' 次':''}。</p>${how?`<p class="d">${how}，不准就改一下。</p>`:''}${d.sleep<7?`<p class="d">不到 7 小时：今晚提前 30 分钟上床。</p>${R(['watson','irwin'])}`:''}${slNote(k,sl.note)}<div class="two"><button class="btn ghost" type="button" data-act="nedit" data-v="${k}">改时间</button><button class="btn" type="button" data-act="close">好</button></div>`);
+}
+function editSheet(k,o){
+ o=o||{};const d=peek(k),sl=d&&d.sl,b=o.b||(sl&&sl.b),w=o.w||(sl&&sl.w);
+ openSheet(`<h2 id="sh-t">${esc(o.title||nightOf(k)+'几点睡、几点起')}</h2>${o.sub?`<p class="sub">${esc(o.sub)}</p>`:''}<label class="lab" for="eb">睡下</label><input type="time" id="eb" value="${b?tm(b):'23:30'}"><label class="lab" for="ew">起床（${md(k)}）</label><input type="time" id="ew" value="${w?tm(w):'07:30'}">${slNote(k,o.note!=null?o.note:(sl&&sl.note))}<button class="btn em" type="button" data-act="nsave" data-v="${k}"${o.end?' data-x="end"':''}>保存</button>${o.end?'<button class="btn ghost" type="button" data-act="ncancel">这晚不记了</button>':(sl||(d&&d.sleep!=null))?`<button class="btn ghost" type="button" data-act="ndel" data-v="${k}">删除这晚的记录</button>`:''}<button class="btn ghost" type="button" data-act="close">取消</button>`);
+}
+function nSaveEdit(k,end){
+ const eb=$('#eb'),ew=$('#ew'),re=/^\d\d:\d\d/;
+ if(!eb||!ew||!re.test(eb.value)||!re.test(ew.value)){toast('两个时间都要填');return}
+ const at=(dt,s)=>{const p=parse(dt),q=s.split(':').map(Number);p.setHours(q[0],q[1],0,0);return p.getTime()};
+ const w=at(k,ew.value);let b=at(k,eb.value);if(b>=w)b=at(add(k,-1),eb.value);
+ const h=(w-b)/HR;if(h<1||h>16){toast('时长要在 1–16 小时之间');return}
+ const sn=$('#sn'),note=sn?sn.value.slice(0,500):'';
+ const d=day(k),old=d.sl;d.sl={b,w,n:old?old.n:0,by:'edit',note};d.sleep=Math.round(h*10)/10;save(k);
+ if(end&&S.set.night.st!=='idle'){nReset(S.set.night,w);nSave(true);NV=null;nightUI()}
+ closeSheet(false);render();toast(nightOf(k)+'：'+durS(w-b));
+}
+function nightUI(){
+ const el=$('#night'),n=S.set.night;
+ if(!NV||n.st!=='bed'){el.classList.remove('on');return}
+ let h;
+ if(NV.m==='wk'){
+  const c=n.cand||VIS||Date.now(),b=onsetOf(n,c);
+  h=`<p class="clk">${tm(c)}</p><p class="nt" id="nt-t">醒了？</p><p>${tm(b)} 放下手机，${tm(c)} 第一次打开，中间 ${durS(c-b)}。</p><button class="btn em" type="button" data-act="nwake">起床了，记 ${tm(c)}</button><button class="btn ghost" type="button" data-act="nmore">还早，接着睡</button>${Date.now()-c>=AWAY?`<button class="lk" type="button" data-act="nwakenow">${tm(c)} 之后又睡着了？按现在 ${hm()} 记</button>`:''}<button class="lk" type="button" data-act="nhide">先不记，用一下手机</button>`;
+ }else{
+  h=`<p class="clk" id="nclk">${hm()}</p><p class="nt" id="nt-t">晚安</p><p>把这个页面留在屏幕上，直接锁屏。</p><p>明早解锁先看到这里，点「起床了」，起床时间就按解锁那一刻记。</p>${nightNote('睡前想写的（可选）')}<button class="lk" type="button" data-act="nhide">还要用一下手机</button><button class="lk" type="button" data-act="ncancel">不睡了，取消</button>`;
+ }
+ $('#nightin').innerHTML=h;el.classList.add('on');
+}
+function ntick(){
+ const n=S.set.night,t=Date.now();
+ if(n.st==='plan'){const e=$('#ncd');if(e)e.textContent=t<n.plan?hms(n.plan-t):'到点了';if(t>=n.plan&&!document.hidden&&SHOWN!=='due'+n.plan)nCheck(t)}
+ if(NV&&NV.m==='gn'){const c=$('#nclk');if(c)c.textContent=hm()}
+}
+function unlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!AUD)AUD=new C();if(AUD.state==='suspended')AUD.resume()}catch(e){}}
+function chime(){
+ try{if(navigator.vibrate)navigator.vibrate([200,120,200])}catch(e){}
+ try{if(!AUD)return;if(AUD.state==='suspended')AUD.resume();const t0=AUD.currentTime+.05;
+  [[0,880],[.35,660]].forEach(([dt,f])=>{const o=AUD.createOscillator(),g=AUD.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.25,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+.3);o.connect(g);g.connect(AUD.destination);o.start(t0+dt);o.stop(t0+dt+.32)})}catch(e){}
+}
+function tonightHTML(){
+ const n=S.set.night,t=Date.now(),nt=freshNote(n);
+ const extra=c=>`<div class="row" style="margin-top:10px">${c}<button class="mini" type="button" data-act="nnote">${nt?'改补充':'写几句补充'}</button></div>${nt?`<p class="d" style="margin-top:8px"><span class="nl">你写的</span>${esc(nt)}</p>`:''}`;
+ if(n.st==='plan')return `<span class="lab" style="margin-top:0">今晚 · 计划 ${tm(n.plan)} 睡</span><p class="cd" id="ncd">${n.plan>t?hms(n.plan-t):'到点了'}</p><div class="two"><button class="btn em" type="button" data-act="nsleep">现在就睡</button><button class="btn ghost" type="button" data-act="nlater">改时间</button></div>`+extra('<button class="mini" type="button" data-act="ncancel">取消倒计时</button>');
+ if(n.st==='bed')return `<span class="lab" style="margin-top:0">今晚</span><p class="big">${tm(n.bed)} 点了「要睡了」</p><div class="two"><button class="btn em" type="button" data-act="nwake">起床了</button><button class="btn ghost" type="button" data-act="ncancel">没睡，取消</button></div>`+extra('');
+ return `<span class="lab" style="margin-top:0">今晚</span><div class="two" style="margin-top:0"><button class="btn em" type="button" data-act="nsleep">要睡了</button><button class="btn ghost" type="button" data-act="nlater">还没，倒计时</button></div><p class="d" style="margin-top:10px">点「要睡了」后把这个页面留在屏幕上再锁屏；早上解锁第一眼看到它，起床时间就按那一刻记。</p>`;
+}
+function lastHTML(){
+ const d=peek(TODAY),sl=d&&d.sl,head='<span class="lab">昨晚</span>';
+ if(sl)return head+`<div class="row"><b style="font-size:20px;font-variant-numeric:tabular-nums">${tm(sl.b)} → ${tm(sl.w)}</b><span class="sp"></span><button class="mini" type="button" data-act="nedit" data-v="${TODAY}">改</button></div><p class="d" style="margin-top:4px">${durS(sl.w-sl.b)}${sl.n?' · 夜里醒了 '+sl.n+' 次':''} · ${SLBY[sl.by]||'手动填的'}</p>${sl.note?`<p class="d" style="margin-top:2px"><span class="nl">补充</span>${esc(sl.note)}</p>`:''}`;
+ if(d&&d.sleep!=null)return head+`<div class="row"><b style="font-size:20px">${d.sleep} 小时</b><span class="sp"></span><button class="mini" type="button" data-act="nedit" data-v="${TODAY}">填具体时间</button></div>`;
+ if(new Date().getHours()<5||S.set.night.st!=='idle')return '';
+ return head+`<div class="row"><span class="d" style="margin:0">没有记录</span><span class="sp"></span><button class="mini" type="button" data-act="nedit" data-v="${TODAY}">补记</button></div>`;
+}
+function sl7HTML(){
+ const rows=[],bs=[],ws=[],hs=[];
+ const rel=ms=>{const d=new Date(ms);let m=d.getHours()*60+d.getMinutes();if(m<720)m+=1440;return m};
+ const mins=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()};
+ const lab=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+ for(let i=6;i>=0;i--){
+  const k=add(TODAY,-i),d=peek(k),sl=d&&d.sl,p=parse(k);
+  const a0=new Date(p.getFullYear(),p.getMonth(),p.getDate()-1,20).getTime(),sp=new Date(p.getFullYear(),p.getMonth(),p.getDate(),12).getTime()-a0;
+  let bar='';
+  if(sl){const l=Math.max(0,Math.min(1,(sl.b-a0)/sp)),r=Math.max(0,Math.min(1,(sl.w-a0)/sp));if(r>l)bar=`<i style="left:${(l*100).toFixed(1)}%;width:${((r-l)*100).toFixed(1)}%"></i>`;bs.push(rel(sl.b));ws.push(mins(sl.w))}
+  const hv=d&&d.sleep!=null?d.sleep:null;if(hv!=null)hs.push(hv);
+  rows.push(`<button type="button" class="slr" data-act="nedit" data-v="${k}" aria-label="${md(add(k,-1))}晚上：${hv!=null?hv+' 小时':'没有记录'}，点一下修改"><span>周${WD[dow(add(k,-1))]}</span><span class="slt">${bar}</span><b>${hv!=null?hv.toFixed(1)+'h':''}</b></button>`);
+ }
+ if(!hs.length)return '<span class="lab">最近 7 晚</span><p class="d">点过「要睡了」或补记以后，这里会画出每晚几点睡、几点起。</p>';
+ const av=hs.reduce((a,b)=>a+b,0)/hs.length,wr=ws.length?Math.max(...ws)-Math.min(...ws):0;
+ let txt='平均 '+av.toFixed(1)+' 小时（'+hs.length+' 晚）';
+ if(ws.length>=2)txt+=' · 睡下 '+lab(Math.min(...bs))+'–'+lab(Math.max(...bs))+' · 起床 '+lab(Math.min(...ws))+'–'+lab(Math.max(...ws));
+ let tip='';
+ if(av<7)tip+='<p class="d">平均不到 7 小时：今晚提前 30 分钟上床。</p>';
+ if(ws.length>=3&&wr>=90)tip+='<p class="d">起床时间前后差了 '+durS(wr*MIN)+'：每天同一时间起床，周末也一样，作息会更规律。</p>';
+ return `<span class="lab">最近 7 晚 · 点一行可以改</span><div class="sl7">${rows.join('')}<div class="slx"><span></span><span class="ax"><i style="left:0">20 时</i><i style="left:25%">0</i><i style="left:50%">4</i><i style="left:75%">8</i><i style="left:100%">12 时</i></span><span></span></div></div><p class="d" style="margin-top:8px">${txt}</p>${tip}${R(['watson','irwin','windred'])}`;
+}
+
+/* ---------- 照片 ---------- */
+async function shrink(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(res=>c.toBlob(res,'image/jpeg',.86));
+  if(!b)throw new Error('encode');return b;
+ }finally{URL.revokeObjectURL(url)}
+}
+function clearPick(){if(S.sk.url)URL.revokeObjectURL(S.sk.url);S.sk.blob=null;S.sk.url=null;const p=$('#photo');if(p)p.value=''}
+async function pick(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ try{const b=await shrink(f);clearPick();S.sk.blob=b;S.sk.url=URL.createObjectURL(b);render()}
+ catch(e){toast('这张图读不了，换一张 JPG 或 PNG 试试')}
+}
+async function saveSkin(){
+ const btn=$('#saveskin');
+ if(!S.sk.blob&&S.sk.spots==null&&S.sk.irr==null&&!$('#snote').value.trim()){toast('拍张照，或者填一下新痘数');return}
+ const d=day(TODAY),sk=d.skin||(d.skin={ph:{},ai:{}});
+ if(S.sk.blob){
+  if(!PH.ok()){toast(ART?'照片要登录 Claude 后才能保存':'这个浏览器存不了照片，换 Safari 或 Chrome 试试');return}
+  btn.disabled=true;btn.textContent=ART?'上传中…':'保存中…';
+  try{
+   const id=await PH.put(S.sk.blob);
+   const old=sk.ph[S.sk.ang];sk.ph[S.sk.ang]=id;delete sk.ai[S.sk.ang];
+   if(old&&old!==id){try{await PH.del(old)}catch(e){}}
+   clearPick();
+  }catch(e){btn.disabled=false;btn.textContent='保存记录';toast(e&&(e.code==='quota_exceeded'||e.name==='QuotaExceededError')?'存储满了：删掉一些旧照片再试':ART?'上传没成功，稍后再试':'照片没存上，稍后再试');return}
+  btn.disabled=false;btn.textContent='保存记录';
+ }
+ sk.spots=S.sk.spots;sk.irr=S.sk.irr;sk.note=$('#snote').value.trim().slice(0,200);sk.t=hm();
+ if(sk.irr==='明显'&&S.set.rxStart){S.set.irrUntil=add(TODAY,1);save('settings');toast('已保存。刺激明显，今晚和明晚改成只保湿')}
+ else toast('已保存');
+ save(TODAY);render();
+}
+async function delSkin(k){
+ const ok=await ask(md(k)+' 的皮肤记录和照片都删掉？照片删了不能恢复。','删除');if(!ok)return;
+ const d=peek(k);if(!d||!d.skin)return;
+ for(const id of Object.values(d.skin.ph)){try{await PH.del(id)}catch(e){}}
+ d.skin=null;save(k);render();toast('已删除');
+}
+
+/* ---------- 让 Claude 分析 ---------- */
+async function callJSON(input,opts){
+ const sm=S.sample;let v;
+ const cut=x=>{const s=String(x||''),i=s.indexOf('{'),j=s.lastIndexOf('}');return JSON.parse(s.slice(i,j+1))};
+ if(typeof sm.json==='function')v=await sm.json(input,opts);else{const r=await sm(input,opts);v=cut(r&&r.text)}
+ if(typeof v==='string')v=cut(v);
+ if(!v||typeof v!=='object')throw{code:'bad_output'};
+ return v;
+}
+function aiErr(e){const c=e&&e.code;if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){S.sample=null;toast('这里用不了 Claude 分析');render()}else if(c==='rate_limited'||c==='resource_exhausted')toast('Claude 现在忙，过一会儿再试');else toast('分析没成功，稍后再试')}
+const str=(x,n)=>typeof x==='string'?x.slice(0,n||80):(typeof x==='number'?String(x):'');
+const arr=(x,n)=>Array.isArray(x)?x.map(y=>str(y,80)).filter(Boolean).slice(0,n||3):[];
+async function aiMeal(id,b){
+ const d=peek(TODAY);const m=d&&d.meals.find(x=>x.id===id);if(!m||!S.sample)return;
+ b.disabled=true;b.textContent='Claude 在看…';
+ const prompt=mealPrompt(m,d,true)+'\n\n只输出 JSON，不要别的文字：{"score":0到100的整数,"summary":"一句话总评","good":["做得好的，最多3条"],"watch":["要注意的，最多3条"],"better":"同样这顿怎么吃更好：具体到换什么、加什么、少什么","next":{"slot":"下一顿","ideas":[{"dish":"菜名和做法","why":"补什么"}]},"refs":["从上面的 id 里选"]}\n用中文，每条不超过 40 字。不做医疗诊断。';
+ try{
+  const v=await callJSON(prompt,{modelTier:'default'});
+  const nx=v.next&&typeof v.next==='object'?v.next:{};
+  m.ai={score:Number.isFinite(+v.score)?Math.max(0,Math.min(100,Math.round(+v.score))):null,summary:str(v.summary,120),good:arr(v.good),watch:arr(v.watch),better:str(v.better,160),next:{slot:str(nx.slot,10),ideas:(Array.isArray(nx.ideas)?nx.ideas:[]).slice(0,2).map(i=>({dish:str(i&&i.dish,60),why:str(i&&i.why,60)})).filter(i=>i.dish)},refs:(Array.isArray(v.refs)?v.refs:[]).filter(r=>DIET.includes(r)).slice(0,5)};
+  S.open=id;save(TODAY);render();
+ }catch(e){aiErr(e);b.disabled=false;b.textContent='Claude 细看'}
+}
+async function aiSkin(k,ang,b){
+ const d=peek(k);if(!d||!d.skin||!d.skin.ph[ang]||!S.sample)return;
+ b.disabled=true;b.textContent='Claude 在看…';
+ try{
+  const prev=prevPhoto(k,ang);
+  const images=[];if(prev)images.push(await PH.blob(S.days[prev].skin.ph[ang]));images.push(await PH.blob(d.skin.ph[ang]));
+  const prompt=skinPrompt(k,ang,prev,true)+'\n有结节、囊肿、明显留疤倾向，或比上次明显变差时，doctor 设为 true。\n只输出 JSON：{"iga":0到4的整数或null,"inflam":"如 3–5 个","comedones":"少/中/多","pie":"少/中/多","pih":"少/中/多","scars":"无/少/中/多","irritation":"无/轻/明显","change":"变好/差不多/变差/无法判断","notes":["观察，最多 3 条，每条不超过 40 字"],"tips":["护肤、作息或饮食建议，最多 2 条"],"procedures":[{"name":"清单里的项目","why":"为什么，不超过 40 字"}],"doctor":true或false,"photo_quality":"光线、对焦、角度是否合适，一句话"}\n看不清的字段填 null。不要建议处方药剂量，不要推荐注射填充。';
+  const v=await callJSON(prompt,{images,modelTier:'default'});
+  const iga=Number.isInteger(+v.iga)&&v.iga!==null&&v.iga!==''?Math.max(0,Math.min(4,+v.iga)):null;
+  const procs=(Array.isArray(v.procedures)?v.procedures:[]).map(p=>{const nm=str(p&&p.name,40);const o=PROCOPT.find(x=>x===nm)||PROCOPT.find(x=>nm&&x.slice(0,4)===nm.slice(0,4));return o?{name:o,why:str(p&&p.why,80)}:null}).filter(Boolean).slice(0,2);
+  d.skin.ai[ang]={iga,inflam:str(v.inflam,20),comedones:str(v.comedones,6),pie:str(v.pie,6),pih:str(v.pih,6),scars:str(v.scars,6),irritation:str(v.irritation,6),change:str(v.change,8),notes:arr(v.notes),tips:arr(v.tips,2),procedures:procs,doctor:v.doctor===true,photo_quality:str(v.photo_quality,80)};
+  save(k);render();
+ }catch(e){aiErr(e);b.disabled=false;b.textContent='Claude 看看'}
+}
+// 提问正文：json=true 给 Claude（要 JSON），false 是复制给别的 AI app 的大白话版本
+function mealPrompt(m,d,json){
+ const a=A(m),others=d.meals.filter(x=>x.id!==m.id).map(x=>x.slot+'：'+x.text).join('；')||'无';
+ const ev=DIET.map(k=>(json?k+'：':'')+SRC[k][0]+'，'+SRC[k][3]).join('\n');
+ const who=json?'用户':'我';
+ return '你是营养和皮肤健康助手。'+who+'想减少痤疮爆发、降低全身炎症，也在做力量训练。只能依据下面的证据要点'+(json?'':'回答')+'，不要编造研究或数字'+(json?'':'，用到哪条就写出它的简称')+'。\n证据要点'+(json?'（id：内容）':'')+'：\n'+ev+'\n\n这一顿（'+m.slot+'）：「'+m.text+'」\n做法：'+((m.ms||[]).join('、')||'未填')+'\n今天其他几顿：'+others+'\n'+who+'今天写的补充：'+(d.notes.day||'无')+'\n'+(json?'':'记录程序的')+'关键词初判：'+(a.flags.map(x=>x.t).join('；')||'无')
+  +(json?'':'\n\n请用中文分条回答，每条不超过 40 字：\n1. 给这一顿打分（0–100），一句话总评\n2. 做得好的，最多 3 条\n3. 要注意的，最多 3 条\n4. 同样这顿怎么吃更好：具体换什么、加什么、少什么\n5. '+nextMeal().slot+'吃什么：两个具体的菜和做法，各说补了什么\n不做医疗诊断。');
+}
+const prevPhoto=(k,ang)=>Object.keys(S.days).filter(x=>x<k&&S.days[x].skin&&S.days[x].skin.ph[ang]).sort().pop()||null;
+function skinPrompt(k,ang,prev,json){
+ const d=peek(k),s=d.skin,r=rx(S.set,k),who=json?'用户':'我';
+ return (json?'你在帮用户追踪痤疮的变化。这不是诊断，只描述照片里看得到的东西。':'我在追踪自己痤疮的变化，请只描述照片里看得到的东西，这不是诊断。')+'\n'
+  +(prev?'图 1 是 '+md(prev)+' 的'+ANG[ang]+'照片，图 2 是 '+md(k)+' 的同角度照片。':'只有一张 '+md(k)+' 的'+ANG[ang]+'照片。')
+  +'\n'+who+(json?'背景':'的情况')+'：'+(r.set?'外用阿达帕林/BPO，'+r.why:'还没开始外用药')+'；自评新冒痘 '+(s.spots==null?'未填':s.spots)+'，刺激感 '+(s.irr==null?'未填':s.irr)+'；备注：'+(s.note||'无')+'。肤色大约 Fitzpatrick III–IV 型，容易留褐印。'
+  +'\n最近 7 天'+who+'写的补充（可能和皮肤变化有关，只作参考，不要过度推断）：\n'+(recentNotes(k,7)||'无')
+  +'\n请估计：炎症性丘疹或脓疱大约几个、粉刺多少、红色痘印（PIE）多少、褐色痘印（PIH）多少、有没有凹陷痘坑、维A酸刺激迹象（大片泛红、脱皮、干燥）、IGA 0–4（0 清除，1 几乎清除，2 轻度，3 中度，4 重度）、和上次比的变化（光线角度不同要说明）。'
+  +'\n医美建议只能从这个清单里原样选 0–2 项：'+PROCOPT.join('；')+'。规则：活动性炎症痘多（IGA 3 或以上）时只能选「暂时不需要医美，先控制痘痘」；红印持续 3 个月以上才考虑 PDL 或 IPL；褐印先防晒和外用 8–12 周，没改善才考虑换肤或激光；痘坑在痘痘控制后才考虑微针、射频微针或点阵激光，偏深肤色点阵要谨慎。'
+  +(json?'':'\n有结节、囊肿、明显留疤倾向，或比上次明显变差时，直接告诉我该去看皮肤科。\n看不清的就说看不清。不要建议处方药剂量，不要推荐注射填充。用中文分条回答，每条不超过 40 字，最后用一句话说照片的光线、对焦、角度合不合适。');
+}
+
+/* ---------- 问别的 AI：国内用不了 Claude 时，把提问复制给豆包、Kimi 这类 app ---------- */
+function copyText(s,ok){
+ const fail=()=>sheet(`<h2 id="sh-t">手动复制</h2><p class="d">自动复制没成功。长按下面的文字，全选，再复制。</p><textarea readonly style="min-height:40vh">${esc(s)}</textarea><button class="btn ghost" type="button" data-act="close">关闭</button>`);
+ try{navigator.clipboard.writeText(s).then(()=>toast(ok),fail)}catch(e){fail()}
+}
+let SHARE=null;
+async function askSkin(k,ang){
+ const d=peek(k);if(!d||!d.skin||!d.skin.ph[ang])return;
+ const prev=prevPhoto(k,ang),ids=(prev?[S.days[prev].skin.ph[ang]]:[]).concat(d.skin.ph[ang]),dates=(prev?[prev]:[]).concat(k);
+ const can=!ART&&!!navigator.canShare;
+ const my=SHARE={prompt:skinPrompt(k,ang,prev,false),files:null};
+ sheet(`<h2 id="sh-t">让别的 AI 看${ids.length>1?'这两张':'这张'}照片</h2><p class="d">国内用不了 Claude，可以用能看图的 AI app，比如豆包、通义千问。照片会发给那家公司，介意就别发。</p><button class="btn" type="button" data-act="cpprompt">1. 复制提问</button>${can?'<button class="btn ghost" type="button" data-act="shareph" id="shareph" disabled>2. 正在准备照片…</button>':''}<div class="thumbs">${ids.map((id,i)=>`<figure>${phImg(id,'图 '+(i+1))}<figcaption class="lab" style="margin:4px 0">图 ${i+1} · ${md(dates[i])}</figcaption></figure>`).join('')}</div><p class="d" style="margin-top:8px">${can?'分享不了的话，':''}长按照片存到相册，再到 AI app 里按图 1、图 2 的顺序选图，粘贴提问。</p><button class="btn ghost" type="button" data-act="close">关闭</button>`);
+ if(!can)return;
+ const bt=()=>$('#shareph');
+ try{
+  const files=[];for(let i=0;i<ids.length;i++){const b=await PH.blob(ids[i]);files.push(new File([b],'图'+(i+1)+'-'+dates[i]+'.jpg',{type:b.type||'image/jpeg'}))}
+  if(SHARE!==my)return;
+  if(navigator.canShare({files})){my.files=files;if(bt()){bt().disabled=false;bt().textContent='2. 分享照片到 AI app'}}else if(bt())bt().remove();
+ }catch(e){if(SHARE===my&&bt())bt().remove()}
+}
+
+/* ---------- 备份：离线版导出、导入；claude.ai 版复制全部记录带去离线版 ---------- */
+// 备份格式：{app:'kyrj',v:1,at,days:{日期:记录},set:设置,ph:{照片id:data URL}}
+const hasData=d=>!!d&&!!(d.meals.length||Object.keys(d.am).length||Object.keys(d.pm).length||Object.keys(d.sets).length||Object.keys(d.sup).length||d.cardio||d.sleep!=null||d.sl||d.stress!=null||Object.keys(d.notes).length||d.skin);
+const phIds=days=>{const o=[];for(const k in days){const s=days[k]&&days[k].skin;if(s)for(const a in s.ph)if(s.ph[a])o.push(s.ph[a])}return o};
+const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';
+const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+function fromDataURL(s){const i=s.indexOf(','),m=/^data:(image\/[\w.+-]+);base64$/.exec(s.slice(0,i));if(!m)throw{code:'bad'};const bin=atob(s.slice(i+1)),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);return new Blob([u],{type:m[1]})}
+async function makeBackup(withPh){
+ const all={};
+ // claude.ai 版启动时只读了最近 8 周，导出时把更早的也读出来
+ if(S.mode==='db'){const q=await S.col.where('date','>=','2000-01-01').get();for(const sn of q.docs){const v=sn.data();if(v&&DATE_RE.test(v.date||''))all[v.date]=norm(clone(v),v.date)}}
+ for(const k in S.days)all[k]=S.days[k];
+ const days={};for(const k of Object.keys(all).sort())if(hasData(all[k]))days[k]=clone(all[k]);
+ const set=clone(S.set);delete set.night;
+ const ph={};let miss=0;
+ if(withPh)for(const id of phIds(days)){if(ph[id])continue;try{ph[id]=await toDataURL(await PH.blob(id))}catch(e){miss++}}
+ return{o:{app:'kyrj',v:1,at:new Date().toISOString(),days,set,ph},nd:Object.keys(days).length,np:Object.keys(ph).length,miss};
+}
+let BAK=null,CLIP=null,IMP=null;
+const busy=t=>sheet(`<h2 id="sh-t">${t}</h2><p class="d">照片多的话要几秒。</p>`);
+const failSheet=t=>sheet(`<h2 id="sh-t">${t}</h2><p class="d">稍后再试一次。</p><button class="btn ghost" type="button" data-act="close">关闭</button>`);
+async function bakOut(){
+ busy('正在准备备份…');
+ try{
+  const b=await makeBackup(true),str=JSON.stringify(b.o);
+  BAK={name:'抗炎日记备份-'+TODAY,str};
+  sheet(`<h2 id="sh-t">备份准备好了</h2><p class="d">${b.nd} 天记录、${b.np} 张照片，${mb(new Blob([str]).size)}。${b.miss?'有 '+b.miss+' 张照片读不出来，没放进去。':''}</p><button class="btn" type="button" data-act="baksave">保存备份文件</button><button class="btn ghost" type="button" data-act="close">取消</button><p class="d" style="margin-top:12px">可以存到「文件」、网盘，或发到微信「文件传输助手」。</p>`);
+ }catch(e){failSheet('备份没做成')}
+}
+function bakSave(){
+ if(!BAK)return;const B=BAK;
+ const done=()=>{S.set.bak=Date.now();save('settings');closeSheet(false);render();toast('备份好了')};
+ const dl=()=>{const u=URL.createObjectURL(new Blob([B.str],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=B.name+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);done()};
+ // 手机上用系统分享（存到文件、发微信）；有的浏览器只肯分享 .txt
+ let f=null;try{if(navigator.canShare)f=[new File([B.str],B.name+'.json',{type:'application/json'}),new File([B.str],B.name+'.txt',{type:'text/plain'})].find(x=>navigator.canShare({files:[x]}))}catch(e){}
+ if(!f){dl();return}
+ navigator.share({files:[f],title:B.name}).then(done,e=>{if(!e||e.name!=='AbortError')dl()});
+}
+function bakIn(){
+ sheet(`<h2 id="sh-t">导入备份</h2><p class="d">选之前导出的备份文件，或者导入从 claude.ai 版复制的记录。</p><label class="btn" for="bakfile">选备份文件</label><input type="file" id="bakfile" class="hide" accept=".json,.txt,application/json,text/plain"><button class="btn ghost" type="button" data-act="bakpaste">从剪贴板导入</button><details style="margin-top:14px"><summary class="lab" style="cursor:pointer;margin:0">读不到剪贴板时，手动粘贴</summary><textarea id="baktext" placeholder="长按这里，粘贴"></textarea><button class="btn ghost" type="button" data-act="baktext">导入粘贴的内容</button></details><button class="btn ghost" type="button" data-act="close">取消</button>`);
+}
+function bakParse(s){
+ const bad=()=>toast('这不是抗炎日记的备份');
+ let o;try{o=JSON.parse(String(s||'').trim())}catch(e){bad();return}
+ if(!o||o.app!=='kyrj'||!o.days||typeof o.days!=='object'){bad();return}
+ const days={};for(const k in o.days)if(DATE_RE.test(k)){const d=norm(o.days[k],k);if(hasData(d))days[k]=d}
+ const ph={};if(o.ph&&typeof o.ph==='object')for(const id in o.ph)if(PID.test(id)&&typeof o.ph[id]==='string'&&o.ph[id].startsWith('data:image/'))ph[id]=o.ph[id];
+ const nd=Object.keys(days).length,np=Object.keys(ph).length;
+ if(!nd){toast('备份里没有记录');return}
+ const both=Object.keys(days).filter(k=>hasData(S.days[k])).length;
+ IMP={days,ph,set:o.set&&typeof o.set==='object'?o.set:{}};
+ const at=o.at&&!isNaN(Date.parse(o.at))?new Date(o.at):null;
+ sheet(`<h2 id="sh-t">导入这份备份？</h2><p class="d">${nd} 天记录、${np} 张照片${at?'，'+md(ymd(at))+' '+tm(at.getTime())+' 导出':''}。${both?'本机已经有其中 '+both+' 天的记录。':''}</p>`+(both?`<button class="btn" type="button" data-act="bakdo" data-v="all">用备份覆盖这 ${both} 天</button><button class="btn ghost" type="button" data-act="bakdo" data-v="new">只补上本机没有的日子</button>`:'<button class="btn" type="button" data-act="bakdo" data-v="all">导入</button>')+'<button class="btn ghost" type="button" data-act="close">取消</button>');
+}
+async function bakDo(over){
+ const I=IMP;IMP=null;if(!I)return;
+ busy('正在导入…');
+ const keys=Object.keys(I.days).filter(k=>over||!hasData(S.days[k]));
+ const old=new Set(phIds(Object.fromEntries(keys.map(k=>[k,S.days[k]]))));
+ let np=0,lost=0;
+ for(const k of keys){const d=I.days[k];
+  if(d.skin)for(const a of Object.keys(d.skin.ph)){const id=d.skin.ph[a];let ok=false;
+   if(S.mode==='idb'&&PID.test(String(id))){try{if(await IDB.get('ph',id))ok=true;else if(I.ph[id]){const b=fromDataURL(I.ph[id]);await IDB.put('ph',id,{t:b.type,b:await toBuf(b)});ok=true;np++}}catch(e){}}
+   if(!ok){delete d.skin.ph[a];delete d.skin.ai[a];lost++}}
+  S.days[k]=d;save(k);
+ }
+ const st=normSet(I.set);
+ for(const f of['w','ov','sup'])S.set[f]=over?Object.assign({},S.set[f],st[f]):Object.assign({},st[f],S.set[f]);
+ for(const f of['rxStart','irrUntil'])if(typeof st[f]==='string'&&DATE_RE.test(st[f])&&(over||!S.set[f]))S.set[f]=st[f];
+ save('settings');
+ // 被覆盖掉的那几天原来的照片，没人用了就删掉，省空间
+ if(S.mode==='idb'){const used=new Set(phIds(S.days));for(const id of old)if(!used.has(id))try{await PH.del(id)}catch(e){}}
+ closeSheet(false);render();
+ toast('导入了 '+keys.length+' 天'+(np?'、'+np+' 张照片':'')+(lost?'；'+lost+' 张照片备份里没有，没导进来':''));
+}
+async function bakCopy(){
+ busy('正在整理记录…');
+ try{
+  const b=await makeBackup(true),all=JSON.stringify(b.o),txt=JSON.stringify(Object.assign({},b.o,{ph:{}}));
+  CLIP={all,txt};
+  sheet(`<h2 id="sh-t">整理好了</h2><p class="d">${b.nd} 天记录、${b.np} 张照片。${b.miss?'有 '+b.miss+' 张照片读不出来，没放进去。':''}</p><button class="btn" type="button" data-act="bakclip" data-v="all">复制全部，含照片（${mb(new Blob([all]).size)}）</button><button class="btn ghost" type="button" data-act="bakclip" data-v="txt">只复制文字记录（${mb(new Blob([txt]).size)}）</button><p class="d" style="margin-top:12px">复制后打开离线版，点「今日」页最下面的「导入备份」→「从剪贴板导入」。照片多、复制不成功时，先只复制文字记录。</p><button class="btn ghost" type="button" data-act="close">取消</button>`);
+ }catch(e){failSheet('没整理好')}
+}
+let BIP=null;
+const installed=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+function instHTML(){
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ return `<h2>先装到手机桌面</h2><p class="sub">装好以后没网也能打开，回国也能用，不用登录。</p>${BIP?'<button class="btn" type="button" data-act="inst">安装到桌面</button>':ios?'<p class="sub">iPhone：用 Safari 打开这一页，点底部的分享按钮，选「添加到主屏幕」。</p>':'<p class="sub">安卓：在 Chrome 或 Edge 的菜单里选「安装应用」或「添加到主屏幕」。</p>'}<p class="sub" style="margin-top:8px">装好后只从桌面图标打开。iPhone 上桌面图标和 Safari 里的数据不互通，导入备份也要在桌面图标打开的页面里做。</p>`;
+}
+function bakHTML(){
+ if(ART&&!APP_URL)return '';// 离线版网址定了再显示搬家入口
+ if(ART)return `<h2>回国后继续用</h2><p class="d">国内打不开 claude.ai。离线版装在手机桌面上，不用登录，没网也能用${APP_URL?`：<a href="${esc(APP_URL)}" target="_blank" rel="noopener">${esc(APP_URL.replace(/^https?:\/\//,''))}</a>`:''}。</p><p class="d">把这里的记录带过去：点下面的按钮复制，再到离线版里点「导入备份」→「从剪贴板导入」。</p><button class="btn ghost" type="button" data-act="bakcopy">复制全部记录</button>`;
+ const nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length,np=phIds(S.days).length,b=S.set.bak,ago=b?gap(ymd(new Date(b)),TODAY):null;
+ return `<h2>备份</h2><p class="d">记录只存在这台手机上：${nd} 天记录、${np} 张照片。${b?'上次备份：'+(ago?ago+' 天前':'今天'):'还没备份过'}。</p><div class="two"><button class="btn" type="button" data-act="bakout">导出备份</button><button class="btn ghost" type="button" data-act="bakin">导入备份</button></div><p class="d" style="margin-top:10px">备份文件存到「文件」、网盘或微信「文件传输助手」。换手机、删掉桌面图标或清理浏览器数据之前，一定先导出。${S.pst===false?'这个浏览器在手机空间不够时可能清掉数据，更要常备份。':''}</p><p class="lab" style="margin-bottom:0">离线版 · ${VER}</p>`;
+}
+
+/* ---------- 事件 ---------- */
+const H={
+ ref:(b,v)=>openRef(v),
+ close:()=>{closeSheet(false);render()},
+ nnote:()=>openSheet(`<h2 id="sh-t">今晚想补充的</h2>${nightNote('写什么都行，会自动保存，起床后会放进这一晚的记录')}<button class="btn" type="button" data-act="close">好</button>`),
+ askyes:()=>closeSheet(true),
+ nsleep:()=>nSleep(),
+ nlater:()=>laterSheet(),
+ nplan:(b,v)=>nPlan(Date.now()+Number(v)*MIN),
+ nplant:()=>{const v=$('#npt')&&$('#npt').value;if(!/^\d\d:\d\d/.test(v||'')){toast('先选一个时间');return}const q=v.split(':').map(Number),d=new Date();d.setHours(q[0],q[1],0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);nPlan(d.getTime())},
+ ncancel:()=>nCancel(),
+ nwake:()=>nWake(false),
+ nwakenow:()=>nWake(true),
+ nmore:()=>{delete S.set.night.cand;nSave(false);NV={m:'gn'};nightUI()},
+ nhide:()=>{const n=S.set.night;NV=null;nightUI();render();if(n.st==='bed'&&!slept(n))toast('用完回到这一页再锁屏，记的时间更准')},
+ nedit:(b,v)=>{if(DATE_RE.test(v))editSheet(v)},
+ nsave:(b,v)=>{if(DATE_RE.test(v))nSaveEdit(v,b.dataset.x==='end')},
+ ndel:async(b,v)=>{if(!DATE_RE.test(v))return;const ok=await ask('删除'+nightOf(v)+'的睡眠记录？','删除');if(!ok)return;const d=peek(v);if(!d)return;d.sl=null;d.sleep=null;save(v);render();toast('已删除')},
+ nplanok:(b,v)=>{if(!MISS)return;const lock=v==='lock'&&MISS.lock;finishNight(lock?MISS.lock:MISS.plan,MISS.at,0,lock?'lock':'plan')},
+ nmissed:()=>{if(MISS)editSheet(ymd(new Date(MISS.at)),{b:MISS.lock||MISS.plan,w:MISS.at,end:true,note:freshNote(S.set.night,MISS.at)})},
+ stress:(b,v)=>{const d=day(TODAY),n=Number(v);d.stress=d.stress===n?null:n;save(TODAY);render()},
+ slot:(b,v)=>{S.slot=v;render()},
+ method:(b,v)=>{const i=S.ms.indexOf(v);if(i<0)S.ms.push(v);else S.ms.splice(i,1);render()},
+ recent:(b,v)=>{const t=$('#meal');t.value=v;t.focus()},
+ addmeal:()=>{const t=$('#meal').value.trim();if(!t){toast('先写这一顿吃了什么');$('#meal').focus();return}
+  const d=day(TODAY),m={id:Date.now().toString(36),slot:S.slot||guessSlot(),text:t.slice(0,300),ms:S.ms.slice(),t:hm()};
+  d.meals.push(m);S.open=m.id;$('#meal').value='';S.ms=[];S.slot=null;save(TODAY);render();
+  const a=A(m);toast(a.score==null?'已记录，没认出食材':'已记录：'+a.score+' 分')},
+ delmeal:(b,v)=>{const d=peek(TODAY);if(!d)return;const i=d.meals.findIndex(m=>m.id===v);if(i<0)return;const m=d.meals.splice(i,1)[0];save(TODAY);render();toast('已删除这一顿',()=>{d.meals.splice(i,0,m);save(TODAY);render()})},
+ aimeal:(b,v)=>aiMeal(v,b),
+ supon:(b,v)=>{S.set.sup[v]=!S.set.sup[v];if(!S.set.sup[v])delete S.set.sup[v];save('settings');render()},
+ selday:(b,v)=>{S.selDay=v;render()},
+ swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');render()},
+ set:(b,v)=>{const i=Number(b.dataset.i),e=EX[v];if(!e)return;const d=day(S.selDay);const s=Array.isArray(d.sets[v])?d.sets[v]:(d.sets[v]=[]);while(s.length<e.sets)s.push(0);s[i]=s[i]?0:1;
+  if(s[i]){const n=s.filter(Boolean).length;if(n<e.sets)startTimer(e.rest,e.n+' 第 '+(i+1)+' 组完成');else{const nx=SES[planOf(S.selDay)].ex.find(k=>{const z=d.sets[k]||[];return z.filter(Boolean).length<EX[k].sets});if(nx)startTimer(e.rest,e.n+' 做完了，下一个：'+EX[nx].n);else{stopTimer();toast('今天的力量练完了，记得冲澡洗脸')}}}
+  save(S.selDay);render()},
+ cmin:(b,v)=>{const d=day(S.selDay);d.cardio=Number(v)||0;save(S.selDay);render()},
+ tskip:()=>stopTimer(),
+ ck:(b,v)=>{const p=b.dataset.p,d=day(TODAY);if(!d[p])d[p]={};d[p][v]=!d[p][v];if(!d[p][v])delete d[p][v];save(TODAY);render()},
+ irr:()=>{S.set.irrUntil=add(TODAY,1);save('settings');render();toast('今晚和明晚只保湿，后天按计划恢复')},
+ irroff:()=>{delete S.set.irrUntil;save('settings');render()},
+ rxclear:()=>{delete S.set.rxStart;delete S.set.irrUntil;save('settings');render()},
+ ang:(b,v)=>{S.sk.ang=v;clearPick();render()},
+ spots:(b,v)=>{S.sk.spots=S.sk.spots===v?null:v;render()},
+ irrlv:(b,v)=>{S.sk.irr=S.sk.irr===v?null:v;render()},
+ saveskin:()=>saveSkin(),
+ delskin:(b,v)=>delSkin(v),
+ aiskin:(b,v)=>aiSkin(v,b.dataset.a,b),
+ aiweek:b=>aiWeek(b),
+ askweek:()=>{const w=weekly(add(TODAY,-1));if(w.ok)copyText(weekPrompt(w,false),'周评的提问已复制：打开你常用的 AI app（比如豆包、Kimi），粘贴发送')},
+ cang:(b,v)=>{S.cmp={ang:v,a:null,b:null};render()},
+ askai:(b,v)=>{const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===v);if(m)copyText(mealPrompt(m,d,false),'提问已复制：打开你常用的 AI app（比如豆包、Kimi），粘贴发送')},
+ askskin:(b,v)=>{if(DATE_RE.test(v)&&ANG[b.dataset.a])askSkin(v,b.dataset.a)},
+ cpprompt:()=>{if(SHARE)copyText(SHARE.prompt,'提问已复制')},
+ shareph:()=>{if(SHARE&&SHARE.files)navigator.share({files:SHARE.files}).catch(()=>{})},
+ bakout:()=>bakOut(),
+ baksave:()=>bakSave(),
+ bakin:()=>bakIn(),
+ bakpaste:()=>{const no=()=>toast('读不到剪贴板，用下面的手动粘贴');try{navigator.clipboard.readText().then(bakParse,no)}catch(e){no()}},
+ baktext:()=>{const t=$('#baktext');bakParse(t&&t.value)},
+ bakdo:(b,v)=>bakDo(v==='all'),
+ bakcopy:()=>bakCopy(),
+ bakclip:(b,v)=>{if(!CLIP)return;const s=v==='txt'?CLIP.txt:CLIP.all,no=()=>toast(v==='txt'?'复制没成功，稍后再试':'复制没成功：先试「只复制文字记录」');try{navigator.clipboard.writeText(s).then(()=>{closeSheet(false);toast('已复制，去离线版里导入')},no)}catch(e){no()}},
+ inst:()=>{const p=BIP;if(!p)return;BIP=null;p.prompt();Promise.resolve(p.userChoice).catch(()=>{}).then(()=>render())}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=H[b.dataset.act];if(f)f(b,b.dataset.v,e)});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='rxd'){if(DATE_RE.test(t.value))S.set.rxStart=t.value;else delete S.set.rxStart;delete S.set.irrUntil;save('settings');render()}
+ else if(t.id==='ca'||t.id==='cb'){S.cmp[t.id==='ca'?'a':'b']=t.value;render()}
+ else if(t.id==='photo')pick(t);
+ else if(t.id==='bakfile'){const f=t.files&&t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bakParse(r.result);r.onerror=()=>toast('这个文件读不了');r.readAsText(f)}
+ else if(t.dataset&&t.dataset.w){const v=parseFloat(t.value);if(Number.isFinite(v)&&v>=0)S.set.w[t.dataset.w]=v;else delete S.set.w[t.dataset.w];save('settings')}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note){setNote(t.dataset.note,t.dataset.k,t.value);return}if(e.target.id==='cr'){const v=e.target.value,tp=$('#ctp'),ln=$('#cln');if(tp)tp.style.clipPath='inset(0 0 0 '+v+'%)';if(ln)ln.style.left=v+'%'}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet(false);render()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet(false)});
+document.addEventListener('visibilitychange',()=>{
+ const t0=Date.now();
+ if(document.hidden){nHidden(t0);flushAll();return}
+ const t=ymd(new Date());if(t!==TODAY){TODAY=t;S.selDay=t}
+ nVisible(t0);render();
+});
+setInterval(ntick,1000);
+const TABS=['today','food','train','skin','change'];
+function route(){
+ const h=location.hash.slice(1);S.tab=TABS.includes(h)?h:'today';
+ for(const x of TABS){$('#v-'+x).classList.toggle('on',x===S.tab);const a=$('#n-'+x);if(x===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ render();window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+if(!ART){
+ $('#footx').textContent='离线版：记录和照片只存在这台手机上，不上传。';
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;render()});
+ addEventListener('appinstalled',()=>{BIP=null;render()});
+ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+route();
+boot();
+}
+</script>
+</body>
+</html>
