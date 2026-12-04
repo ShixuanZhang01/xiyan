@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "抗炎日记",
-  "short_name": "抗炎日记",
+  "name": "熄炎",
+  "short_name": "熄炎",
   "description": "记录饮食、训练、护肤和睡眠。数据存在手机上，没网也能用。",
   "lang": "zh-CN",
   "start_url": "./",

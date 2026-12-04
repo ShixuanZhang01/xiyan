@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00a86b">
-<title>抗炎日记</title>
+<title>熄炎</title>
 <script>
 // 在 claude.ai 里（页面套在框里）才加载 Google 字体；单独打开的离线版不连任何外网，国内也能秒开，并挂上装到桌面用的清单和图标
 (function(){var f=true;try{f=window.self!==window.top}catch(e){}
@@ -12,7 +12,7 @@ var d=document,h=d.head,add=function(t,a){var e=d.createElement(t);for(var k in 
 d.documentElement.setAttribute('data-env',f?'art':'app');
 if(f)add('link',{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Schibsted+Grotesk:wght@400;700;800&display=swap'});
 else{add('link',{rel:'manifest',href:'manifest.webmanifest'});add('link',{rel:'icon',href:'icon-192.png'});add('link',{rel:'apple-touch-icon',href:'icon-180.png'});
-add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'抗炎日记'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'})}
+add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'熄炎'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'})}
 })();
 </script>
 <style>
@@ -222,7 +222,7 @@ textarea.note{min-height:64px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div><h1>抗炎日记</h1><div class="date" id="date">今天</div></div><span class="sync" id="sync" role="status">连接中…</span></div></header>
+<header class="top"><div class="wrap"><div><h1>熄炎</h1><div class="date" id="date">今天</div></div><span class="sync" id="sync" role="status">连接中…</span></div></header>
 <main><div class="wrap">
 
 <section class="view on" id="v-today">
@@ -364,7 +364,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-04';
+const VER='2026-12-04c';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1578,7 +1578,7 @@ async function bakOut(){
  busy('正在准备备份…');
  try{
   const b=await makeBackup(true),str=JSON.stringify(b.o);
-  BAK={name:'抗炎日记备份-'+TODAY,str};
+  BAK={name:'熄炎备份-'+TODAY,str};
   sheet(`<h2 id="sh-t">备份准备好了</h2><p class="d">${b.nd} 天记录、${b.np} 张照片，${mb(new Blob([str]).size)}。${b.miss?'有 '+b.miss+' 张照片读不出来，没放进去。':''}</p><button class="btn" type="button" data-act="baksave">保存备份文件</button><button class="btn ghost" type="button" data-act="close">取消</button><p class="d" style="margin-top:12px">可以存到「文件」、网盘，或发到微信「文件传输助手」。</p>`);
  }catch(e){failSheet('备份没做成')}
 }
@@ -1595,7 +1595,7 @@ function bakIn(){
  sheet(`<h2 id="sh-t">导入备份</h2><p class="d">选之前导出的备份文件，或者导入从 claude.ai 版复制的记录。</p><label class="btn" for="bakfile">选备份文件</label><input type="file" id="bakfile" class="hide" accept=".json,.txt,application/json,text/plain"><button class="btn ghost" type="button" data-act="bakpaste">从剪贴板导入</button><details style="margin-top:14px"><summary class="lab" style="cursor:pointer;margin:0">读不到剪贴板时，手动粘贴</summary><textarea id="baktext" placeholder="长按这里，粘贴"></textarea><button class="btn ghost" type="button" data-act="baktext">导入粘贴的内容</button></details><button class="btn ghost" type="button" data-act="close">取消</button>`);
 }
 function bakParse(s){
- const bad=()=>toast('这不是抗炎日记的备份');
+ const bad=()=>toast('这不是熄炎的备份');
  let o;try{o=JSON.parse(String(s||'').trim())}catch(e){bad();return}
  if(!o||o.app!=='kyrj'||!o.days||typeof o.days!=='object'){bad();return}
  const days={};for(const k in o.days)if(DATE_RE.test(k)){const d=norm(o.days[k],k);if(hasData(d))days[k]=d}
