@@ -184,7 +184,7 @@ th:first-child,td:first-child{text-align:left}
 details.card>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
 details.card[open]>summary{margin-bottom:6px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--emi)}
@@ -248,6 +248,7 @@ textarea.note{min-height:64px}
   <p class="lab" style="margin-bottom:0">抗炎习惯分按你的记录算，是自评分，不是验血的炎症指标（比如 hs-CRP）。</p>
  </div>
  <div class="card"><h2>接下来做什么</h2><ul class="list" id="next"></ul></div>
+ <div class="card" id="supc"></div>
  <div class="card">
   <h2>作息</h2>
   <div id="tonite"></div>
@@ -261,6 +262,26 @@ textarea.note{min-height:64px}
   <label class="lab" for="dnote" style="margin-top:0">选项说不清的，写在这里（可选，会自动保存）</label>
   <textarea id="dnote" class="note" data-note="day" maxlength="500" placeholder="比如：考试周压力大、吃了火锅、熬夜赶作业、哪里不舒服"></textarea>
  </div>
+ <div class="card pk" id="skinc">
+  <h2>皮肤照片</h2>
+  <p class="sub">一周拍 1–2 次就够：同一个位置、白天窗边自然光、不开闪光、素颜、手机离脸一臂远。能用 AI 的话，存下照片会自动分析：和以前的照片比，并结合最近 7 天的饮食、训练、护肤、作息和补剂，给出结论和建议。</p>
+  <span class="lab">角度</span><div class="chips" id="angles"></div>
+  <input class="hide" type="file" id="photo" accept="image/*">
+  <label class="btn ghost" for="photo" id="photobtn">拍照或选照片</label>
+  <div id="photoprev"></div>
+  <span class="lab">今天新冒的痘</span><div class="chips" id="spots"></div>
+  <span class="lab">刺激感（刺痛、脱皮、泛红）</span><div class="chips" id="irr"></div>
+  <label class="lab" for="snote">备注（比如：停喝牛奶第 2 周）</label>
+  <input type="text" id="snote" maxlength="200">
+  <button class="btn" type="button" data-act="saveskin" id="saveskin">保存记录</button>
+  <p class="d" id="phnote" style="margin-top:10px"></p>
+ </div>
+ <div class="card" id="skinai" hidden></div>
+ <details class="card" id="fold-cmp"><summary>照片前后对比</summary><div id="compare"></div></details>
+ <details class="card" id="fold-log"><summary>全部皮肤记录</summary><div id="skinlog"></div></details>
+ <details class="card" id="fold-trend"><summary>最近 8 周的变化</summary><div id="trend"></div></details>
+ <details class="card"><summary>最近两周写的补充</summary><div id="notes"></div></details>
+ <details class="card"><summary>什么时候考虑医美</summary><ul class="list" id="proc"></ul></details>
  <div class="card" id="aicfg"></div>
  <div class="card" id="bak"></div>
  <p class="foot">不是医疗诊断。长结节或囊肿、开始留疤，或规范用药 12 周没改善，去看皮肤科。<br><span id="footx">当手机 app 用：用手机浏览器打开这个页面并登录 Claude，点浏览器的「添加到主屏幕」，以后从桌面图标打开。</span></p>
@@ -279,7 +300,15 @@ textarea.note{min-height:64px}
  </div>
  <div class="card"><h2>今天吃的</h2><div id="meals"></div></div>
  <div class="card"><h2>下一顿怎么吃</h2><div id="nextmeal"></div></div>
- <div class="card"><h2>补剂</h2><div id="sups"></div></div>
+ <div class="card" id="saicard"><h2>今天补什么</h2><div id="saic"></div><label class="lab" for="bw">体重（可选，用来按每公斤体重算蛋白质和咖啡因）</label><div class="row"><input type="number" id="bw" inputmode="decimal" step="any" min="25" max="300" placeholder="比如 65" style="flex:1 1 8em"><span>kg</span></div></div>
+ <div class="card" id="supcard">
+  <h2>补剂</h2>
+  <label class="lab" for="suptext">一句话记下今天吃了哪些补剂</label>
+  <textarea id="suptext" class="note" maxlength="300" placeholder="比如：鱼油 2 粒，锌 15 mg，肌酸 5 g，蛋白粉一勺"></textarea>
+  <p class="d" style="margin:8px 0 0">打字或点键盘上的话筒说都行，写上剂量；维生素 C、镁、褪黑素这类清单外的也认得。识别后先给你看一遍，确认了才记进去。也可以直接在下面的清单里点。</p>
+  <button class="btn" type="button" data-act="supnl">识别并记下</button>
+  <div id="sups"></div>
+ </div>
  <div class="card"><h2>这一周</h2><div id="foodweek"></div></div>
  <details class="card"><summary>这些判断的依据</summary><ul class="list" id="foodwhy"></ul></details>
 </section>
@@ -311,10 +340,10 @@ textarea.note{min-height:64px}
 <section class="view" id="v-skin">
  <div class="card pk" id="tonight"></div>
  <div class="card">
-  <label class="lab" for="cnote" style="margin-top:0">一句话记下今天怎么护肤的（可选）</label>
+  <label class="lab" for="cnote" style="margin-top:0">一句话记下今天怎么护肤的</label>
   <textarea id="cnote" class="note" data-note="care" maxlength="500" placeholder="比如：早上洗脸、精华、防晒都做了，晚上洗脸涂药保湿，涂药后有点刺痛，下巴冒了两颗"></textarea>
-  <p class="d" style="margin:8px 0 0">打字或点键盘上的话筒说都行，会存成今天的护肤补充。不想一项项点，就点下面的按钮，按这段话在早晚清单里打勾，先给你看一遍。</p>
-  <button class="btn ghost" type="button" data-act="carenl">按这段话打勾</button>
+  <p class="d" style="margin:8px 0 0">打字或点键盘上的话筒说都行。点「识别并打勾」会先给你看一遍，确认了才在下面的早晚清单里打勾；也可以直接在清单里点。这段话会存成今天的护肤补充。</p>
+  <button class="btn" type="button" data-act="carenl">识别并打勾</button>
  </div>
  <div class="card"><h2>早上</h2><ul class="list" id="am"></ul></div>
  <div class="card"><h2>晚上</h2><ul class="list" id="pm"></ul></div>
@@ -329,28 +358,6 @@ textarea.note{min-height:64px}
  <div class="card"><h2>每天的习惯</h2><ul class="list" id="habits"></ul></div>
 </section>
 
-<section class="view" id="v-change">
- <div class="card pk">
-  <h2>今天的皮肤记录</h2>
-  <p class="sub">不用每天，一周 1–2 次就够。每次同一个位置、白天窗边自然光、不开闪光、素颜、手机离脸一臂远。</p>
-  <span class="lab">角度</span><div class="chips" id="angles"></div>
-  <input class="hide" type="file" id="photo" accept="image/*">
-  <label class="btn ghost" for="photo" id="photobtn">拍照或选照片</label>
-  <div id="photoprev"></div>
-  <span class="lab">今天新冒的痘</span><div class="chips" id="spots"></div>
-  <span class="lab">刺激感（刺痛、脱皮、泛红）</span><div class="chips" id="irr"></div>
-  <label class="lab" for="snote">备注（比如：停喝牛奶第 2 周）</label>
-  <input type="text" id="snote" maxlength="200">
-  <button class="btn" type="button" data-act="saveskin" id="saveskin">保存记录</button>
-  <p class="d" id="phnote" style="margin-top:10px"></p>
- </div>
- <div class="card"><h2>前后对比</h2><div id="compare"></div></div>
- <div class="card"><h2>记录</h2><div id="skinlog"></div></div>
- <div class="card"><h2>最近 8 周</h2><div id="trend"></div></div>
- <div class="card"><h2>最近两周写的补充</h2><div id="notes"></div></div>
- <div class="card"><h2>什么时候考虑医美</h2><ul class="list" id="proc"></ul></div>
-</section>
-
 </div></main>
 
 <div class="timer" id="timer" role="timer" aria-live="polite"><div class="tbox"><div><div class="tt" id="tmt">2:00</div><div class="tl" id="tml">组间休息</div></div><button type="button" data-act="tskip">结束休息</button><div class="pr"><i id="tmp"></i></div></div></div>
@@ -363,7 +370,6 @@ textarea.note{min-height:64px}
  <a href="#food" id="n-food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-2 1.5-3.5M14 7c0-1.5 1.5-2 1.5-3.5"/></svg>饮食</a>
  <a href="#train" id="n-train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>训练</a>
  <a href="#skin" id="n-skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11z"/></svg>护肤</a>
- <a href="#change" id="n-change"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>变化</a>
 </div></nav>
 
 <script>
@@ -388,7 +394,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-04f';
+const VER='2026-12-04g';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -438,6 +444,13 @@ ruik:['Ruikchuchit 2024','B','Int J Womens Dermatol · 双盲随机对照','44 �
 vitdul:['NIH 维生素 D 说明','A','美国国立卫生研究院膳食补充剂办公室','成人维生素 D 可耐受上限是每天 4000 IU。','https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/'],
 kreider:['ISSN 2017 肌酸立场','A','J Int Soc Sports Nutr · 立场声明','一水肌酸是证据最充分的力量训练补剂，能提高力量和训练表现，健康成人长期吃是安全的。','https://doi.org/10.1186/s12970-017-0173-z'],
 creathair:['肌酸 12 周 RCT 2025','B','随机对照试验','健康年轻男性吃肌酸 12 周，DHT 等激素和头发指标都没有变化。没有痤疮相关数据。','https://pmc.ncbi.nlm.nih.gov/articles/PMC12020143/'],
+issnpro:['ISSN 2017 蛋白质立场','A','J Int Soc Sports Nutr · 立场声明','运动的人每天 1.4–2.0 g/kg 蛋白质对多数人够用；每次约 0.25 g/kg（20–40 g），每 3–4 小时一次。饮食吃得够也行，蛋白粉是方便补足的办法。','https://doi.org/10.1186/s12970-017-0177-8'],
+caff:['ISSN 2021 咖啡因立场','A','J Int Soc Sports Nutr · 立场声明','3–6 mg/kg 咖啡因能稳定提高运动表现，最常见是运动前 60 分钟吃；9 mg/kg 这样的高剂量副作用多，也没必要。','https://doi.org/10.1186/s12970-020-00383-4'],
+caffsleep:['Drake 2013','B','J Clin Sleep Med · 小型安慰剂对照试验','睡前 0、3、6 小时吃 400 mg 咖啡因，睡眠都明显变差；作者建议睡前至少 6 小时别吃大量咖啡因。','https://doi.org/10.5664/jcsm.3170'],
+mela:['Ferracioli-Oda 2013','A','PLoS ONE · 19 项研究、1683 人的 meta 分析','原发性睡眠障碍的人吃褪黑素，入睡平均快约 7 分钟、总睡眠多约 8 分钟，睡眠质量略好，效果不大。','https://doi.org/10.1371/journal.pone.0063773'],
+ul:['NIH 补剂上限','A','美国国立卫生研究院膳食补充剂办公室（DRI 可耐受上限）','成人每天上限：维生素 C 2000 mg，维生素 A（视黄醇）3000 μg（约 10000 IU），补剂里的镁 350 mg，钙 2500 mg（19–50 岁），铁 45 mg，锌 40 mg，维生素 D 4000 IU。','https://ods.od.nih.gov/factsheets/list-all/'],
+b12:['Kang 2015','C','Sci Transl Med · 小样本机制研究','健康人补维生素 B12 后，皮肤上痤疮丙酸杆菌的基因表达改变、产生更多促炎的卟啉；10 人里 1 人一周后长了痘。早年也有补 B12 后冒痘的临床观察。','https://doi.org/10.1126/scitranslmed.aab2009'],
+biotin:['Li 2017','B','JAMA · 6 名健康成人的初步试验','每天吃 10 mg 生物素一周，23 项用到生物素的化验里有 9 项结果偏高或偏低，可能影响诊断。验血前要告诉医生在吃生物素。','https://doi.org/10.1001/jama.2017.13705'],
 pae22:['痘印红斑综述 2022','B','系统综述（18 项研究）','红色痘印最常用光电治疗，其中脉冲染料激光（PDL）最多；外用氨甲环酸、羟甲唑啉、溴莫尼定有初步证据。还需要更多随机试验。','https://pubmed.ncbi.nlm.nih.gov/35076997/'],
 pih24:['色沉治疗综述 2024','B','系统综述','炎症后色沉（褐印）现有各种治疗的完全清除率都不高。','https://pubmed.ncbi.nlm.nih.gov/37843491/'],
 mn22:['微针 meta 2022','A','12 项 RCT、414 人','单独做微针（不带射频）对痘坑有改善；射频微针在合并分析里没达到统计学显著。','https://pubmed.ncbi.nlm.nih.gov/35426044/'],
@@ -628,15 +641,48 @@ const HAB=[
 ['洗脸每天最多两次，出汗后再加一次',['aadskin','aadwork']],
 ['BPO 会漂白毛巾、枕套和衣服，换成白色的',['expert']],
 ['BPO 放阴凉处，别放车里或浴室高温处',['fdabpo','expert']],
-['用药满 12 周，用「变化」里的照片对比；没改善或长结节，去皮肤科',['nice','aad24']]
+['用药满 12 周，用「综合」页的照片前后对比；没改善或长结节，去皮肤科',['nice','aad24']]
 ];
+// s 短名字；al 一句话里的说法；没写单位时：数字不超过 lo 用 ul（比如「鱼油 2」是 2 粒），否则用 u（「鱼油 1000」是 mg）；ds 清单里能直接点的剂量；df 常用剂量
 const SUP=[
-{k:'omega',n:'鱼油或藻油（omega-3）',dose:'EPA+DHA 合计每天 1–2 g',when:'午餐',how:'随有油的一餐吃',who:'一周吃鱼少于 2 次的人优先',warn:'在吃抗凝药或准备手术，先问医生',r:['jung','guert']},
-{k:'zinc',n:'锌（葡萄糖酸锌）',dose:'元素锌每天 15–30 mg',when:'晚餐',how:'随餐吃，空腹容易恶心；和钙片、铁剂隔开 2 小时',who:'炎症痘多、想加一个辅助手段',warn:'长期别超过 40 mg/天，会影响铜吸收；吃 8–12 周没效果就停',r:['marsch','zincul']},
-{k:'vitd',n:'维生素 D',dose:'先查血 25(OH)D，缺乏才补，每天 1000–2000 IU',when:'早餐',how:'随含脂肪的一餐吃',who:'查出缺乏、很少晒太阳的人',warn:'没查血就别长期超过 2000 IU',r:['lim','ruik','vitdul']},
-{k:'creat',n:'肌酸（一水肌酸）',dose:'每天 3–5 g',when:'练后',how:'每天固定吃，时间点不重要',who:'做力量训练、想练得更好的人',warn:'没有和痤疮相关的数据；12 周 RCT 没看到 DHT 升高',r:['kreider','creathair']},
-{k:'prot',n:'蛋白粉（乳清或植物蛋白）',dose:'饮食不到 1.6 g/kg 时补 20–30 g',when:'练后',how:'练后或加餐时喝',who:'吃不够蛋白质的时候',warn:'觉得乳清让你冒痘，换豌豆或大豆蛋白，拍照对比',r:['morton','whey']}
+{k:'omega',n:'鱼油或藻油（omega-3）',s:'鱼油',al:/深海鱼油|鱼油|藻油|omega\s*-?\s*3|欧米[伽茄迦]\s*-?\s*3|ω\s*-?\s*3|\bdha(?![a-z])|\bepa(?![a-z])/,u:'mg',lo:6,ul:'粒',ds:[[1,'粒'],[2,'粒'],[3,'粒']],df:[2,'粒'],dose:'EPA+DHA 合计每天 1–2 g',when:'午餐',how:'随有油的一餐吃；看瓶身每粒有多少 EPA+DHA，算够 1–2 g',who:'一周吃鱼少于 2 次的人优先',warn:'在吃抗凝药或准备手术，先问医生',r:['jung','guert']},
+{k:'zinc',n:'锌（葡萄糖酸锌）',s:'锌',al:/葡萄糖酸锌|甘氨酸锌|吡啶甲酸锌|柠檬酸锌|锌片|补锌|锌|\bzinc(?![a-z])/,u:'mg',lo:6,ul:'片',ds:[[15,'mg'],[30,'mg']],df:[15,'mg'],dose:'元素锌每天 15–30 mg',when:'晚餐',how:'随餐吃，空腹容易恶心；和钙片、铁剂隔开 2 小时',who:'炎症痘多、想加一个辅助手段',warn:'长期别超过 40 mg/天，会影响铜吸收；吃 8–12 周没效果就停',r:['marsch','zincul']},
+{k:'vitd',n:'维生素 D',s:'维生素 D',al:/(?:维生素|维他命|维)\s*d(?:3(?![粒颗片]))?|\bvd(?:3(?![粒颗片]))?(?![a-z])|vitamin\s*d(?:3(?![粒颗片]))?|\bd3(?![a-z\d])/,u:'IU',lo:6,ul:'粒',ds:[[1000,'IU'],[2000,'IU']],df:[1000,'IU'],dose:'先查血 25(OH)D，缺乏才补，每天 1000–2000 IU',when:'早餐',how:'随含脂肪的一餐吃',who:'查出缺乏、很少晒太阳的人',warn:'没查血就别长期超过 2000 IU',r:['lim','ruik','vitdul']},
+{k:'creat',n:'肌酸（一水肌酸）',s:'肌酸',al:/一水肌酸|肌酸|creatine/,u:'g',lo:1,ul:'勺',ds:[[3,'g'],[5,'g']],df:[5,'g'],dose:'每天 3–5 g',when:'练后',how:'每天固定吃，时间点不重要',who:'做力量训练、想练得更好的人',warn:'没有和痤疮相关的数据；12 周 RCT 没看到 DHT 升高',r:['kreider','creathair']},
+{k:'prot',n:'蛋白粉（乳清或植物蛋白）',s:'蛋白粉',al:/分离乳清蛋白粉?|乳清蛋白粉?|乳清|植物蛋白粉|豌豆蛋白粉?|大豆蛋白粉|蛋白粉|蛋白(?![质棒])|\bwhey(?![a-z])/,u:'g',lo:3,ul:'勺',ds:[[1,'勺'],[2,'勺']],df:[1,'勺'],dose:'饮食不到 1.6 g/kg 时补 20–30 g',when:'练后',how:'练后或加餐时喝；一勺有多少克蛋白质看包装',who:'吃不够蛋白质的时候',warn:'觉得乳清让你冒痘，换豌豆或大豆蛋白，拍照对比',r:['morton','issnpro','whey']}
 ];
+const SUPK={};for(const s of SUP)SUPK[s.k]=s;
+// 清单外常见的补剂：说到就按这个名字记（key 是「x:名字」）。[名字, 说法, 没写单位时的单位, lo, ul]
+const CSUP=[
+ ['鱼肝油',/鱼肝油/,'粒',0,''],
+ ['维生素C',/(?:维生素|维他命|维)\s*c(?![a-z])|\bvc(?![a-z])|vitamin\s*c(?![a-z])/,'mg',3,'片'],
+ ['维生素E',/(?:维生素|维他命|维)\s*e(?![a-z])|\bve(?![a-z])|vitamin\s*e(?![a-z])/,'IU',3,'粒'],
+ ['维生素A',/(?:维生素|维他命)\s*a(?![a-z]|\s*酸)|vitamin\s*a(?![a-z])/,'IU',3,'粒'],
+ ['维生素B12',/(?:维生素|维他命|维)\s*b\s*12|\bb\s*12(?!\d)|甲钴胺|钴胺素/,'μg',3,'片'],
+ ['B族维生素',/复合\s*维生素\s*b|(?:维生素|维他命|维)\s*b(?!\s*12)(?:\d(?![粒片颗]))?\s*(?:族|群)?|b\s*族|复合\s*b/,'片',0,''],
+ ['复合维生素',/复合维生素|多种维生素|多维|善存|金维他|爱乐维|multivitamins?/,'片',0,''],
+ ['镁',/甘氨酸镁|柠檬酸镁|苏糖酸镁|氧化镁|镁片|补镁|镁|magnesium/,'mg',3,'片'],
+ ['钙',/钙片|碳酸钙|柠檬酸钙|钙尔奇|补钙|钙|calcium/,'mg',3,'片'],
+ ['铁',/铁剂|补铁|铁片|硫酸亚铁|富马酸亚铁|琥珀酸亚铁|多糖铁|\biron(?![a-z])/,'mg',3,'片'],
+ ['硒',/硒|selenium/,'μg',3,'片'],
+ ['益生菌',/益生菌|probiotics?/,'包',0,''],
+ ['褪黑素',/褪黑素|melatonin/,'mg',0,''],
+ ['胶原蛋白',/胶原蛋白肽?粉?|collagen/,'g',1,'包'],
+ ['叶黄素',/叶黄素|lutein/,'mg',3,'粒'],
+ ['辅酶Q10',/辅酶\s*q\s*10|\bq\s*10(?!\d)|coq\s*10/,'mg',3,'粒'],
+ ['咖啡因',/咖啡因|caffeine/,'mg',3,'片'],
+ ['氮泵',/氮泵|预锻炼|pre\s*-?\s*workout/,'勺',0,''],
+ ['电解质',/电解质|electrolytes?/,'包',0,''],
+ ['支链氨基酸',/支链氨基酸|bcaa/,'g',1,'勺'],
+ ['谷氨酰胺',/谷氨酰胺|glutamine/,'g',1,'勺'],
+ ['生物素',/生物素|biotin/,'μg',3,'片'],
+ ['南非醉茄',/南非醉茄|睡茄|ashwagandha/,'mg',3,'粒'],
+ ['氨糖',/氨糖|葡萄糖胺|氨基葡萄糖|glucosamine/,'mg',3,'片']
+];
+const CSUPM={};for(const c of CSUP)CSUPM['x:'+c[0]]=c;
+const SUNIT=['mg','μg','g','IU','粒','片','勺','ml','包','支'],SCNT=['粒','片','勺','包','支'],SMASS=['mg','μg','g','IU'];
+// 成人每天上限（只在单位对得上时检查）：[上限, 单位, 名字, 证据]
+const SUL={zinc:[40,'mg','锌','zincul'],vitd:[4000,'IU','维生素 D','vitdul'],'x:维生素C':[2000,'mg','维生素 C','ul'],'x:镁':[350,'mg','补剂里的镁','ul'],'x:钙':[2500,'mg','钙','ul'],'x:铁':[45,'mg','铁','ul']};
 const PROC=[
 ['先把活动痘控制住','红肿痘多的时候不做微针和点阵激光，先规范用药 12 周；12 周没改善或长结节，找皮肤科谈口服药。',['nice','aad24','expert']],
 ['红印（按压会变淡的红色、粉色印）','很多几个月内会自己淡。3 个月以上还明显：脉冲染料激光（PDL）证据最多，强脉冲光（IPL）也常用；外用氨甲环酸有初步证据。',['pae22']],
@@ -649,7 +695,7 @@ const PROCREF=[['nice','aad24'],['pae22'],['pae22'],['apig','pih24'],['apig','pi
 const FOODWHY=[
 ['升糖负荷（GL）：两项小型 RCT 里低 GL 饮食减少痘痘。主食减半或换糙米、杂粮、薯类，先吃菜和肉再吃主食。',['smith','kwon','meix','shukla']],
 ['牛奶：观察研究里牛奶、尤其脱脂奶和痤疮相关；酸奶和奶酪证据不一致，最新英国数据反而相关更低。',['juhl','ukb','aaddiet']],
-['指南之间有冲突：中美膳食指南都建议喝奶（中国 300–500 g，美国 3 份）。长痘的人折中做法：奶主要换成无糖酸奶、奶酪，钙和蛋白再从豆腐、豆浆、深绿叶菜补；想确认自己是否敏感，停 4–8 周，在「变化」里拍照对比。',['cn','dga','expert']],
+['指南之间有冲突：中美膳食指南都建议喝奶（中国 300–500 g，美国 3 份）。长痘的人折中做法：奶主要换成无糖酸奶、奶酪，钙和蛋白再从豆腐、豆浆、深绿叶菜补；想确认自己是否敏感，停 4–8 周，在「综合」页拍照对比。',['cn','dga','expert']],
 ['添加糖和含糖饮料：和痤疮相关，美国新指南建议不吃添加糖，非要吃每餐不超过 10 g。',['penso','dga']],
 ['鱼和 omega-3：每周吃鱼 2 次；小型 RCT 里补 omega-3 减少痘痘。',['cn','jung','guert']],
 ['地中海式吃法（蔬菜、豆类、全谷物、鱼、橄榄油、坚果）：干预试验里 CRP、IL-6 下降，英国约 20 万人的数据里痤疮更少。',['schw','ukb','medmeta']],
@@ -670,7 +716,7 @@ const TRAINWHY=[
 const TRAINACNE=[
 ['练完尽快冲澡或洗脸，换掉汗湿的衣服；来不及就先用干净毛巾按干，别来回擦。',['aadwork']],
 ['头带、帽子、口罩、器械长时间压着摩擦的地方容易冒痘，尽量减少压迫，保持干净。',['aadwork']],
-['乳清蛋白：2024 年双盲试验没看到加重痤疮。你如果觉得练后冒得多，停 4–8 周，在「变化」里拍照对比。',['whey','expert']]
+['乳清蛋白：2024 年双盲试验没看到加重痤疮。你如果觉得练后冒得多，停 4–8 周，在「综合」页拍照对比。',['whey','expert']]
 ];
 const SLOTS=['早餐','午餐','晚餐','加餐'];
 const METHODS=['蒸','煮','炖','凉拌','清炒','红烧','煎','烤','炸','外卖/速食'];
@@ -680,7 +726,7 @@ const SPOTN={'0':0,'1–2':1.5,'3–5':4,'6+':7};
 const IRR=['无','轻','明显'];
 
 /* ---------- 状态和存储 ---------- */
-const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null};
+const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},supd:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null};
 const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const blank=dt=>({type:'day',date:dt,meals:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
 const NOTEK={day:'今日',train:'训练',care:'护肤'};
@@ -705,17 +751,23 @@ function norm(v,dt){
  const d=Object.assign(blank(dt),v&&typeof v==='object'?v:{});d.date=dt;
  if(!Array.isArray(d.meals))d.meals=[];d.meals=d.meals.filter(m=>m&&typeof m.text==='string');
  for(const k of['am','pm','sets','sup'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};
- d.sets=normSets(d.sets);
+ d.sets=normSets(d.sets);d.sup=normSup(d.sup);
  if(typeof d.cardio!=='number')d.cardio=0;if(typeof d.sleep!=='number')d.sleep=null;if(typeof d.stress!=='number')d.stress=null;
  const sl=d.sl;d.sl=sl&&typeof sl==='object'&&Number.isFinite(sl.b)&&Number.isFinite(sl.w)&&sl.w>sl.b?{b:sl.b,w:sl.w,n:Number(sl.n)||0,by:String(sl.by||''),note:typeof sl.note==='string'?sl.note.slice(0,500):''}:null;
  const nt=d.notes&&typeof d.notes==='object'&&!Array.isArray(d.notes)?d.notes:{};d.notes={};
  for(const k in NOTEK)if(typeof nt[k]==='string'&&nt[k].trim())d.notes[k]=nt[k].slice(0,500);
  if(!d.skin||typeof d.skin!=='object')d.skin=null;
  else{if(!d.skin.ph||typeof d.skin.ph!=='object')d.skin.ph={};if(!d.skin.ai||typeof d.skin.ai!=='object')d.skin.ai={}}
- if(d.cai!=null&&(typeof d.cai!=='object'||Array.isArray(d.cai)))d.cai=null;
+ for(const x of['cai','sai'])if(d[x]!=null&&(typeof d[x]!=='object'||Array.isArray(d[x])))d[x]=null;
  return d;
 }
-function normSet(v){const s=Object.assign({w:{},ov:{},sup:{}},v&&typeof v==='object'?v:{});for(const k of['w','ov','sup'])if(!s[k]||typeof s[k]!=='object')s[k]={};s.night=normNight(s.night);return s}
+function normSet(v){
+ const s=Object.assign({w:{},ov:{},sup:{},supd:{}},v&&typeof v==='object'?v:{});
+ for(const k of['w','ov','sup','supd'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
+ for(const k of Object.keys(s.sup))if(!s.sup[k]||(!SUPK[k]&&!XKEY.test(k)))delete s.sup[k];else s.sup[k]=true;
+ for(const k of Object.keys(s.supd)){const x=s.supd[k],q=x&&typeof x==='object'?setNum(x.n,100000):null;if((!SUPK[k]&&!XKEY.test(k))||!q||!SUNIT.includes(x.u))delete s.supd[k];else s.supd[k]={n:q,u:x.u}}
+ if(!(typeof s.bw==='number'&&s.bw>=25&&s.bw<=300))delete s.bw;
+ s.night=normNight(s.night);return s}
 // 今晚的睡眠状态：idle 没开始 / plan 倒计时中 / bed 点了「要睡了」。iv 是页面离开屏幕的时段 [离开, 回来]
 function normNight(n){
  const o={u:0,st:'idle',iv:[]};if(!n||typeof n!=='object')return o;
@@ -971,11 +1023,11 @@ function actions(){
  else out.push(['','今天休息','散步 20–30 分钟就好，明天继续。',['who']]);
  if(!r.set)out.push(['n','设置阿达帕林/BPO 的开始日期','在「护肤」里填，会自动算每晚用不用。',['aad24']]);
  else out.push(['',r.on?'今晚用阿达帕林/BPO':'今晚只保湿，不用药',r.why,r.on?['aad24','eu']:['expert']]);
- const due=SUP.filter(s=>S.set.sup[s.k]&&!(d&&d.sup&&d.sup[s.k]));
- if(due.length)out.push(['','今天还没吃的补剂',due.map(s=>s.when+'：'+s.n).join('；'),[]]);
+ const due=supPlan().filter(k=>!(d&&d.sup&&d.sup[k]));
+ if(due.length)out.push(['','今天还没吃的补剂',due.map(k=>(SUPK[k]?SUPK[k].when+'：':'')+supName(k)+((S.set.supd||{})[k]?' '+doseTxt(S.set.supd[k]):'')).join('；'),[]]);
  if(d&&d.stress>=4)out.push(['w','压力大：今晚优先保证睡眠，白天动一动','考试期压力越大痤疮越重；规律运动能降低 CRP。',['chiu','fedewa']]);
  const ls=lastSkin();
- if(!ls)out.push(['n','拍一张基线照片','以后看效果全靠和它对比，在「变化」里拍。',['expert']]);
+ if(!ls)out.push(['n','拍一张基线照片','以后看效果全靠和它对比，在这一页下面的「皮肤照片」里拍。',['expert']]);
  else if(gap(ls,TODAY)>=7)out.push(['n','距上次拍照 '+gap(ls,TODAY)+' 天','拍一张同角度的，和之前对比。',['expert']]);
  if(S.mode==='idb'){const b=S.set.bak,nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length;
   if(nd>=2&&(!b||Date.now()-b>7*864e5))out.push(['w',b?'该备份了':'备份一下记录',(b?'上次备份是 '+gap(ymd(new Date(b)),TODAY)+' 天前。':'记录只存在这台设备的浏览器里，删掉桌面图标、清理浏览器数据都会一起删掉。')+'在本页最下面点「导出备份」。',[]])}
@@ -1025,6 +1077,8 @@ function weekly(end){
  const o={n:0,sp:[],ph:0};
  for(const k of days){const d=peek(k),s=d&&d.skin;if(!s)continue;o.n++;if(s.spots!=null&&SPOTN[s.spots]!=null)o.sp.push(SPOTN[s.spots]);o.ph+=Object.keys(s.ph).length}
  o.avg=o.sp.length?avgOf(o.sp):null;R.out=o;
+ // 补剂：不算分，只统计每种吃了几天、平均剂量
+ R.sup={by:supStat(end,7),plan:supPlan()};
  // 总分：记得太少的那项不算，按算进去的几项折成 100 分
  const parts=[['饮食',f.sc],['训练',t.sc],['护肤',c.sc],['作息',z.sc]],inc=parts.filter(p=>p[1]!=null);
  R.total=Math.round(inc.reduce((x,p)=>x+p[1],0)/(inc.length*25)*100);R.skip=parts.filter(p=>p[1]==null).map(p=>p[0]);
@@ -1050,9 +1104,9 @@ function weekTips(w){
   if(f.main>=3&&f.vegM/f.main<.7)T(6,1-f.vegM/f.main,'每顿放两拳头蔬菜','这周 '+(f.main-f.vegM)+'/'+f.main+' 顿正餐没蔬菜，深色绿叶菜优先。',['cn','schw']);
   else if(f.main>=3&&f.vegM/f.main>=.85)G(6,f.vegM+'/'+f.main+' 顿正餐有蔬菜',['cn','schw']);
   if(f.fry>=3)T(6,f.fry/7,'油炸和超加工减半','这周 '+f.fry+' 次，下周控制在 '+Math.floor(f.fry/2)+' 次以内。外卖优先选蒸、煮、炖的菜。',['penso','lane','uri']);
-  if(f.fish<2)T(4,(2-f.fish)/2,'下周吃 2 次鱼','这周 '+f.fish+' 次。清蒸或炖都行；实在吃不到，「饮食」页补剂里有鱼油或藻油。',['cn','jung']);
+  if(f.fish<2){const om=w.sup.by.omega?w.sup.by.omega.days:0;T(om>=5?2:4,(2-f.fish)/2,'下周吃 2 次鱼','这周 '+f.fish+' 次。清蒸或炖都行'+(om>=5?'；你这周吃了 '+om+' 天鱼油，omega-3 已经补上，吃鱼还能多一份优质蛋白':'；实在吃不到，「饮食」页补剂里有鱼油或藻油')+'。',['cn','jung'])}
   else G(5,'吃了 '+f.fish+' 次鱼',['cn','jung']);
-  if(f.milk>=3)T(5,f.milk/7,'牛奶换成无糖酸奶或豆浆，试 4–8 周','这周 '+f.milk+' 次'+(f.skim?'，其中有脱脂或低脂奶':'')+'。观察研究里牛奶、尤其脱脂奶和痤疮相关；换掉后在「变化」里拍照对比。',['juhl','ukb','expert']);
+  if(f.milk>=3)T(5,f.milk/7,'牛奶换成无糖酸奶或豆浆，试 4–8 周','这周 '+f.milk+' 次'+(f.skim?'，其中有脱脂或低脂奶':'')+'。观察研究里牛奶、尤其脱脂奶和痤疮相关；换掉后在「皮肤照片」里拍照对比。',['juhl','ukb','expert']);
   if(f.alc>=2)T(3,f.alc/5,'少喝酒','这周 '+f.alc+' 次。成年人如饮酒，每天酒精不超过 15 g。',['cn']);
  }
  if(t.did<2)T(7,(2-t.did)/2,'下周至少练 2 次力量','这周练了 '+t.did+' 次（计划 '+t.plan+' 次）。时间紧就每个动作只做 2 组，仍在指南范围内。',['who','acsm']);
@@ -1064,6 +1118,13 @@ function weekTips(w){
  else if(c.rxPlan>=2)G(8,'该用药的晚上按计划用了（'+c.rxDone+'/'+c.rxPlan+'）',['aad24']);
  if(c.spf<6)T(6,(7-c.spf)/7,'每天早上涂防晒','这周记到 '+c.spf+'/7 天。SPF50+，最好是含氧化铁的有色防晒，痘印才不会加深。',['apig']);
  else G(5,'防晒 '+c.spf+'/7 天',['apig']);
+ // 补剂：剂量超上限、肌酸断断续续、吃了不建议的东西
+ const sp=w.sup.by,sd=k=>sp[k]?sp[k].days:0;
+ if(w.sup.plan.includes('creat')&&sd('creat')<5)T(3,(5-sd('creat'))/5,'肌酸每天吃','这周吃了 '+sd('creat')+'/7 天。肌酸要每天吃，把肌肉里的存量攒满，什么时间吃不重要。',['kreider']);
+ for(const k in SUL){const o=sp[k],L=SUL[k];if(o&&o.u===L[1]&&o.mx>L[0])T(8,1,L[2]+'减到每天 '+L[0]+' '+L[1]+' 以内','这周有一天吃了 '+o.mx+' '+o.u+'，超过成人上限。'+(k==='zinc'?'长期过量会导致铜缺乏；复合维生素里的锌也要算上。':''),[L[3]])}
+ if(sp.vitd&&sp.vitd.u==='IU'&&sp.vitd.mx>2000&&sp.vitd.mx<=4000)T(3,.6,'维生素 D 先查血再定剂量','这周有一天吃了 '+sp.vitd.mx+' IU。没查过血 25(OH)D 的话，长期别超过 2000 IU。',['vitdul','lim']);
+ const va=['x:维生素A','x:鱼肝油'].filter(k=>sp[k]);if(va.length)T(7,1,'停掉口服维生素 A','这周吃了'+va.map(supName).join('、')+'。维生素 A 过量有毒，以后如果用异维A酸更不能一起吃。',['ul','expert']);
+ if(sd('x:维生素B12')>=3)T(3,.6,'留意 B12 和冒痘','这周吃了 '+sd('x:维生素B12')+' 天 B12。小样本研究提示补 B12 可能诱发痘痘；冒得多就停 4 周对比。',['b12']);
  tips.sort((a,b)=>b.w-a.w);good.sort((a,b)=>b.w-a.w);
  return{tips,good};
 }
@@ -1073,56 +1134,87 @@ function liftLines(s,e){
   for(const x in d.sets){const o=m[x]||(m[x]={n:0,top:null});for(const z of d.sets[x]){o.n++;if(z.w!=null&&(!o.top||z.w>o.top.w||(z.w===o.top.w&&(z.r||0)>(o.top.r||0))))o.top=z;if(z.r!=null&&(!o.best||z.r>o.best.r))o.best=z}}}
  return Object.keys(m).map(x=>{const o=m[x],t=o.top,b=o.best;return exName(x)+' '+o.n+' 组'+(t?'，最重 '+t.w+' kg'+(t.r!=null?' × '+t.r+(t.s?' 秒':' 个'):''):b?(b.s?'，最长 ':'，最多 ')+b.r+(b.s?' 秒':' 个'):'')}).join('；');
 }
-// 给 AI 写周评用的记录摘要；json=true 给 Claude，false 复制给别的 AI app
-function weekPrompt(w,json){
- const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out,pv=weekly(add(w.e,-7)),tips=weekTips(w).tips,who=json?'用户':'我';
- const refs=[...new Set(tips.flatMap(x=>x.refs).concat(['watson','who','dga','aad24']))].filter(k=>SRC[k]&&k!=='expert');
- return '你是营养、运动和皮肤健康助手。'+who+'想减少痤疮、降低全身炎症，也在做力量训练。请根据下面一周的记录做周评。只能依据给出的证据要点，不要编造研究或数字。'
-  +'\n时间：'+md(w.s)+'–'+md(w.e)
-  +'\n记录程序算的抗炎习惯分：'+w.total+'/100'+(w.skip.length?'（'+w.skip.join('、')+'记得太少没算）':'')+(pv.ok?'，之前 7 天 '+pv.total:'')
+// 给 AI 做综合分析用的记录摘要；json=true 给 Claude，false 复制给别的 AI app
+// 一周记录的几行摘要：综合分析和照片分析共用
+function weekLines(w){
+ const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out,pv=weekly(add(w.e,-7));
+ return '记录程序算的抗炎习惯分：'+(w.ok?w.total+'/100'+(w.skip.length?'（'+w.skip.join('、')+'记得太少没算）':'')+(pv.ok?'，之前 7 天 '+pv.total:''):'有记录的只有 '+w.logged+' 天，还没算')
   +'\n饮食：'+(f.ok?f.n+' 顿，平均 '+Math.round(f.avg)+' 分；含糖饮料或甜品 '+f.sug+' 次，油炸或超加工 '+f.fry+' 次，吃鱼 '+f.fish+' 次，精制主食为主的正餐 '+f.hgl+'/'+f.main+'，没蔬菜的正餐 '+(f.main-f.vegM)+'/'+f.main+'，牛奶 '+f.milk+' 次':'只记了 '+f.n+' 顿')
   +'\n训练：力量 '+t.did+'/'+t.plan+' 次（组数完成 '+t.done+'/'+t.total+'），有氧 '+t.cmin+' 分钟'+(liftLines(w.s,w.e)?'\n力量明细（每个动作这周做了几组、最重的一组）：'+liftLines(w.s,w.e):'')
   +'\n护肤：步骤完成 '+Math.round(c.pct*100)+'%，防晒 '+c.spf+'/7 天'+(c.rxPlan?'，该用药 '+c.rxPlan+' 晚、用了 '+c.rxDone+' 晚':'，还没开始外用药')+(c.irr?'，刺激明显 '+c.irr+' 天':'')
   +'\n睡眠和压力：'+(z.sleepOk?'平均 '+z.avg.toFixed(1)+' 小时（'+z.nights+' 晚）':'睡眠只记了 '+z.nights+' 晚')+(z.avgBed!=null?'，平均 '+clk(z.avgBed)+' 睡下':'')+(z.wakeR!=null?'，起床时间前后差 '+z.wakeR+' 分钟':'')+(z.stressOk?'，压力平均 '+z.stressAvg.toFixed(1)+'/5':'')
   +'\n皮肤：'+(o.n?'记了 '+o.n+' 次'+(o.avg!=null?'，新痘平均 '+o.avg.toFixed(1)+' 个/次':'')+(pv.out.avg!=null?'（之前 7 天 '+pv.out.avg.toFixed(1)+'）':''):'没记')
+  +'\n补剂（不算分）：'+(supLine(w.sup.by,w.sup.plan,7)||'没记');
+}
+// 最近 n 天（到 k 为止）每次照片分析的结果，写进综合分析的提问；最多 4 条
+function skinAILines(k,n){
+ const out=[];
+ for(let i=0;i<n;i++){const x=add(k,-i),d=peek(x),s=d&&d.skin;if(!s||!s.ai)continue;
+  for(const a of Object.keys(ANG)){const r=s.ai[a];if(r&&typeof r==='object')out.push(md(x)+' '+ANG[a]+'：IGA '+(r.iga==null?'?':r.iga)+'，炎症痘 '+(r.inflam||'?')+'，和以前比 '+(r.change||'?')+(r.vs?'（'+r.vs+'）':'')+(r.summary?'。当时的结论：'+r.summary:''))}}
+ return out.slice(0,4).join('\n');
+}
+// 最近 n 天里最新的一次照片分析：{k 日期, a 角度, r 结果}，同一天先看正面
+function lastSkinAI(k,n){
+ for(let i=0;i<n;i++){const x=add(k,-i),d=peek(x),s=d&&d.skin;if(!s||!s.ai)continue;
+  for(const a of Object.keys(ANG)){const r=s.ai[a];if(r&&typeof r==='object')return{k:x,a,r}}}
+ return null;
+}
+// 最近 n 天照片分析的最新时间，用来判断综合分析之后有没有新的照片结果
+function skinAIT(k,n){
+ let t=0;
+ for(let i=0;i<n;i++){const d=peek(add(k,-i)),s=d&&d.skin;if(s&&s.ai)for(const a in s.ai){const r=s.ai[a];if(r&&typeof r.t==='number'&&r.t>t)t=r.t}}
+ return t;
+}
+function weekPrompt(w,json){
+ const tips=weekTips(w).tips,who=json?'用户':'我',sk=skinAILines(add(w.e,1),14);
+ const refs=[...new Set(tips.flatMap(x=>x.refs).concat(['watson','who','dga','aad24']))].filter(k=>SRC[k]&&k!=='expert');
+ return '你是营养、运动和皮肤健康助手。'+who+'想减少痤疮、降低全身炎症，也在做力量训练。请把下面一周的生活记录和皮肤结果（新痘记录、照片分析）放在一起做综合分析，给出结论和建议。只能依据给出的证据要点，不要编造研究或数字。'
+  +'\n时间：'+md(w.s)+'–'+md(w.e)
+  +'\n'+weekLines(w)
+  +'\n最近 14 天的照片分析（AI 看照片的粗估，不是诊断）：\n'+(sk||'没有')
   +'\n'+who+'每天写的补充：\n'+(recentNotes(w.e,7)||'无')
   +'\n程序按规则排的建议：\n'+(tips.map((x,i)=>(i+1)+'. '+x.title+'：'+x.detail).join('\n')||'无')
   +'\n证据要点（'+(json?'id：':'')+'简称，结论）：\n'+refs.map(k=>(json?k+'：':'')+SRC[k][0]+'，'+SRC[k][3]).join('\n')
-  +(json?'':'\n\n请用中文回答：\n1. 两三句总评\n2. 下周最该做的 3 件事：具体做什么、做到什么程度、为什么\n3. 补充里提到的情况和皮肤变化之间，有没有值得留意的联系（一周数据很少，只说可能，不下结论）\n4. 需不需要看皮肤科\n不做医疗诊断。');
+  +(json?'':'\n\n请用中文回答：\n1. 结论：两三句，把习惯和皮肤结果放在一起说\n2. 皮肤最近怎么样（照片分析和新痘记录）\n3. 下周最该做的 3 件事：具体做什么、做到什么程度、为什么\n4. 习惯、补充里的情况和皮肤变化之间，有没有值得留意的联系（一周数据很少，只说可能，不下结论）\n5. 需不需要看皮肤科\n不做医疗诊断。');
 }
-async function aiWeek(b){
- const w=weekly(add(TODAY,-1)),a=aiNow();if(!w.ok||!a)return;
- b.disabled=true;b.textContent=cj(a.n,'在看…');
+async function aiWeek(){
+ const w=weekly(add(TODAY,-1)),a=aiNow();if(!w.ok||!a||S.busy.week)return;
+ S.busy.week=1;render();
  try{
-  const v=await aiJSON(weekPrompt(w,true)+'\n\n只输出 JSON，不要别的文字：{"summary":"两三句总评","actions":[{"do":"下周具体做什么、做到什么程度","why":"为什么","refs":["从上面的 id 里选"]}],"links":["补充里的情况和皮肤变化之间可能的联系，最多 2 条；一周数据很少，只说可能"],"doctor":true或false}\nactions 最多 3 条，do 和 why 各不超过 40 字。用中文。不做医疗诊断。');
+  const v=await aiJSON(weekPrompt(w,true)+'\n\n只输出 JSON，不要别的文字：{"summary":"结论：两三句，把习惯和皮肤结果放在一起说","skin":"皮肤最近怎么样：照片分析和新痘记录说明了什么，一两句；没有照片就只看新痘记录","actions":[{"do":"下周具体做什么、做到什么程度","why":"为什么","refs":["从上面的 id 里选"]}],"links":["习惯或补充里的情况和皮肤变化之间可能的联系，最多 2 条；一周数据很少，只说可能"],"doctor":true或false}\nactions 最多 3 条，do 和 why 各不超过 40 字。用中文。不做医疗诊断。');
   const ok=r=>(Array.isArray(r)?r:[]).filter(x=>typeof x==='string'&&SRC[x]).slice(0,4);
-  S.set.wrev={e:w.e,summary:str(v.summary,200),actions:(Array.isArray(v.actions)?v.actions:[]).slice(0,3).map(a=>({do:str(a&&a.do,80),why:str(a&&a.why,80),refs:ok(a&&a.refs)})).filter(a=>a.do),links:arr(v.links,2),doctor:v.doctor===true,by:a.n};
-  save('settings');render();
- }catch(e){aiFail(e);b.disabled=false;b.textContent=cj(a.n,'写周评')}
+  S.set.wrev={e:w.e,summary:str(v.summary,200),skin:str(v.skin,160),actions:(Array.isArray(v.actions)?v.actions:[]).slice(0,3).map(a=>({do:str(a&&a.do,80),why:str(a&&a.why,80),refs:ok(a&&a.refs)})).filter(a=>a.do),links:arr(v.links,2),doctor:v.doctor===true,by:a.n,t:Date.now()};
+  save('settings');
+ }catch(e){aiFail(e)}
+ finally{delete S.busy.week;render()}
 }
 function weekHTML(){
  const w=weekly(add(TODAY,-1)),range=md(w.s)+'–'+md(w.e);
  const bars=`<div class="wk" style="height:92px">${w.days.map(k=>{const s=hasData(peek(k))?score(k).total:null;return `<div><span class="n">${s==null?'':s}</span><span class="bar ${s==null?'e':''}" style="height:${s==null?4:Math.max(4,Math.round(s*.56))}px"></span><span class="n">${WD[dow(k)]}</span></div>`}).join('')}</div>`;
  if(!w.ok){
   const left=W_NEED-w.logged;
-  const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['早晚护肤打勾','「护肤」页，也可以一句话写完'],['每组记下重量和个数，有氧记分钟','「训练」页，可以一句话说完'],['一周拍 1–2 次皮肤照片','「变化」页，同一角度、自然光']];
-  return `<span class="lab" style="margin-top:0">综合分析 · 先记一周</span><p class="big">还要记 ${left} 天</p><p class="sub">最近 7 天（${range}）有 ${w.logged} 天有记录。记满 ${W_NEED} 天就出第一份分析：按一周的记录打分，排出下周最该改的几件事，之后每天更新。今天记的明天算进去。</p>${bars}<span class="lab">每天记这些，分析才准</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul>`;
+  const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['早晚护肤打勾','「护肤」页，也可以一句话写完'],['每组记下重量和个数，有氧记分钟','「训练」页，可以一句话说完'],['一周拍 1–2 次皮肤照片','这一页下面的「皮肤照片」，同一角度、自然光']];
+  return `<span class="lab" style="margin-top:0">综合分析 · 先记一周</span><p class="big">还要记 ${left} 天</p><p class="sub">最近 7 天（${range}）有 ${w.logged} 天有记录。记满 ${W_NEED} 天就出第一份分析：按一周的记录打分，排出下周最该改的几件事，之后每天更新。今天记的明天算进去。</p>${bars}<span class="lab">每天记这些，分析才准</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" class="mini" data-act="goskin">去拍皮肤照片</button></div>`;
  }
  const pv=weekly(add(w.e,-7)),dl=pv.ok?w.total-pv.total:null,{tips,good}=weekTips(w);
- const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out;
+ const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out,sl=supLine(w.sup.by,w.sup.plan,7);
  const row=(n,sc,st)=>`<div class="wr"><span class="t">${n}</span><span class="meter"><i style="width:${sc==null?0:sc*4}%"></i></span><b>${sc==null?'—':sc}<small>/25</small></b><span class="s">${st}</span></div>`;
  const rows=row('饮食',f.sc,f.ok?f.n+' 顿，平均 '+Math.round(f.avg)+' 分':'只记了 '+f.n+' 顿，没算进总分')
   +row('训练',t.sc,'力量 '+t.did+'/'+t.plan+' 次 · 有氧 '+t.cmin+'/150 分钟')
   +row('护肤',c.sc,'步骤完成 '+Math.round(c.pct*100)+'% · 防晒 '+c.spf+'/7 天'+(c.rxPlan?' · 用药 '+c.rxDone+'/'+c.rxPlan+' 晚':''))
   +row('作息',z.sc,z.ok?[z.sleepOk?'平均睡 '+z.avg.toFixed(1)+' 小时':'睡眠只记了 '+z.nights+' 晚',z.wakeR!=null?'起床前后差 '+durS(z.wakeR*MIN):'',z.stressOk?'压力 '+z.stressAvg.toFixed(1):''].filter(Boolean).join(' · '):'睡眠和压力记得太少，没算进总分');
  // 拍照是为了看结果，不算行动建议，提醒放在这里
+ const la=lastSkinAI(TODAY,14);
  const skin=(o.n?'记了 '+o.n+' 次'+(o.avg!=null?'，新痘平均 '+o.avg.toFixed(1)+' 个/次'+(pv.out.avg!=null?'（之前 7 天 '+pv.out.avg.toFixed(1)+'）':''):'')+(o.ph?'，拍了 '+o.ph+' 张照片。':'，没拍照片。'):'这 7 天没记。')
-  +(o.ph?'':'在「变化」页一周拍 1–2 次，同一角度、白天自然光，前后才比得出来。');
+  +(la?'最近一次照片分析（'+md(la.k)+' '+ANG[la.a]+'）：IGA '+(la.r.iga==null?'?':la.r.iga)+(la.r.inflam?'，炎症痘 '+la.r.inflam:'')+(la.r.change?'，和以前比'+la.r.change:'')+'。':'')
+  +(o.ph?'':'在下面的「皮肤照片」里一周拍 1–2 次，同一角度、白天自然光，前后才比得出来。');
  const li=(x,k)=>`<li class="it ${k}"><span class="dot"></span><div><p class="t">${esc(x.title||x.text)}</p>${x.detail?`<p class="d">${esc(x.detail)}</p>`:''}${R(x.refs)}</div></li>`;
  const rv=S.set.wrev&&S.set.wrev.e===w.e&&Array.isArray(S.set.wrev.actions)?S.set.wrev:null;
- const rvHTML=rv?`<div class="ai"><p class="t">${esc(cj(rv.by||'Claude','周评'))}</p>${rv.summary?`<p class="d">${esc(rv.summary)}</p>`:''}<ul class="list">${rv.actions.map(a=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(a.do)}</p>${a.why?`<p class="d">${esc(a.why)}</p>`:''}${R(a.refs)}</div></li>`).join('')}</ul>${(Array.isArray(rv.links)?rv.links:[]).map(x=>`<p class="d">可能有关：${esc(x)}</p>`).join('')}${rv.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}</div>`:'';
- const ai=aiNow(),aiBtn=rv?'':ai?'<button type="button" class="mini" data-act="aiweek">'+esc(cj(ai.n,'写周评'))+'</button>':ART&&S.mode==='boot'?'':'<button type="button" class="mini" data-act="askweek">问 AI 写周评</button>';
- return `<span class="lab" style="margin-top:0">最近 7 天综合分析 · ${range}</span><p class="ws">${w.total}<small>/100</small>${dl!=null?`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl:dl<0?'−'+(-dl):'持平'} 比之前 7 天</span>`:''}</p>${w.skip.length?`<p class="d">${w.skip.join('、')}记得太少，总分只按其余几项算。</p>`:''}${rows}${bars}<span class="lab">${tips.length?'下周最该做的 '+Math.min(3,tips.length)+' 件事':'下周'}</span>${tips.length?`<ul class="list">${tips.slice(0,3).map(x=>li(x,'w')).join('')}</ul>`:'<p class="d">这周各项都达标了，照这个节奏继续。</p>'}${good.length?`<span class="lab">做得好的</span><ul class="list">${good.slice(0,3).map(x=>li(x,'')).join('')}</ul>`:''}<span class="lab">皮肤变化（结果，不算分）</span><p class="d">${skin}看效果至少要 6–8 周。</p>${rvHTML}${aiBtn?`<div class="row" style="margin-top:12px">${aiBtn}</div>`:''}<details style="margin-top:12px"><summary class="lab" style="cursor:pointer;margin:0">${tips.length>3?'其他可以改的、':''}分数怎么算的</summary>${tips.length>3?`<ul class="list">${tips.slice(3).map(x=>li(x,'w')).join('')}</ul>`:''}<p class="d" style="margin-top:8px">只算到昨天：今天还没过完，不算进去。饮食 = 这几天每顿关键词分的平均 ÷ 4（至少 5 顿、3 天）；训练 = 力量按计划组数完成比例（15 分）+ 有氧分钟 ÷ 150（10 分）；护肤 = 早晚步骤打勾的比例；作息 = 睡眠时长（7–9 小时满分，15 分）+ 压力（10 分），各自至少记 3 天。建议按「对痤疮和炎症多重要、证据多强」×「离目标多远」排序。</p>${R(['watson','who','acsm','apig','aad24'])}</details>`;
+ const rvHTML=rv?`<div class="ai"><p class="t">${esc(cj(rv.by||'Claude','综合分析'))}</p>${rv.summary?`<p class="d">${esc(rv.summary)}</p>`:''}${rv.skin?`<p class="d"><b>皮肤：</b>${esc(rv.skin)}</p>`:''}<ul class="list">${rv.actions.map(a=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(a.do)}</p>${a.why?`<p class="d">${esc(a.why)}</p>`:''}${R(a.refs)}</div></li>`).join('')}</ul>${(Array.isArray(rv.links)?rv.links:[]).map(x=>`<p class="d">可能有关：${esc(x)}</p>`).join('')}${rv.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}</div>`:'';
+ // 综合分析之后又有了新的照片分析：可以再分析一次，把照片的结果带进去
+ const ai=aiNow(),fresh=!!rv&&skinAIT(TODAY,14)>(rv.t||0);
+ const aiBtn=S.busy.week&&ai?'<button type="button" class="mini" disabled>'+esc(cj(ai.n,'在看…'))+'</button>':rv&&!fresh?'':ai?'<button type="button" class="mini" data-act="aiweek">'+esc(fresh?'加上新的照片分析，再分析一次':cj(ai.n,'综合分析'))+'</button>':ART&&S.mode==='boot'?'':'<button type="button" class="mini" data-act="askweek">问 AI 做综合分析</button>';
+ return `<span class="lab" style="margin-top:0">最近 7 天综合分析 · ${range}</span><p class="ws">${w.total}<small>/100</small>${dl!=null?`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl:dl<0?'−'+(-dl):'持平'} 比之前 7 天</span>`:''}</p>${w.skip.length?`<p class="d">${w.skip.join('、')}记得太少，总分只按其余几项算。</p>`:''}${rows}${bars}<span class="lab">${tips.length?'下周最该做的 '+Math.min(3,tips.length)+' 件事':'下周'}</span>${tips.length?`<ul class="list">${tips.slice(0,3).map(x=>li(x,'w')).join('')}</ul>`:'<p class="d">这周各项都达标了，照这个节奏继续。</p>'}${good.length?`<span class="lab">做得好的</span><ul class="list">${good.slice(0,3).map(x=>li(x,'')).join('')}</ul>`:''}<span class="lab">皮肤变化（结果，不算分）</span><p class="d">${esc(skin)}看效果至少要 6–8 周。</p><div class="row" style="margin-top:8px"><button type="button" class="mini" data-act="goskin">${o.ph?'看皮肤照片和分析':'去拍照'}</button></div>${sl?`<span class="lab">补剂（不算分）</span><p class="d">${esc(sl)}</p>`:''}${rvHTML}${aiBtn?`<div class="row" style="margin-top:12px">${aiBtn}</div>`:''}<details style="margin-top:12px"><summary class="lab" style="cursor:pointer;margin:0">${tips.length>3?'其他可以改的、':''}分数怎么算的</summary>${tips.length>3?`<ul class="list">${tips.slice(3).map(x=>li(x,'w')).join('')}</ul>`:''}<p class="d" style="margin-top:8px">只算到昨天：今天还没过完，不算进去。饮食 = 这几天每顿关键词分的平均 ÷ 4（至少 5 顿、3 天）；训练 = 力量按计划组数完成比例（15 分）+ 有氧分钟 ÷ 150（10 分）；护肤 = 早晚步骤打勾的比例；作息 = 睡眠时长（7–9 小时满分，15 分）+ 压力（10 分），各自至少记 3 天。建议按「对痤疮和炎症多重要、证据多强」×「离目标多远」排序。</p>${R(['watson','who','acsm','apig','aad24'])}</details>`;
 }
 
 /* ---------- 画图和片段 ---------- */
@@ -1158,7 +1250,8 @@ function aiSkinHTML(a){
  const li=(x,k)=>L(x).map(y=>`<li class="it ${k}"><span class="dot"></span><p>${esc(y)}</p></li>`).join('');
  const pr=L(a.procedures).map(p=>{const i=PROCOPT.indexOf(p&&p.name);return i<0?'':`<li class="it"><span class="dot"></span><div><p class="t">${esc(p.name)}</p>${p.why?`<p class="d">${esc(p.why)}</p>`:''}${R(PROCREF[i])}</div></li>`}).join('');
  const cmp=L(a.cmp).filter(x=>typeof x==='string'&&DATE_RE.test(x));
- return `<div class="ai"><p class="d">IGA ${v(a.iga)} · 炎症痘 ${v(a.inflam)} · 粉刺 ${v(a.comedones)} · 红印 ${v(a.pie)} · 褐印 ${v(a.pih)} · 痘坑 ${v(a.scars)} · 刺激 ${v(a.irritation)} · 和以前比 ${v(a.change)}</p>${a.vs?`<p class="d"><b>和之前比：</b>${esc(a.vs)}${cmp.length?'（对比 '+cmp.map(md).join('、')+' 的照片）':''}</p>`:''}${L(a.notes).map(x=>`<p class="d">${esc(x)}</p>`).join('')}${L(a.next).length?`<span class="lab">下一步</span><ul class="list">${li(a.next,'w')}</ul>`:''}${L(a.tips).length?`<span class="lab">怎么改善</span><ul class="list">${li(a.tips,'')}</ul>`:''}${pr?`<span class="lab">医美参考</span><ul class="list">${pr}</ul>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}${a.photo_quality?`<p class="d" style="margin-top:6px">照片：${esc(a.photo_quality)}</p>`:''}</div>`;
+ const adv=L(a.advice).filter(x=>x&&typeof x==='object'&&x.do).map(x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(x.do)}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}</div></li>`).join('');
+ return `<div class="ai">${a.summary?`<p class="t">结论：${esc(a.summary)}</p>`:''}<p class="d">IGA ${v(a.iga)} · 炎症痘 ${v(a.inflam)} · 粉刺 ${v(a.comedones)} · 红印 ${v(a.pie)} · 褐印 ${v(a.pih)} · 痘坑 ${v(a.scars)} · 刺激 ${v(a.irritation)} · 和以前比 ${v(a.change)}</p>${a.vs?`<p class="d"><b>和之前比：</b>${esc(a.vs)}${cmp.length?'（对比 '+cmp.map(md).join('、')+' 的照片）':''}</p>`:''}${L(a.notes).map(x=>`<p class="d">${esc(x)}</p>`).join('')}${L(a.links).length?`<span class="lab">和最近的记录可能有关</span><ul class="list">${li(a.links,'n')}</ul>`:''}${adv?`<span class="lab">建议</span><ul class="list">${adv}</ul>`:''}${L(a.next).length?`<span class="lab">下一步</span><ul class="list">${li(a.next,'w')}</ul>`:''}${L(a.tips).length?`<span class="lab">怎么改善</span><ul class="list">${li(a.tips,'')}</ul>`:''}${pr?`<span class="lab">医美参考</span><ul class="list">${pr}</ul>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}${a.photo_quality?`<p class="d" style="margin-top:6px">照片：${esc(a.photo_quality)}</p>`:''}</div>`;
 }
 
 /* ---------- 文字补充 ---------- */
@@ -1199,6 +1292,8 @@ function rToday(){
  noteBox('#dnote',TODAY,d&&d.notes.day);
  $('#stress').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-act="stress" data-v="${n}" aria-pressed="${!!d&&d.stress===n}">${n}</button>`).join('');
  $('#wkc').innerHTML=weekHTML();
+ $('#supc').innerHTML=supSumHTML();
+ rSkinRec();
  const sg=aiSig();if(sg!==AISIG){AISIG=sg;$('#aicfg').innerHTML=aiCfgHTML()}
  const ic=$('#inst'),showI=!ART&&!installed();ic.hidden=!showI;if(showI)ic.innerHTML=instHTML();
  const bk=bakHTML(),bc=$('#bak');bc.hidden=!bk;bc.innerHTML=bk;
@@ -1211,12 +1306,6 @@ function recentMeals(){
 function nextHTML(){
  const n=nextMeal();
  return `<p class="big" style="font-size:24px">${esc(n.slot)}</p><ul class="list">${n.ideas.map(x=>`<li class="it"><span class="dot"></span><p class="t">${esc(x.n)}</p></li>`).join('')}</ul><span class="lab">为什么这样配</span>${n.need.map(x=>`<p class="d" style="margin-top:6px">${esc(x[1])}</p>${R(x[2])}`).join('')}<span class="lab">想吃零食</span><p class="d">一小把原味坚果（约 20 g）加一个苹果，或者无糖酸奶加一把蓝莓。</p>${R(['schw','aaddiet'])}`;
-}
-function supHTML(){
- const on=SUP.filter(s=>S.set.sup[s.k]),d=peek(TODAY);
- const today=on.length?`<span class="lab" style="margin-top:0">今天要吃的</span><ul class="list">${['早餐','午餐','晚餐','练后'].map(w=>on.filter(s=>s.when===w).map(s=>ckHTML('sup',{k:s.k,t:w+'：'+s.n,d:s.dose,r:[]},d&&d.sup[s.k])).join('')).join('')}</ul>`:'<p class="d">在下面点「我在吃」，这里会按时间列出今天要吃的。</p>';
- const all=SUP.map(s=>`<div class="ex"><div class="exh"><div><div class="nm">${esc(s.n)}</div><div class="tg">${esc(s.dose)} · ${esc(s.when)}</div></div><button type="button" class="chip" data-act="supon" data-v="${s.k}" aria-pressed="${!!S.set.sup[s.k]}">${S.set.sup[s.k]?'在吃':'我在吃'}</button></div><p class="d" style="margin-top:6px">适合：${esc(s.who)}。${esc(s.how)}。</p><p class="d">注意：${esc(s.warn)}。</p>${R(s.r)}</div>`).join('');
- return today+`<span class="lab">可以考虑的</span>${all}<p class="d" style="margin-top:12px">不建议自己吃口服维生素 A（过量有毒，以后如果用异维A酸更不能一起吃），也别吃成分不明的「祛痘胶囊」。</p>${R(['expert'])}<p class="d" style="margin-top:8px">这个页面没法给手机推送提醒；要准点提醒，在手机闹钟或提醒事项里设一下。</p>`;
 }
 function foodWeekHTML(){
  const w=weekStats();
@@ -1234,6 +1323,8 @@ function rFood(){
  $('#meals').innerHTML=ms.length?ms.map(m=>mealHTML(m,false)).join(''):(anyMeals?'<p class="d">今天还没记录。</p>':`<p class="lab" style="margin-top:0">示例，不会存进你的记录</p>${mealHTML({id:'demo',slot:'午餐',t:'12:30',text:'螺蛳粉加炸蛋，一杯全糖奶茶',ms:['外卖/速食']},true)}`);
  $('#nextmeal').innerHTML=nextHTML();
  $('#sups').innerHTML=supHTML();
+ $('#saic').innerHTML=saiHTML();
+ const bw=$('#bw');if(document.activeElement!==bw)bw.value=S.set.bw||'';
  $('#foodweek').innerHTML=foodWeekHTML();
  $('#foodwhy').innerHTML=whyList(FOODWHY);
 }
@@ -1478,7 +1569,7 @@ function rSkin(){
  if(!r.set){big='还没设置开始日期';sub='在下面填开始用阿达帕林/BPO 的日期，这里会算出每晚用不用。'}
  else if(r.irr){big='今晚只保湿';sub=r.why+'。';btn='<button class="btn ghost" type="button" data-act="irroff">已经好了，恢复用药</button>'}
  else{big=r.on?'今晚用阿达帕林/BPO':'今晚休息，只保湿';sub=r.why+'。';btn='<button class="btn ghost" type="button" data-act="irr">今天刺痛、脱皮了</button>'}
- if(r.w>=12)sub+=' 已满 12 周：去「变化」对比照片，改善不明显就找皮肤科调整。';
+ if(r.w>=12)sub+=' 已满 12 周：去「综合」页对比照片，改善不明显就找皮肤科调整。';
  $('#tonight').innerHTML=`<span class="lab" style="margin-top:0">今晚</span><p class="big">${esc(big)}</p><p class="sub">${esc(sub)}</p>${btn}${R(r.set?['aad24','eu','expert']:['aad24'])}`;
  const d=peek(TODAY);
  $('#am').innerHTML=AM.map(x=>ckHTML('am',x,d&&d.am[x.k])).join('');
@@ -1498,16 +1589,18 @@ function compareHTML(){
  const opt=sel=>ds.map(x=>`<option value="${x}"${x===sel?' selected':''}>${md(x)}</option>`).join('');
  return ch+`<div class="row" style="margin-top:12px"><label class="sp"><span class="lab" style="margin-top:0">左边</span><select id="ca">${opt(a)}</select></label><label class="sp"><span class="lab" style="margin-top:0">右边</span><select id="cb">${opt(b)}</select></label></div><div class="cmp">${phImg(S.days[a].skin.ph[ang],md(a)+' 的照片')}<div class="tp" id="ctp" style="clip-path:inset(0 0 0 50%)">${phImg(S.days[b].skin.ph[ang],md(b)+' 的照片')}</div><span class="ln" id="cln" style="left:50%"></span><span class="tag" style="left:10px">${md(a)}</span><span class="tag" style="right:10px">${md(b)}</span><input type="range" id="cr" min="0" max="100" value="50" aria-label="左右拖动对比两张照片"></div>`;
 }
-function logHTML(){
- const ds=Object.keys(S.days).filter(k=>S.days[k].skin).sort().reverse();
- if(!ds.length)return '<p class="d">还没有记录。拍的第一张就是基线。</p>';
- const ai=aiNow(),can=ai&&ai.img;
- const tip=!ai&&!ART?'<p class="d">在「综合」页最下面设置 AI，上传照片后会自动分析，并和以前的照片比。</p>':'';
- return tip+ds.slice(0,30).map(k=>{const s=S.days[k].skin,ph=s.ph;
+// 一天的皮肤记录：照片、AI 分析的按钮和结果
+function skinEntry(k){
+ const s=S.days[k].skin,ph=s.ph,ai=aiNow(),can=ai&&ai.img;
   const btn=a=>{if(can){if(S.busy['skin:'+k+':'+a])return `<button type="button" class="mini" disabled>${esc(cj(ai.n,'在看…'))}</button>`;return `<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">${s.ai[a]?'再看一次':esc(cj(ai.n,'看看'))}</button>`}return ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">问 AI</button>`};
   const pics=Object.keys(ANG).filter(a=>ph[a]).map(a=>`<figure>${phImg(ph[a],md(k)+' '+ANG[a],' loading="lazy"')}<figcaption class="lab" style="margin:4px 0">${ANG[a]}</figcaption>${btn(a)}</figure>`).join('');
   const res=Object.keys(ANG).filter(a=>s.ai[a]&&typeof s.ai[a]==='object').map(a=>`<span class="lab">${ANG[a]} · ${esc(cj(s.ai[a].by||'Claude','粗估，不是诊断'))}</span>`+aiSkinHTML(s.ai[a])).join('');
-  return `<div class="ex"><div class="row"><b>${md(k)}</b><span class="sp"></span><span class="d" style="margin:0">新痘 ${esc(s.spots==null?'—':s.spots)} · 刺激 ${esc(s.irr==null?'—':s.irr)}</span></div>${s.note?`<p class="d" style="margin-top:4px">${esc(s.note)}</p>`:''}${pics?`<div class="thumbs">${pics}</div>`:''}${res}<button type="button" class="mini" data-act="delskin" data-v="${k}" style="margin-top:10px">删除这条</button></div>`}).join('');
+  return `<div class="ex"><div class="row"><b>${md(k)}</b><span class="sp"></span><span class="d" style="margin:0">新痘 ${esc(s.spots==null?'—':s.spots)} · 刺激 ${esc(s.irr==null?'—':s.irr)}</span></div>${s.note?`<p class="d" style="margin-top:4px">${esc(s.note)}</p>`:''}${pics?`<div class="thumbs">${pics}</div>`:''}${res}<button type="button" class="mini" data-act="delskin" data-v="${k}" style="margin-top:10px">删除这条</button></div>`;
+}
+function logHTML(){
+ const ds=Object.keys(S.days).filter(k=>S.days[k].skin).sort().reverse();
+ if(!ds.length)return '<p class="d">还没有记录。拍的第一张就是基线。</p>';
+ return ds.slice(0,30).map(skinEntry).join('');
 }
 function trendHTML(){
  const m=mon(TODAY);let rows='';
@@ -1518,7 +1611,8 @@ function trendHTML(){
  }
  return `<div class="scroll"><table><thead><tr><th>从哪周起</th><th>习惯分</th><th>睡眠 h</th><th>新痘/次</th><th>照片</th></tr></thead><tbody>${rows}</tbody></table></div><p class="d" style="margin-top:10px">看效果至少要 6–8 周；维A酸刚开始的几周可能先冒一阵，12 周再下结论。</p>${R(['nice','expert'])}`;
 }
-function rChange(){
+// 「综合」页的皮肤照片：记录、最近一次分析；对比、全部记录、趋势收起时不画（照片多了，读图费内存）
+function rSkinRec(){
  const d=peek(TODAY),s=d&&d.skin;
  if(S.sk.day!==TODAY){S.sk.day=TODAY;S.sk.spots=s?s.spots:null;S.sk.irr=s?s.irr:null;const n=$('#snote');if(document.activeElement!==n)n.value=s&&s.note||''}
  $('#angles').innerHTML=Object.keys(ANG).map(k=>`<button type="button" class="chip" data-act="ang" data-v="${k}" aria-pressed="${k===S.sk.ang}">${ANG[k]}</button>`).join('');
@@ -1527,16 +1621,19 @@ function rChange(){
  $('#photobtn').textContent=S.sk.url?'换一张':'拍照或选照片';
  $('#spots').innerHTML=chipRow('spots',SPOTS,S.sk.spots);
  $('#irr').innerHTML=chipRow('irrlv',IRR,S.sk.irr);
- $('#phnote').textContent=S.mode==='boot'?'':S.assets?'照片上传前会压缩，并去掉拍摄位置等信息，存在这个页面自己的存储里。页面默认只有你能打开；分享给别人时别给编辑权限。':S.mode==='idb'?'照片会压缩，并去掉拍摄位置等信息，只存在这台手机上，不上传。记得定期在「今日」页最下面导出备份。':ART?'照片要在 Claude 里登录后才能保存；新痘数和备注照常记录在本机。':'这个浏览器存不了照片，换 Safari 或 Chrome 试试；新痘数和备注照常记录。';
- $('#compare').innerHTML=compareHTML();
- $('#skinlog').innerHTML=logHTML();
- $('#trend').innerHTML=trendHTML();
+ $('#phnote').textContent=S.mode==='boot'?'':S.assets?'照片上传前会压缩，并去掉拍摄位置等信息，存在这个页面自己的存储里。页面默认只有你能打开；分享给别人时别给编辑权限。':S.mode==='idb'?'照片会压缩，并去掉拍摄位置等信息，只存在这台手机上，不上传。记得定期在「综合」页最下面导出备份。':ART?'照片要在 Claude 里登录后才能保存；新痘数和备注照常记录在本机。':'这个浏览器存不了照片，换 Safari 或 Chrome 试试；新痘数和备注照常记录。';
+ $('#compare').innerHTML=$('#fold-cmp').open?compareHTML():'';
+ $('#skinlog').innerHTML=$('#fold-log').open?logHTML():'';
+ $('#trend').innerHTML=$('#fold-trend').open?trendHTML():'';
  $('#notes').innerHTML=notesHTML();
  $('#proc').innerHTML=PROC.map(p=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(p[0])}</p><p class="d">${esc(p[1])}</p>${R(p[2])}</div></li>`).join('');
+ const ks=Object.keys(S.days).filter(k=>S.days[k].skin).sort(),lp=ks.filter(k=>Object.keys(S.days[k].skin.ph).length).pop()||ks.pop(),sa=$('#skinai');
+ sa.hidden=!lp;
+ sa.innerHTML=lp?`<h2>${Object.keys(S.days[lp].skin.ph).length?'最近一次照片和分析':'最近一次皮肤记录'}</h2>${!aiNow()&&!ART?'<p class="d">在这一页最下面设置 AI：存下照片会自动分析，和以前的照片比，并结合最近 7 天的记录给出结论和建议。</p>':''}${skinEntry(lp)}`:'';
 }
 function render(){
  $('#date').textContent=md(TODAY)+' · 星期'+WD[dow(TODAY)];
- const f={today:rToday,food:rFood,train:rTrain,skin:rSkin,change:rChange}[S.tab];
+ const f={today:rToday,food:rFood,train:rTrain,skin:rSkin}[S.tab];
  try{f()}catch(err){console.error(err);const v=$('#v-'+S.tab);if(v&&!v.querySelector('.err'))v.insertAdjacentHTML('afterbegin','<p class="card err">这一页出了点问题，刷新试试。</p>')}
 }
 
@@ -1879,14 +1976,14 @@ async function aiSkin(k,ang){
  try{
   const rf=skinRefs(k,ang),ds=refDays(k,rf);
   const images=[];for(const x of ds)images.push(await PH.blob(S.days[x].skin.ph[ang]));
-  const prompt=skinPrompt(k,ang,rf,true)+'\n有结节、囊肿、明显留疤倾向，或比以前明显变差时，doctor 设为 true。\n只输出 JSON，不要别的文字：{"iga":0到4的整数或null,"inflam":"如 3–5 个","comedones":"少/中/多","pie":"少/中/多","pih":"少/中/多","scars":"无/少/中/多","irritation":"无/轻/明显","change":"变好/差不多/变差/无法判断","vs":"和以前比哪里变好、哪里变差，不超过 80 字；没有以前的照片就写「第一张，之后拍了再比」","notes":["观察，最多 3 条"],"next":["下一步：接下来 1–2 周具体做什么，最多 3 条"],"tips":["怎么改善：护肤、作息或饮食，最多 3 条"],"procedures":[{"name":"清单里的项目","why":"为什么，不超过 40 字"}],"doctor":true或false,"photo_quality":"光线、对焦、角度是否合适，一句话"}\n每条不超过 40 字。看不清的字段填 null。不要建议处方药剂量，不要推荐注射填充。用中文。';
+  const prompt=skinPrompt(k,ang,rf,true)+'\n有结节、囊肿、明显留疤倾向，或比以前明显变差时，doctor 设为 true。\n只输出 JSON，不要别的文字：{"iga":0到4的整数或null,"inflam":"如 3–5 个","comedones":"少/中/多","pie":"少/中/多","pih":"少/中/多","scars":"无/少/中/多","irritation":"无/轻/明显","change":"变好/差不多/变差/无法判断","vs":"和以前比哪里变好、哪里变差，不超过 80 字；没有以前的照片就写「第一张，之后拍了再比」","notes":["照片里看到的，最多 3 条"],"summary":"结论：皮肤现在怎么样、记录里哪些因素最可能有关，不超过 80 字","links":["某个习惯和皮肤变化之间可能的联系，最多 2 条；数据少，只说可能"],"advice":[{"do":"接下来 1–2 周具体做什么、做到什么程度","why":"为什么，结合照片和记录","refs":["从上面的证据 id 里选"]}],"procedures":[{"name":"清单里的项目","why":"为什么，不超过 40 字"}],"doctor":true或false,"photo_quality":"光线、对焦、角度是否合适，一句话"}\nadvice 最多 4 条，按重要性排，do 和 why 各不超过 40 字；其他每条不超过 40 字。看不清的字段填 null。不要建议处方药剂量，不要推荐注射填充。用中文。';
   const v=await aiJSON(prompt,images);
   const s=peek(k)&&peek(k).skin;if(!s||s.ph[ang]!==pid)return;// 等结果时这张照片被删了或换了
   const iga=Number.isInteger(+v.iga)&&v.iga!==null&&v.iga!==''&&typeof v.iga!=='boolean'?Math.max(0,Math.min(4,+v.iga)):null;
   const procs=(Array.isArray(v.procedures)?v.procedures:[]).map(p=>{const nm=str(p&&p.name,40);const o=PROCOPT.find(x=>x===nm)||PROCOPT.find(x=>nm&&x.slice(0,4)===nm.slice(0,4));return o?{name:o,why:str(p&&p.why,80)}:null}).filter(Boolean).slice(0,2);
-  s.ai[ang]={iga,inflam:str(v.inflam,20),comedones:str(v.comedones,6),pie:str(v.pie,6),pih:str(v.pih,6),scars:str(v.scars,6),irritation:str(v.irritation,6),change:str(v.change,8),vs:str(v.vs,160),notes:arr(v.notes),next:arr(v.next),tips:arr(v.tips),procedures:procs,doctor:v.doctor===true,photo_quality:str(v.photo_quality,80),by:a.n,cmp:ds.slice(0,-1)};
+  s.ai[ang]={iga,inflam:str(v.inflam,20),comedones:str(v.comedones,6),pie:str(v.pie,6),pih:str(v.pih,6),scars:str(v.scars,6),irritation:str(v.irritation,6),change:str(v.change,8),vs:str(v.vs,160),notes:arr(v.notes),summary:str(v.summary,200),links:arr(v.links,2),advice:(Array.isArray(v.advice)?v.advice:[]).slice(0,4).map(x=>({do:str(x&&x.do,80),why:str(x&&x.why,80),refs:(Array.isArray(x&&x.refs)?x.refs:[]).filter(r=>typeof r==='string'&&SRC[r]).slice(0,4)})).filter(x=>x.do),procedures:procs,doctor:v.doctor===true,photo_quality:str(v.photo_quality,80),by:a.n,cmp:ds.slice(0,-1),t:Date.now()};
   save(k);
-  toast(cj(a.n,'看完了')+(S.tab==='change'?'，结果在下面的记录里':'，结果在「变化」页'));
+  toast(cj(a.n,'看完了')+(S.tab==='today'?'，结果在「皮肤照片」下面':'，结果在「综合」页的「皮肤照片」下面'));
  }catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
 }
@@ -1906,18 +2003,24 @@ function skinHist(k,ang){
  return Object.keys(S.days).filter(x=>x<k&&S.days[x].skin).sort().slice(-8).map(x=>{const s=S.days[x].skin,a=s.ai&&s.ai[ang];
   return md(x)+'：新痘 '+(s.spots==null?'未填':s.spots)+'，刺激 '+(s.irr==null?'未填':s.irr)+(a?'，AI 估计 IGA '+(a.iga==null?'?':a.iga)+'、炎症痘 '+(a.inflam||'?')+(a.change?'、'+a.change:''):'')}).join('\n');
 }
+// 照片分析默认带上的皮肤相关证据（再加上一周建议里用到的）
+const SKREF=['nice','aad24','aadskin','apig','smith','juhl','jung'];
 function skinPrompt(k,ang,rf,json){
  const d=peek(k),s=d.skin,r=rx(S.set,k),who=json?'用户':'我',ds=refDays(k,rf),lab=(rf.base?['最早的基线']:[]).concat(rf.prev?['上一次']:[],['这次']);
- return (json?'你在帮用户追踪痤疮的变化。这不是诊断，只描述照片里看得到的东西。':'我在追踪自己痤疮的变化，请只描述照片里看得到的东西，这不是诊断。')+'\n'
+ const w=weekly(add(k,-1)),tips=w.ok?weekTips(w).tips:[],refs=[...new Set(tips.flatMap(x=>x.refs).concat(SKREF))].filter(x=>SRC[x]&&x!=='expert');
+ return (json?'你在帮用户追踪痤疮的变化，把照片和用户最近的生活记录放在一起看，给出结论和建议。这不是诊断：照片只描述看得到的东西。':'我在追踪自己痤疮的变化，想把照片和最近的生活记录放在一起看，请给出结论和建议。这不是诊断：照片请只描述看得到的东西。')+'只能依据下面的证据要点给建议，不要编造研究或数字。\n'
   +(ds.length>1?ds.map((x,i)=>'图 '+(i+1)+' 是 '+md(x)+'（'+lab[i]+'）').join('，')+'，都是'+ANG[ang]+'照片。':'只有一张 '+md(k)+' 的'+ANG[ang]+'照片，没有以前的可以比。')
   +'\n'+who+(json?'背景':'的情况')+'：'+(r.set?'外用阿达帕林/BPO，'+r.why:'还没开始外用药')+'；这次自评新冒痘 '+(s.spots==null?'未填':s.spots)+'，刺激感 '+(s.irr==null?'未填':s.irr)+'；备注：'+(s.note||'无')+'。肤色大约 Fitzpatrick III–IV 型，容易留褐印。'
   +'\n'+who+'以前的皮肤记录：\n'+(skinHist(k,ang)||'无')
   +'\n最近 7 天'+who+'写的补充（可能和皮肤变化有关，只作参考，不要过度推断）：\n'+(recentNotes(k,7)||'无')
+  +'\n拍照前 7 天（'+md(w.s)+'–'+md(w.e)+'）的生活记录：\n'+weekLines(w)
+  +(tips.length?'\n记录程序按规则排的改进建议：\n'+tips.slice(0,5).map((x,i)=>(i+1)+'. '+x.title+'：'+x.detail).join('\n'):'')
+  +'\n证据要点（'+(json?'id：':'')+'简称，结论）：\n'+refs.map(x=>(json?x+'：':'')+SRC[x][0]+'，'+SRC[x][3]).join('\n')
   +'\n请估计：炎症性丘疹或脓疱大约几个、粉刺多少、红色痘印（PIE）多少、褐色痘印（PIH）多少、有没有凹陷痘坑、维A酸刺激迹象（大片泛红、脱皮、干燥）、IGA 0–4（0 清除，1 几乎清除，2 轻度，3 中度，4 重度）。'
   +(ds.length>1?'\n再'+(rf.base?'分别和上一次、和最早那张':'和上一次')+'比：哪里变好、哪里变差，整体是改善还是变差（光线、角度不同要说明，看不出就说看不出）。':'')
-  +'\n然后给出下一步（接下来 1–2 周具体做什么）和怎么改善（护肤、作息、饮食，要具体）。'
+  +'\n然后把照片和生活记录放在一起：先给结论（皮肤现在怎么样、记录里哪些因素最可能有关），再给接下来 1–2 周的建议（护肤、饮食、训练、作息、补剂都可以，要具体到做什么、做到什么程度，按重要性排）。一周的数据很少，只说可能，不下因果结论。'
   +'\n医美建议只能从这个清单里原样选 0–2 项：'+PROCOPT.join('；')+'。规则：活动性炎症痘多（IGA 3 或以上）时只能选「暂时不需要医美，先控制痘痘」；红印持续 3 个月以上才考虑 PDL 或 IPL；褐印先防晒和外用 8–12 周，没改善才考虑换肤或激光；痘坑在痘痘控制后才考虑微针、射频微针或点阵激光，偏深肤色点阵要谨慎。'
-  +(json?'':'\n有结节、囊肿、明显留疤倾向，或比以前明显变差时，直接告诉我该去看皮肤科。\n看不清的就说看不清。不要建议处方药剂量，不要推荐注射填充。用中文分条回答，每条不超过 40 字：1. 各项估计 2. 和以前比 3. 下一步 4. 怎么改善 5. 照片的光线、对焦、角度合不合适。');
+  +(json?'':'\n有结节、囊肿、明显留疤倾向，或比以前明显变差时，直接告诉我该去看皮肤科。\n看不清的就说看不清。不要建议处方药剂量，不要推荐注射填充。用中文分条回答，每条不超过 40 字：1. 各项估计 2. 和以前比 3. 结论 4. 记录里可能有关的因素 5. 接下来 1–2 周的建议，写出依据的证据简称 6. 照片的光线、对焦、角度合不合适。');
 }
 
 /* ---------- 护肤：一句话打勾、AI 看今天的护肤 ---------- */
@@ -1964,7 +2067,7 @@ let CNR=null;
 function cnSheet(z){
  const o=z.o,row=(p,n)=>{const y=Object.keys(o[p]).filter(k=>o[p][k]).map(k=>CNM[k]),x=Object.keys(o[p]).filter(k=>!o[p][k]).map(k=>CNM[k]);return y.length||x.length?`<li><b>${n}</b><br><span class="d">${y.length?'打勾：'+y.join('、'):''}${y.length&&x.length?'；':''}${x.length?'没做：'+x.join('、'):''}</span></li>`:''};
  const r=rx(S.set,z.dt),off=o.pm.rx===true&&!r.on?'<p class="d">'+(r.set?'今晚按计划不用药':'还没填用药开始日期')+'，用了药也照样记下，只是清单里不显示这一项。</p>':'';
- const sk=o.spots!=null||o.irr?`<label class="ckl"><input type="checkbox" id="cnsk" checked><span>记到「变化」页的皮肤记录：${[o.spots!=null?'新痘 '+o.spots:'',o.irr?'刺激 '+o.irr:''].filter(Boolean).join('，')}</span></label>`:'';
+ const sk=o.spots!=null||o.irr?`<label class="ckl"><input type="checkbox" id="cnsk" checked><span>记到「综合」页的皮肤记录：${[o.spots!=null?'新痘 '+o.spots:'',o.irr?'刺激 '+o.irr:''].filter(Boolean).join('，')}</span></label>`:'';
  const ip=o.irr&&z.canIrr?`<label class="ckl"><input type="checkbox" id="cnirr"${o.irr==='明显'?' checked':''}><span>今晚和明晚只保湿，停用阿达帕林/BPO</span></label><p class="d" style="margin-top:0">有点刺痛的话，先涂保湿再上药一般就够了；刺痛明显、脱皮多才停。</p>`:'';
  const L=row('am','早上')+row('pm','晚上');
  return `<h2 id="sh-t">识别成这样，对吗？</h2><p class="d">${L?'只改下面列出的，没提到的保持原样。':'没认出护肤步骤，只认出了下面这些。'}</p>${L?`<ul class="nlok">${L}</ul>`:''}${off}${sk}${ip}<button class="btn" type="button" data-act="carenlok">就这样</button><button class="btn ghost" type="button" data-act="close">不对，我改一下</button>`;
@@ -2048,6 +2151,241 @@ function careParse(text,hour,rxOn){
  const m=s.match(CSP1)||s.match(CSP2)||s.match(CSP3)||s.match(/新痘\s*(\d+)/);
  if(m){const t=m[1],n=/^\d+$/.test(t)?+t:CNUM[t]!=null?CNUM[t]:null;if(n!=null)o.spots=n===0?'0':n<=2?'1–2':n<=5?'3–5':'6+'}
  return o;
+}
+
+/* ---------- 补剂：一句话记录、今天补什么 ---------- */
+// 记录：d.sup[名字] = {n 剂量, u 单位}；旧版只记了吃没吃（true）。清单外的名字是「x:名字」
+const supName=k=>SUPK[k]?SUPK[k].s:String(k).slice(2);
+const doseTxt=v=>v&&typeof v==='object'&&v.n!=null&&v.u?v.n+' '+v.u:'';
+function normSup(o){
+ const out={};let c=0;if(!o||typeof o!=='object'||Array.isArray(o))return out;
+ for(const k in o){if(c>=30)break;if(!SUPK[k]&&!XKEY.test(k))continue;const v=o[k];
+  if(v===true)out[k]=true;
+  else if(v&&typeof v==='object'){const q=setNum(v.n,100000);if(q===0)continue;out[k]=q!=null&&SUNIT.includes(v.u)?{n:q,u:v.u}:true}
+  else continue;
+  c++}
+ return out;
+}
+// 一句话识别：先找补剂名字和剂量，再按「剂量写在名字前面还是后面」配对
+const SUPRE=SUP.map(s=>[new RegExp(s.al.source,'y'),s.k]).concat(CSUP.map(c=>[new RegExp(c[1].source,'y'),'x:'+c[0]]));
+const SUU=[[/^(?:mg|毫克)/,'mg'],[/^(?:μg|µg|ug|mcg|微克)/,'μg'],[/^(?:g|克|公克)/,'g'],[/^(?:iu|i\.u\.?|国际单位|单位)/,'IU'],[/^(?:粒|颗|胶囊)/,'粒'],[/^片/,'片'],[/^(?:勺|匙|scoops?)/,'勺'],[/^(?:ml|毫升)/,'ml'],[/^(?:包|袋|条)/,'包'],[/^支/,'支'],[/^(?:个|杯|份)/,'#']];
+// 数字后面跟这些的不是剂量：「吃了 3 天」「8 点」
+const SNOT=/^\s*(?:天|日|号|周|星期|礼拜|个?月|年|岁|次|回|顿|餐|点|时|小时|个?钟头?|分钟?|秒|h|min|%|度|公里|km|步|kg|公斤|斤|组|瓶|碗|口|万)/;
+const SNEG=/^(?:没有?(?:吃|喝|服|补)?|忘(?:了|记)?(?:吃|喝)?|漏(?:了|吃)?|不(?:吃|喝|用|补)|停(?:了|吃|掉)?|断(?:了)?|未(?:吃|服)?)/;
+const SAFF=/^(?:吃了|喝了|吃过|喝过|吃完|喝完|服了)/;
+const SALL=/^(?:各|都是|全都|全部|都|全)/;
+const SSTOP=/今天|今早|今晚|早上|早晨|上午|中午|下午|晚上|睡前|夜里|饭前|饭后|餐前|餐后|随餐|空腹|练前|练后|训练前|训练后|运动前|运动后|健身后|吃的|喝的|吃|喝|服用|服|补充|补了|又|还有|还|再|也|了|的|一共|总共|共|每天|每日|每次|一次|和|跟|与|及|以及|加上|另外|然后|就|只|在|是|完|过|好|有|一下|大概|左右|大约|约|、/g;
+const SCN={'零':0,'一':1,'二':2,'两':2,'俩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+// 中文数字：两千、一千五、十五、两百五
+function cnN(t){
+ if(/^\d/.test(t))return parseFloat(t);
+ let n=0,cur=0,lm=1;
+ for(const c of t){if(c==='零'){lm=1;continue}if(c in SCN){cur=SCN[c];continue}const m=c==='十'?10:c==='百'?100:c==='千'?1000:0;if(!m)return null;n+=(cur||1)*m;cur=0;lm=m}
+ return n+(lm>=100&&cur?cur*lm/10:cur);
+}
+const SND=/(\d+(?:\.\d+)?|[零一二两俩三四五六七八九十百千]+)/y;
+function supDose(s,i){
+ let j=i,n,ar=true;
+ if(s[j]==='半'){n=.5;ar=false;j++}
+ else if(/[x×*]/.test(s[j])){const m=/[x×*]\s*(\d+)/y;m.lastIndex=j;const q=m.exec(s);return q?{n:+q[1],u:'#',len:q[0].length,ex:true}:null}
+ else{SND.lastIndex=j;const m=SND.exec(s);if(!m)return null;n=cnN(m[1]);if(n==null)return null;ar=/^\d/.test(m[1]);
+  j+=m[1].length;if(!ar&&/^个半/.test(s.slice(j))){n+=.5;j+=2;return{n,u:'#',len:j-i,ex:true}}}
+ const r=s.slice(j);if(SNOT.test(r))return null;
+ const sp=/^\s*/.exec(r)[0].length,r2=r.slice(sp);
+ for(const [re,u] of SUU){const m=re.exec(r2);if(m){j+=sp+m[0].length;if(s[j]==='半'){n+=.5;j++}return n>0?{n,u,len:j-i,ex:true}:null}}
+ // 没写单位：阿拉伯数字可以；中文数字只认「两千」「十五」这种，免得把「一起」「两三天」当成剂量
+ if(!ar&&n<10)return null;
+ return n>0?{n,u:null,len:j-i,ex:false}:null;
+}
+function supTok(s){
+ const T=[];let i=0,buf='',le=-1;
+ const flush=()=>{const v=buf.replace(SSTOP,'').replace(/[\s\-_:()"“”'‘’+·.\/]+/g,'');buf='';if(v)T.push({t:'w',v})};
+ while(i<s.length){
+  let b=null;for(const [re,k] of SUPRE){re.lastIndex=i;const m=re.exec(s);if(m&&m[0].length&&(!b||m[0].length>b.l))b={k,l:m[0].length}}
+  if(b){flush();T.push({t:'n',k:b.k});i+=b.l;le=i;continue}
+  const r=s.slice(i);let m;
+  if((m=SNEG.exec(r))){flush();T.push({t:'neg'});i+=m[0].length;continue}
+  if((m=SAFF.exec(r))){flush();T.push({t:'aff'});i+=m[0].length;continue}
+  if((m=SALL.exec(r))){flush();T.push({t:'all'});i+=m[0].length;continue}
+  // 粘在字母、数字后面的不当剂量（「k2」「b6」）；紧跟在名字后面的可以（「vc1000」）
+  if(le===i||!/[a-z\d]/.test(s[i-1]||'')||!/[a-z\d]/.test(s[i])){const q=supDose(s,i);if(q){flush();T.push({t:'d',n:q.n,u:q.u,ex:q.ex});i+=q.len;continue}}
+  buf+=s[i];i++;
+ }
+ flush();
+ return T;
+}
+// 剂量配上名字后换成具体单位：「个」按这种补剂常用的计数单位；没写单位的按数字大小猜
+function supRes(k,q){
+ let n=q.n,u=q.u,gu=false;const p=SUPK[k],c=CSUPM[k],U=p?p.u:c?c[2]:null,LO=p?p.lo:c?c[3]:0,UL=p?p.ul:c?c[4]:'';
+ if(u==='#')u=UL||(SCNT.includes(U)?U:'粒');
+ else if(u==null){gu=true;u=U?(UL&&n<=LO?UL:U):(n<=6?'粒':'mg')}
+ return{n:Math.round(n*100)/100,u,gu};
+}
+const fmtDose=d=>d.n+' '+(d.u==='#'?'个':d.u||'');
+// 清单外的名字：「奶蓟草 1 粒」。吃的喝的、时间不算
+const SUPOK=v=>/^[\u4e00-\u9fffa-z][\u4e00-\u9fffa-z0-9]{0,15}$/.test(v)&&!/饭|餐|早|晚|午|天|今|昨|次|顿|喝水|开水|牛奶|酸奶|奶茶|奶粉|豆浆|茶|咖啡|酒|汤|粥|药|鸡|鱼|肉|蛋|菜|水果|苹果|香蕉|练|跑|走|组|杯|碗/.test(v);
+function supParse(text,def){
+ const s=String(text||'').normalize('NFKC').toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g,'$1');
+ const out=new Map(),miss=[];let pend=null;
+ const put=(k,q,neg)=>{let it=out.get(k);if(!it){it={k,n:null,u:null,neg:false};out.set(k,it)}
+  if(neg){it.neg=true;it.n=it.u=null;it.gu=false;return it}
+  it.neg=false;
+  if(q){const r=supRes(k,q);if(it.n!=null&&it.u===r.u)it.n=Math.round((it.n+r.n)*100)/100;else if(it.n==null){it.n=r.n;it.u=r.u;it.gu=r.gu}}
+  return it};
+ for(const sen of s.split(/[，,。；;！!？?\n]+/)){
+  if(!sen.trim())continue;
+  const T=supTok(sen);T.forEach((x,i)=>x.i=i);
+  const N=T.filter(x=>x.t==='n'),D=T.filter(x=>x.t==='d');
+  const sk=x=>x.t==='all'||x.t==='aff'||x.t==='w'&&!SUPOK(x.v);
+  const nx=i=>{for(let j=i+1;j<T.length;j++)if(!sk(T[j]))return T[j];return null};
+  const pv=i=>{for(let j=i-1;j>=0;j--)if(!sk(T[j]))return T[j];return null};
+  // 否定：「都没吃」全算没吃；「没吃鱼油」往后；「锌没吃」往前找最近的名字
+  for(const x of T){if(x.t!=='neg')continue;
+   if(T[x.i-1]&&T[x.i-1].t==='all'){N.forEach(n=>n.neg=true);continue}
+   const f=T[x.i+1];
+   if(f&&f.t==='n'){let j=x.i+1;const run=[];while(j<T.length&&T[j].t==='n')run.push(T[j++]);if(!(T[j]&&T[j].t==='aff')){run.forEach(n=>n.neg=true);continue}}
+   for(let j=x.i-1;j>=0;j--){if(T[j].t==='n'){T[j].neg=true;break}if(T[j].t==='neg')break}
+  }
+  // 第一个名字前面紧挨着剂量（「两粒鱼油」）就按「剂量在前」配，否则按「名字在前」（「鱼油 2 粒」）
+  const own=new Map(),used=new Set(),take=(n,d)=>{if(d&&d.t==='d'&&!used.has(d)){own.set(n,d);used.add(d)}};
+  const f0=N.find(n=>!n.neg);let pre=false;
+  if(f0){const p=pv(f0.i);pre=!!(p&&p.t==='d')}
+  for(const n of N)if(!n.neg)take(n,pre?pv(n.i):nx(n.i));
+  for(const n of N)if(!n.neg&&!own.has(n))take(n,pre?nx(n.i):pv(n.i));
+  // 「鱼油和维 D 各一粒」：「各」后面的剂量给每个还没配上的
+  for(const d of D){const p=T[d.i-1];if(p&&p.t==='all'){for(const n of N)if(!n.neg&&!own.has(n))own.set(n,d);used.add(d)}}
+  // 「维 D 一粒 2000 IU」：同一种连着写两个剂量，用重量或 IU 的那个
+  for(const d of D){if(used.has(d))continue;const p=pv(d.i);if(!p||p.t!=='d'||!used.has(p))continue;
+   const q=nx(d.i);if(q&&q.t==='n'&&!q.neg&&!own.has(q))continue;
+   for(const [n,x] of own)if(x===p){if(SMASS.includes(d.u)&&!SMASS.includes(p.u))own.set(n,d);used.add(d);break}}
+  // 还没配上名字的剂量：挨着的词可能是清单外的补剂；上一行只写了名字的（一行名字一行剂量），配给它
+  for(const d of D){if(used.has(d))continue;
+   const w=[T[d.i-1],T[d.i+1]].find(x=>x&&x.t==='w');
+   if(w&&d.ex&&SUPOK(w.v)){const n={t:'n',k:'x:'+w.v.slice(0,16),i:w.i};N.push(n);own.set(n,d);used.add(d)}
+   else if(pend&&!N.length){put(pend,d,false);used.add(d);pend=null}
+   else if(!w)miss.push(fmtDose(d)+'（没认出是哪种）');
+  }
+  let last=null;
+  for(const n of N.sort((a,b)=>a.i-b.i)){const d=own.get(n),it=put(n.k,n.neg?null:d||null,!!n.neg);if(!n.neg)last=it.n==null?n.k:null}
+  if(N.length)pend=last;
+ }
+ const items=[...out.values()];
+ // 没写剂量的：先用上次记的，再用常用剂量
+ for(const it of items)if(!it.neg&&it.n==null&&def){const v=def(it.k);if(v){it.n=v.n;it.u=v.u;it.df=v.src}}
+ return{items,miss};
+}
+// AI 回的名字换成记录用的 key：「肌酸」→ creat，「x:magnesium」→ x:镁
+function supKey(s){if(typeof s!=='string'||!s.trim())return null;if(SUPK[s]||CSUPM[s])return s;const T=supTok(s.normalize('NFKC').toLowerCase().replace(/^x:/,''));const n=T.find(x=>x.t==='n');return n?n.k:null}
+// 剂量超上限、吃了不建议的东西：识别后、AI 建议里都提醒
+function supWarn(items,hour){
+ const W=[];
+ for(const x of items){if(x.neg)continue;const L=SUL[x.k];
+  if(L&&x.u===L[1]&&x.n>L[0])W.push([L[2]+' '+x.n+' '+x.u+'，超过成人每天上限 '+L[0]+' '+L[1]+(x.k==='zinc'?'，长期过量会导致铜缺乏；复合维生素里的锌也要算上':'')+'。',[L[3]]]);
+  else if(x.k==='vitd'&&x.u==='IU'&&x.n>2000)W.push(['没查过血 25(OH)D 的话，维生素 D 长期别超过 2000 IU。',['vitdul']]);
+  if(x.k==='x:维生素A'||x.k==='x:鱼肝油')W.push([(x.k==='x:鱼肝油'?'鱼肝油含维生素 A。':'')+'口服维生素 A 过量有毒，以后如果用异维A酸更不能一起吃。',['ul','expert']]);
+  if(x.k==='x:维生素B12')W.push(['小样本研究提示补 B12 可能诱发痘痘，留意吃了以后有没有多冒。',['b12']]);
+  if(x.k==='x:生物素')W.push(['验血前告诉医生在吃生物素：它会让部分化验结果偏高或偏低。',['biotin']]);
+  if((x.k==='x:咖啡因'||x.k==='x:氮泵')&&hour>=14)W.push(['离睡觉 6 小时以内吃咖啡因，睡眠也会明显变差。',['caffsleep']]);
+ }
+ return W;
+}
+// 每天的清单：S.set.sup[名字]=true；上次记的剂量 S.set.supd[名字]={n,u}，下次点勾时默认用它
+const SWHEN=['早餐','午餐','晚餐','练后'];
+const swi=k=>SUPK[k]?SWHEN.indexOf(SUPK[k].when):9;
+const supPlan=()=>Object.keys(S.set.sup||{}).filter(k=>S.set.sup[k]&&(SUPK[k]||XKEY.test(k))).sort((a,b)=>swi(a)-swi(b));
+function supDef(k){const v=(S.set.supd||{})[k];if(v&&v.n!=null)return{n:v.n,u:v.u,src:'last'};const s=SUPK[k];return s&&s.df?{n:s.df[0],u:s.df[1],src:'usual'}:null}
+// 最近 n 天每种吃了几天、平均和最大剂量（单位以第一次记的为准）
+function supStat(end,n){
+ const by={};
+ for(let i=0;i<n;i++){const y=peek(add(end,-i));if(!y)continue;
+  for(const k in y.sup){const o=by[k]||(by[k]={days:0,cnt:0,sum:0,u:null,mx:0});o.days++;const v=y.sup[k];
+   if(v&&typeof v==='object'&&v.n!=null){if(o.u==null)o.u=v.u;if(v.u===o.u){o.cnt++;o.sum+=v.n;o.mx=Math.max(o.mx,v.n)}}}}
+ return by;
+}
+const supAvg=o=>o&&o.cnt?Math.round(o.sum/o.cnt*10)/10+' '+o.u:'';
+function supLine(by,pl,n){const ks=[...new Set((pl||[]).concat(Object.keys(by)))];return ks.map(k=>{const o=by[k];return supName(k)+' '+(o?o.days:0)+'/'+n+' 天'+(o&&o.cnt?'（平均 '+supAvg(o)+'）':'')}).join(' · ')}
+const supDayTxt=d=>d&&d.sup?Object.keys(d.sup).map(k=>supName(k)+(doseTxt(d.sup[k])?' '+doseTxt(d.sup[k]):'')).join('、'):'';
+// 清单里的一行：勾一下按上次的剂量记；下面的剂量按钮直接记那个剂量，再点一次取消
+function supRow(k,v){
+ const s=SUPK[k],on=!!v,dv=v&&typeof v==='object'?v:null,K=esc(k);
+ const cs=(s?s.ds:[]).map(x=>({n:x[0],u:x[1]})),sd=(S.set.supd||{})[k];
+ for(const x of[sd,dv])if(x&&x.n!=null&&!cs.some(c=>c.n===x.n&&c.u===x.u))cs.push({n:x.n,u:x.u});
+ const ch=cs.map(c=>`<button type="button" class="chip" data-act="supdose" data-v="${K}" data-n="${c.n}" data-u="${esc(c.u)}" aria-pressed="${!!dv&&dv.n===c.n&&dv.u===c.u}">${esc(c.n+' '+c.u)}</button>`).join('');
+ const t=(s?s.when+'：':'')+supName(k)+(on?' · 吃了'+(dv?' '+doseTxt(dv):''):'');
+ return `<li class="ck"><button type="button" class="box" data-act="supck" data-v="${K}" aria-pressed="${on}" aria-label="${esc(supName(k))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><div><p class="t">${esc(t)}</p><p class="d">${esc(s?s.dose:'自己加的')}</p>${ch?`<div class="chips" style="margin-top:8px">${ch}</div>`:''}${s?'':`<button type="button" class="mini" data-act="supon" data-v="${K}" style="margin-top:8px">不吃了，移出清单</button>`}</div></li>`;
+}
+function supHTML(){
+ const d=peek(TODAY),tk=(d&&d.sup)||{},pl=supPlan(),ex=Object.keys(tk).filter(k=>!pl.includes(k));
+ const list=pl.length?`<span class="lab">每天吃的：吃了就勾，或者点剂量</span><ul class="list">${pl.map(k=>supRow(k,tk[k])).join('')}</ul>`:'<p class="d" style="margin-top:12px">在下面「可以考虑的补剂」里点「我在吃」，或者识别时勾上「加进每天的清单」，这里会按时间列出每天吃的。</p>';
+ const more=ex.length?`<span class="lab">今天还吃了</span><ul class="list">${ex.map(k=>`<li class="it"><span class="dot"></span><div class="row"><p class="t">${esc(supName(k))}${doseTxt(tk[k])?' '+esc(doseTxt(tk[k])):''}</p><span class="sp"></span><button type="button" class="mini" data-act="supdel" data-v="${esc(k)}">删掉</button></div></li>`).join('')}</ul>`:'';
+ const all=SUP.map(s=>`<div class="ex"><div class="exh"><div><div class="nm">${esc(s.n)}</div><div class="tg">${esc(s.dose)} · ${esc(s.when)}</div></div><button type="button" class="chip" data-act="supon" data-v="${s.k}" aria-pressed="${!!S.set.sup[s.k]}">${S.set.sup[s.k]?'在吃':'我在吃'}</button></div><p class="d" style="margin-top:6px">适合：${esc(s.who)}。${esc(s.how)}。</p><p class="d">注意：${esc(s.warn)}。</p>${R(s.r)}</div>`).join('');
+ return list+more+`<details id="supall" style="margin-top:14px"${S.supAll||!pl.length?' open':''}><summary class="lab" style="cursor:pointer;margin:0">可以考虑的补剂：证据和注意事项</summary>${all}<p class="d" style="margin-top:12px">不建议自己吃口服维生素 A 和鱼肝油（过量有毒，以后如果用异维A酸更不能一起吃），也别吃成分不明的「祛痘胶囊」。</p>${R(['ul','expert'])}</details><p class="d" style="margin-top:8px">这个页面没法给手机推送提醒；要准点提醒，在手机闹钟或提醒事项里设一下。</p>`;
+}
+// 识别结果先给人看一遍
+let SNR=null;
+function supSheet(z){
+ const r=z.r,d=peek(TODAY),tk=(d&&d.sup)||{};
+ const li=r.items.map(x=>{const was=tk[x.k],un=/^x:/.test(x.k)&&!CSUPM[x.k];
+  return `<li><b>${esc(supName(x.k))}</b> ${x.neg?(was?'没吃，删掉今天的记录':'没吃'):x.n!=null?esc(x.n+' '+x.u):'吃了，剂量没写'}${un?'<span class="d">（没见过的名字，按你写的记）</span>':''}${x.gu?`<br><span class="d">没写单位，按 ${esc(x.u)} 算</span>`:''}${x.df?`<br><span class="d">没写剂量，按${x.df==='last'?'上次':'常用'}的 ${esc(x.n+' '+x.u)} 记</span>`:''}${!x.neg&&doseTxt(was)&&doseTxt(was)!==doseTxt(x)?`<br><span class="d">今天之前记的是 ${esc(doseTxt(was))}，换成这次的</span>`:''}</li>`}).join('');
+ const nw=r.items.filter(x=>!x.neg&&!S.set.sup[x.k]);
+ const ad=nw.length?`<label class="ckl"><input type="checkbox" id="snadd"><span>把${esc(nw.map(x=>supName(x.k)).join('、'))}加进每天的清单</span></label>`:'';
+ const W=supWarn(r.items,new Date().getHours()).map(w=>`<p class="d" style="color:var(--bad);margin-top:8px">${esc(w[0])}</p>${R(w[1])}`).join('');
+ return `<h2 id="sh-t">识别成这样，对吗？</h2><p class="d">记到今天。</p><ul class="nlok">${li}</ul>${ad}${W}${r.miss.length?`<p class="d" style="margin-top:10px">没记的：${esc(r.miss.join('；'))}</p>`:''}<button class="btn" type="button" data-act="supnlok">记下来</button><button class="btn ghost" type="button" data-act="close">不对，我改一下</button>`;
+}
+// 今天补什么：按饮食、训练、睡眠、皮肤和已经吃的补剂，让 AI 对照证据给种类、剂量和时间
+const SUPREF=['jung','guert','marsch','zincul','lim','ruik','vitdul','kreider','creathair','morton','issnpro','whey','caff','caffsleep','mela','ul','b12','biotin','cn','dga'];
+function supPrompt(k,json){
+ const d=peek(k)||blank(k),who=json?'用户':'我',tp=planOf(k),wk=weekly(k),f=wk.food,t=wk.train,z=wk.rest;
+ const ml=[2,1,0].map(i=>{const x=add(k,-i),y=peek(x);return md(x)+(x===k?'（今天）':'')+'：'+(y&&y.meals.length?y.meals.map(m=>m.slot+'「'+m.text.slice(0,40)+'」'+(m.slot!=='加餐'&&A(m).score!=null&&!A(m).pro?'（没认出蛋白质）':'')).join('；'):'没记')}).join('\n');
+ const tr=SES[tp].n+(Object.keys(d.sets).length?'，已经记了 '+Object.keys(d.sets).map(x=>exName(x)+' '+setsText(d.sets[x])).join('；'):'')+(d.cardio?'，有氧 '+d.cardio+' 分钟':'');
+ const lines=liftLines(add(k,-6),k);
+ const sk=Object.keys(S.days).filter(x=>x<=k&&S.days[x].skin).sort().pop(),ss=sk&&S.days[sk].skin,sa=ss&&Object.values(ss.ai||{}).find(a=>a&&a.iga!=null),r=rx(S.set,k),pl=supPlan();
+ return (json?'你是运动营养和皮肤健康助手。':'请按我的记录给今天的补剂建议。')+who+'想减少痤疮、降低全身炎症，也在做力量训练。请给出今天最适合吃的补剂种类、剂量和时间。只能依据下面的证据要点，不要编造研究或数字；证据弱的要说清楚。这不是诊断。'
+  +'\n现在：'+md(k)+' '+hm()+'。体重：'+(S.set.bw?S.set.bw+' kg':'没填')
+  +'\n最近 3 天吃的（关键词粗判）：\n'+ml
+  +'\n最近 7 天饮食：'+(f.n?f.n+' 顿，吃鱼 '+f.fish+' 次，牛奶 '+f.milk+' 次，含糖饮料或甜品 '+f.sug+' 次，没蔬菜的正餐 '+(f.main-f.vegM)+'/'+f.main:'没记')
+  +'\n训练：今天 '+tr+'；最近 7 天力量 '+t.did+' 天，有氧 '+t.cmin+' 分钟'+(lines?'\n最近 7 天力量明细：'+lines.slice(0,300):'')
+  +'\n睡眠和压力：昨晚 '+(d.sleep!=null?d.sleep+' 小时':'没记')+(z.nights?'，最近 '+z.nights+' 晚平均 '+z.avg.toFixed(1)+' 小时':'')+(d.stress!=null?'，今天压力 '+d.stress+'/5':'')
+  +'\n皮肤：'+(r.set?'外用阿达帕林/BPO，'+r.why:'还没开始外用药')+'；最近一次皮肤记录 '+(ss?md(sk)+'，新痘 '+(ss.spots==null?'未填':ss.spots)+'，刺激 '+(ss.irr==null?'未填':ss.irr)+(sa?'，AI 估计 IGA '+sa.iga:''):'没有')
+  +'\n补剂：每天清单 '+(pl.length?pl.map(x=>supName(x)+((S.set.supd||{})[x]?' '+doseTxt(S.set.supd[x]):'')).join('、'):'空')+'；最近 7 天 '+(supLine(supStat(k,7),[],7)||'没记')+'；今天已经吃了 '+(supDayTxt(d)||'还没吃')
+  +'\n'+who+'最近 3 天写的补充：\n'+(recentNotes(k,3)||'无')
+  +'\n能推荐的补剂（只能从这里选）：\n'+SUP.map(s=>(json?s.k+'：':'')+s.n+'，'+s.dose+'，'+s.when+'；适合：'+s.who+'；注意：'+s.warn).join('\n')
+  +'\n清单外的只能从这些里选'+(json?'，id 写成 x:名字':'')+'：'+CSUP.map(c=>c[0]).join('、')
+  +'\n规则：饮食能补上的（蛋白质、鱼）先说怎么吃，再说要不要补剂；每种写清剂量和什么时候吃；不超过上限（锌每天 40 mg，维生素 D 4000 IU，没查过血 2000 IU）；不推荐口服维生素 A、鱼肝油、高剂量 B12 和成分不明的祛痘产品；咖啡因只在练前吃，离睡觉 6 小时以上；今天已经吃够的不要重复；在吃药或有慢性病的，提醒先问医生或药师。'
+  +'\n证据要点'+(json?'（id：简称，结论）':'')+'：\n'+SUPREF.filter(x=>SRC[x]).map(x=>(json?x+'：':'')+SRC[x][0]+'，'+SRC[x][3]).join('\n')
+  +(json?'':'\n\n请用中文回答，每条不超过 40 字：\n1. 一两句总评\n2. 今天吃什么：种类、剂量、什么时候吃、为什么（结合我的记录）\n3. 今天不用吃或不建议吃的，为什么\n4. 饮食上怎么补\n5. 要注意的');
+}
+async function aiSup(){
+ const k=TODAY,a=aiNow(),bk='sup:'+k;if(!a||S.busy[bk])return;
+ S.busy[bk]=1;render();
+ try{
+  const v=await aiJSON(supPrompt(k,true)+'\n只输出 JSON，不要别的文字：{"summary":"一两句总评","today":[{"k":"上面清单的 id，或 x:名字","n":剂量数字,"u":"单位，只能是 '+SUNIT.join('、')+' 之一","when":"什么时候吃","why":"为什么，结合记录说","refs":["从证据 id 里选"]}],"skip":[{"k":"id","why":"今天为什么不用或不建议"}],"food":"饮食上今天怎么补，一句话","warn":["要注意的，最多 2 条"],"doctor":true或false}\ntoday 最多 4 条，skip 最多 3 条，每条不超过 40 字。用中文。');
+  const okR=x=>(Array.isArray(x)?x:[]).filter(y=>typeof y==='string'&&SUPREF.includes(y)&&SRC[y]).slice(0,3);
+  const today=(Array.isArray(v.today)?v.today:[]).map(x=>{
+   const kk=supKey(x&&x.k)||supKey(x&&x.name);if(!kk||kk==='x:维生素A'||kk==='x:鱼肝油')return null;
+   let n=+(x&&x.n),u=SUNIT.includes(x&&x.u)?x.u:null;
+   if(!(Number.isFinite(n)&&n>0&&n<=100000)||!u){n=null;u=null}
+   else{n=Math.round(n*100)/100;const L=SUL[kk];if(L&&u===L[1]&&n>L[0])n=L[0]}// 超过上限的按上限
+   return{k:kk,n,u,when:str(x.when,12),why:str(x.why,80),refs:okR(x.refs)}}).filter(Boolean).slice(0,4);
+  const skip=(Array.isArray(v.skip)?v.skip:[]).map(x=>{const kk=supKey(x&&x.k)||supKey(x&&x.name);return kk?{k:kk,why:str(x.why,80)}:null}).filter(Boolean).slice(0,3);
+  day(k).sai={by:a.n,t:hm(),summary:str(v.summary,160),today,skip,food:str(v.food,100),warn:arr(v.warn,2),doctor:v.doctor===true};
+  save(k);
+ }catch(e){aiFail(e)}
+ finally{delete S.busy[bk];render()}
+}
+function saiHTML(){
+ const d=peek(TODAY),c=d&&d.sai&&typeof d.sai==='object'?d.sai:null,a=aiNow(),busy=!!S.busy['sup:'+TODAY],L=x=>Array.isArray(x)?x:[],tk=(d&&d.sup)||{};
+ const li=x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}${x.n!=null?' '+esc(x.n+' '+x.u):''}${x.when?' · '+esc(x.when):''}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}<div style="margin-top:8px">${tk[x.k]?`<span class="d">今天记了${doseTxt(tk[x.k])?' '+esc(doseTxt(tk[x.k])):''}，要改在下面的清单里点</span>`:`<button type="button" class="mini" data-act="saitake" data-v="${esc(x.k)}" data-n="${x.n==null?'':x.n}" data-u="${esc(x.u||'')}">吃了，记下</button>`}</div></div></li>`;
+ const res=c?`<div class="ai"><p class="t">${esc(cj(c.by||'AI','的建议'))}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${L(c.today).length?`<span class="lab">今天吃</span><ul class="list">${L(c.today).map(li).join('')}</ul>`:''}${L(c.skip).length?`<span class="lab">今天不用</span><ul class="list">${L(c.skip).map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}</div></li>`).join('')}</ul>`:''}${c.food?`<p class="d" style="margin-top:8px"><b>饮食上：</b>${esc(c.food)}</p>`:''}${L(c.warn).map(x=>`<p class="d" style="color:var(--bad)">${esc(x)}</p>`).join('')}${c.doctor?'<p class="t" style="margin-top:8px;color:var(--bad)">建议先问医生或药师</p>':''}</div>`:'';
+ const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="aisup"${busy?' disabled':''}${c?' style="margin-top:10px"':''}>${busy?esc(cj(a.n,'在看…')):c?'记录变了，再看一次':esc(cj('让',a.n,'看看今天补什么'))}</button>`
+  :ART&&S.mode==='boot'?'':`<button type="button" class="btn ghost" data-act="asksup">问 AI（复制提问）</button>${ART?'':'<p class="d" style="margin-top:8px">在「综合」页最下面设置 AI，结果就直接出现在这里。</p>'}`;
+ return `${c?'':'<p class="d">按最近 3 天吃的、今天练什么、睡眠、皮肤和已经吃的补剂，对照证据，说今天该吃哪几种、吃多少、什么时候吃。</p>'}${res}${btn}`;
+}
+// 「综合」页的补剂卡片：今天吃了没有、最近 7 天、AI 今天的建议
+function supSumHTML(){
+ const d=peek(TODAY),tk=(d&&d.sup)||{},pl=supPlan(),ks=[...new Set(pl.concat(Object.keys(tk)))],wk=supLine(supStat(TODAY,7),pl,7),c=d&&d.sai&&typeof d.sai==='object'?d.sai:null;
+ const today=ks.length?`<ul class="list">${ks.map(k=>{const v=tk[k];return `<li class="it${v?'':' n'}"><span class="dot"></span><p>${esc(supName(k))}${v?(doseTxt(v)?' '+esc(doseTxt(v)):' 吃了'):'：还没吃'}</p></li>`}).join('')}</ul>`:'<p class="d">今天还没记。在「饮食」页可以一句话记下吃了什么、吃了多少。</p>';
+ return `<h2>补剂</h2><span class="lab" style="margin-top:0">今天</span>${today}${wk?`<span class="lab">最近 7 天（含今天）</span><p class="d">${esc(wk)}</p>`:''}${c&&c.summary?`<span class="lab">${esc(cj(c.by||'AI','今天的建议'))}</span><p class="d">${esc(c.summary)}</p>`:''}<button class="btn ghost" type="button" data-act="gosup">去记补剂、看今天补什么</button>`;
 }
 
 /* ---------- 问别的 AI：国内用不了 Claude 时，把提问复制给豆包、Kimi 这类 app ---------- */
@@ -2142,7 +2480,8 @@ async function bakDo(m){
   S.days[k]=d;save(k);
  }
  const st=normSet(I.set),sn=m==='all'||m==='merge'&&(st.u||0)>(S.set.u||0);
- for(const f of['w','ov','sup'])S.set[f]=sn?Object.assign({},S.set[f],st[f]):Object.assign({},st[f],S.set[f]);
+ for(const f of['w','ov','sup','supd'])S.set[f]=sn?Object.assign({},S.set[f],st[f]):Object.assign({},st[f],S.set[f]);
+ if(st.bw&&(sn||!S.set.bw))S.set.bw=st.bw;
  for(const f of['rxStart','irrUntil'])if(typeof st[f]==='string'&&DATE_RE.test(st[f])&&(sn||!S.set[f]))S.set[f]=st[f];
  save('settings');
  // 被覆盖掉的那几天原来的照片，没人用了就删掉，省空间
@@ -2155,7 +2494,7 @@ async function bakCopy(){
  try{
   const b=await makeBackup(true),all=JSON.stringify(b.o),txt=JSON.stringify(Object.assign({},b.o,{ph:{}}));
   CLIP={all,txt};
-  sheet(`<h2 id="sh-t">整理好了</h2><p class="d">${b.nd} 天记录、${b.np} 张照片。${b.miss?'有 '+b.miss+' 张照片读不出来，没放进去。':''}</p><button class="btn" type="button" data-act="bakclip" data-v="all">复制全部，含照片（${mb(new Blob([all]).size)}）</button><button class="btn ghost" type="button" data-act="bakclip" data-v="txt">只复制文字记录（${mb(new Blob([txt]).size)}）</button><p class="d" style="margin-top:12px">复制后打开离线版，点「今日」页最下面的「导入备份」→「从剪贴板导入」。照片多、复制不成功时，先只复制文字记录。</p><button class="btn ghost" type="button" data-act="close">取消</button>`);
+  sheet(`<h2 id="sh-t">整理好了</h2><p class="d">${b.nd} 天记录、${b.np} 张照片。${b.miss?'有 '+b.miss+' 张照片读不出来，没放进去。':''}</p><button class="btn" type="button" data-act="bakclip" data-v="all">复制全部，含照片（${mb(new Blob([all]).size)}）</button><button class="btn ghost" type="button" data-act="bakclip" data-v="txt">只复制文字记录（${mb(new Blob([txt]).size)}）</button><p class="d" style="margin-top:12px">复制后打开离线版，点「综合」页最下面的「导入备份」→「从剪贴板导入」。照片多、复制不成功时，先只复制文字记录。</p><button class="btn ghost" type="button" data-act="close">取消</button>`);
  }catch(e){failSheet('没整理好')}
 }
 let BIP=null;
@@ -2201,7 +2540,36 @@ const H={
   const a=A(m);toast(a.score==null?'已记录，没认出食材':'已记录：'+a.score+' 分')},
  delmeal:(b,v)=>{const d=peek(TODAY);if(!d)return;const i=d.meals.findIndex(m=>m.id===v);if(i<0)return;const m=d.meals.splice(i,1)[0];save(TODAY);render();toast('已删除这一顿',()=>{d.meals.splice(i,0,m);save(TODAY);render()})},
  aimeal:(b,v)=>aiMeal(v,b),
- supon:(b,v)=>{S.set.sup[v]=!S.set.sup[v];if(!S.set.sup[v])delete S.set.sup[v];save('settings');render()},
+ supon:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;S.set.sup[v]=!S.set.sup[v];if(!S.set.sup[v])delete S.set.sup[v];if(SUPK[v])S.supAll=true;save('settings');render()},
+ supck:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;const d=day(TODAY);if(d.sup[v])delete d.sup[v];else{const q=supDef(v);d.sup[v]=q?{n:q.n,u:q.u}:true}save(TODAY);render()},
+ supdose:(b,v)=>{const n=Number(b.dataset.n),u=b.dataset.u;if((!SUPK[v]&&!XKEY.test(v))||!(n>0)||!SUNIT.includes(u))return;const d=day(TODAY),o=d.sup[v];
+  if(o&&o.n===n&&o.u===u)delete d.sup[v];else{d.sup[v]={n,u};S.set.supd[v]={n,u};save('settings')}
+  save(TODAY);render()},
+ supdel:(b,v)=>{const d=peek(TODAY);if(!d||!d.sup[v])return;const o=d.sup[v];delete d.sup[v];save(TODAY);render();toast('删掉了'+supName(v),()=>{day(TODAY).sup[v]=o;save(TODAY);render()})},
+ supnl:()=>{const el=$('#suptext'),t=el?el.value.trim():'';
+  if(!t){toast('先写或说一句，比如：鱼油 2 粒，锌 15 mg，肌酸 5 g');if(el)el.focus();return}
+  const r=supParse(t,supDef);if(!r.items.length)return toast('没认出补剂。可以这样写：鱼油 2 粒，锌 15 mg；清单外的写上剂量，比如：奶蓟草 1 粒');
+  SNR={r,t};openSheet(supSheet(SNR))},
+ supnlok:()=>{const z=SNR,ad=$('#snadd'),wA=!!(ad&&ad.checked);SNR=null;closeSheet(false);if(!z)return;
+  const d=day(TODAY),old={s:clone(d.sup),p:clone(S.set.sup),q:clone(S.set.supd)};let n=0,m=0,cut=false;
+  for(const x of z.r.items){
+   if(x.neg){if(d.sup[x.k]){delete d.sup[x.k];m++}continue}
+   if(!d.sup[x.k]&&Object.keys(d.sup).length>=30){cut=true;continue}
+   d.sup[x.k]=x.n!=null?{n:x.n,u:x.u}:true;n++;
+   if(x.n!=null&&!x.df)S.set.supd[x.k]={n:x.n,u:x.u};
+   if(wA)S.set.sup[x.k]=true;
+  }
+  save(TODAY);save('settings');render();
+  const el=$('#suptext');if(el)el.value='';
+  toast(([n?'记了 '+n+' 种':'',m?'删了 '+m+' 种':''].filter(Boolean).join('，')||'没有要改的')+(cut?'（一天最多 30 种，多的没记）':''),()=>{const dd=day(TODAY);dd.sup=old.s;S.set.sup=old.p;S.set.supd=old.q;save(TODAY);save('settings');render();if(el&&!el.value)el.value=z.t})},
+ aisup:()=>aiSup(),
+ asksup:()=>copyText(supPrompt(TODAY,false),'提问已复制：打开你常用的 AI app（比如豆包、DeepSeek），粘贴发送'),
+ saitake:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;const d=day(TODAY);if(d.sup[v])return;
+  const n=Number(b.dataset.n),u=b.dataset.u,ok=n>0&&SUNIT.includes(u);d.sup[v]=ok?{n,u}:true;
+  if(ok){S.set.supd[v]={n,u};save('settings')}
+  save(TODAY);render();toast('记下了：'+supName(v)+(ok?' '+n+' '+u:''))},
+ goskin:()=>{if(S.tab!=='today')location.hash='#today';setTimeout(()=>{const c=$('#skinc');if(c)c.scrollIntoView({block:'start'})},80)},
+ gosup:()=>{if(S.tab!=='food')location.hash='#food';setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
  selday:(b,v)=>{S.selDay=v;render()},
  swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');render()},
  addset:(b,v)=>{
@@ -2297,8 +2665,8 @@ const H={
   try{await aiJSON('只输出 JSON，不要别的文字：{"ok":true}');toast(cj(AIP[p].n,'连上了，可以用了'))}catch(e){aiFail(e)}
   finally{delete S.busy.aitest;render()}},
  aidel:()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||!c.keys[p])return;delete c.keys[p];delete c.models[p];if(c.p===p)c.p='';aiPut(c);if(S.aiE&&S.aiE.p===p)S.aiE=null;render();toast(cj('删掉了',AIP[p].n,'的 key'))},
- aiweek:b=>aiWeek(b),
- askweek:()=>{const w=weekly(add(TODAY,-1));if(w.ok)copyText(weekPrompt(w,false),'周评的提问已复制：打开你常用的 AI app（比如豆包、Kimi），粘贴发送')},
+ aiweek:()=>aiWeek(),
+ askweek:()=>{const w=weekly(add(TODAY,-1));if(w.ok)copyText(weekPrompt(w,false),'综合分析的提问已复制：打开你常用的 AI app（比如豆包、Kimi），粘贴发送')},
  cang:(b,v)=>{S.cmp={ang:v,a:null,b:null};render()},
  askai:(b,v)=>{const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===v);if(m)copyText(mealPrompt(m,d,false),'提问已复制：打开你常用的 AI app（比如豆包、Kimi），粘贴发送')},
  askskin:(b,v)=>{if(DATE_RE.test(v)&&ANG[b.dataset.a])askSkin(v,b.dataset.a)},
@@ -2320,11 +2688,16 @@ document.addEventListener('change',e=>{
  if(t.id==='rxd'){if(DATE_RE.test(t.value))S.set.rxStart=t.value;else delete S.set.rxStart;delete S.set.irrUntil;save('settings');render()}
  else if(t.id==='ca'||t.id==='cb'){S.cmp[t.id==='ca'?'a':'b']=t.value;render()}
  else if(t.id==='photo')pick(t);
+ else if(t.id==='bw'){const v=numIn(t.value,300);if(v!=null&&v>=25)S.set.bw=Math.round(v*10)/10;else delete S.set.bw;save('settings')}
  else if(t.id==='bakfile'){const f=t.files&&t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bakParse(r.result);r.onerror=()=>toast('这个文件读不了');r.readAsText(f)}
  else if(t.dataset&&t.dataset.sk){const d=peek(S.selDay),a=d&&d.sets[t.dataset.sk],x=a&&a[Number(t.dataset.si)];if(!x)return;const f=t.dataset.f==='w'?'w':'r',v=numIn(t.value,f==='w'?1000:3600);x[f]=f==='r'&&v!=null?Math.round(v):v;save(S.selDay)}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note){setNote(t.dataset.note,t.dataset.k,t.value);return}if(t.dataset&&t.dataset.pk){const o=S.pend[t.dataset.pk]||(S.pend[t.dataset.pk]={});o[t.dataset.pf]=t.value;return}if(e.target.id==='cr'){const v=e.target.value,tp=$('#ctp'),ln=$('#cln');if(tp)tp.style.clipPath='inset(0 0 0 '+v+'%)';if(ln)ln.style.left=v+'%'}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet(false);render()}});
+// 「可以考虑的补剂」自己点开后，点「我在吃」重画也保持展开（只认手点的，页面画出来时自动展开的不算）
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('summary');if(m&&m.parentElement&&m.parentElement.id==='supall')S.supAll=!m.parentElement.open},true);
+// 照片对比、全部记录、趋势收起时不画，点开再画（toggle 不冒泡，在捕获阶段接）
+document.addEventListener('toggle',e=>{const id=e.target&&e.target.id;if(id==='fold-cmp'||id==='fold-log'||id==='fold-trend')render()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet(false);else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}});
 document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
@@ -2335,11 +2708,13 @@ document.addEventListener('visibilitychange',()=>{
 addEventListener('focus',()=>pull());
 setInterval(()=>pull(),120000);
 setInterval(ntick,1000);
-const TABS=['today','food','train','skin','change'];
+const TABS=['today','food','train','skin'];
 function route(){
  const h=location.hash.slice(1);S.tab=TABS.includes(h)?h:'today';
  for(const x of TABS){$('#v-'+x).classList.toggle('on',x===S.tab);const a=$('#n-'+x);if(x===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
- render();window.scrollTo(0,0);
+ render();
+ // 原来的变化页已经并进「综合」：旧的 #change 链接跳到皮肤照片
+ const c=h==='change'&&$('#skinc');if(c)c.scrollIntoView({block:'start'});else window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 if(!ART){
