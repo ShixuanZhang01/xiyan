@@ -136,11 +136,22 @@ textarea{min-height:84px;resize:vertical;display:block}
 .exh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .nm{font-weight:700;font-size:17px}
 .tg{color:var(--mut);font-size:14px}
-.kg{display:flex;align-items:center;gap:6px;flex:none;color:var(--mut);font-size:14px}
-.kg input{width:5.2em;text-align:right;padding:8px 10px}
-.sets{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-.set{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:transparent;font-weight:800;cursor:pointer;font-size:15px}
-.set[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#04140d}
+.cnt{flex:none;font-weight:800;font-size:14px;color:var(--mut);padding:3px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.cnt.ok{background:var(--em);border-color:var(--em);color:#04140d}
+.sl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.sl li{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:14px}
+.sl .no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--em);color:#04140d;font-weight:800;font-size:13px;display:grid;place-items:center}
+.sl li.new .no{background:transparent;border:2px solid var(--line);color:var(--mut)}
+.sl input[type=number]{width:3.8em;flex:none;text-align:right;padding:8px 6px}
+.sl li>span:not(.no){white-space:nowrap}
+.sl li.new input[type=number]{border-color:var(--ink)}
+.sl .del{margin-left:auto;flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
+.sl .add{margin-left:auto;flex:none;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer;white-space:nowrap}
+.addx{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:nowrap}
+.addx input{flex:1 1 auto}
+.nlok{list-style:none;padding:0;margin:0 0 6px}
+.nlok li{padding:10px 0;border-top:1px solid var(--line)}
+.nlok li:first-child{border-top:0}
 .ck{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
 .ck:first-child{border-top:0}
 .box{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -277,6 +288,12 @@ textarea.note{min-height:64px}
   <span class="lab" id="swaplab">这天改成</span>
   <div class="chips" id="swap"></div>
  </div>
+ <div class="card">
+  <label class="lab" for="nltext" id="nllab" style="margin-top:0">一句话记下今天练了什么</label>
+  <textarea id="nltext" class="note" maxlength="400" placeholder="比如：深蹲 60 公斤 3 组每组 10 个，卧推 40 公斤 10、8、8 个，跑步 30 分钟"></textarea>
+  <p class="d" style="margin:8px 0 0">打字或点键盘上的话筒说都行。识别后先给你看一遍，确认了才记进去。</p>
+  <button class="btn" type="button" data-act="nlparse">识别并填进去</button>
+ </div>
  <div class="card" id="session"></div>
  <div class="card">
   <label class="lab" for="tnote" id="tnotelab" style="margin-top:0">今天训练的补充（可选）</label>
@@ -364,7 +381,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-04c';
+const VER='2026-12-04d';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -656,14 +673,32 @@ const SPOTN={'0':0,'1–2':1.5,'3–5':4,'6+':7};
 const IRR=['无','轻','明显'];
 
 /* ---------- 状态和存储 ---------- */
-const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set()};
+const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{}};
 const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const blank=dt=>({type:'day',date:dt,meals:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
 const NOTEK={day:'今日',train:'训练',care:'护肤'};
+// 训练记录 d.sets：动作 → 一组一组的 {w 公斤或 null, r 个数或 null, s:1 表示 r 是秒}。计划外的动作 key 是「x:名字」。
+// 旧版存的是 0/1 打勾：打了勾的组换成重量和个数都不知道的一组
+const XKEY=/^x:[^.\/\[\]*~`]{1,16}$/;
+const setNum=(v,mx)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=mx?Math.round(v*100)/100:null;
+function normSets(o){
+ const out={};let n=0;
+ for(const k in o){
+  if(n>=30)break;if(!EX[k]&&!XKEY.test(k))continue;
+  const a=o[k];if(!Array.isArray(a))continue;
+  const b=[];
+  for(const x of a){if(b.length>=30)break;
+   if(x&&typeof x==='object'){const z={w:setNum(x.w,1000),r:setNum(x.r,3600)};if(x.s)z.s=1;b.push(z)}
+   else if(x)b.push({w:null,r:null})}
+  if(b.length){out[k]=b;n++}
+ }
+ return out;
+}
 function norm(v,dt){
  const d=Object.assign(blank(dt),v&&typeof v==='object'?v:{});d.date=dt;
  if(!Array.isArray(d.meals))d.meals=[];d.meals=d.meals.filter(m=>m&&typeof m.text==='string');
  for(const k of['am','pm','sets','sup'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};
+ d.sets=normSets(d.sets);
  if(typeof d.cardio!=='number')d.cardio=0;if(typeof d.sleep!=='number')d.sleep=null;if(typeof d.stress!=='number')d.stress=null;
  const sl=d.sl;d.sl=sl&&typeof sl==='object'&&Number.isFinite(sl.b)&&Number.isFinite(sl.w)&&sl.w>sl.b?{b:sl.b,w:sl.w,n:Number(sl.n)||0,by:String(sl.by||''),note:typeof sl.note==='string'?sl.note.slice(0,500):''}:null;
  const nt=d.notes&&typeof d.notes==='object'&&!Array.isArray(d.notes)?d.notes:{};d.notes={};
@@ -826,7 +861,23 @@ const phImg=(id,alt,extra)=>`<img src="${esc(PH.url(id))}" data-ph="${esc(id)}" 
 
 /* ---------- 计算 ---------- */
 const planOf=dt=>{const o=S.set.ov&&S.set.ov[dt];if(o&&SES[o])return o;const wi=Math.floor(gap('2024-01-01',mon(dt))/7);return ROT[((wi%2)+2)%2][dow(dt)]};
-function setsDone(d,tp){let done=0,total=0;for(const k of SES[tp].ex){const e=EX[k];total+=e.sets;const s=d&&d.sets&&d.sets[k];if(Array.isArray(s))for(let i=0;i<e.sets;i++)if(s[i])done++}return{done,total}}
+const nSets=(d,k)=>d&&d.sets&&Array.isArray(d.sets[k])?d.sets[k].length:0;
+const allSets=d=>{let n=0;if(d&&d.sets)for(const k in d.sets)n+=nSets(d,k);return n};
+// 完成了几组：计划里的动作每个最多算到计划组数；换成计划外的动作也算，合起来不超过计划总组数
+function setsDone(d,tp){let done=0,total=0,extra=0;const ex=SES[tp].ex;
+ for(const k of ex){const e=EX[k];total+=e.sets;done+=Math.min(e.sets,nSets(d,k))}
+ if(d&&d.sets)for(const k in d.sets)if(!ex.includes(k))extra+=nSets(d,k);
+ return{done:Math.min(total,done+extra),total}}
+const exName=k=>EX[k]?EX[k].n:String(k).slice(2);
+const isT=k=>k==='plank'||/支撑|悬垂|静蹲|靠墙|plank|hold/.test(k);
+const isBW=k=>!!(EX[k]&&EX[k].bw)||k==='pull'||/俯卧撑|卷腹|仰卧起坐|波比|开合跳|跳|支撑|悬垂|举腿|鸟狗|臀桥|靠墙|引体/.test(k);
+// 「60 kg × 10、10、8 个」：重量相同的几组连着写
+function setsText(a){
+ const g=[];for(const x of a){const p=g[g.length-1];if(p&&p.w===x.w&&p.s===!!x.s)p.r.push(x.r);else g.push({w:x.w,s:!!x.s,r:[x.r]})}
+ return g.map(p=>(p.w!=null?p.w+' kg × ':'')+(p.r.every(r=>r==null)?p.r.length+' 组':p.r.map(r=>r==null?'?':r).join('、')+(p.s?' 秒':' 个'))).join('，');
+}
+// 这个动作在 dt 之前最近一次的记录
+function lastSess(k,dt){const ks=Object.keys(S.days).filter(x=>x<dt).sort();for(let i=ks.length-1;i>=0;i--){const a=S.days[ks[i]].sets[k];if(a&&a.length)return{dt:ks[i],sets:a}}return null}
 function rx(st,dt){
  if(!st.rxStart||!DATE_RE.test(st.rxStart))return{set:false,on:false,why:'还没设置开始日期'};
  const n=gap(st.rxStart,dt);
@@ -925,8 +976,11 @@ function weekly(end){
  f.avg=sc.length?avgOf(sc):null;f.ok=f.n>=5&&f.days>=3;f.sc=f.ok?Math.round(f.avg/4):null;R.food=f;
  // 训练：力量按计划组数的完成比例（15 分），有氧按每周 150 分钟（10 分）
  const t={plan:0,did:0,done:0,total:0,cmin:0};
+ // 不在力量日练的组也算进完成的组数；练了几次 = 记了组的天数
  for(const k of days){const tp=planOf(k),d=peek(k);t.cmin+=(d&&d.cardio)||0;
-  if(tp==='A'||tp==='B'){const s=setsDone(d,tp);t.plan++;t.done+=s.done;t.total+=s.total;if(s.done)t.did++}}
+  if(tp==='A'||tp==='B'){const s=setsDone(d,tp);t.plan++;t.done+=s.done;t.total+=s.total}else t.done+=allSets(d);
+  if(allSets(d))t.did++}
+ t.done=Math.min(t.done,t.total);
  t.sc=Math.round((t.total?15*Math.min(1,t.done/t.total):0)+10*Math.min(1,t.cmin/150));R.train=t;
  // 护肤：早晚步骤打勾的比例；另外数防晒天数、该用药的晚上用了几晚
  const c={done:0,items:0,spf:0,rxPlan:0,rxDone:0,irr:0};
@@ -987,6 +1041,12 @@ function weekTips(w){
  tips.sort((a,b)=>b.w-a.w);good.sort((a,b)=>b.w-a.w);
  return{tips,good};
 }
+// 一周里每个动作做了几组、最重的一组（不负重的写最多几个或最长几秒）
+function liftLines(s,e){
+ const m={};for(let k=s;k<=e;k=add(k,1)){const d=peek(k);if(!d)continue;
+  for(const x in d.sets){const o=m[x]||(m[x]={n:0,top:null});for(const z of d.sets[x]){o.n++;if(z.w!=null&&(!o.top||z.w>o.top.w||(z.w===o.top.w&&(z.r||0)>(o.top.r||0))))o.top=z;if(z.r!=null&&(!o.best||z.r>o.best.r))o.best=z}}}
+ return Object.keys(m).map(x=>{const o=m[x],t=o.top,b=o.best;return exName(x)+' '+o.n+' 组'+(t?'，最重 '+t.w+' kg'+(t.r!=null?' × '+t.r+(t.s?' 秒':' 个'):''):b?(b.s?'，最长 ':'，最多 ')+b.r+(b.s?' 秒':' 个'):'')}).join('；');
+}
 // 给 AI 写周评用的记录摘要；json=true 给 Claude，false 复制给别的 AI app
 function weekPrompt(w,json){
  const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out,pv=weekly(add(w.e,-7)),tips=weekTips(w).tips,who=json?'用户':'我';
@@ -995,7 +1055,7 @@ function weekPrompt(w,json){
   +'\n时间：'+md(w.s)+'–'+md(w.e)
   +'\n记录程序算的抗炎习惯分：'+w.total+'/100'+(w.skip.length?'（'+w.skip.join('、')+'记得太少没算）':'')+(pv.ok?'，之前 7 天 '+pv.total:'')
   +'\n饮食：'+(f.ok?f.n+' 顿，平均 '+Math.round(f.avg)+' 分；含糖饮料或甜品 '+f.sug+' 次，油炸或超加工 '+f.fry+' 次，吃鱼 '+f.fish+' 次，精制主食为主的正餐 '+f.hgl+'/'+f.main+'，没蔬菜的正餐 '+(f.main-f.vegM)+'/'+f.main+'，牛奶 '+f.milk+' 次':'只记了 '+f.n+' 顿')
-  +'\n训练：力量 '+t.did+'/'+t.plan+' 次（组数完成 '+t.done+'/'+t.total+'），有氧 '+t.cmin+' 分钟'
+  +'\n训练：力量 '+t.did+'/'+t.plan+' 次（组数完成 '+t.done+'/'+t.total+'），有氧 '+t.cmin+' 分钟'+(liftLines(w.s,w.e)?'\n力量明细（每个动作这周做了几组、最重的一组）：'+liftLines(w.s,w.e):'')
   +'\n护肤：步骤完成 '+Math.round(c.pct*100)+'%，防晒 '+c.spf+'/7 天'+(c.rxPlan?'，该用药 '+c.rxPlan+' 晚、用了 '+c.rxDone+' 晚':'，还没开始外用药')+(c.irr?'，刺激明显 '+c.irr+' 天':'')
   +'\n睡眠和压力：'+(z.sleepOk?'平均 '+z.avg.toFixed(1)+' 小时（'+z.nights+' 晚）':'睡眠只记了 '+z.nights+' 晚')+(z.avgBed!=null?'，平均 '+clk(z.avgBed)+' 睡下':'')+(z.wakeR!=null?'，起床时间前后差 '+z.wakeR+' 分钟':'')+(z.stressOk?'，压力平均 '+z.stressAvg.toFixed(1)+'/5':'')
   +'\n皮肤：'+(o.n?'记了 '+o.n+' 次'+(o.avg!=null?'，新痘平均 '+o.avg.toFixed(1)+' 个/次':'')+(pv.out.avg!=null?'（之前 7 天 '+pv.out.avg.toFixed(1)+'）':''):'没记')
@@ -1019,7 +1079,7 @@ function weekHTML(){
  const bars=`<div class="wk" style="height:92px">${w.days.map(k=>{const s=hasData(peek(k))?score(k).total:null;return `<div><span class="n">${s==null?'':s}</span><span class="bar ${s==null?'e':''}" style="height:${s==null?4:Math.max(4,Math.round(s*.56))}px"></span><span class="n">${WD[dow(k)]}</span></div>`}).join('')}</div>`;
  if(!w.ok){
   const left=W_NEED-w.logged;
-  const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['早晚护肤打勾','「护肤」页'],['练完点组数，做了有氧选分钟','「训练」页'],['一周拍 1–2 次皮肤照片','「变化」页，同一角度、自然光']];
+  const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['早晚护肤打勾','「护肤」页'],['每组记下重量和个数，有氧记分钟','「训练」页，可以一句话说完'],['一周拍 1–2 次皮肤照片','「变化」页，同一角度、自然光']];
   return `<span class="lab" style="margin-top:0">综合分析 · 先记一周</span><p class="big">还要记 ${left} 天</p><p class="sub">最近 7 天（${range}）有 ${w.logged} 天有记录。记满 ${W_NEED} 天就出第一份分析：按一周的记录打分，排出下周最该改的几件事，之后每天更新。今天记的明天算进去。</p>${bars}<span class="lab">每天记这些，分析才准</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul>`;
  }
  const pv=weekly(add(w.e,-7)),dl=pv.ok?w.total-pv.total:null,{tips,good}=weekTips(w);
@@ -1155,18 +1215,31 @@ function weekGrid(){
   const lab={A:'力量A',B:'力量B',C:'有氧',R:'休息'}[tp];
   return `<button type="button" data-act="selday" data-v="${dt}" class="${done?'done':''}" aria-pressed="${dt===S.selDay}" aria-label="周${WD[i]} ${lab}${done?' 已完成':''}"><span>${dt===TODAY?'今天':'周'+WD[i]}</span><b>${lab}</b></button>`}).join('');
 }
+// 一个动作的卡片：做过的组一行一行列出来（数字可以直接改），最后一行是下一组，默认填上一组的数字
+function exCard(dt,d,k,inPlan){
+ const e=EX[k],nm=exName(k),a=(d&&d.sets[k])||[],tgt=e&&inPlan?e.sets:0,noW=(e&&e.bw)||isT(k),ls=lastSess(k,dt),K=esc(k);
+ const sec=isT(k)||(a.length?!!a[a.length-1].s:false);
+ const tag=e?`${e.sets} 组 × ${e.reps} · 休息 ${e.rest>=120?e.rest/60+' 分钟':e.rest+' 秒'}${e.alt?' · 没器械：'+e.alt:''}`:'计划外的动作';
+ const wIn=(at,v,lab)=>noW?'':`<input type="number" inputmode="decimal" step="any" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${isBW(k)?'自重':'重量'}" aria-label="${esc(lab)}重量，公斤"><span>kg ×</span>`;
+ const rIn=(at,v,lab,s)=>`<input type="number" inputmode="numeric" step="1" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${s?'秒':'个数'}" aria-label="${esc(lab)}${s?'秒数':'个数'}"><span>${s?'秒':'个'}</span>`;
+ const rows=a.map((x,i)=>{const lab=nm+'第 '+(i+1)+' 组';return `<li><span class="no">${i+1}</span>${wIn(`data-sk="${K}" data-si="${i}" data-f="w"`,x.w,lab)}${rIn(`data-sk="${K}" data-si="${i}" data-f="r"`,x.r,lab,x.s)}<button type="button" class="del" data-act="delset" data-v="${K}" data-i="${i}" aria-label="删掉${esc(lab)}">✕</button></li>`}).join('');
+ const p=S.pend[k]||{},prev=a.length?a[a.length-1]:ls?ls.sets[0]:null;
+ const pw=p.w!=null?p.w:prev&&prev.w!=null?prev.w:!isBW(k)&&S.set.w[k]!=null?S.set.w[k]:null,pr=p.r!=null?p.r:prev?prev.r:null,lab=nm+'第 '+(a.length+1)+' 组';
+ const nw=`<li class="new"><span class="no">${a.length+1}</span>${wIn(`data-pk="${K}" data-pf="w"`,pw,lab)}${rIn(`data-pk="${K}" data-pf="r"`,pr,lab,sec)}<button type="button" class="add" data-act="addset" data-v="${K}">记一组</button></li>`;
+ return `<div class="ex"><div class="exh"><div><div class="nm">${esc(nm)}</div><div class="tg">${esc(tag)}</div>${ls?`<div class="tg">上次 ${md(ls.dt)}：${esc(setsText(ls.sets))}</div>`:''}</div><span class="cnt${tgt&&a.length>=tgt?' ok':''}">${tgt?a.length+'/'+tgt:a.length} 组</span></div><ul class="sl">${rows}${nw}</ul></div>`;
+}
 function sessionHTML(dt){
  const tp=planOf(dt),d=peek(dt);
  const head=`<h2>${dt===TODAY?'今天':md(dt)+' 周'+WD[dow(dt)]} · ${SES[tp].n}</h2>`;
- const cm=(d&&d.cardio)||0;
- const cbox=`<span class="lab">${tp==='C'?'做了多少分钟':'练完加有氧（可选，算进每周 150 分钟）'}</span><div class="chips">${[15,20,30,45,60].map(n=>`<button type="button" class="chip" data-act="cmin" data-v="${n}" aria-pressed="${cm===n}">${n} 分钟</button>`).join('')}${cm?'<button type="button" class="chip" data-act="cmin" data-v="0" aria-pressed="false">清零</button>':''}</div>`;
- if(tp==='R')return head+`<p class="sub">休息日：散步 20–30 分钟可以，晚上睡够 7 小时。肌肉在休息时恢复，下一次才练得动。</p>${R(['who','watson'])}`;
- if(tp==='C')return head+`<p class="sub">中等强度 40–50 分钟：快走上坡、慢跑、单车、游泳都行，强度是能说话但唱不了歌。两次有氧加上力量日后的 10–15 分钟，一周就够 150 分钟。</p>${R(['who','cdc'])}`+cbox;
+ const cm=(d&&d.cardio)||0,CH=[15,20,30,45,60];
+ const cbox=`<span class="lab">${tp==='C'?'做了多少分钟':'练完加有氧（可选，算进每周 150 分钟）'}${cm&&!CH.includes(cm)?'：现在记了 '+cm+' 分钟':''}</span><div class="chips">${CH.map(n=>`<button type="button" class="chip" data-act="cmin" data-v="${n}" aria-pressed="${cm===n}">${n} 分钟</button>`).join('')}${cm?'<button type="button" class="chip" data-act="cmin" data-v="0" aria-pressed="false">清零</button>':''}</div>`;
+ const plan=SES[tp].ex||[],ks=plan.concat(Object.keys((d&&d.sets)||{}),S.xtra[dt]||[]).filter((k,i,a)=>a.indexOf(k)===i);
+ const cards=ks.map(k=>exCard(dt,d,k,plan.includes(k))).join('');
+ const addx=`<div class="row addx"><input type="text" id="xname" maxlength="16" enterkeyhint="done" placeholder="${plan.length?'加别的动作，比如：二头弯举':'也练了力量？写动作名，比如：深蹲'}" aria-label="加一个动作"><button type="button" class="chip" data-act="addex">加上</button></div>`;
+ if(tp==='R')return head+`<p class="sub">休息日：散步 20–30 分钟可以，晚上睡够 7 小时。肌肉在休息时恢复，下一次才练得动。</p>${R(['who','watson'])}`+cards+addx;
+ if(tp==='C')return head+`<p class="sub">中等强度 40–50 分钟：快走上坡、慢跑、单车、游泳都行，强度是能说话但唱不了歌。两次有氧加上力量日后的 10–15 分钟，一周就够 150 分钟。</p>${R(['who','cdc'])}`+cbox+cards+addx;
  const s=setsDone(d,tp);
- const ex=SES[tp].ex.map(k=>{const e=EX[k],st=(d&&d.sets[k])||[],w=S.set.w[k];
-  const dots=Array.from({length:e.sets},(_,i)=>`<button type="button" class="set" data-act="set" data-v="${k}" data-i="${i}" aria-pressed="${!!st[i]}" aria-label="${e.n} 第 ${i+1} 组">${i+1}</button>`).join('');
-  return `<div class="ex"><div class="exh"><div><div class="nm">${e.n}</div><div class="tg">${e.sets} 组 × ${e.reps} · 休息 ${e.rest>=120?e.rest/60+' 分钟':e.rest+' 秒'}${e.alt?' · 没器械：'+e.alt:''}</div></div>${e.bw?'':`<label class="kg"><input type="number" inputmode="decimal" step="0.5" min="0" data-w="${k}" value="${w!=null?esc(w):''}" aria-label="${e.n} 重量，公斤">kg</label>`}</div><div class="sets">${dots}</div></div>`}).join('');
- return head+`<p class="sub">每组留 1–3 次（RIR 1–3），不用练到力竭。点圆圈记一组，会自动开始组间休息计时。已完成 ${s.done}/${s.total} 组。</p>${R(['acsm','refalo','singer'])}`+ex+cbox;
+ return head+`<p class="sub">每组留 1–3 次（RIR 1–3），不用练到力竭。每组填重量和个数，点「记一组」会开始组间休息计时；跟上一组一样就直接点。已完成 ${s.done}/${s.total} 组。</p>${R(['acsm','refalo','singer'])}`+cards+addx+cbox;
 }
 function cardioHTML(){
  const m=mon(TODAY);let t=0;for(let i=0;i<7;i++){const d=peek(add(m,i));if(d)t+=d.cardio||0}
@@ -1180,11 +1253,159 @@ function rTrain(){
  $('#swap').innerHTML=[['P','按计划'],['A','力量 A'],['B','力量 B'],['C','有氧'],['R','休息']].map(([k,l])=>`<button type="button" class="chip" data-act="swap" data-v="${k}" aria-pressed="${k==='P'?!ov:ov===k}">${l}</button>`).join('');
  $('#session').innerHTML=sessionHTML(S.selDay);
  const sd=peek(S.selDay);$('#tnotelab').textContent=(S.selDay===TODAY?'今天':md(S.selDay))+'训练的补充（可选）';
+ $('#nllab').textContent='一句话记下'+(S.selDay===TODAY?'今天':' '+md(S.selDay)+' ')+'练了什么';
  noteBox('#tnote',S.selDay,sd&&sd.notes.train);
  $('#cardio').innerHTML=cardioHTML();
  $('#trainwhy').innerHTML=whyList(TRAINWHY);
  $('#trainacne').innerHTML=whyList(TRAINACNE);
 }
+/* ---------- 一句话记录：「深蹲 60 公斤 3 组每组 10 个」拆成每组的重量和个数。全在手机上算，不联网 ---------- */
+// 说法 → 动作。x: 开头是计划外的动作，按这个名字记；c 是有氧；- 是休息、热身（后面的数字不算）
+const NLW=[
+ ['深蹲','sq'],['杠铃深蹲','sq'],['颈后深蹲','sq'],['背蹲','sq'],['squat','sq'],
+ ['卧推','bp'],['杠铃卧推','bp'],['平板卧推','bp'],['bench','bp'],
+ ['划船','row'],['杠铃划船','row'],['俯身划船','row'],
+ ['罗马尼亚硬拉','rdl'],['罗马尼亚','rdl'],['直腿硬拉','rdl'],['rdl','rdl'],
+ ['平板支撑','plank'],['平板','plank'],['plank','plank'],
+ ['保加利亚分腿蹲','ss'],['保加利亚','ss'],['分腿蹲','ss'],
+ ['站姿推举','ohp'],['推举','ohp'],['肩推','ohp'],['ohp','ohp'],
+ ['引体向上','pull'],['引体','pull'],['pullup','pull'],['pull up','pull'],
+ ['臀推','ht'],['hip thrust','ht'],['死虫','dbug'],['死虫式','dbug'],
+ ['硬拉','x:硬拉'],['deadlift','x:硬拉'],['俯卧撑','x:俯卧撑'],['高脚杯深蹲','x:高脚杯深蹲'],['哑铃单臂划船','x:哑铃单臂划船'],['单臂划船','x:哑铃单臂划船'],
+ ['箭步蹲','x:箭步蹲'],['弓步蹲','x:箭步蹲'],['坐姿哑铃推举','x:坐姿哑铃推举'],['哑铃推举','x:坐姿哑铃推举'],['高位下拉','x:高位下拉'],['下拉','x:高位下拉'],['臀桥','x:臀桥'],
+ ...['跑步','慢跑','快走','散步','走路','健走','骑车','单车','动感单车','骑行','游泳','椭圆机','跑步机','划船机','登山机','爬楼梯','爬楼','爬坡','跳绳','有氧','徒步','爬山','跳操','篮球','足球','羽毛球','网球','乒乓球'].map(x=>[x,'c']),
+ ...['休息','歇','组间','间歇','热身','拉伸','放松'].map(x=>[x,'-'])
+].sort((a,b)=>b[0].length-a[0].length);
+const NLV={'跑':'c','走':'c','骑':'c','游':'c'};   // 单字只在整个词就是它时才算
+const NLJ=/感觉|觉得|状态|有点|不错|还行|一般|累|酸|痛|疼|困|难受|舒服|轻松|吃力|力竭|心情|天气|膝盖|腰|手腕|正式|今天|左右|大概/;   // 说感受的话，跳过
+const NLPRE=/^(?:今天|昨天|早上|上午|中午|下午|晚上|刚才|刚刚|我们|我|又做了|又练了|再做了|做了|练了|又|再|先|然后|接着|还有|以及|另外|最后|加上|和|跟|做|练|了|一共|总共|共|就|是|去|也|都|在|开始)/;
+const NLSUF=/(?:做了|练了|做完|练完|完了|了|的|做|练|每组|每次|每个|每侧|每边|单侧|一侧|两边|各|都是|都|分别是|分别|重量|用了|用|是|就|吧|啊|呢|哦|一共|总共|共|大概|差不多|左右|动作|的话|又|再|然后|开始|一组|组|个|次)$/;
+function nlTrim(s){s=s.trim();for(let k=0;k<8;k++){const t=s.replace(NLPRE,'').replace(NLSUF,'').trim();if(t===s)break;s=t}return s}
+function cn2n(s){
+ const D={'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+ const p=s.split('点');let t=0,c=0;
+ for(const ch of p[0]){if(ch in D)c=D[ch];else if(ch==='十'){t+=(c||1)*10;c=0}else if(ch==='百'){t+=(c||1)*100;c=0}}
+ t+=c;if(p[1]){let f='';for(const ch of p[1])if(ch in D)f+=D[ch];if(f)t=parseFloat(t+'.'+f)}
+ return t;
+}
+function nlNorm(s){
+ s=String(s||'').replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ').toLowerCase();
+ s=s.replace(/个?钟头|个小时/g,'小时').replace(/一刻钟/g,'15分钟');
+ s=s.replace(/([零〇一二两三四五六七八九十百]+|\d+(?:\.\d+)?)个?半小时/g,(m,a)=>((/\d/.test(a)?parseFloat(a):cn2n(a))*60+30)+'分钟').replace(/半小时/g,'30分钟');
+ s=s.replace(/[零〇一二两三四五六七八九十百]+(?:点[零〇一二三四五六七八九]+)?(?=\s*(?:公斤|千克|斤|磅|组|个|次|秒|分钟|分|小时|公里|kg))/g,m=>String(cn2n(m)));
+ return s.replace(/第\s*\d+\s*[组个次]/g,',').replace(/[×✕✖*]/g,'x').replace(/(\d)\s*乘以?\s*(?=\d)/g,'$1x');
+}
+const NLU=[[/^(?:公斤|千克|kgs?)/,'w',1],[/^(?:lbs?|磅)/,'w',0.4536],[/^斤/,'w',0.5],[/^(?:公里|km)/,'k',1],[/^(?:组|sets?)/,'g',1],[/^(?:个|次|下|reps?)/,'r',1],[/^(?:秒钟?|secs?|s)/,'s',1],[/^(?:分钟|mins?|分)/,'m',1],[/^(?:小时|hours?|hrs?|h)/,'m',60]];
+function nlTok(s){
+ const T=[];let w='';
+ const flush=()=>{const t=w.trim();if(t)T.push({t:'w',v:t});w=''};
+ for(let i=0;i<s.length;){
+  const r=s.slice(i);let m=/^\d+(?:\.\d+)?/.exec(r);
+  if(m){flush();let v=parseFloat(m[0]),u=null;i+=m[0].length;
+   const sp=/^\s*/.exec(s.slice(i))[0],r2=s.slice(i+sp.length);
+   for(const [re,ty,f] of NLU){const mm=re.exec(r2);if(mm&&!/^[a-wyz]/.test(r2.slice(mm[0].length))){u=ty;v=f===1?v:Math.round(v*f*10)/10;i+=sp.length+mm[0].length;break}}
+   T.push({t:'n',v,u});continue}
+  if(r[0]==='x'&&!w.trim()&&T.length&&T[T.length-1].t==='n'&&/^x\s*\d/.test(r)){w='';T.push({t:'x'});i++;continue}
+  if(r.startsWith('自重')){flush();T.push({t:'bw'});i+=2;continue}
+  if(/^[,;。.、\/|!?\n:()（）~+\-—，；：！？]/.test(r)){flush();T.push({t:'p'});i++;continue}
+  w+=r[0];i++;
+ }
+ flush();return T;
+}
+// 一个词里找动作。「哈克深蹲」「哑铃卧推」这种前面多了字的，按整个名字记成计划外动作
+function nlSplit(p,res){
+ const ex=NLW.find(a=>a[0]===p);if(ex){res.push(ex[1]);return}
+ if(NLV[p]){res.push(NLV[p]);return}
+ if(/^(?:哑铃|杠铃|壶铃|器械|史密斯|绳索|龙门架|弹力带|固定器械)$/.test(p)){res.push('j');return}
+ const hit=NLW.find(a=>p.includes(a[0]));
+ if(!hit&&NLJ.test(p)){res.push('j');return}
+ if(hit){const i=p.indexOf(hit[0]),L=nlTrim(p.slice(0,i)),R2=nlTrim(p.slice(i+hit[0].length));
+  if((!L||nlKnown(L,false))&&(!R2||nlKnown(R2,true))){if(L)nlSplit(L,res);res.push(hit[1]);if(R2)nlSplit(R2,res);return}
+  if(hit[1]==='c'||hit[1]==='-'){res.push(hit[1]);return}}
+ const n=p.replace(/[.\/\[\]*~`'"\\]/g,'').trim().slice(0,16);
+ if(NLJ.test(n))res.push('j');
+ else if((n.match(/[\u4e00-\u9fff]/g)||[]).length>=2||/[a-z]{3,}/.test(n))res.push('x:'+n);
+}
+// 拆出来的每一段都认识（j 是说感受的话，只允许出现在动作后面）
+const nlKnown=(s,j)=>{const r=[];nlSplit(s,r);return r.length>0&&r.every(k=>!/^x:/.test(k)&&(j||k!=='j'))};
+function nlNames(w){
+ const res=[];
+ for(let p of w.replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'$1|').split(/\||然后|接着|还有|以及|另外|最后/)){p=nlTrim(p);if(p)nlSplit(p,res)}
+ return res;
+}
+// 按顺序读：W 当前重量，pg 先说了几组、还在等个数，last 刚记的一组（后面跟「3 组」就复制它），
+// post 重量说在个数后面（这时先记的组等后面的重量），un 还没有重量的组，skip 在「休息 2 分钟」这种话里
+// chain：连着说了几个动作还没说数字（「深蹲、卧推各 3 组」），后面带「各、都」就照抄最后那个动作的组
+function nlParse(text){
+ let T=nlTok(nlNorm(text));
+ // 「3 组每组 10 个深蹲」：开头的数字挪到第一个动作后面
+ const f=T.findIndex(t=>t.t==='w'&&nlNames(t.v).some(k=>k!=='j'&&k!=='-'));
+ if(f>0&&T.slice(0,f).some(t=>t.t==='n'))T=[T[f]].concat(T.slice(0,f),T.slice(f+1));
+ const items=[];let orphan=0,it=null,W,pg,last,post,un,skip,seen=0,chain=[],each=false;
+ const reset=()=>{W=undefined;pg=0;last=null;post=false;un=[];skip=false};
+ const put=(r,s)=>{const x={w:W===undefined||post?undefined:W,r:r==null?null:Math.round(r)};if(s)x.s=1;if(it.sets.length<30){it.sets.push(x);if(x.w===undefined)un.push(x)}return x};
+ const many=(n,r,s)=>{n=Math.min(20,Math.max(1,Math.round(n)));for(let j=0;j<n;j++)put(r,s);last=null;pg=0};
+ const setW=v=>{if(un.length){for(const x of un)x.w=v;un=[];post=true}W=v};
+ const isS=q=>q.u==='s'||(q.u!=='r'&&isT(it.k));
+ const one=q=>{if(pg)many(pg,q.v,isS(q));else last=put(q.v,isS(q))};
+ const next=i=>{for(let j=i+1;j<T.length;j++){if(T[j].t==='p')continue;return T[j]}return null};
+ const repLike=q=>q&&q.t==='n'&&(q.u==='r'||q.u==='s'||q.u==null);
+ const close=()=>{if(!it)return;if(it.k!=='c'&&pg)many(pg,null,isT(it.k));for(const x of it.sets)if(x.w===undefined)x.w=W===undefined?null:W;
+  if(it.sets.length&&each&&chain.length){for(const c of chain)c.sets=it.sets.map(x=>Object.assign({},x));chain=[];each=false}
+  items.push(it);it=null};
+ const mul=p=>{
+  const [a,b,c]=p,ts=q=>q.u==='s'||isT(it.k);
+  if(c){const wt=p.find(q=>q.u==='w')||a,o=p.filter(q=>q!==wt);
+   let g=o.find(q=>q.u==='g'),r=o.find(q=>q!==g&&(q.u==='r'||q.u==='s'));
+   if(!g&&!r){g=o[0].v<=o[1].v?o[0]:o[1];r=o[0]===g?o[1]:o[0]}else if(!g)g=o.find(q=>q!==r);else if(!r)r=o.find(q=>q!==g);
+   setW(wt.v);many(g.v,r.v,ts(r));return}
+  if(a.u==='w'||b.u==='w'){const wt=a.u==='w'?a:b;setW(wt.v);one(wt===a?b:a);return}
+  if(a.u==='g'||b.u==='g'){const g=a.u==='g'?a:b,r=g===a?b:a;many(g.v,r.v,ts(r));return}
+  if(a.u==='r'||a.u==='s'){many(b.v,a.v,ts(a));return}
+  if(b.u==='r'||b.u==='s'){many(a.v,b.v,ts(b));return}
+  if(a.v>=20||a.v%1||Math.min(a.v,b.v)>10){setW(a.v);one(b);return}
+  many(Math.min(a.v,b.v),Math.max(a.v,b.v),ts(a));
+ };
+ reset();
+ for(let i=0;i<T.length;i++){const t=T[i];
+  if(t.t==='w'){for(const k of nlNames(t.v)){if(k==='-')skip=true;else if(k!=='j'){
+    if(it&&it.k!=='c'&&k!=='c'&&!it.sets.length&&!seen)chain.push(it);else{chain=[];each=false}
+    close();reset();seen=0;it={k,sets:[],cm:0}}}
+   if(/各|都/.test(t.v))each=true;continue}
+  if(t.t==='p'){skip=false;continue}
+  if(skip||t.t==='x')continue;
+  if(!it){if(t.t==='n')orphan++;continue}
+  seen++;
+  if(it.k==='c'){if(t.t==='n'){if(t.u==='m')it.cm+=t.v;else if(t.u==='s')it.cm+=t.v/60;else if(t.u==null&&t.v>=5&&t.v<=300)it.cm+=t.v}continue}
+  if(t.t==='bw'){if(un.length&&!post)setW(null);W=null;continue}
+  if(t.t!=='n')continue;
+  if(T[i+1]&&T[i+1].t==='x'&&T[i+2]&&T[i+2].t==='n'){const p=[t,T[i+2]];i+=2;if(T[i+1]&&T[i+1].t==='x'&&T[i+2]&&T[i+2].t==='n'){p.push(T[i+2]);i+=2}mul(p);continue}
+  if(t.u==='w'){setW(t.v);continue}
+  if(t.u==='k')continue;
+  if(t.u==='m'){if(isT(it.k))one({v:t.v*60,u:'s'});continue}
+  if(t.u==='g'){const nx=next(i);if(last&&!repLike(nx)){const l=last;for(let j=1;j<Math.min(20,t.v);j++){const c={w:l.w,r:l.r};if(l.s)c.s=1;if(it.sets.length<30){it.sets.push(c);if(c.w===undefined)un.push(c)}}last=null}else pg=t.v;continue}
+  // 个数（或不带单位的数）
+  if(pg){const run=[];for(let j=i;j<T.length;j++){if(T[j].t==='p')continue;if(repLike(T[j])){run.push(j);continue}break}
+   if(run.length>1){for(const j of run)put(T[j].v,isS(T[j]));i=run[run.length-1];pg=0;last=null}else one(t);continue}
+  if(t.u==null&&!isT(it.k)&&W===undefined&&!it.sets.length&&t.v>=20&&!isBW(it.k)&&next(i)&&next(i).t==='n'){setW(t.v);continue}
+  one(t);
+ }
+ close();
+ const out=[],miss=[];
+ for(const x of items){const y=out.find(z=>z.k===x.k);if(y){y.sets.push(...x.sets);y.cm+=x.cm}else out.push(x)}
+ const ok=out.filter(x=>x.k==='c'?x.cm>0:x.sets.length);
+ for(const x of out)if(!ok.includes(x))miss.push((x.k==='c'?'有氧':exName(x.k))+'（没听出'+(x.k==='c'?'多少分钟':'做了几组')+'）');
+ if(orphan)miss.push('有数字没说是哪个动作');
+ for(const x of ok){x.sets=x.sets.slice(0,30);x.cm=Math.min(600,Math.round(x.cm))}
+ return{items:ok,miss};
+}
+// 识别结果先给人看一遍
+let NLR=null;
+function nlSheet(z){
+ const li=z.r.items.map(x=>x.k==='c'?`<li><b>有氧</b> ${x.cm} 分钟</li>`:`<li><b>${esc(exName(x.k))}</b>${EX[x.k]?'':' <span class="tg">计划外</span>'}<br><span class="d">${x.sets.length} 组：${esc(setsText(x.sets))}</span></li>`).join('');
+ return `<h2 id="sh-t">识别成这样，对吗？</h2><p class="d">记到${z.dt===TODAY?'今天':md(z.dt)}，加在已经记的后面。</p><ul class="nlok">${li}</ul>${z.r.miss.length?`<p class="d">没记的：${esc(z.r.miss.join('；'))}</p>`:''}<button class="btn" type="button" data-act="nlapply">填进去</button><button class="btn ghost" type="button" data-act="close">不对，我改一下</button>`;
+}
+const numIn=(v,mx)=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)&&n>0&&n<=mx?Math.round(n*100)/100:null};
 function rSkin(){
  const r=rx(S.set,TODAY);let big,sub,btn='';
  if(!r.set){big='还没设置开始日期';sub='在下面填开始用阿达帕林/BPO 的日期，这里会算出每晚用不用。'}
@@ -1682,9 +1903,54 @@ const H={
  supon:(b,v)=>{S.set.sup[v]=!S.set.sup[v];if(!S.set.sup[v])delete S.set.sup[v];save('settings');render()},
  selday:(b,v)=>{S.selDay=v;render()},
  swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');render()},
- set:(b,v)=>{const i=Number(b.dataset.i),e=EX[v];if(!e)return;const d=day(S.selDay);const s=Array.isArray(d.sets[v])?d.sets[v]:(d.sets[v]=[]);while(s.length<e.sets)s.push(0);s[i]=s[i]?0:1;
-  if(s[i]){const n=s.filter(Boolean).length;if(n<e.sets)startTimer(e.rest,e.n+' 第 '+(i+1)+' 组完成');else{const nx=SES[planOf(S.selDay)].ex.find(k=>{const z=d.sets[k]||[];return z.filter(Boolean).length<EX[k].sets});if(nx)startTimer(e.rest,e.n+' 做完了，下一个：'+EX[nx].n);else{stopTimer();toast('今天的力量练完了，记得冲澡洗脸')}}}
-  save(S.selDay);render()},
+ addset:(b,v)=>{
+  const dt=S.selDay,li=b.closest('li');if(!li||(!EX[v]&&!XKEY.test(v)))return;
+  const wi=li.querySelector('[data-pf="w"]'),ri=li.querySelector('[data-pf="r"]'),w=wi?numIn(wi.value,1000):null,r=ri?numIn(ri.value,3600):null;
+  const d=day(dt),tp=planOf(dt),plan=SES[tp].ex||[],e=EX[v],a=d.sets[v];
+  if(!a&&Object.keys(d.sets).length>=30)return toast('一天最多记 30 个动作');
+  if(a&&a.length>=30)return toast('一个动作最多记 30 组');
+  const allDone=()=>plan.length>0&&plan.every(k=>nSets(d,k)>=EX[k].sets),was=allDone(),sec=isT(v)||(a&&a.length?!!a[a.length-1].s:false);
+  const x={w,r:r==null?null:Math.round(r)};if(sec)x.s=1;
+  (d.sets[v]||(d.sets[v]=[])).push(x);delete S.pend[v];
+  if(w!=null&&S.set.w[v]!==w){S.set.w[v]=w;save('settings')}
+  if(dt===TODAY){
+   const n=d.sets[v].length,nm=exName(v),rest=e?e.rest:90;
+   if(!was&&allDone()){stopTimer();toast('今天的力量练完了，记得冲澡洗脸')}
+   else if(e&&plan.includes(v)&&n===e.sets){const nx=plan.find(k=>nSets(d,k)<EX[k].sets);startTimer(rest,nm+' 做完了'+(nx?'，下一个：'+EX[nx].n:''))}
+   else startTimer(rest,nm+' 第 '+n+' 组'+(w!=null||x.r!=null?'：'+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?x.r+(sec?' 秒':' 个'):''):''));
+  }
+  save(dt);render();
+ },
+ delset:(b,v)=>{const i=Number(b.dataset.i),dt=S.selDay,d=peek(dt),a=d&&d.sets[v];if(!a||!a[i])return;
+  const x=a.splice(i,1)[0];
+  if(!a.length){delete d.sets[v];if(!(SES[planOf(dt)].ex||[]).includes(v))(S.xtra[dt]||(S.xtra[dt]=[])).push(v)}
+  save(dt);render();
+  toast('删掉了'+exName(v)+'第 '+(i+1)+' 组',()=>{const dd=day(dt),aa=dd.sets[v]||(dd.sets[v]=[]);aa.splice(Math.min(i,aa.length),0,x);save(dt);render()})},
+ addex:()=>{const el=$('#xname'),t=el?el.value.trim():'';if(!t){if(el)el.focus();return}
+  const ks=nlNames(nlNorm(t));if(ks[0]==='c')return toast('有氧在下面选分钟，或者用上面的一句话记录');
+  let k=ks.find(q=>EX[q]||/^x:/.test(q));if(!k){const n=t.replace(/[.\/\[\]*~`]/g,'').slice(0,16);if(!n)return;k='x:'+n}
+  const dt=S.selDay,d=peek(dt);
+  if((SES[planOf(dt)].ex||[]).includes(k)||(d&&d.sets[k])||(S.xtra[dt]||[]).includes(k))toast(exName(k)+'已经在上面了');
+  else(S.xtra[dt]||(S.xtra[dt]=[])).push(k);
+  render();
+  const f=[...document.querySelectorAll('#session [data-pk]')].find(x=>x.dataset.pk===k);if(f){f.scrollIntoView({block:'center'});f.focus()}},
+ nlparse:()=>{const el=$('#nltext'),t=el?el.value.trim():'';
+  if(!t){toast('先写或说一句，比如：深蹲 60 公斤 3 组每组 10 个');if(el)el.focus();return}
+  const r=nlParse(t);if(!r.items.length)return toast('没认出动作和组数。可以这样说：深蹲 60 公斤 3 组每组 10 个');
+  NLR={dt:S.selDay,r,t};openSheet(nlSheet(NLR))},
+ nlapply:()=>{const z=NLR;NLR=null;closeSheet(false);if(!z)return;
+  const dt=z.dt,d=day(dt),old={s:JSON.parse(JSON.stringify(d.sets)),c:d.cardio};let n=0,cm=0,cut=false,ws=false;
+  for(const x of z.r.items){
+   if(x.k==='c'){cm+=x.cm;continue}
+   if(!d.sets[x.k]&&Object.keys(d.sets).length>=30){cut=true;continue}
+   const a=d.sets[x.k]||(d.sets[x.k]=[]);
+   for(const q of x.sets){if(a.length>=30){cut=true;break}a.push(Object.assign({},q));n++}
+   const lw=x.sets.filter(q=>q.w!=null).pop();if(lw&&S.set.w[x.k]!==lw.w){S.set.w[x.k]=lw.w;ws=true}
+  }
+  if(cm)d.cardio=Math.min(600,(d.cardio||0)+cm);
+  save(dt);if(ws)save('settings');render();
+  const el=$('#nltext');if(el)el.value='';
+  toast('记好了：'+[n?n+' 组':'',cm?'有氧 '+cm+' 分钟':''].filter(Boolean).join('，')+(cut?'（超过上限的没记）':''),()=>{const dd=day(dt);dd.sets=old.s;dd.cardio=old.c;save(dt);render();if(el&&!el.value)el.value=z.t})},
  cmin:(b,v)=>{const d=day(S.selDay);d.cardio=Number(v)||0;save(S.selDay);render()},
  tskip:()=>stopTimer(),
  ck:(b,v)=>{const p=b.dataset.p,d=day(TODAY);if(!d[p])d[p]={};d[p][v]=!d[p][v];if(!d[p][v])delete d[p][v];save(TODAY);render()},
@@ -1721,11 +1987,11 @@ document.addEventListener('change',e=>{
  else if(t.id==='ca'||t.id==='cb'){S.cmp[t.id==='ca'?'a':'b']=t.value;render()}
  else if(t.id==='photo')pick(t);
  else if(t.id==='bakfile'){const f=t.files&&t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bakParse(r.result);r.onerror=()=>toast('这个文件读不了');r.readAsText(f)}
- else if(t.dataset&&t.dataset.w){const v=parseFloat(t.value);if(Number.isFinite(v)&&v>=0)S.set.w[t.dataset.w]=v;else delete S.set.w[t.dataset.w];save('settings')}
+ else if(t.dataset&&t.dataset.sk){const d=peek(S.selDay),a=d&&d.sets[t.dataset.sk],x=a&&a[Number(t.dataset.si)];if(!x)return;const f=t.dataset.f==='w'?'w':'r',v=numIn(t.value,f==='w'?1000:3600);x[f]=f==='r'&&v!=null?Math.round(v):v;save(S.selDay)}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note){setNote(t.dataset.note,t.dataset.k,t.value);return}if(e.target.id==='cr'){const v=e.target.value,tp=$('#ctp'),ln=$('#cln');if(tp)tp.style.clipPath='inset(0 0 0 '+v+'%)';if(ln)ln.style.left=v+'%'}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note){setNote(t.dataset.note,t.dataset.k,t.value);return}if(t.dataset&&t.dataset.pk){const o=S.pend[t.dataset.pk]||(S.pend[t.dataset.pk]={});o[t.dataset.pf]=t.value;return}if(e.target.id==='cr'){const v=e.target.value,tp=$('#ctp'),ln=$('#cln');if(tp)tp.style.clipPath='inset(0 0 0 '+v+'%)';if(ln)ln.style.left=v+'%'}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet(false);render()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet(false);else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}});
 document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
  if(document.hidden){nHidden(t0);flushAll();return}
