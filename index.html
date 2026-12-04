@@ -294,8 +294,8 @@ textarea.note{min-height:64px}
  </div>
  <div class="card">
   <label class="lab" for="nltext" id="nllab" style="margin-top:0">一句话记下今天练了什么</label>
-  <textarea id="nltext" class="note" maxlength="400" placeholder="比如：深蹲 60 公斤 3 组每组 10 个，卧推 40 公斤 10、8、8 个，跑步 30 分钟"></textarea>
-  <p class="d" style="margin:8px 0 0">打字或点键盘上的话筒说都行。识别后先给你看一遍，确认了才记进去。</p>
+  <textarea id="nltext" class="note" maxlength="1000" placeholder="比如：深蹲 60 公斤 3 组每组 10 个，卧推 40 公斤 10、8、8 个，跑步 30 分钟"></textarea>
+  <p class="d" style="margin:8px 0 0">打字或点键盘上的话筒说都行，也可以一行一组：动作名单独一行，下面写「空杆 20 个」「加 20kg 10 个」。识别后先给你看一遍，确认了才记进去。</p>
   <button class="btn" type="button" data-act="nlparse">识别并填进去</button>
  </div>
  <div class="card" id="session"></div>
@@ -388,7 +388,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-04e';
+const VER='2026-12-04f';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -680,7 +680,7 @@ const SPOTN={'0':0,'1–2':1.5,'3–5':4,'6+':7};
 const IRR=['无','轻','明显'];
 
 /* ---------- 状态和存储 ---------- */
-const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null};
+const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null};
 const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const blank=dt=>({type:'day',date:dt,meals:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
 const NOTEK={day:'今日',train:'训练',care:'护肤'};
@@ -730,12 +730,12 @@ function normNight(n){
 function nMerge(x){if(!x)return false;const v=normNight(x);if(v.u>(S.set.night.u||0)){S.set.night=v;return true}return false}
 const peek=dt=>S.days[dt];
 const day=dt=>S.days[dt]||(S.days[dt]=blank(dt));
-const PT={},BUSY={},RETRY={};let CT=null;
+const PT={},BUSY={},RETRY={},LW={};let CT=null,PULLT=0,PULLING=false;
 function setSync(x){$('#sync').textContent=x}
 const STORE=()=>S.mode==='db'||S.mode==='idb';
 function save(key){
- // 离线版给每条记录打上修改时间 u：启动时 localStorage 和 IndexedDB 两份里取新的那份
- if(!ART){const o=key==='settings'?S.set:day(key);o.u=Date.now()}
+ // 每条记录打上修改时间 u：离线版启动时 localStorage 和 IndexedDB 两份里取新的；claude.ai 版拉别的设备的改动、导入备份合并时也看它
+ {const o=key==='settings'?S.set:day(key);o.u=Date.now()}LW[key]=Date.now();
  clearTimeout(CT);CT=setTimeout(lsSave,300);
  if(S.mode==='boot'){S.dirty.add(key);return}
  if(!STORE())return;
@@ -775,6 +775,24 @@ async function flush(key){
  }
  const again=BUSY[key]===2;BUSY[key]=0;if(again)flush(key);
 }
+// claude.ai 版：别的设备改过的记录，切回这一页时（或者每 2 分钟）拉下来。
+// 这边还没写出去、10 秒内刚改过、正在输入或开着弹窗时不动，免得把手上的改动盖掉
+async function pull(){
+ if(!ART||S.mode!=='db'||!S.col||PULLING||document.hidden||Date.now()-PULLT<15000)return;
+ const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||$('#sheet').classList.contains('on'))return;
+ PULLING=true;const t0=PULLT=Date.now();
+ try{
+  const start=add(mon(TODAY),-49);
+  const [q1,q2,st]=await Promise.all([S.col.where('date','>=',start).get(),S.col.where('ph','==',true).get(),S.col.doc('settings').get()]);
+  const mine=k=>PT[k]||BUSY[k]||(LW[k]||0)>t0-10000;let ch=false;
+  for(const sn of q1.docs.concat(q2.docs)){const v=sn.data();if(!v||typeof v.date!=='string'||!DATE_RE.test(v.date)||mine(v.date))continue;
+   const o=S.days[v.date];if(o&&(o.u||0)>(v.u||0))continue;
+   const n=norm(clone(v),v.date);if(!o||JSON.stringify(o)!==JSON.stringify(n)){S.days[v.date]=n;ch=true}}
+  if(st.exists&&!mine('settings')){const v=st.data()||{};if((S.set.u||0)<=(v.u||0)){const n=normSet(clone(v)),my=S.set.night;if((my&&my.u||0)>(n.night&&n.night.u||0))n.night=my;if(JSON.stringify(n)!==JSON.stringify(S.set)){S.set=n;ch=true}}}
+  if(ch){clearTimeout(CT);CT=setTimeout(lsSave,300);render()}
+ }catch(e){}
+ finally{PULLING=false}
+}
 async function boot(){
  const c=LS.get('cache');
  if(c&&c.days&&typeof c.days==='object'){for(const k in c.days)if(DATE_RE.test(k))S.days[k]=norm(c.days[k],k);S.set=normSet(c.set)}
@@ -804,7 +822,7 @@ async function boot(){
   if(fresh){for(const k in S.days)S.dirty.add(k);S.dirty.add('settings')}
   else{for(const k of S.dirty)if(k!=='settings'&&S.days[k])days[k]=S.days[k];S.days=days;if(!S.dirty.has('settings'))S.set=st.exists?normSet(clone(st.data())):normSet({})}
   if(nMerge(LS.get('night')))S.dirty.add('settings');else LS.set('night',S.set.night);
-  S.mode='db';setSync('已同步');
+  S.mode='db';setSync('已同步');PULLT=Date.now();
   for(const k of S.dirty)flush(k);
   S.dirty.clear();
  }catch(e){clearTimeout(to);S.mode='local';setSync('仅本机')}
@@ -960,7 +978,7 @@ function actions(){
  if(!ls)out.push(['n','拍一张基线照片','以后看效果全靠和它对比，在「变化」里拍。',['expert']]);
  else if(gap(ls,TODAY)>=7)out.push(['n','距上次拍照 '+gap(ls,TODAY)+' 天','拍一张同角度的，和之前对比。',['expert']]);
  if(S.mode==='idb'){const b=S.set.bak,nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length;
-  if(nd>=3&&(!b||Date.now()-b>14*864e5))out.push(['w',b?'该备份了':'备份一下记录',(b?'上次备份是 '+gap(ymd(new Date(b)),TODAY)+' 天前。':'记录只存在这台手机上。')+'在本页最下面点「导出备份」。',[]])}
+  if(nd>=2&&(!b||Date.now()-b>7*864e5))out.push(['w',b?'该备份了':'备份一下记录',(b?'上次备份是 '+gap(ymd(new Date(b)),TODAY)+' 天前。':'记录只存在这台设备的浏览器里，删掉桌面图标、清理浏览器数据都会一起删掉。')+'在本页最下面点「导出备份」。',[]])}
  return out;
 }
 
@@ -1284,11 +1302,11 @@ const NLW=[
  ['臀推','ht'],['hip thrust','ht'],['死虫','dbug'],['死虫式','dbug'],
  ['硬拉','x:硬拉'],['deadlift','x:硬拉'],['俯卧撑','x:俯卧撑'],['高脚杯深蹲','x:高脚杯深蹲'],['哑铃单臂划船','x:哑铃单臂划船'],['单臂划船','x:哑铃单臂划船'],
  ['箭步蹲','x:箭步蹲'],['弓步蹲','x:箭步蹲'],['坐姿哑铃推举','x:坐姿哑铃推举'],['哑铃推举','x:坐姿哑铃推举'],['高位下拉','x:高位下拉'],['下拉','x:高位下拉'],['臀桥','x:臀桥'],
- ...['跑步','慢跑','快走','散步','走路','健走','骑车','单车','动感单车','骑行','游泳','椭圆机','跑步机','划船机','登山机','爬楼梯','爬楼','爬坡','跳绳','有氧','徒步','爬山','跳操','篮球','足球','羽毛球','网球','乒乓球'].map(x=>[x,'c']),
+ ...['跑步','慢跑','快走','散步','走路','健走','骑车','单车','动感单车','骑行','游泳','椭圆机','跑步机','划船机','登山机','爬楼梯','爬楼','爬坡','坡度走','跳绳','有氧','徒步','爬山','跳操','篮球','足球','羽毛球','网球','乒乓球'].map(x=>[x,'c']),
  ...['休息','歇','组间','间歇','热身','拉伸','放松'].map(x=>[x,'-'])
 ].sort((a,b)=>b[0].length-a[0].length);
 const NLV={'跑':'c','走':'c','骑':'c','游':'c'};   // 单字只在整个词就是它时才算
-const NLJ=/感觉|觉得|状态|有点|不错|还行|一般|累|酸|痛|疼|困|难受|舒服|轻松|吃力|力竭|心情|天气|膝盖|腰|手腕|正式|今天|左右|大概/;   // 说感受的话，跳过
+const NLJ=/感觉|觉得|状态|有点|不错|还行|一般|累|酸|痛|疼|困|难受|舒服|轻松|吃力|力竭|心情|天气|膝盖|腰|手腕|正式|今天|左右|大概|其中|包括|包含|里面|平均|速度|时速|配速|坡度|心率|距离|剩下|剩余|其余|余下|时间|时长|热量|卡路里|大卡|千卡|消耗|步数|强度|阻力|加到|加至|减到|降到|升到|换成|改成/;   // 说感受、速度、时间分配的话，跳过
 const NLPRE=/^(?:今天|昨天|早上|上午|中午|下午|晚上|刚才|刚刚|我们|我|又做了|又练了|再做了|做了|练了|又|再|先|然后|接着|还有|以及|另外|最后|加上|和|跟|做|练|了|一共|总共|共|就|是|去|也|都|在|开始)/;
 const NLSUF=/(?:做了|练了|做完|练完|完了|了|的|做|练|每组|每次|每个|每侧|每边|单侧|一侧|两边|各|都是|都|分别是|分别|重量|用了|用|是|就|吧|啊|呢|哦|一共|总共|共|大概|差不多|左右|动作|的话|又|再|然后|开始|一组|组|个|次)$/;
 function nlTrim(s){s=s.trim();for(let k=0;k<8;k++){const t=s.replace(NLPRE,'').replace(NLSUF,'').trim();if(t===s)break;s=t}return s}
@@ -1303,19 +1321,28 @@ function nlNorm(s){
  s=String(s||'').replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ').toLowerCase();
  s=s.replace(/个?钟头|个小时/g,'小时').replace(/一刻钟/g,'15分钟');
  s=s.replace(/([零〇一二两三四五六七八九十百]+|\d+(?:\.\d+)?)个?半小时/g,(m,a)=>((/\d/.test(a)?parseFloat(a):cn2n(a))*60+30)+'分钟').replace(/半小时/g,'30分钟');
- s=s.replace(/[零〇一二两三四五六七八九十百]+(?:点[零〇一二三四五六七八九]+)?(?=\s*(?:公斤|千克|斤|磅|组|个|次|秒|分钟|分|小时|公里|kg))/g,m=>String(cn2n(m)));
+ s=s.replace(/[零〇一二两三四五六七八九十百]+(?:点[零〇一二三四五六七八九]+)?(?=\s*(?:公斤|千克|斤|磅|组|个|次|秒|分钟|分|小时|公里|kg|码))/g,m=>String(cn2n(m)));
  return s.replace(/第\s*\d+\s*[组个次]/g,',').replace(/[×✕✖*]/g,'x').replace(/(\d)\s*乘以?\s*(?=\d)/g,'$1x');
 }
-const NLU=[[/^(?:公斤|千克|kgs?)/,'w',1],[/^(?:lbs?|磅)/,'w',0.4536],[/^斤/,'w',0.5],[/^(?:公里|km)/,'k',1],[/^(?:组|sets?)/,'g',1],[/^(?:个|次|下|reps?)/,'r',1],[/^(?:秒钟?|secs?|s)/,'s',1],[/^(?:分钟|mins?|分)/,'m',1],[/^(?:小时|hours?|hrs?|h)/,'m',60]];
+// 速度（km/h、码）放最前面，不然「4km/h」会被当成 4 公里
+const NLU=[[/^(?:(?:km|公里|千米)\s*(?:\/|每)\s*(?:h(?:r|our)?|小时|时)|kmh|kph|码)/,'v',1],[/^mph/,'v',1.609],[/^(?:公斤|千克|kgs?)/,'w',1],[/^(?:lbs?|磅)/,'w',0.4536],[/^斤/,'w',0.5],[/^(?:公里|km)/,'k',1],[/^(?:组|sets?)/,'g',1],[/^(?:个|次|下|reps?)/,'r',1],[/^(?:秒钟?|secs?|s)/,'s',1],[/^(?:分钟|mins?|分)/,'m',1],[/^(?:小时|hours?|hrs?|h)/,'m',60]];
+// rel：「空杆」「加 20kg」「+20」是杆上加的片，nlParse 里再加上杆重；rel=2 是「每边加」
 function nlTok(s){
- const T=[];let w='';
+ const T=[];let w='',plus=0;
  const flush=()=>{const t=w.trim();if(t)T.push({t:'w',v:t});w=''};
  for(let i=0;i<s.length;){
   const r=s.slice(i);let m=/^\d+(?:\.\d+)?/.exec(r);
-  if(m){flush();let v=parseFloat(m[0]),u=null;i+=m[0].length;
+  if(m){
+   let rel=plus;plus=0;const a=/(?:再|又)?加(?:上|了)?\s*$/.exec(w);
+   if(a){w=w.slice(0,a.index);rel=/(?:每边|每侧|两边各?|一边|单边|一侧)\s*$/.test(w)?2:1}
+   flush();let v=parseFloat(m[0]),u=null;i+=m[0].length;
    const sp=/^\s*/.exec(s.slice(i))[0],r2=s.slice(i+sp.length);
    for(const [re,ty,f] of NLU){const mm=re.exec(r2);if(mm&&!/^[a-wyz]/.test(r2.slice(mm[0].length))){u=ty;v=f===1?v:Math.round(v*f*10)/10;i+=sp.length+mm[0].length;break}}
-   T.push({t:'n',v,u});continue}
+   // 「又加了 5 个」是个数，不是重量
+   T.push(rel&&(u==null||u==='w')?{t:'n',v,u:'w',rel}:{t:'n',v,u});continue}
+  const b=/^[空光]的?[杆杠]子?/.exec(r);
+  if(b){flush();T.push({t:'n',v:0,u:'w',rel:1});i+=b[0].length;continue}
+  if(/^\+\s*\d/.test(r)){flush();plus=1;i++;continue}
   if(r[0]==='x'&&!w.trim()&&T.length&&T[T.length-1].t==='n'&&/^x\s*\d/.test(r)){w='';T.push({t:'x'});i++;continue}
   if(r.startsWith('自重')){flush();T.push({t:'bw'});i+=2;continue}
   if(/^[,;。.、\/|!?\n:()（）~+\-—，；：！？]/.test(r)){flush();T.push({t:'p'});i++;continue}
@@ -1347,14 +1374,18 @@ function nlNames(w){
 // 按顺序读：W 当前重量，pg 先说了几组、还在等个数，last 刚记的一组（后面跟「3 组」就复制它），
 // post 重量说在个数后面（这时先记的组等后面的重量），un 还没有重量的组，skip 在「休息 2 分钟」这种话里
 // chain：连着说了几个动作还没说数字（「深蹲、卧推各 3 组」），后面带「各、都」就照抄最后那个动作的组
-function nlParse(text){
- let T=nlTok(nlNorm(text));
+function nlParse(text,o){
+ o=o||{};const BAR=o.bar>0?o.bar:20;
+ let T=nlTok(nlNorm(text)),nb=0;
+ // 「空杆」「加 20kg」换成实际重量：杆重 + 加的片（「每边加」或者选了「加的是每边」就 ×2）
+ for(const t of T)if(t.rel){t.v=Math.round((BAR+t.v*(t.rel===2||o.side?2:1))*100)/100;nb++}
  // 「3 组每组 10 个深蹲」：开头的数字挪到第一个动作后面
  const f=T.findIndex(t=>t.t==='w'&&nlNames(t.v).some(k=>k!=='j'&&k!=='-'));
  if(f>0&&T.slice(0,f).some(t=>t.t==='n'))T=[T[f]].concat(T.slice(0,f),T.slice(f+1));
  const items=[];let orphan=0,it=null,W,pg,last,post,un,skip,seen=0,chain=[],each=false;
  const reset=()=>{W=undefined;pg=0;last=null;post=false;un=[];skip=false};
- const put=(r,s)=>{const x={w:W===undefined||post?undefined:W,r:r==null?null:Math.round(r)};if(s)x.s=1;if(it.sets.length<30){it.sets.push(x);if(x.w===undefined)un.push(x)}return x};
+ // 0 个的组（「空杆 0 个」）不记
+ const put=(r,s)=>{if(r!=null&&Math.round(r)===0)return null;const x={w:W===undefined||post?undefined:W,r:r==null?null:Math.round(r)};if(s)x.s=1;if(it.sets.length<30){it.sets.push(x);if(x.w===undefined)un.push(x)}return x};
  const many=(n,r,s)=>{n=Math.min(20,Math.max(1,Math.round(n)));for(let j=0;j<n;j++)put(r,s);last=null;pg=0};
  const setW=v=>{if(un.length){for(const x of un)x.w=v;un=[];post=true}W=v};
  const isS=q=>q.u==='s'||(q.u!=='r'&&isT(it.k));
@@ -1379,20 +1410,31 @@ function nlParse(text){
  };
  reset();
  for(let i=0;i<T.length;i++){const t=T[i];
-  if(t.t==='w'){for(const k of nlNames(t.v)){if(k==='-')skip=true;else if(k!=='j'){
+  if(t.t==='w'){
+   // 有氧：「其中 4 分钟」是把总时间拆开说，不再加进去；「剩下的」= 总时间减去前面说过的；「速度 10」后面的数是速度
+   if(it&&it.k==='c'){if(it.cm>0&&/其中|包括|包含|里面/.test(t.v)){it.sub=1;it.sg=[]}if(/剩下|剩余|其余|余下/.test(t.v))it.sg.push({m:null,rest:1});it.vw=/速/.test(t.v)}
+   for(const k of nlNames(t.v)){if(k==='-')skip=true;else if(k!=='j'){
     if(it&&it.k!=='c'&&k!=='c'&&!it.sets.length&&!seen)chain.push(it);else{chain=[];each=false}
-    close();reset();seen=0;it={k,sets:[],cm:0}}}
+    close();reset();seen=0;it={k,sets:[],cm:0,sg:[],km:0}}}
    if(/各|都/.test(t.v))each=true;continue}
   if(t.t==='p'){skip=false;continue}
   if(skip||t.t==='x')continue;
   if(!it){if(t.t==='n')orphan++;continue}
   seen++;
-  if(it.k==='c'){if(t.t==='n'){if(t.u==='m')it.cm+=t.v;else if(t.u==='s')it.cm+=t.v/60;else if(t.u==null&&t.v>=5&&t.v<=300)it.cm+=t.v}continue}
+  if(it.k==='c'){
+   if(t.t==='n'){const sg=it.sg,L=sg[sg.length-1];let u=t.u,v=t.v;
+    if(u==null)u=it.vw?'v':v>=5&&v<=300?'m':null;
+    if(u==='s'){u='m';v/=60}
+    if(u==='m'){if(!it.sub)it.cm+=v;if(L&&L.m==null)L.m=v;else sg.push({m:v})}
+    else if(u==='v'){if(L&&L.v==null)L.v=v;else sg.push({m:null,v})}
+    else if(u==='k')it.km+=v;
+    it.vw=false}
+   continue}
   if(t.t==='bw'){if(un.length&&!post)setW(null);W=null;continue}
   if(t.t!=='n')continue;
   if(T[i+1]&&T[i+1].t==='x'&&T[i+2]&&T[i+2].t==='n'){const p=[t,T[i+2]];i+=2;if(T[i+1]&&T[i+1].t==='x'&&T[i+2]&&T[i+2].t==='n'){p.push(T[i+2]);i+=2}mul(p);continue}
   if(t.u==='w'){setW(t.v);continue}
-  if(t.u==='k')continue;
+  if(t.u==='k'||t.u==='v')continue;
   if(t.u==='m'){if(isT(it.k))one({v:t.v*60,u:'s'});continue}
   if(t.u==='g'){const nx=next(i);if(last&&!repLike(nx)){const l=last;for(let j=1;j<Math.min(20,t.v);j++){const c={w:l.w,r:l.r};if(l.s)c.s=1;if(it.sets.length<30){it.sets.push(c);if(c.w===undefined)un.push(c)}}last=null}else pg=t.v;continue}
   // 个数（或不带单位的数）
@@ -1403,18 +1445,32 @@ function nlParse(text){
  }
  close();
  const out=[],miss=[];
- for(const x of items){const y=out.find(z=>z.k===x.k);if(y){y.sets.push(...x.sets);y.cm+=x.cm}else out.push(x)}
+ for(const x of items){if(x.k==='c')x.det=cDet(x);
+  const y=out.find(z=>z.k===x.k);if(y){y.sets.push(...x.sets);y.cm+=x.cm;if(x.det)y.det=(y.det?y.det+'；':'')+x.det}else out.push(x)}
  const ok=out.filter(x=>x.k==='c'?x.cm>0:x.sets.length);
  for(const x of out)if(!ok.includes(x))miss.push((x.k==='c'?'有氧':exName(x.k))+'（没听出'+(x.k==='c'?'多少分钟':'做了几组')+'）');
  if(orphan)miss.push('有数字没说是哪个动作');
- for(const x of ok){x.sets=x.sets.slice(0,30);x.cm=Math.min(600,Math.round(x.cm))}
- return{items:ok,miss};
+ return{items:ok.map(x=>x.k==='c'?{k:'c',sets:[],cm:Math.min(600,Math.round(x.cm)),det:x.det||''}:{k:x.k,sets:x.sets.slice(0,30),cm:0}),miss,bar:nb?{w:BAR,side:!!o.side}:null};
+}
+// 有氧分段说了速度：「4 分钟 4 km/h，11 分钟 10.8 km/h，约 2.25 公里」。只有一段没说分钟时，才用总时间减出来
+function cDet(x){
+ const g=x.sg.filter(s=>s.v!=null);if(!g.length)return x.km?x.km+' 公里':'';
+ const kn=x.sg.reduce((a,s)=>a+(s.m||0),0),one=g.filter(s=>s.m==null).length===1,p=[];let km=0,all=true;
+ for(const s of g){let m=s.m;
+  if(m==null&&one)m=x.sg.length===1?x.cm:x.sub&&x.cm>kn?x.cm-kn:null;
+  if(m==null){all=false;p.push(s.v+' km/h');continue}
+  m=Math.round(m*10)/10;p.push(m+' 分钟 '+s.v+' km/h');km+=m/60*s.v}
+ if(x.km){km=x.km;all=true}
+ return p.join('，')+(all&&km?'，约 '+Math.round(km*100)/100+' 公里':'');
 }
 // 识别结果先给人看一遍
 let NLR=null;
+const nlOpt=()=>({bar:[10,15,20].includes(S.set.bar)?S.set.bar:20,side:S.set.barSide===true});
 function nlSheet(z){
- const li=z.r.items.map(x=>x.k==='c'?`<li><b>有氧</b> ${x.cm} 分钟</li>`:`<li><b>${esc(exName(x.k))}</b>${EX[x.k]?'':' <span class="tg">计划外</span>'}<br><span class="d">${x.sets.length} 组：${esc(setsText(x.sets))}</span></li>`).join('');
- return `<h2 id="sh-t">识别成这样，对吗？</h2><p class="d">记到${z.dt===TODAY?'今天':md(z.dt)}，加在已经记的后面。</p><ul class="nlok">${li}</ul>${z.r.miss.length?`<p class="d">没记的：${esc(z.r.miss.join('；'))}</p>`:''}<button class="btn" type="button" data-act="nlapply">填进去</button><button class="btn ghost" type="button" data-act="close">不对，我改一下</button>`;
+ const li=z.r.items.map(x=>x.k==='c'?`<li><b>有氧</b> ${x.cm} 分钟${x.det?`<br><span class="d">${esc(x.det)}（会记到训练补充里）</span>`:''}</li>`:`<li><b>${esc(exName(x.k))}</b>${EX[x.k]?'':' <span class="tg">计划外</span>'}<br><span class="d">${x.sets.length} 组：${esc(setsText(x.sets))}</span></li>`).join('');
+ // 用了「空杆」「加 20kg」：说清楚按多重的杆算，不对点一下就重算
+ const b=z.r.bar,bh=b?`<p class="d" style="margin-top:10px">空杆按 ${b.w} kg 算，「加 20」记成 ${b.w} + 20${b.side?' × 2':''} = ${b.w+20*(b.side?2:1)} kg。不对就点：</p><div class="chips">${[10,15,20].map(n=>`<button type="button" class="chip" data-act="nlbar" data-v="${n}" aria-pressed="${n===b.w}">杆 ${n} kg</button>`).join('')}</div><div class="chips">${[['0','加的是两边合计'],['1','加的是每边']].map(([v,t])=>`<button type="button" class="chip" data-act="nlside" data-v="${v}" aria-pressed="${(v==='1')===b.side}">${t}</button>`).join('')}</div>`:'';
+ return `<h2 id="sh-t">识别成这样，对吗？</h2><p class="d">记到${z.dt===TODAY?'今天':md(z.dt)}，加在已经记的后面。</p><ul class="nlok">${li}</ul>${bh}${z.r.miss.length?`<p class="d" style="margin-top:10px">没记的：${esc(z.r.miss.join('；'))}</p>`:''}<button class="btn" type="button" data-act="nlapply">填进去</button><button class="btn ghost" type="button" data-act="close">不对，我改一下</button>`;
 }
 const numIn=(v,mx)=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)&&n>0&&n<=mx?Math.round(n*100)/100:null};
 function rSkin(){
@@ -1717,10 +1773,10 @@ async function delSkin(k){
 /* ---------- AI 分析：claude.ai 版用自带的 Claude；离线版用「综合」页里选的那家 ---------- */
 // key 只存在这台手机的 localStorage（kyrj:ai），不进记录、不进备份
 const AIP={
- anthropic:{n:'Claude',model:'claude-sonnet-5-5',key:'https://console.anthropic.com/settings/keys',vpn:1,tip:'在 Anthropic 控制台创建 key，要先充值。国内要开 VPN 才连得上。'},
- openai:{n:'GPT',base:'https://api.openai.com/v1',model:'gpt-5.4-mini',key:'https://platform.openai.com/api-keys',vpn:1,tip:'在 OpenAI 后台创建 key，要绑卡充值。国内要开 VPN 才连得上。'},
+ anthropic:{n:'Claude',model:'claude-sonnet-5-5',key:'https://console.anthropic.com/settings/keys',geo:1,kx:'sk-ant-',tip:'在 Anthropic 控制台创建 key（sk-ant-api 开头，完整的 key 只在创建时显示一次）。API 要在控制台单独充值，Claude Pro 订阅不包含。Anthropic 只在部分国家和地区提供服务，中国大陆不在其中。'},
+ openai:{n:'GPT',base:'https://api.openai.com/v1',model:'gpt-5.4-mini',key:'https://platform.openai.com/api-keys',geo:1,kx:'sk-',tip:'在 OpenAI 后台创建 key（sk- 开头），要绑卡充值。OpenAI 只在部分国家和地区提供服务，中国大陆不在其中。'},
  ark:{n:'豆包',base:'https://ark.cn-beijing.volces.com/api/v3',model:'doubao-seed-2-1-pro-260915',key:'https://console.volcengine.com/ark',tip:'在火山方舟控制台创建 API key，再到「开通管理」里开通这个模型（也可以填 ep- 开头的推理接入点 ID）。国内直接能用。'},
- deepseek:{n:'DeepSeek',base:'https://api.deepseek.com',model:'deepseek-flash',key:'https://platform.deepseek.com/api_keys',tip:'在 DeepSeek 开放平台创建 key，要先充值。国内直接能用。'}
+ deepseek:{n:'DeepSeek',base:'https://api.deepseek.com',model:'deepseek-flash',key:'https://platform.deepseek.com/api_keys',kx:'sk-',tip:'在 DeepSeek 开放平台创建 key，要先充值。国内直接能用。'}
 };
 function aiCfg(){
  const c=LS.get('ai'),o={p:'',keys:{},models:{}};if(!c||typeof c!=='object')return o;
@@ -1728,6 +1784,15 @@ function aiCfg(){
  if(AIP[c.p])o.p=c.p;return o;
 }
 const aiPut=c=>{if(!LS.set('ai',c))toast('存不了，手机存储可能满了')};
+// 粘贴的 key 先在本机查一遍：常见的错是复制了列表里被遮住的 key，或者把 Claude 订阅的登录 token 当成 API key
+function keyBad(p,k){
+ if(/[.…*•·]/.test(k))return '这是被遮住的 key（中间有省略号或星号）。完整的 key 只在创建时显示一次，去后台新建一个，当场复制';
+ if(!/^[\x21-\x7e]+$/.test(k))return 'key 里有不该有的字符（可能带了中文、空格或换行），重新复制一遍';
+ if(p==='anthropic'&&/^sk-ant-oat/.test(k))return '这是 Claude 订阅（Claude Code 登录）的 token，不能当 API key。要在 Anthropic 控制台单独建 API key，并单独充值';
+ if(p==='anthropic'&&/^sk-ant-admin/.test(k))return '这是管理用的 Admin key，调不了模型。要用 sk-ant-api 开头的普通 API key';
+ const P=AIP[p];if(P&&P.kx&&!k.startsWith(P.kx))return cj(P.n,'的 key 应该以 ',P.kx,' 开头，检查复制的是不是 key 本身');
+ return '';
+}
 function aiNow(){
  if(ART)return S.sample?{p:'claude.ai',n:'Claude',img:S.img}:null;
  const c=aiCfg(),k=c.p&&c.keys[c.p];
@@ -1773,19 +1838,25 @@ async function aiJSON(prompt,images){
  return cutJSON(txt);
 }
 function aiErr(e){const c=e&&e.code;if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){S.sample=null;toast('这里用不了 Claude 分析');render()}else if(c==='rate_limited'||c==='resource_exhausted')toast('Claude 现在忙，过一会儿再试');else toast('分析没成功，稍后再试')}
-// 出错提示只按状态码说人话，不显示服务商原文（里面可能带着 key 的片段）
+// 出错时说清楚原因。toast 说结论；「综合」页的 AI 设置里留着原因和服务商返回的原文（像 key 的长串换成 …）
 function aiFail(e){
  const a=aiNow();if(!a||a.p==='claude.ai'){aiErr(e);return}
- const c=e&&e.code,st=e&&e.status||0,m=String(e&&e.msg||'').toLowerCase(),n=a.n;
- toast(c==='timeout'?cj(n,'太久没回，稍后再试')
-  :c==='network'?(AIP[a.p].vpn?cj('连不上',n,'：国内要开 VPN，或者在「综合」页换成豆包、DeepSeek'):cj('连不上',n,'，检查一下网络'))
-  :st===401||(st===403&&!/model|模型|endpoint/.test(m))?cj(n,'的 key 不对或过期了，去「综合」页重新填')
-  :st===402||/balance|quota|credit|insufficient|billing|余额|欠费|额度/.test(m)?cj(n,'的额度用完了，充值后再试')
+ const c=e&&e.code,st=e&&e.status||0,raw=String(e&&e.msg||''),m=raw.toLowerCase(),n=a.n,P=AIP[a.p];
+ const geo=st===403&&/not allowed|unsupported_country|country|region|territory|not available in your/.test(m);
+ const t=c==='timeout'?cj(n,'太久没回，稍后再试')
+  :c==='network'?cj(n,'连不上：先检查网络')+(P.geo?cj('。',n,'在中国大陆等地区不提供服务，在这些地区可以换成豆包或 DeepSeek'):'')
+  :geo?cj(n,'拒绝了这个请求，多半是你现在所在的地区不在它的服务范围内。可以换成豆包或 DeepSeek')
+  :st===401?cj(n,'不认这个 key：检查是不是复制完整了、key 有没有被删掉，不行就在后台新建一个')
+  :st===402||/balance|quota|credit|insufficient|billing|余额|欠费|额度/.test(m)?cj(n,'的账户余额不够，去后台充值后再试')+(a.p==='anthropic'?'（Claude Pro 订阅不包含 API 额度）':'')
+  :st===403?cj(n,'说这个 key 没有权限：去后台看看 key 的权限和模型开通情况')
   :st===429?cj(n,'现在请求太多，过一会儿再试')
   :st===404||/model|模型|endpoint/.test(m)?'模型名不对，或者这个 key 还没开通这个模型'
   :c==='bad_output'?cj(n,'回的格式不对，再试一次')
   :st>=500?cj(n,'那边出错了，稍后再试')
-  :'分析没成功'+(st?'（错误 '+st+'）':'')+'，稍后再试');
+  :'分析没成功'+(st?'（错误 '+st+'）':'')+'，稍后再试';
+ const det=((st?st+' ':'')+raw.replace(/[A-Za-z0-9_\-*.•…]{24,}/g,w=>/[\d*]/.test(w)?'…':w).replace(/\s+/g,' ')).trim().slice(0,140);
+ S.aiE={p:a.p,t,det};
+ toast(t);
 }
 const str=(x,n)=>typeof x==='string'?x.slice(0,n||80):(typeof x==='number'?String(x):'');
 const arr=(x,n)=>Array.isArray(x)?x.map(y=>str(y,80)).filter(Boolean).slice(0,n||3):[];
@@ -1902,14 +1973,14 @@ function cnSheet(z){
 /* ---------- AI 设置卡片（「综合」页最下面） ---------- */
 let AISIG='';
 // 只在设置变了的时候重画，免得正在粘贴 key 时输入框被清空
-function aiSig(){const c=aiCfg();return JSON.stringify([ART,!!S.sample,S.aiP,c.p,Object.keys(c.keys).map(k=>k+c.keys[k].slice(-4)),c.models,!!S.busy.aitest])}
+function aiSig(){const c=aiCfg();return JSON.stringify([ART,!!S.sample,S.aiP,c.p,Object.keys(c.keys).map(k=>k+c.keys[k].slice(-4)),c.models,!!S.busy.aitest,S.aiE&&S.aiE.p+S.aiE.t+S.aiE.det])}
 function aiCfgHTML(){
  if(ART)return `<h2>AI 分析</h2><p class="d">${S.sample?'这里直接用 Claude（claude.ai 自带）分析饮食、护肤和照片，不用设置。':'这里现在用不了 Claude 分析，点「问 AI」会复制提问，粘贴到别的 AI app。'}</p><p class="d">装在手机桌面的离线版可以换成豆包、DeepSeek、GPT 或 Claude，在离线版的这一页设置。</p>`;
  const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p,P=AIP[p],k=P&&c.keys[p],now=aiNow(),busy=!!S.busy.aitest;
  const chips=[['','不用 key']].concat(Object.keys(AIP).map(x=>[x,AIP[x].n+(c.keys[x]?' ✓':'')])).map(x=>`<button type="button" class="chip" data-act="aiprov" data-v="${x[0]}" aria-pressed="${x[0]===p}">${esc(x[1])}</button>`).join('');
  const body=!P?'<p class="d" style="margin-top:10px">不填 key 也能用：点「问 AI」会把整理好的提问复制下来，照片可以分享出去，再到豆包这类 app 里粘贴。填了 key，结果直接出现在 app 里，上传照片后自动分析。</p>'
-  :`<label class="lab" for="aikey">${esc(P.n)} 的 API key</label><input type="password" id="aikey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${k?'已存：••••'+esc(k.slice(-4))+'，要换就粘贴新的':'粘贴 API key'}"><label class="lab" for="aimodel">模型</label><input type="text" id="aimodel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.models[p]||P.model)}"><p class="d" style="margin-top:8px">${esc(P.tip)} <a href="${esc(P.key)}" target="_blank" rel="noopener">去拿 key</a></p><div class="two"><button class="btn" type="button" data-act="aisave"${busy?' disabled':''}>${busy?'测试中…':'保存并测试'}</button><button class="btn ghost" type="button" data-act="aidel"${k&&!busy?'':' disabled'}>删掉 key</button></div>`;
- return `<h2>AI 分析</h2><p class="d">现在：${now?esc(cj('用',now.n))+'（'+esc(now.model)+'）':'没设置，「问 AI」会复制提问给别的 app'}</p><span class="lab">用哪家</span><div class="chips">${chips}</div>${body}<p class="d" style="margin-top:12px">key 只存在这台手机的浏览器里，不进备份，换手机要重新填；最好在服务商后台给 key 设个消费上限。用 AI 分析时，你的记录和照片会发给你选的那家公司。</p>`;
+  :`<label class="lab" for="aikey">${esc(P.n)} 的 API key</label><input type="password" id="aikey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${k?'已存：••••'+esc(k.slice(-4))+'，要换就粘贴新的':'粘贴 API key'}"><label class="lab" for="aimodel">模型</label><input type="text" id="aimodel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.models[p]||P.model)}"><p class="d" style="margin-top:8px">${esc(P.tip)} <a href="${esc(P.key)}" target="_blank" rel="noopener">去拿 key</a></p><div class="two"><button class="btn" type="button" data-act="aisave"${busy?' disabled':''}>${busy?'测试中…':'保存并测试'}</button><button class="btn ghost" type="button" data-act="aidel"${k&&!busy?'':' disabled'}>删掉 key</button></div>${S.aiE&&S.aiE.p===p?`<p class="d" style="margin-top:8px;color:var(--bad)">上次没成功：${esc(S.aiE.t)}${S.aiE.det?'<br>服务商返回：'+esc(S.aiE.det):''}</p>`:''}`;
+ return `<h2>AI 分析</h2><p class="d">现在：${now?esc(cj('用',now.n))+'（'+esc(now.model)+'）':'没设置，「问 AI」会复制提问给别的 app'}</p><span class="lab">用哪家</span><div class="chips">${chips}</div>${body}<p class="d" style="margin-top:12px">key 只存在这台设备的浏览器里，不进备份，手机和电脑要分别填；最好在服务商后台给 key 设个消费上限。用 AI 分析时，你的记录和照片会发给你选的那家公司。</p>`;
 }
 
 // 护肤一句话 → 早晚清单。没提到的不动；「没、忘了」算没做
@@ -2039,7 +2110,7 @@ function bakSave(){
  navigator.share({files:[f],title:B.name}).then(done,e=>{if(!e||e.name!=='AbortError')dl()});
 }
 function bakIn(){
- sheet(`<h2 id="sh-t">导入备份</h2><p class="d">选之前导出的备份文件，或者导入从 claude.ai 版复制的记录。</p><label class="btn" for="bakfile">选备份文件</label><input type="file" id="bakfile" class="hide" accept=".json,.txt,application/json,text/plain"><button class="btn ghost" type="button" data-act="bakpaste">从剪贴板导入</button><details style="margin-top:14px"><summary class="lab" style="cursor:pointer;margin:0">读不到剪贴板时，手动粘贴</summary><textarea id="baktext" placeholder="长按这里，粘贴"></textarea><button class="btn ghost" type="button" data-act="baktext">导入粘贴的内容</button></details><button class="btn ghost" type="button" data-act="close">取消</button>`);
+ sheet(`<h2 id="sh-t">导入备份</h2><p class="d">选之前导出的备份文件，或者导入从${ART?'离线版':' claude.ai 版'}复制的记录。</p><label class="btn" for="bakfile">选备份文件</label><input type="file" id="bakfile" class="hide" accept=".json,.txt,application/json,text/plain"><button class="btn ghost" type="button" data-act="bakpaste">从剪贴板导入</button><details style="margin-top:14px"><summary class="lab" style="cursor:pointer;margin:0">读不到剪贴板时，手动粘贴</summary><textarea id="baktext" placeholder="长按这里，粘贴"></textarea><button class="btn ghost" type="button" data-act="baktext">导入粘贴的内容</button></details><button class="btn ghost" type="button" data-act="close">取消</button>`);
 }
 function bakParse(s){
  const bad=()=>toast('这不是熄炎的备份');
@@ -2052,28 +2123,32 @@ function bakParse(s){
  const both=Object.keys(days).filter(k=>hasData(S.days[k])).length;
  IMP={days,ph,set:o.set&&typeof o.set==='object'?o.set:{}};
  const at=o.at&&!isNaN(Date.parse(o.at))?new Date(o.at):null;
- sheet(`<h2 id="sh-t">导入这份备份？</h2><p class="d">${nd} 天记录、${np} 张照片${at?'，'+md(ymd(at))+' '+tm(at.getTime())+' 导出':''}。${both?'本机已经有其中 '+both+' 天的记录。':''}</p>`+(both?`<button class="btn" type="button" data-act="bakdo" data-v="all">用备份覆盖这 ${both} 天</button><button class="btn ghost" type="button" data-act="bakdo" data-v="new">只补上本机没有的日子</button>`:'<button class="btn" type="button" data-act="bakdo" data-v="all">导入</button>')+'<button class="btn ghost" type="button" data-act="close">取消</button>');
+ sheet(`<h2 id="sh-t">导入这份备份？</h2><p class="d">${nd} 天记录、${np} 张照片${at?'，'+md(ymd(at))+' '+tm(at.getTime())+' 导出':''}。${both?'本机已经有其中 '+both+' 天的记录。':''}</p>`+(both?`<button class="btn" type="button" data-act="bakdo" data-v="merge">合并：同一天取改得更晚的那份</button><button class="btn ghost" type="button" data-act="bakdo" data-v="all">用备份覆盖这 ${both} 天</button>`:'<button class="btn" type="button" data-act="bakdo" data-v="all">导入</button>')+'<button class="btn ghost" type="button" data-act="close">取消</button>');
 }
-async function bakDo(over){
+async function bakDo(m){
  const I=IMP;IMP=null;if(!I)return;
  busy('正在导入…');
- const keys=Object.keys(I.days).filter(k=>over||!hasData(S.days[k]));
- const old=new Set(phIds(Object.fromEntries(keys.map(k=>[k,S.days[k]]))));
+ // all：用备份覆盖；merge：同一天取修改时间更晚的那份；new：只补本机没有的日子
+ const nw=k=>(I.days[k].u||0)>((S.days[k]&&S.days[k].u)||0);
+ const keys=Object.keys(I.days).filter(k=>m==='all'||!hasData(S.days[k])||m==='merge'&&nw(k));
+ const old=new Set(phIds(Object.fromEntries(keys.map(k=>[k,S.days[k]])))),have=new Set(phIds(S.days));
  let np=0,lost=0;
  for(const k of keys){const d=I.days[k];
   if(d.skin)for(const a of Object.keys(d.skin.ph)){const id=d.skin.ph[a];let ok=false;
    if(S.mode==='idb'&&PID.test(String(id))){try{if(await IDB.get('ph',id))ok=true;else if(I.ph[id]){const b=fromDataURL(I.ph[id]);await IDB.put('ph',id,{t:b.type,b:await toBuf(b)});ok=true;np++}}catch(e){}}
+   // claude.ai 版：这个账号里已经有的照片直接用，没有的上传
+   else if(S.mode==='db'&&S.assets){if(have.has(id))ok=true;else if(I.ph[id]){try{d.skin.ph[a]=await PH.put(fromDataURL(I.ph[id]));ok=true;np++}catch(e){}}}
    if(!ok){delete d.skin.ph[a];delete d.skin.ai[a];lost++}}
   S.days[k]=d;save(k);
  }
- const st=normSet(I.set);
- for(const f of['w','ov','sup'])S.set[f]=over?Object.assign({},S.set[f],st[f]):Object.assign({},st[f],S.set[f]);
- for(const f of['rxStart','irrUntil'])if(typeof st[f]==='string'&&DATE_RE.test(st[f])&&(over||!S.set[f]))S.set[f]=st[f];
+ const st=normSet(I.set),sn=m==='all'||m==='merge'&&(st.u||0)>(S.set.u||0);
+ for(const f of['w','ov','sup'])S.set[f]=sn?Object.assign({},S.set[f],st[f]):Object.assign({},st[f],S.set[f]);
+ for(const f of['rxStart','irrUntil'])if(typeof st[f]==='string'&&DATE_RE.test(st[f])&&(sn||!S.set[f]))S.set[f]=st[f];
  save('settings');
  // 被覆盖掉的那几天原来的照片，没人用了就删掉，省空间
  if(S.mode==='idb'){const used=new Set(phIds(S.days));for(const id of old)if(!used.has(id))try{await PH.del(id)}catch(e){}}
  closeSheet(false);render();
- toast('导入了 '+keys.length+' 天'+(np?'、'+np+' 张照片':'')+(lost?'；'+lost+' 张照片备份里没有，没导进来':''));
+ toast(!keys.length?'备份里没有比这里更新的记录':'导入了 '+keys.length+' 天'+(np?'、'+np+' 张照片':'')+(lost?'；'+lost+' 张照片备份里没有，没导进来':''));
 }
 async function bakCopy(){
  busy('正在整理记录…');
@@ -2091,9 +2166,9 @@ function instHTML(){
 }
 function bakHTML(){
  if(ART&&!APP_URL)return '';// 离线版网址定了再显示搬家入口
- if(ART)return `<h2>回国后继续用</h2><p class="d">国内打不开 claude.ai。离线版装在手机桌面上，不用登录，没网也能用${APP_URL?`：<a href="${esc(APP_URL)}" target="_blank" rel="noopener">${esc(APP_URL.replace(/^https?:\/\//,''))}</a>`:''}。</p><p class="d">把这里的记录带过去：点下面的按钮复制，再到离线版里点「导入备份」→「从剪贴板导入」。</p><button class="btn ghost" type="button" data-act="bakcopy">复制全部记录</button>`;
+ if(ART)return `<h2>回国后继续用</h2><p class="d">国内打不开 claude.ai。离线版装在手机桌面上，不用登录，没网也能用${APP_URL?`：<a href="${esc(APP_URL)}" target="_blank" rel="noopener">${esc(APP_URL.replace(/^https?:\/\//,''))}</a>`:''}。</p><p class="d">把这里的记录带过去：点下面的按钮复制，再到离线版里点「导入备份」→「从剪贴板导入」。</p><button class="btn ghost" type="button" data-act="bakcopy">复制全部记录</button><p class="d" style="margin-top:10px">离线版里记的也能搬过来：在离线版点「导出备份」，再在这里导入，选「合并」。</p><button class="btn ghost" type="button" data-act="bakin">导入备份</button>`;
  const nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length,np=phIds(S.days).length,b=S.set.bak,ago=b?gap(ymd(new Date(b)),TODAY):null;
- return `<h2>备份</h2><p class="d">记录只存在这台手机上：${nd} 天记录、${np} 张照片。${b?'上次备份：'+(ago?ago+' 天前':'今天'):'还没备份过'}。</p><div class="two"><button class="btn" type="button" data-act="bakout">导出备份</button><button class="btn ghost" type="button" data-act="bakin">导入备份</button></div><p class="d" style="margin-top:10px">备份文件存到「文件」、网盘或微信「文件传输助手」。换手机、删掉桌面图标或清理浏览器数据之前，一定先导出。${S.pst===false?'这个浏览器在手机空间不够时可能清掉数据，更要常备份。':''}</p><p class="lab" style="margin-bottom:0">离线版 · ${VER}</p>`;
+ return `<h2>备份</h2><p class="d">记录只存在这台设备的浏览器里：${nd} 天记录、${np} 张照片。${b?'上次备份：'+(ago?ago+' 天前':'今天'):'还没备份过'}。</p><div class="two"><button class="btn" type="button" data-act="bakout">导出备份</button><button class="btn ghost" type="button" data-act="bakin">导入备份</button></div><p class="d" style="margin-top:10px">备份文件存到「文件」、网盘或微信「文件传输助手」。换手机、删掉桌面图标或清理浏览器数据之前，一定先导出。手机和电脑之间同步：在一台点「导出备份」，另一台「导入备份」选「合并」。${S.pst===false?'这个浏览器在手机空间不够时可能清掉数据，更要常备份。':''}</p><p class="lab" style="margin-bottom:0">离线版 · ${VER}</p>`;
 }
 
 /* ---------- 事件 ---------- */
@@ -2162,21 +2237,25 @@ const H={
   const f=[...document.querySelectorAll('#session [data-pk]')].find(x=>x.dataset.pk===k);if(f){f.scrollIntoView({block:'center'});f.focus()}},
  nlparse:()=>{const el=$('#nltext'),t=el?el.value.trim():'';
   if(!t){toast('先写或说一句，比如：深蹲 60 公斤 3 组每组 10 个');if(el)el.focus();return}
-  const r=nlParse(t);if(!r.items.length)return toast('没认出动作和组数。可以这样说：深蹲 60 公斤 3 组每组 10 个');
+  const r=nlParse(t,nlOpt());if(!r.items.length)return toast('没认出动作和组数。可以这样说：深蹲 60 公斤 3 组每组 10 个');
   NLR={dt:S.selDay,r,t};openSheet(nlSheet(NLR))},
+ nlbar:(b,v)=>{const z=NLR,n=Number(v);if(!z||![10,15,20].includes(n))return;S.set.bar=n;save('settings');z.r=nlParse(z.t,nlOpt());sheet(nlSheet(z))},
+ nlside:(b,v)=>{const z=NLR;if(!z)return;S.set.barSide=v==='1';save('settings');z.r=nlParse(z.t,nlOpt());sheet(nlSheet(z))},
  nlapply:()=>{const z=NLR;NLR=null;closeSheet(false);if(!z)return;
-  const dt=z.dt,d=day(dt),old={s:JSON.parse(JSON.stringify(d.sets)),c:d.cardio};let n=0,cm=0,cut=false,ws=false;
+  const dt=z.dt,d=day(dt),old={s:JSON.parse(JSON.stringify(d.sets)),c:d.cardio,n:d.notes.train};let n=0,cm=0,cut=false,ws=false;const det=[];
   for(const x of z.r.items){
-   if(x.k==='c'){cm+=x.cm;continue}
+   if(x.k==='c'){cm+=x.cm;if(x.det)det.push('有氧 '+x.cm+' 分钟：'+x.det);continue}
    if(!d.sets[x.k]&&Object.keys(d.sets).length>=30){cut=true;continue}
    const a=d.sets[x.k]||(d.sets[x.k]=[]);
    for(const q of x.sets){if(a.length>=30){cut=true;break}a.push(Object.assign({},q));n++}
    const lw=x.sets.filter(q=>q.w!=null).pop();if(lw&&S.set.w[x.k]!==lw.w){S.set.w[x.k]=lw.w;ws=true}
   }
   if(cm)d.cardio=Math.min(600,(d.cardio||0)+cm);
+  // 有氧的速度、距离没有单独的格子，记到训练补充里
+  if(det.length){const t=(d.notes.train||'').trim();d.notes.train=((t?t+'\n':'')+det.join('\n')).slice(0,500)}
   save(dt);if(ws)save('settings');render();
   const el=$('#nltext');if(el)el.value='';
-  toast('记好了：'+[n?n+' 组':'',cm?'有氧 '+cm+' 分钟':''].filter(Boolean).join('，')+(cut?'（超过上限的没记）':''),()=>{const dd=day(dt);dd.sets=old.s;dd.cardio=old.c;save(dt);render();if(el&&!el.value)el.value=z.t})},
+  toast('记好了：'+[n?n+' 组':'',cm?'有氧 '+cm+' 分钟':''].filter(Boolean).join('，')+(cut?'（超过上限的没记）':''),()=>{const dd=day(dt);dd.sets=old.s;dd.cardio=old.c;if(old.n)dd.notes.train=old.n;else delete dd.notes.train;save(dt);render();if(el&&!el.value)el.value=z.t})},
  cmin:(b,v)=>{const d=day(S.selDay);d.cardio=Number(v)||0;save(S.selDay);render()},
  tskip:()=>stopTimer(),
  ck:(b,v)=>{const p=b.dataset.p,d=day(TODAY);if(!d[p])d[p]={};d[p][v]=!d[p][v];if(!d[p][v])delete d[p][v];save(TODAY);render()},
@@ -2207,16 +2286,17 @@ const H={
   if(!v){S.aiP=null;if(c.p){c.p='';aiPut(c);toast('改成复制提问给别的 app')}render();return}
   if(!AIP[v])return;S.aiP=v;if(c.keys[v]&&c.p!==v){c.p=v;aiPut(c);toast(cj('改用',AIP[v].n))}render()},
  aisave:async()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||S.busy.aitest)return;
-  const ki=$('#aikey'),mi=$('#aimodel'),key=(ki?ki.value:'').trim(),model=(mi?mi.value:'').trim();
+  const ki=$('#aikey'),mi=$('#aimodel'),key=(ki?ki.value:'').replace(/[\u200b-\u200d\u2060\ufeff]/g,'').trim(),model=(mi?mi.value:'').trim();
   if(!key&&!c.keys[p]){toast('先粘贴 API key');if(ki)ki.focus();return}
-  if(key&&(/\s/.test(key)||key.length<8||key.length>400)){toast('这个 key 看起来不对，检查有没有复制完整');return}
+  const kk=key||c.keys[p],bad=kk.length<8||kk.length>400?'这个 key 长度不对，检查有没有复制完整':keyBad(p,kk);
+  if(bad){S.aiE={p,t:bad,det:''};AISIG='';render();toast(bad);return}
   if(key)c.keys[p]=key;
   if(model&&model!==AIP[p].model)c.models[p]=model.slice(0,100);else delete c.models[p];
   c.p=p;aiPut(c);S.aiP=null;if(ki)ki.value='';
-  S.busy.aitest=1;render();
+  S.aiE=null;S.busy.aitest=1;render();
   try{await aiJSON('只输出 JSON，不要别的文字：{"ok":true}');toast(cj(AIP[p].n,'连上了，可以用了'))}catch(e){aiFail(e)}
   finally{delete S.busy.aitest;render()}},
- aidel:()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||!c.keys[p])return;delete c.keys[p];delete c.models[p];if(c.p===p)c.p='';aiPut(c);render();toast(cj('删掉了',AIP[p].n,'的 key'))},
+ aidel:()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||!c.keys[p])return;delete c.keys[p];delete c.models[p];if(c.p===p)c.p='';aiPut(c);if(S.aiE&&S.aiE.p===p)S.aiE=null;render();toast(cj('删掉了',AIP[p].n,'的 key'))},
  aiweek:b=>aiWeek(b),
  askweek:()=>{const w=weekly(add(TODAY,-1));if(w.ok)copyText(weekPrompt(w,false),'周评的提问已复制：打开你常用的 AI app（比如豆包、Kimi），粘贴发送')},
  cang:(b,v)=>{S.cmp={ang:v,a:null,b:null};render()},
@@ -2229,7 +2309,7 @@ const H={
  bakin:()=>bakIn(),
  bakpaste:()=>{const no=()=>toast('读不到剪贴板，用下面的手动粘贴');try{navigator.clipboard.readText().then(bakParse,no)}catch(e){no()}},
  baktext:()=>{const t=$('#baktext');bakParse(t&&t.value)},
- bakdo:(b,v)=>bakDo(v==='all'),
+ bakdo:(b,v)=>bakDo(['all','new','merge'].includes(v)?v:'merge'),
  bakcopy:()=>bakCopy(),
  bakclip:(b,v)=>{if(!CLIP)return;const s=v==='txt'?CLIP.txt:CLIP.all,no=()=>toast(v==='txt'?'复制没成功，稍后再试':'复制没成功：先试「只复制文字记录」');try{navigator.clipboard.writeText(s).then(()=>{closeSheet(false);toast('已复制，去离线版里导入')},no)}catch(e){no()}},
  inst:()=>{const p=BIP;if(!p)return;BIP=null;p.prompt();Promise.resolve(p.userChoice).catch(()=>{}).then(()=>render())}
@@ -2250,8 +2330,10 @@ document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
  if(document.hidden){nHidden(t0);flushAll();return}
  const t=ymd(new Date());if(t!==TODAY){TODAY=t;S.selDay=t}
- nVisible(t0);render();
+ nVisible(t0);render();pull();
 });
+addEventListener('focus',()=>pull());
+setInterval(()=>pull(),120000);
 setInterval(ntick,1000);
 const TABS=['today','food','train','skin','change'];
 function route(){
