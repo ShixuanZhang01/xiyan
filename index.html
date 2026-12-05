@@ -397,7 +397,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-05';
+const VER='2026-12-05b';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2807,9 +2807,12 @@ function ghHTML(){
  if(S.mode!=='idb')return '';
  const c=ghCfg(),inp=(id,type,ph,v)=>`<input type="${type}" id="${id}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(ph)}" value="${esc(v||'')}">`;
  const form=`<label class="lab" for="ghrepo">仓库</label>${inp('ghrepo','text','用户名/仓库名',c&&c.repo)}<label class="lab" for="ghtok">token</label>${inp('ghtok','password',c?'已存：••••'+c.tok.slice(-4)+'，要换就粘贴新的':'github_pat_ 开头的一长串','')}<button class="btn" type="button" data-act="ghsave">${c?'保存并同步':'连上并同步'}</button>`;
- if(!c)return `<h2>手机和电脑同步</h2><p class="d">把记录和照片存一份到你自己的 GitHub 私有仓库，手机和电脑连同一个仓库，改动就会自动同步。不想用 GitHub，也可以用下面的导出、导入备份。</p><ol class="steps"><li>在 GitHub 新建一个仓库，选「Private」。<a href="https://github.com/new" target="_blank" rel="noopener">去新建仓库</a></li><li>新建一个 fine-grained token：Repository access 选「Only select repositories」，只选这个仓库；Permissions 里把「Contents」改成「Read and write」；有效期可以选 1 年。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去新建 token</a></li><li>把仓库名和 token 填在下面。手机和电脑各填一次，可以用同一个 token。</li></ol>${form}<p class="d" style="margin-top:10px">token 只存在这台设备的浏览器里，不进备份。照片也会存进这个仓库。</p>`;
+ if(!c)return `<h2>手机和电脑同步</h2><p class="d">把记录和照片存一份到你自己的 GitHub 私有仓库，手机和电脑连同一个仓库，改动就会自动同步。不想用 GitHub，也可以用下面的导出、导入备份。</p><ol class="steps"><li>新建私有仓库：<a href="${esc(GHNEW)}" target="_blank" rel="noopener">打开这个链接</a>，名字和「Private」已经填好，点「Create repository」。已经有了就跳过。</li><li>新建 token：<a href="${esc(ghTokURL())}" target="_blank" rel="noopener">打开这个链接</a>，权限和有效期已经填好；在「Repository access」选「Only select repositories」，选上这个仓库，点「Generate token」，复制生成的那一串。</li><li>把仓库名（用户名/xiyan-data）和 token 填在下面。手机和电脑各建一个 token、各填一次。</li></ol>${form}<p class="d" style="margin-top:10px">token 只存在这台设备的浏览器里，不进备份。照片也会存进这个仓库。</p>`;
  return `<h2>手机和电脑同步</h2><p class="d">连着 GitHub 仓库 ${esc(c.repo)}。<span id="ghst"></span></p><div class="two"><button class="btn" type="button" data-act="ghnow">现在同步</button><button class="btn ghost" type="button" data-act="ghoff">断开</button></div><p class="d" style="margin-top:10px">改完半分钟左右、切回这个页面时会自动同步。同一天两台设备都改了会合并；同一项两边都改了，留改得晚的。连不上 GitHub 时（国内有时不稳）先存在本机，连上后自动补上。删掉的照片，仓库的历史版本里还留着。</p><details style="margin-top:12px"><summary class="lab" style="cursor:pointer;margin:0">换仓库或 token</summary>${form}</details>`;
 }
+// 预先填好的 GitHub 链接：新建私有仓库；新建只给内容读写权限、一年有效的 token（名字带设备和日期，免得重名）
+const GHNEW='https://github.com/new?name=xiyan-data&visibility=private&description='+encodeURIComponent('熄炎的同步数据，保持私有');
+function ghTokURL(){const dev=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'phone':'computer';return 'https://github.com/settings/personal-access-tokens/new?name='+encodeURIComponent('xiyan-'+dev+'-'+ymd(new Date()).replace(/-/g,''))+'&description='+encodeURIComponent('熄炎 app 同步用，只选同步用的那个仓库')+'&expires_in=366&contents=write'}
 function footX(){if(!ART)$('#footx').textContent=ghCfg()?'离线版：记录和照片存在这台设备上，并同步到你自己的 GitHub 私有仓库。':'离线版：记录和照片只存在这台手机上，不上传。'}
 let BIP=null;
 const installed=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
