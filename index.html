@@ -207,6 +207,8 @@ details.card[open]>summary{margin-bottom:6px}
 .lv.C{background:var(--pk);color:var(--pki)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .two .btn{margin-top:0}
+.steps{margin:6px 0 4px;padding-left:1.4em;color:var(--mut);font-size:15px}
+.steps li{margin:4px 0}
 .cd{font:800 clamp(34px,10vw,46px)/1.05 "Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:2px 0 4px}
 .sl7{display:grid;gap:2px;margin-top:4px}
 .slr,.slx{display:grid;grid-template-columns:2.8em minmax(0,1fr) 3.2em;gap:8px;align-items:center}
@@ -283,6 +285,7 @@ textarea.note{min-height:64px}
  <details class="card"><summary>最近两周写的补充</summary><div id="notes"></div></details>
  <details class="card"><summary>什么时候考虑医美</summary><ul class="list" id="proc"></ul></details>
  <div class="card" id="aicfg"></div>
+ <div class="card" id="ghc" hidden></div>
  <div class="card" id="bak"></div>
  <p class="foot">不是医疗诊断。长结节或囊肿、开始留疤，或规范用药 12 周没改善，去看皮肤科。<br><span id="footx">当手机 app 用：用手机浏览器打开这个页面并登录 Claude，点浏览器的「添加到主屏幕」，以后从桌面图标打开。</span></p>
 </section>
@@ -394,7 +397,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-04g';
+const VER='2026-12-05';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -727,7 +730,7 @@ const IRR=['无','轻','明显'];
 
 /* ---------- 状态和存储 ---------- */
 const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},supd:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null};
-const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}},rm(k){try{localStorage.removeItem('kyrj:'+k)}catch(e){}}};
 const blank=dt=>({type:'day',date:dt,meals:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
 const NOTEK={day:'今日',train:'训练',care:'护肤'};
 // 训练记录 d.sets：动作 → 一组一组的 {w 公斤或 null, r 个数或 null, s:1 表示 r 是秒}。计划外的动作 key 是「x:名字」。
@@ -791,6 +794,7 @@ function save(key){
  clearTimeout(CT);CT=setTimeout(lsSave,300);
  if(S.mode==='boot'){S.dirty.add(key);return}
  if(!STORE())return;
+ if(S.mode==='idb')ghSaved();
  clearTimeout(PT[key]);PT[key]=setTimeout(()=>{PT[key]=null;flush(key)},450);
 }
 function lsSave(){if(!LS.set('cache',{days:S.days,set:S.set})&&!ART&&S.mode==='local'){setSync('保存失败');toast('手机存储满了：先导出备份，再删掉一些旧记录')}}
@@ -816,7 +820,7 @@ async function flush(key){
   if(S.mode==='idb')await IDB.put('docs',key==='settings'?'settings':'d'+key,clone(key==='settings'?S.set:day(key)));
   else if(key==='settings')await S.col.doc('settings').set(Object.assign(clone(S.set),{type:'settings'}));
   else{const d=clone(day(key));d.type='day';d.date=key;d.ph=!!(d.skin&&d.skin.ph&&Object.keys(d.skin.ph).length);await S.col.doc('d'+key).set(d)}
-  RETRY[key]=0;setSync(S.mode==='idb'?'存在本机':'已同步');
+  RETRY[key]=0;setSync(S.mode==='idb'?(ghCfg()&&!ghDirty()?'已同步':'存在本机'):'已同步');
  }catch(e){
   const c=e&&e.code;
   if(S.mode==='idb'){setSync('保存失败');if(e&&e.name==='QuotaExceededError')toast('手机存储满了：先导出备份，再删掉一些旧照片');else if((RETRY[key]||0)<3){RETRY[key]=(RETRY[key]||0)+1;setTimeout(()=>flush(key),1500)}}
@@ -852,7 +856,7 @@ async function boot(){
  if(!document.hidden)nVisible(Date.now(),true);
  render();
  const fin=()=>{render();if(!document.hidden)nVisible(VIS||Date.now())};
- if(!ART){await bootLocal();fin();return}
+ if(!ART){await bootLocal();fin();ghSoon(1500);return}
  const C=window.claude;
  if(!C||typeof C.use!=='function'){S.mode='local';setSync('仅本机');fin();return}
  const use=n=>Promise.resolve().then(()=>C.use(n)).catch(()=>null);
@@ -1029,7 +1033,7 @@ function actions(){
  const ls=lastSkin();
  if(!ls)out.push(['n','拍一张基线照片','以后看效果全靠和它对比，在这一页下面的「皮肤照片」里拍。',['expert']]);
  else if(gap(ls,TODAY)>=7)out.push(['n','距上次拍照 '+gap(ls,TODAY)+' 天','拍一张同角度的，和之前对比。',['expert']]);
- if(S.mode==='idb'){const b=S.set.bak,nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length;
+ if(S.mode==='idb'&&!ghFresh()){const b=S.set.bak,nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length;
   if(nd>=2&&(!b||Date.now()-b>7*864e5))out.push(['w',b?'该备份了':'备份一下记录',(b?'上次备份是 '+gap(ymd(new Date(b)),TODAY)+' 天前。':'记录只存在这台设备的浏览器里，删掉桌面图标、清理浏览器数据都会一起删掉。')+'在本页最下面点「导出备份」。',[]])}
  return out;
 }
@@ -1295,6 +1299,7 @@ function rToday(){
  $('#supc').innerHTML=supSumHTML();
  rSkinRec();
  const sg=aiSig();if(sg!==AISIG){AISIG=sg;$('#aicfg').innerHTML=aiCfgHTML()}
+ rGh();
  const ic=$('#inst'),showI=!ART&&!installed();ic.hidden=!showI;if(showI)ic.innerHTML=instHTML();
  const bk=bakHTML(),bc=$('#bak');bc.hidden=!bk;bc.innerHTML=bk;
 }
@@ -1621,7 +1626,7 @@ function rSkinRec(){
  $('#photobtn').textContent=S.sk.url?'换一张':'拍照或选照片';
  $('#spots').innerHTML=chipRow('spots',SPOTS,S.sk.spots);
  $('#irr').innerHTML=chipRow('irrlv',IRR,S.sk.irr);
- $('#phnote').textContent=S.mode==='boot'?'':S.assets?'照片上传前会压缩，并去掉拍摄位置等信息，存在这个页面自己的存储里。页面默认只有你能打开；分享给别人时别给编辑权限。':S.mode==='idb'?'照片会压缩，并去掉拍摄位置等信息，只存在这台手机上，不上传。记得定期在「综合」页最下面导出备份。':ART?'照片要在 Claude 里登录后才能保存；新痘数和备注照常记录在本机。':'这个浏览器存不了照片，换 Safari 或 Chrome 试试；新痘数和备注照常记录。';
+ $('#phnote').textContent=S.mode==='boot'?'':S.assets?'照片上传前会压缩，并去掉拍摄位置等信息，存在这个页面自己的存储里。页面默认只有你能打开；分享给别人时别给编辑权限。':S.mode==='idb'?(ghCfg()?'照片会压缩，并去掉拍摄位置等信息，存在这台设备上，并同步到你的 GitHub 私有仓库。':'照片会压缩，并去掉拍摄位置等信息，只存在这台手机上，不上传。记得定期在「综合」页最下面导出备份。'):ART?'照片要在 Claude 里登录后才能保存；新痘数和备注照常记录在本机。':'这个浏览器存不了照片，换 Safari 或 Chrome 试试；新痘数和备注照常记录。';
  $('#compare').innerHTML=$('#fold-cmp').open?compareHTML():'';
  $('#skinlog').innerHTML=$('#fold-log').open?logHTML():'';
  $('#trend').innerHTML=$('#fold-trend').open?trendHTML():'';
@@ -2497,6 +2502,315 @@ async function bakCopy(){
   sheet(`<h2 id="sh-t">整理好了</h2><p class="d">${b.nd} 天记录、${b.np} 张照片。${b.miss?'有 '+b.miss+' 张照片读不出来，没放进去。':''}</p><button class="btn" type="button" data-act="bakclip" data-v="all">复制全部，含照片（${mb(new Blob([all]).size)}）</button><button class="btn ghost" type="button" data-act="bakclip" data-v="txt">只复制文字记录（${mb(new Blob([txt]).size)}）</button><p class="d" style="margin-top:12px">复制后打开离线版，点「综合」页最下面的「导入备份」→「从剪贴板导入」。照片多、复制不成功时，先只复制文字记录。</p><button class="btn ghost" type="button" data-act="close">取消</button>`);
  }catch(e){failSheet('没整理好')}
 }
+/* ---------- 离线版：手机和电脑通过自己的 GitHub 私有仓库同步 ---------- */
+// 仓库里：kyrj/days/年-月.json（一个月的记录，一天一行）、kyrj/settings.json（设置）、kyrj/ph/照片id.jpg。
+// 三方合并：和「上次同步时的版本」比，只有一边改了的地方用改过的那边；两边都改了同一项，用改得晚的那边。
+// 上次同步时的版本存在 IndexedDB 的 docs 里（g年-月、gset）。仓库名和 token 只存在这台设备的 localStorage（kyrj:gh），不进记录和备份。
+// 睡眠状态（night）和上次备份时间（bak）是每台设备自己的，不同步：睡眠是各自看锁屏时间算的，同步过去会记错起床时间。
+const GHAPI='https://api.github.com';
+const GHREPO=/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+const GHREADME='这个仓库存的是「熄炎」离线版的记录：kyrj/days 是每个月的记录，kyrj/settings.json 是设置，kyrj/ph 是皮肤照片。\n由 app 自动写入和合并，不要手动改这些文件。仓库要一直保持私有（Private）。\n';
+const GH={run:null,show:false,again:'',t:null,at:0,first:0,last:0,lat:0,err:'',hard:false,info:null,base:null,dl:new Map(),noph:new Set(),badph:new Set()};
+const ghCfg=()=>{const c=LS.get('gh');return c&&typeof c.repo==='string'&&GHREPO.test(c.repo)&&typeof c.tok==='string'&&c.tok?c:null};
+const ghMeta=()=>{const c=ghCfg(),m=LS.get('ghc');return c&&m&&m.repo===c.repo?m:null};
+const ghFresh=()=>{const m=ghMeta();return !!(m&&m.at&&Date.now()-m.at<7*864e5)};
+// 「用户名/仓库名」，也接受直接粘贴的仓库网址
+function ghRepoIn(s){
+ s=String(s||'').trim();
+ const m=/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/\s?#]+\/[^\/\s?#]+)/i.exec(s);if(m)s=m[1];
+ s=s.replace(/\.git$/i,'').replace(/\/+$/,'');
+ return GHREPO.test(s)&&!/\/\.{1,2}$/.test(s)?s:'';
+}
+function ghTokBad(t){
+ if(!t)return '先粘贴 token';
+ if(/\s/.test(t))return 'token 中间不能有空格，检查有没有复制完整';
+ return /^github_pat_\w{30,}$/.test(t)||/^gh[pousr]_[A-Za-z0-9]{30,}$/.test(t)?'':'这不像 GitHub 的 token：fine-grained token 以 github_pat_ 开头';
+}
+async function ghApi(path,m,body){
+ const c=ghCfg();if(!c)throw{gh:'off'};
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
+ try{
+  let r;
+  try{r=await fetch(GHAPI+path,{method:m||'GET',headers:Object.assign({accept:'application/vnd.github+json',authorization:'Bearer '+c.tok},body?{'content-type':'application/json'}:{}),body:body?JSON.stringify(body):undefined,cache:'no-store',signal:ac.signal})}
+  catch(e){throw{gh:'net'}}
+  let j=null;try{j=await r.json()}catch(e){if(ac.signal.aborted)throw{gh:'net'}}
+  if(!r.ok)throw{gh:'http',st:r.status,msg:j&&typeof j.message==='string'?j.message:'',rl:r.headers.get('x-ratelimit-remaining')==='0'};
+  return j||{};
+ }finally{clearTimeout(to)}
+}
+const ghRL=e=>!!(e&&(e.rl||/rate limit/i.test(e.msg||'')));
+function ghMsg(e){
+ if(!e||!e.gh)return '同步出错了，稍后会自动再试';
+ if(e.gh==='off')return '';
+ if(e.gh==='net')return navigator.onLine===false?'没联网，联网后会自动同步':'连不上 GitHub，稍后会自动再试';
+ if(e.gh==='public')return '这个仓库是公开的，谁都能看到记录。先在 GitHub 把它改成 Private 再同步';
+ if(e.gh==='race')return '另一台设备正在同步，稍后会自动再试';
+ if(e.gh==='bad')return '仓库里的同步文件读不懂，可能被手动改过';
+ if(e.gh==='big')return '仓库里的文件太多，读不完';
+ const s=e.st;
+ if(s===401)return 'token 不对或已经过期：在 GitHub 新建一个，填到下面';
+ if((s===403||s===429)&&ghRL(e))return 'GitHub 暂时限制了次数，过一会儿会自动再试';
+ if(s===403)return 'token 没有写入权限：Permissions 里的 Contents 要选「Read and write」';
+ if(s===404)return '找不到这个仓库：检查仓库名，以及 token 有没有选上这个仓库';
+ return 'GitHub 出错了（'+s+'），稍后会自动再试';
+}
+// 这些错误不自己好：停掉自动同步，等改设置或者手动点「现在同步」
+const ghHard=e=>!!e&&(e.gh==='public'||e.gh==='bad'||e.gh==='http'&&(e.st===401||e.st===404||e.st===403&&!ghRL(e)));
+
+const utf8=s=>new TextEncoder().encode(s);
+const unutf8=u=>new TextDecoder().decode(u);
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
+function unb64(s){const bin=atob(String(s||'').replace(/\s+/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+// git 给文件内容算的编号：sha1("blob 长度\0内容")。推送后用它记住仓库里那份文件的版本
+async function gitSha(u8){try{const h=utf8('blob '+u8.length+'\0'),a=new Uint8Array(h.length+u8.length);a.set(h);a.set(u8,h.length);return [...new Uint8Array(await crypto.subtle.digest('SHA-1',a))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+// key 排好序的 JSON：内容一样，文字就一样
+function canon(v){
+ if(Array.isArray(v))return '['+v.map(x=>x===undefined?'null':canon(x)).join(',')+']';
+ if(v&&typeof v==='object')return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
+ return v===undefined?'null':JSON.stringify(v);
+}
+const same=(a,b)=>canon(a)===canon(b);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+// 合并到哪一层：1 表示里面每个 key 各自合并；meals 按每一顿的 id 合并；其余整项取
+const DAYM={am:1,pm:1,sets:1,sup:1,notes:1,skin:{ph:1,ai:1},meals:'id'},SETM={w:1,ov:1,sup:1,supd:1};
+function m3(b,l,r,lw,sub){
+ if(same(l,r))return l;if(same(l,b))return r;if(same(r,b))return l;
+ if(sub==='id'&&Array.isArray(l)&&Array.isArray(r)&&l.concat(r).every(x=>x&&x.id!=null)){
+  const ix=a=>new Map((Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null).map(x=>[String(x.id),x])),B=ix(b),L=ix(l),R=ix(r),o=[];
+  for(const id of new Set([...L.keys(),...R.keys()])){const v=m3(B.get(id),L.get(id),R.get(id),lw);if(v!==undefined)o.push(v)}
+  const n=x=>parseInt(x.id,36);return o.every(x=>Number.isFinite(n(x)))?o.sort((x,y)=>n(x)-n(y)):o;
+ }
+ if((sub===1||isObj(sub))&&isObj(l)&&isObj(r)){
+  const bo=isObj(b)?b:{},o={};
+  for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=m3(bo[k],l[k],r[k],lw,sub===1?0:sub[k]);if(v!==undefined)o[k]=v}
+  return o;
+ }
+ return lw?l:r;
+}
+function ghMergeDay(k,B,L,R){
+ if(!L)return R;if(!R)return L;
+ const o=norm(clone(m3(B,L,R,(L.u||0)>=(R.u||0),DAYM)),k),u=Math.max(L.u||0,R.u||0);
+ if(u)o.u=u;else delete o.u;return o;
+}
+function ghDaysText(days){return '{"app":"kyrj","v":1,"days":{\n'+Object.keys(days).sort().map(k=>JSON.stringify(k)+':'+canon(days[k])).join(',\n')+'\n}}\n'}
+function ghDaysParse(t,M){
+ let o;try{o=JSON.parse(t)}catch(e){throw{gh:'bad'}}
+ if(!o||o.app!=='kyrj'||!isObj(o.days))throw{gh:'bad'};
+ const out={};for(const k in o.days)if(DATE_RE.test(k)&&k.slice(0,7)===M&&isObj(o.days[k]))out[k]=norm(o.days[k],k);return out;
+}
+function ghSetOf(s){const o=clone(s||{});delete o.night;delete o.bak;return o}
+const ghNoU=o=>{const x=Object.assign({},o);delete x.u;return x};
+const ghSetText=v=>'{"app":"kyrj","v":1,"set":'+canon(v)+'}\n';
+function ghSetParse(t){let o;try{o=JSON.parse(t)}catch(e){throw{gh:'bad'}}if(!o||o.app!=='kyrj'||!isObj(o.set))throw{gh:'bad'};return ghSetOf(normSet(o.set))}
+const PHEXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'},PHTYPE={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
+async function ghBase(){
+ if(GH.base)return GH.base;
+ const b={m:{},set:null};
+ for(const k of await IDB.keys('docs')){
+  const s=String(k);let v;
+  if(/^g\d{4}-\d{2}$/.test(s)){v=await IDB.get('docs',s);if(v&&isObj(v.d)){const d={};for(const x in v.d)if(DATE_RE.test(x))d[x]=norm(v.d[x],x);b.m[s.slice(1)]={s:String(v.s||''),d}}}
+  else if(s==='gset'){v=await IDB.get('docs',s);if(v&&isObj(v.v))b.set={s:String(v.s||''),v:v.v}}
+ }
+ return GH.base=b;
+}
+const ghKeep=M=>{const b=GH.base;if(!b)return Promise.resolve();if(M==='set')return b.set?IDB.put('docs','gset',clone(b.set)):Promise.resolve();const x=b.m[M];return x?IDB.put('docs','g'+M,clone(x)):Promise.resolve()};
+// 上次同步以后本机改过没有：天看修改时间 u，设置看内容（睡眠状态一变 u 也会变）
+function ghDirty(){
+ const b=GH.base;if(!b)return true;
+ if(!b.set||!same(ghNoU(ghSetOf(S.set)),ghNoU(b.set.v)))return true;
+ for(const k in S.days){const d=S.days[k];if(!d.u&&!hasData(d))continue;const m=b.m[k.slice(0,7)],x=m&&m.d[k];if(!x||(x.u||0)!==(d.u||0))return true}
+ return false;
+}
+// 照片还有没有要传或要下载的
+async function ghPhWork(meta){
+ const refs=[...new Set(phIds(S.days).map(String))].filter(id=>PID.test(id));if(!refs.length)return false;
+ const rem=new Set(meta.ph||[]);
+ if(refs.some(id=>!rem.has(id)&&!GH.noph.has(id)))return true;
+ let have;try{have=new Set((await IDB.keys('ph')).map(String))}catch(e){return false}
+ return refs.some(id=>rem.has(id)&&!have.has(id)&&!GH.badph.has(id));
+}
+const ghBusyUI=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||$('#sheet').classList.contains('on')};
+// 一轮同步。返回 same（都没变）、done、more（照片没传完，马上再来）、later（这会儿不方便改本机记录）、retry（另一台刚推送过）
+async function ghOnce(why){
+ const c=ghCfg();if(!c)throw{gh:'off'};
+ // 每次启动和手动同步时确认仓库还是私有的（ghSync 手动同步前会清掉 GH.info）
+ if(!GH.info||GH.info.repo!==c.repo){
+  const r=await ghApi('/repos/'+c.repo);
+  if(r.private!==true)throw{gh:'public'};
+  GH.info={repo:c.repo,br:String(r.default_branch||'main')};
+ }
+ const P='/repos/'+c.repo,BR=GH.info.br.split('/').map(encodeURIComponent).join('/');
+ const meta=ghMeta()||{repo:c.repo,head:'',ph:[],at:0},base=await ghBase();
+ let head;
+ try{head=(await ghApi(P+'/git/ref/heads/'+BR)).object.sha}
+ catch(e){
+  if(!(e&&e.gh==='http'&&e.st===409))throw e;
+  // 空仓库：先放一个说明文件，有了第一个提交才能用下面的接口
+  await ghApi(P+'/contents/kyrj/README.md','PUT',{message:'熄炎：开始同步',content:b64(utf8(GHREADME))});
+  head=(await ghApi(P+'/git/ref/heads/'+BR)).object.sha;
+ }
+ if(head===meta.head&&!ghDirty()&&!(await ghPhWork(meta)))return 'same';
+ // 仓库里现在有哪些文件
+ const cm=await ghApi(P+'/git/commits/'+head),tr=await ghApi(P+'/git/trees/'+cm.tree.sha+'?recursive=1');
+ if(tr.truncated)throw{gh:'big'};
+ const rm={},rph={};let rset='';
+ for(const e of tr.tree||[]){
+  if(!e||e.type!=='blob')continue;const p=String(e.path);let x;
+  if((x=/^kyrj\/days\/(\d{4}-\d{2})\.json$/.exec(p)))rm[x[1]]=e.sha;
+  else if(p==='kyrj/settings.json')rset=e.sha;
+  else if((x=/^kyrj\/ph\/(.+)\.(jpe?g|png|webp|gif)$/.exec(p))&&PID.test(x[1]))rph[x[1]]={sha:e.sha,path:p,t:PHTYPE[x[2]]};
+ }
+ // 只下载上次同步以后变了的文件
+ const get=async sha=>{if(!GH.dl.has(sha)){const j=await ghApi(P+'/git/blobs/'+sha);GH.dl.set(sha,unutf8(unb64(j.content)))}return GH.dl.get(sha)};
+ const R={},chB=[];
+ for(const M in rm){const b=base.m[M];if(b&&b.s===rm[M])R[M]=b.d;else{R[M]=ghDaysParse(await get(rm[M]),M);chB.push(M)}}
+ let Rs=null;if(rset){if(base.set&&base.set.s===rset)Rs=base.set.v;else{Rs=ghSetParse(await get(rset));chB.push('set')}}
+ // 合并（这一段不 await，不会和手上正在做的修改交错）
+ const now=Date.now(),loc={},months=new Set(Object.keys(rm));
+ for(const k in S.days){const d=S.days[k];if(d.u||hasData(d)){const M=k.slice(0,7);(loc[M]||(loc[M]={}))[k]=d;months.add(M)}}
+ const up=[],nb={},apply=[];
+ for(const M of months){
+  const bm=base.m[M],Lm=loc[M]||{},Rm=R[M];
+  // 仓库和本机都没动过的月份跳过
+  if(bm&&Rm===bm.d&&Object.keys(Lm).every(k=>bm.d[k]&&(bm.d[k].u||0)===(Lm[k].u||0))&&Object.keys(bm.d).every(k=>Lm[k]))continue;
+  const B=bm?bm.d:{},mm={};let u=!Rm;
+  for(const k of new Set([...Object.keys(Lm),...Object.keys(Rm||{})])){
+   const L=Lm[k],Rk=Rm&&Rm[k],x=ghMergeDay(k,B[k],L,Rk);
+   mm[k]=x;if(!L||!same(x,L))apply.push([k,x]);if(!Rk||!same(x,Rk))u=true;
+  }
+  nb[M]=mm;if(u)up.push(M);
+ }
+ const Ls=ghSetOf(S.set);let Ms=Ls,upS=!Rs,applyS=false;
+ if(Rs&&!same(ghNoU(Ls),ghNoU(Rs))){
+  Ms=ghSetOf(normSet(clone(m3(base.set?base.set.v:undefined,Ls,Rs,(Ls.u||0)>=(Rs.u||0),SETM))));
+  const u=Math.max(Ls.u||0,Rs.u||0);if(u)Ms.u=u;
+  applyS=!same(ghNoU(Ms),ghNoU(Ls));upS=!same(ghNoU(Ms),ghNoU(Rs));
+ }
+ // 要改本机的记录，但正在输入、开着弹窗或者刚改过：这次先不动，稍后再来
+ if((apply.length||applyS)&&why==='auto'&&(ghBusyUI()||Object.keys(LW).some(k=>PT[k]||BUSY[k]||LW[k]>now-10000)))return 'later';
+ const old=new Set(phIds(Object.fromEntries(apply.filter(a=>S.days[a[0]]).map(a=>[a[0],S.days[a[0]]]))).map(String));
+ for(const [k,x] of apply)S.days[k]=clone(x);
+ if(applyS){const n=normSet(clone(Ms));n.night=S.set.night;if(S.set.bak!=null)n.bak=S.set.bak;S.set=n}
+ const wr=apply.map(a=>IDB.put('docs','d'+a[0],clone(S.days[a[0]])));if(applyS)wr.push(IDB.put('docs','settings',clone(S.set)));
+ // 本机现在已经包含仓库里的版本：以后拿仓库这一份当「上次同步版本」
+ for(const M of chB)if(M!=='set')base.m[M]={s:rm[M],d:R[M]};
+ if(chB.includes('set'))base.set={s:rset,v:Rs};
+ if(apply.length||applyS){clearTimeout(CT);CT=setTimeout(lsSave,300);render()}
+ try{await Promise.all(wr.concat(chB.map(ghKeep)))}catch(e){}
+ // 照片：本机不再用的删掉；仓库没有的传上去（每轮最多 10 张）
+ const refs=[...new Set(phIds(S.days).map(String))].filter(id=>PID.test(id)),rs=new Set(refs);
+ for(const id of old)if(!rs.has(id))PH.del(id).catch(()=>{});
+ const ent=[],upPh=[],want=refs.filter(id=>!rph[id]&&!GH.noph.has(id));
+ for(const id of want.slice(0,10)){
+  let v=null;try{v=await IDB.get('ph',id)}catch(e){}
+  if(!v||!v.b){GH.noph.add(id);continue}
+  const t=PHEXT[v.t]?v.t:'image/jpeg',bl=await ghApi(P+'/git/blobs','POST',{content:b64(new Uint8Array(v.b)),encoding:'base64'}),path='kyrj/ph/'+id+'.'+PHEXT[t];
+  ent.push({path,mode:'100644',type:'blob',sha:bl.sha});upPh.push([id,{sha:bl.sha,path,t}]);
+ }
+ // 仓库里没人用的照片删掉：合并前后都没用到的才删，所以会晚一轮
+ const used=new Set(refs);for(const M in R)for(const id of phIds(R[M]))used.add(String(id));
+ const delPh=Object.keys(rph).filter(id=>!used.has(id));
+ for(const id of delPh)ent.push({path:rph[id].path,mode:'100644',type:'blob',sha:null});
+ const txt={};for(const M of up){txt[M]=ghDaysText(nb[M]);ent.push({path:'kyrj/days/'+M+'.json',mode:'100644',type:'blob',content:txt[M]})}
+ const st=upS?ghSetText(Ms):'';if(upS)ent.push({path:'kyrj/settings.json',mode:'100644',type:'blob',content:st});
+ let nh=head;
+ if(ent.length){
+  const nt=await ghApi(P+'/git/trees','POST',{base_tree:cm.tree.sha,tree:ent});
+  const nc=await ghApi(P+'/git/commits','POST',{message:'熄炎同步 '+ymd(new Date())+' '+hm(),tree:nt.sha,parents:[head]});
+  try{await ghApi(P+'/git/refs/heads/'+BR,'PATCH',{sha:nc.sha,force:false})}
+  catch(e){if(e&&e.gh==='http'&&(e.st===422||e.st===409))return 'retry';throw e}
+  nh=nc.sha;
+  for(const M of up)base.m[M]={s:await gitSha(utf8(txt[M])),d:clone(nb[M])};
+  if(upS)base.set={s:await gitSha(utf8(st)),v:clone(Ms)};
+  for(const [id,x] of upPh)rph[id]=x;
+  for(const id of delPh)delete rph[id];
+  try{await Promise.all(up.map(ghKeep).concat(upS?[ghKeep('set')]:[]))}catch(e){}
+ }
+ LS.set('ghc',{repo:c.repo,head:nh,ph:Object.keys(rph),at:Date.now()});
+ // 本机缺的照片从仓库下载（每轮最多 20 张）
+ let have=null;try{have=new Set((await IDB.keys('ph')).map(String))}catch(e){}
+ const need=have?refs.filter(id=>rph[id]&&!have.has(id)&&!GH.badph.has(id)):[];
+ for(const id of need.slice(0,20)){
+  try{
+   const j=await ghApi(P+'/git/blobs/'+rph[id].sha),u8=unb64(j.content);
+   await IDB.put('ph',id,{t:rph[id].t||'image/jpeg',b:u8.buffer});
+   const o=URLS.get(id);if(o&&o!==BLANK)URL.revokeObjectURL(o);URLS.delete(id);PEND.delete(id);phLoad(id);
+  }catch(e){if(e&&e.gh==='net')throw e;GH.badph.add(id)}
+ }
+ return want.length>10||need.length>20?'more':'done';
+}
+// 同步入口：同一时间只跑一轮，跑的时候又有人叫，就跑完再来一轮
+async function ghSync(why){
+ if(ART||S.mode!=='idb'||!ghCfg())return;
+ if(why!=='manual'&&GH.hard)return;
+ if(GH.run){if(why==='manual'||!GH.again)GH.again=why;return GH.run}
+ clearTimeout(GH.t);GH.t=null;if(why==='manual')GH.info=null;
+ GH.show=why==='manual'||ghDirty();
+ GH.run=(async()=>{
+  let r='';GH.first=0;
+  try{
+   for(let i=0;;i++){r=await ghOnce(why);if(r!=='retry')break;if(i>=2)throw{gh:'race'}}
+   if(r==='later'){GH.lat=Math.min(120000,(GH.lat||7500)*2);ghSoon(GH.lat);return r}
+   GH.lat=0;GH.err='';GH.hard=false;GH.dl.clear();
+   if(r==='more')ghSoon(8000);
+  }catch(e){
+   GH.err=ghMsg(e);GH.hard=ghHard(e);
+   if(e&&e.gh!=='off'&&!GH.hard)ghSoon(why==='manual'?60000:120000);
+  }finally{GH.last=Date.now()}
+  return r;
+ })();
+ ghShow();
+ try{return await GH.run}
+ finally{GH.run=null;GH.show=false;ghShow();const a=GH.again;GH.again='';if(a)setTimeout(()=>ghSync(a),0)}
+}
+// 安排 ms 毫秒后同步（已经安排了更早的就不动）
+function ghSoon(ms){
+ if(ART||S.mode!=='idb'||!ghCfg()||GH.hard)return;
+ const at=Date.now()+ms;if(GH.t&&GH.at<=at)return;
+ clearTimeout(GH.t);GH.at=at;GH.t=setTimeout(()=>{GH.t=null;ghSync('auto')},ms);
+}
+// 每次改动后：停手 30 秒再同步，一直在改也最多等 3 分钟
+function ghSaved(){
+ if(ART||S.mode!=='idb'||!ghCfg()||GH.hard)return;
+ const now=Date.now();if(!GH.first)GH.first=now;
+ const ms=Math.max(0,Math.min(30000,GH.first+180000-now));
+ clearTimeout(GH.t);GH.at=now+ms;GH.t=setTimeout(()=>{GH.t=null;ghSync('auto')},ms);
+}
+function ghWake(){if(Date.now()-GH.last>20000)ghSoon(500)}
+// 页面要离开屏幕：有没传的改动就马上传（手机随后可能冻结页面）
+function ghHidden(){if(!ART&&S.mode==='idb'&&ghCfg()&&!GH.hard&&(GH.t||ghDirty()))ghSync('hidden')}
+async function ghReset(){
+ GH.base=null;GH.info=null;GH.dl.clear();GH.noph.clear();GH.badph.clear();LS.rm('ghc');
+ try{for(const k of await IDB.keys('docs'))if(/^g(\d{4}-\d{2}|set)$/.test(String(k)))await IDB.del('docs',k)}catch(e){}
+}
+function ghStatus(){
+ if(GH.run&&GH.show)return '正在同步…';
+ if(GH.err)return GH.err;
+ const m=ghMeta(),t=m&&m.at;if(!t)return '还没同步过。';
+ const d=ymd(new Date(t));return '上次同步：'+(d===TODAY?'今天 ':md(d)+' ')+tm(t)+'。';
+}
+function ghShow(){
+ const st=$('#ghst');if(st)st.textContent=ghStatus();
+ if(ART||S.mode!=='idb'||!ghCfg())return;
+ const s=GH.run?(GH.show?'同步中…':''):GH.err?'没同步上':ghDirty()?'存在本机':'已同步';if(s)setSync(s);
+}
+let GHSIG='';
+// 卡片只在设置变了时重画（免得正在粘贴 token 时输入框被清空）；状态那一行单独更新
+function rGh(){
+ const el=$('#ghc');if(!el)return;
+ const c=ghCfg(),sg=JSON.stringify([ART,S.mode,c&&c.repo,c&&c.tok.slice(-4)]);
+ if(sg!==GHSIG){const a=document.activeElement;if(!(a&&el.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName))){GHSIG=sg;el.innerHTML=ghHTML();el.hidden=!el.innerHTML}}
+ const st=$('#ghst');if(st)st.textContent=ghStatus();
+}
+function ghHTML(){
+ if(ART)return '<h2>手机和电脑同步</h2><p class="d">在 claude.ai 里打开时，同一个账号的手机和电脑会自动同步，不用设置。离线版要同步，在离线版的这一页设置。</p>';
+ if(S.mode!=='idb')return '';
+ const c=ghCfg(),inp=(id,type,ph,v)=>`<input type="${type}" id="${id}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(ph)}" value="${esc(v||'')}">`;
+ const form=`<label class="lab" for="ghrepo">仓库</label>${inp('ghrepo','text','用户名/仓库名',c&&c.repo)}<label class="lab" for="ghtok">token</label>${inp('ghtok','password',c?'已存：••••'+c.tok.slice(-4)+'，要换就粘贴新的':'github_pat_ 开头的一长串','')}<button class="btn" type="button" data-act="ghsave">${c?'保存并同步':'连上并同步'}</button>`;
+ if(!c)return `<h2>手机和电脑同步</h2><p class="d">把记录和照片存一份到你自己的 GitHub 私有仓库，手机和电脑连同一个仓库，改动就会自动同步。不想用 GitHub，也可以用下面的导出、导入备份。</p><ol class="steps"><li>在 GitHub 新建一个仓库，选「Private」。<a href="https://github.com/new" target="_blank" rel="noopener">去新建仓库</a></li><li>新建一个 fine-grained token：Repository access 选「Only select repositories」，只选这个仓库；Permissions 里把「Contents」改成「Read and write」；有效期可以选 1 年。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去新建 token</a></li><li>把仓库名和 token 填在下面。手机和电脑各填一次，可以用同一个 token。</li></ol>${form}<p class="d" style="margin-top:10px">token 只存在这台设备的浏览器里，不进备份。照片也会存进这个仓库。</p>`;
+ return `<h2>手机和电脑同步</h2><p class="d">连着 GitHub 仓库 ${esc(c.repo)}。<span id="ghst"></span></p><div class="two"><button class="btn" type="button" data-act="ghnow">现在同步</button><button class="btn ghost" type="button" data-act="ghoff">断开</button></div><p class="d" style="margin-top:10px">改完半分钟左右、切回这个页面时会自动同步。同一天两台设备都改了会合并；同一项两边都改了，留改得晚的。连不上 GitHub 时（国内有时不稳）先存在本机，连上后自动补上。删掉的照片，仓库的历史版本里还留着。</p><details style="margin-top:12px"><summary class="lab" style="cursor:pointer;margin:0">换仓库或 token</summary>${form}</details>`;
+}
+function footX(){if(!ART)$('#footx').textContent=ghCfg()?'离线版：记录和照片存在这台设备上，并同步到你自己的 GitHub 私有仓库。':'离线版：记录和照片只存在这台手机上，不上传。'}
 let BIP=null;
 const installed=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function instHTML(){
@@ -2507,7 +2821,7 @@ function bakHTML(){
  if(ART&&!APP_URL)return '';// 离线版网址定了再显示搬家入口
  if(ART)return `<h2>回国后继续用</h2><p class="d">国内打不开 claude.ai。离线版装在手机桌面上，不用登录，没网也能用${APP_URL?`：<a href="${esc(APP_URL)}" target="_blank" rel="noopener">${esc(APP_URL.replace(/^https?:\/\//,''))}</a>`:''}。</p><p class="d">把这里的记录带过去：点下面的按钮复制，再到离线版里点「导入备份」→「从剪贴板导入」。</p><button class="btn ghost" type="button" data-act="bakcopy">复制全部记录</button><p class="d" style="margin-top:10px">离线版里记的也能搬过来：在离线版点「导出备份」，再在这里导入，选「合并」。</p><button class="btn ghost" type="button" data-act="bakin">导入备份</button>`;
  const nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length,np=phIds(S.days).length,b=S.set.bak,ago=b?gap(ymd(new Date(b)),TODAY):null;
- return `<h2>备份</h2><p class="d">记录只存在这台设备的浏览器里：${nd} 天记录、${np} 张照片。${b?'上次备份：'+(ago?ago+' 天前':'今天'):'还没备份过'}。</p><div class="two"><button class="btn" type="button" data-act="bakout">导出备份</button><button class="btn ghost" type="button" data-act="bakin">导入备份</button></div><p class="d" style="margin-top:10px">备份文件存到「文件」、网盘或微信「文件传输助手」。换手机、删掉桌面图标或清理浏览器数据之前，一定先导出。手机和电脑之间同步：在一台点「导出备份」，另一台「导入备份」选「合并」。${S.pst===false?'这个浏览器在手机空间不够时可能清掉数据，更要常备份。':''}</p><p class="lab" style="margin-bottom:0">离线版 · ${VER}</p>`;
+ return `<h2>备份</h2><p class="d">记录${ghCfg()?'存在这台设备的浏览器里，也同步到你的 GitHub 仓库':'只存在这台设备的浏览器里'}：${nd} 天记录、${np} 张照片。${b?'上次备份：'+(ago?ago+' 天前':'今天'):'还没备份过'}。</p><div class="two"><button class="btn" type="button" data-act="bakout">导出备份</button><button class="btn ghost" type="button" data-act="bakin">导入备份</button></div><p class="d" style="margin-top:10px">备份文件存到「文件」、网盘或微信「文件传输助手」。换手机、删掉桌面图标或清理浏览器数据之前，一定先导出。${ghCfg()?'':'手机和电脑之间同步：用上面的「手机和电脑同步」，或者在一台点「导出备份」、另一台「导入备份」选「合并」。'}${S.pst===false?'这个浏览器在手机空间不够时可能清掉数据，更要常备份。':''}</p><p class="lab" style="margin-bottom:0">离线版 · ${VER}</p>`;
 }
 
 /* ---------- 事件 ---------- */
@@ -2679,6 +2993,18 @@ const H={
  baktext:()=>{const t=$('#baktext');bakParse(t&&t.value)},
  bakdo:(b,v)=>bakDo(['all','new','merge'].includes(v)?v:'merge'),
  bakcopy:()=>bakCopy(),
+ ghsave:async()=>{
+  const ri=$('#ghrepo'),ti=$('#ghtok'),old=ghCfg(),repo=ghRepoIn(ri?ri.value:''),tok=(ti?ti.value:'').replace(/[\u200b-\u200d\u2060\ufeff]/g,'').trim()||(old?old.tok:'');
+  if(!repo){toast('仓库要写成「用户名/仓库名」，比如 abc/xiyan-data');if(ri)ri.focus();return}
+  const bad=ghTokBad(tok);if(bad){toast(bad);if(ti)ti.focus();return}
+  if(GH.run)await GH.run;
+  if(!old||old.repo!==repo)await ghReset();
+  if(!LS.set('gh',{repo,tok})){toast('这个浏览器存不了设置');return}
+  if(ti)ti.value='';const a=document.activeElement;if(a&&a.blur)a.blur();
+  GH.hard=false;GH.err='';GH.info=null;footX();render();
+  await ghSync('manual');render();toast(GH.err||'连上了，已经同步好')},
+ ghnow:async()=>{if(GH.run){toast('正在同步，稍等');return}GH.hard=false;await ghSync('manual');render();toast(GH.err||'同步好了')},
+ ghoff:async()=>{const ok=await ask('断开 GitHub 同步？','断开');if(!ok)return;if(GH.run)await GH.run;clearTimeout(GH.t);GH.t=null;LS.rm('gh');await ghReset();GH.err='';GH.hard=false;footX();setSync('存在本机');render();toast('断开了。这台设备和仓库里的记录都还在')},
  bakclip:(b,v)=>{if(!CLIP)return;const s=v==='txt'?CLIP.txt:CLIP.all,no=()=>toast(v==='txt'?'复制没成功，稍后再试':'复制没成功：先试「只复制文字记录」');try{navigator.clipboard.writeText(s).then(()=>{closeSheet(false);toast('已复制，去离线版里导入')},no)}catch(e){no()}},
  inst:()=>{const p=BIP;if(!p)return;BIP=null;p.prompt();Promise.resolve(p.userChoice).catch(()=>{}).then(()=>render())}
 };
@@ -2701,12 +3027,14 @@ document.addEventListener('toggle',e=>{const id=e.target&&e.target.id;if(id==='f
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet(false);else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}});
 document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
- if(document.hidden){nHidden(t0);flushAll();return}
+ if(document.hidden){nHidden(t0);flushAll();ghHidden();return}
  const t=ymd(new Date());if(t!==TODAY){TODAY=t;S.selDay=t}
- nVisible(t0);render();pull();
+ nVisible(t0);render();pull();ghWake();
 });
-addEventListener('focus',()=>pull());
+addEventListener('focus',()=>{pull();ghWake()});
 setInterval(()=>pull(),120000);
+setInterval(()=>{if(!document.hidden)ghSoon(0)},300000);
+addEventListener('online',()=>ghSoon(1000));
 setInterval(ntick,1000);
 const TABS=['today','food','train','skin'];
 function route(){
@@ -2718,7 +3046,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 if(!ART){
- $('#footx').textContent='离线版：记录和照片只存在这台手机上，不上传。';
+ footX();
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;render()});
  addEventListener('appinstalled',()=>{BIP=null;render()});
  if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
