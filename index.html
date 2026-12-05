@@ -123,6 +123,7 @@ textarea{min-height:84px;resize:vertical;display:block}
 .badge.n{background:var(--soft);color:var(--mut)}
 .ai{margin-top:10px;padding:12px;border-radius:12px;background:var(--soft)}
 .ai p{margin:0 0 4px}
+.ctx{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
 .meter{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;border:1px solid var(--line);margin-top:6px}
 .meter i{display:block;height:100%;background:var(--em)}
 .wg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -343,14 +344,15 @@ textarea.note{min-height:64px}
 <section class="view" id="v-skin">
  <div class="card pk" id="tonight"></div>
  <div class="card">
-  <label class="lab" for="cnote" style="margin-top:0">一句话记下今天怎么护肤的</label>
-  <textarea id="cnote" class="note" data-note="care" maxlength="500" placeholder="比如：早上洗脸、精华、防晒都做了，晚上洗脸涂药保湿，涂药后有点刺痛，下巴冒了两颗"></textarea>
-  <p class="d" style="margin:8px 0 0">打字或点键盘上的话筒说都行。点「识别并打勾」会先给你看一遍，确认了才在下面的早晚清单里打勾；也可以直接在清单里点。这段话会存成今天的护肤补充。</p>
-  <button class="btn" type="button" data-act="carenl">识别并打勾</button>
+  <label class="lab" for="cnote" id="cnlab" style="margin-top:0">记下这次怎么护肤的</label>
+  <textarea id="cnote" class="note" data-note="care" maxlength="1000" placeholder="按顺序写用了什么、怎么用的、感觉怎么样。比如：早上用洗面奶洗脸，涂了烟酰胺精华和 B5 修复霜，出门前涂了防晒；脸颊有点干"></textarea>
+  <p class="d" id="cnhint" style="margin:8px 0 0"></p>
+  <button class="btn" type="button" id="cnbtn" data-act="careadd">记下来并打分</button>
+  <div id="cnedit"></div>
  </div>
- <div class="card"><h2>早上</h2><ul class="list" id="am"></ul></div>
- <div class="card"><h2>晚上</h2><ul class="list" id="pm"></ul></div>
- <div class="card" id="caic"></div>
+ <div class="card"><h2>今天的护肤记录</h2><div id="carelog"></div></div>
+ <details class="card" id="fold-care"><summary>以前的护肤记录</summary><div id="carepast"></div></details>
+ <details class="card"><summary>早晚护肤方案</summary><span class="lab">早上</span><ul class="list" id="planam"></ul><span class="lab">晚上</span><ul class="list" id="planpm"></ul></details>
  <div class="card">
   <h2>用药开始日期</h2>
   <label class="lab" for="rxd">开始用阿达帕林/BPO 的那天</label>
@@ -397,7 +399,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-05c';
+const VER='2026-12-05d';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -729,10 +731,14 @@ const SPOTN={'0':0,'1–2':1.5,'3–5':4,'6+':7};
 const IRR=['无','轻','明显'];
 
 /* ---------- 状态和存储 ---------- */
-const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},supd:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null};
+const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},supd:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null,cedit:null,copen:new Set(),cmore:30};
 const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}},rm(k){try{localStorage.removeItem('kyrj:'+k)}catch(e){}}};
-const blank=dt=>({type:'day',date:dt,meals:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
+const blank=dt=>({type:'day',date:dt,meals:[],care:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
 const NOTEK={day:'今日',train:'训练',care:'护肤'};
+// 护肤记录 d.care：每次护肤一条 {id, t 时间, p 早上/晚上/早晚, text 原话, st 认出的步骤 {am:{wash:true}, pm:{}}, irr 刺痛程度, ai 点评}；notes.care 是还没记下的草稿
+const CPER={am:'早上',pm:'晚上',both:'早晚'},CAM=['wash','serum','moist','spf'],CPM=['wash','rx','moist'];
+const careSteps=(o,keys)=>{const z={};if(o&&typeof o==='object')for(const k of keys)if(typeof o[k]==='boolean')z[k]=o[k];return z};
+function normCare(e){const o=Object.assign({},e);o.id=String(o.id);o.text=o.text.slice(0,1000);o.t=typeof o.t==='string'?o.t.slice(0,5):'';if(!CPER[o.p])o.p='am';const st=o.st&&typeof o.st==='object'?o.st:{};o.st={am:careSteps(st.am,CAM),pm:careSteps(st.pm,CPM)};if(o.irr!=='轻'&&o.irr!=='明显')delete o.irr;if(o.ai!=null&&(typeof o.ai!=='object'||Array.isArray(o.ai)))delete o.ai;return o}
 // 训练记录 d.sets：动作 → 一组一组的 {w 公斤或 null, r 个数或 null, s:1 表示 r 是秒}。计划外的动作 key 是「x:名字」。
 // 旧版存的是 0/1 打勾：打了勾的组换成重量和个数都不知道的一组
 const XKEY=/^x:[^.\/\[\]*~`]{1,16}$/;
@@ -753,12 +759,13 @@ function normSets(o){
 function norm(v,dt){
  const d=Object.assign(blank(dt),v&&typeof v==='object'?v:{});d.date=dt;
  if(!Array.isArray(d.meals))d.meals=[];d.meals=d.meals.filter(m=>m&&typeof m.text==='string');
+ if(!Array.isArray(d.care))d.care=[];d.care=d.care.filter(e=>e&&typeof e==='object'&&typeof e.text==='string'&&e.id!=null).slice(0,40).map(normCare);
  for(const k of['am','pm','sets','sup'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};
  d.sets=normSets(d.sets);d.sup=normSup(d.sup);
  if(typeof d.cardio!=='number')d.cardio=0;if(typeof d.sleep!=='number')d.sleep=null;if(typeof d.stress!=='number')d.stress=null;
  const sl=d.sl;d.sl=sl&&typeof sl==='object'&&Number.isFinite(sl.b)&&Number.isFinite(sl.w)&&sl.w>sl.b?{b:sl.b,w:sl.w,n:Number(sl.n)||0,by:String(sl.by||''),note:typeof sl.note==='string'?sl.note.slice(0,500):''}:null;
  const nt=d.notes&&typeof d.notes==='object'&&!Array.isArray(d.notes)?d.notes:{};d.notes={};
- for(const k in NOTEK)if(typeof nt[k]==='string'&&nt[k].trim())d.notes[k]=nt[k].slice(0,500);
+ for(const k in NOTEK)if(typeof nt[k]==='string'&&nt[k].trim())d.notes[k]=nt[k].slice(0,k==='care'?1000:500);
  if(!d.skin||typeof d.skin!=='object')d.skin=null;
  else{if(!d.skin.ph||typeof d.skin.ph!=='object')d.skin.ph={};if(!d.skin.ai||typeof d.skin.ai!=='object')d.skin.ai={}}
  for(const x of['cai','sai'])if(d[x]!=null&&(typeof d[x]!=='object'||Array.isArray(d[x])))d[x]=null;
@@ -806,7 +813,7 @@ function flushAll(){
 }
 // 文字补充：输入时直接写进记录，不重画页面（避免打字时丢焦点）
 function setNote(kind,k,v){
- v=String(v||'').slice(0,500);
+ v=String(v||'').slice(0,kind==='care'?1000:500);
  if(kind==='night'){const n=S.set.night;if(v.trim()){n.note=v;n.noteAt=Date.now()}else{delete n.note;delete n.noteAt}nSave(false);return}
  if(!DATE_RE.test(k||''))return;
  if(kind==='sl'){const d=peek(k);if(d&&d.sl){d.sl.note=v;save(k)}return}
@@ -1064,7 +1071,7 @@ function weekly(end){
   if(allSets(d))t.did++}
  t.done=Math.min(t.done,t.total);
  t.sc=Math.round((t.total?15*Math.min(1,t.done/t.total):0)+10*Math.min(1,t.cmin/150));R.train=t;
- // 护肤：早晚步骤打勾的比例；另外数防晒天数、该用药的晚上用了几晚
+ // 护肤：早晚步骤做到的比例（从护肤记录的原话里认出来）；另外数防晒天数、该用药的晚上用了几晚
  const c={done:0,items:0,spf:0,rxPlan:0,rxDone:0,irr:0};
  for(const k of days){const d=peek(k),r=rx(S.set,k);c.items+=AM.length+(r.on?3:2);if(r.on)c.rxPlan++;
   if(d){c.done+=AM.filter(x=>d.am[x.k]).length+PM.filter(x=>(x.k!=='rx'||r.on)&&d.pm[x.k]).length;if(d.am.spf)c.spf++;if(r.on&&d.pm.rx)c.rxDone++;if(d.skin&&d.skin.irr==='明显')c.irr++}}
@@ -1197,7 +1204,7 @@ function weekHTML(){
  const bars=`<div class="wk" style="height:92px">${w.days.map(k=>{const s=hasData(peek(k))?score(k).total:null;return `<div><span class="n">${s==null?'':s}</span><span class="bar ${s==null?'e':''}" style="height:${s==null?4:Math.max(4,Math.round(s*.56))}px"></span><span class="n">${WD[dow(k)]}</span></div>`}).join('')}</div>`;
  if(!w.ok){
   const left=W_NEED-w.logged;
-  const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['早晚护肤打勾','「护肤」页，也可以一句话写完'],['每组记下重量和个数，有氧记分钟','「训练」页，可以一句话说完'],['一周拍 1–2 次皮肤照片','这一页下面的「皮肤照片」，同一角度、自然光']];
+  const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['每次护肤后写一段','「护肤」页：用了什么、怎么用的，记下马上打分'],['每组记下重量和个数，有氧记分钟','「训练」页，可以一句话说完'],['一周拍 1–2 次皮肤照片','这一页下面的「皮肤照片」，同一角度、自然光']];
   return `<span class="lab" style="margin-top:0">综合分析 · 先记一周</span><p class="big">还要记 ${left} 天</p><p class="sub">最近 7 天（${range}）有 ${w.logged} 天有记录。记满 ${W_NEED} 天就出第一份分析：按一周的记录打分，排出下周最该改的几件事，之后每天更新。今天记的明天算进去。</p>${bars}<span class="lab">每天记这些，分析才准</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" class="mini" data-act="goskin">去拍皮肤照片</button></div>`;
  }
  const pv=weekly(add(w.e,-7)),dl=pv.ok?w.total-pv.total:null,{tips,good}=weekTips(w);
@@ -1236,7 +1243,6 @@ function plateSVG(parts){
  return s+'</svg>';
 }
 const chipRow=(act,opts,cur)=>opts.map(o=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(o)}" aria-pressed="${o===cur}">${esc(o)}</button>`).join('');
-const ckHTML=(p,x,on)=>`<li class="ck"><button type="button" class="box" data-act="ck" data-p="${p}" data-v="${x.k}" aria-pressed="${!!on}" aria-label="${esc(x.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><div><p class="t">${esc(x.t)}</p>${x.d?`<p class="d">${esc(x.d)}</p>`:''}${R(x.r)}</div></li>`;
 const whyList=L=>L.map(x=>`<li class="it"><span class="dot"></span><div><p>${esc(x[0])}</p>${R(x[1])}</div></li>`).join('');
 function mealHTML(m,demo){
  const a=A(m),sc=a.score,cls=sc==null?'n':sc>=80?'':sc>=60?'w':'b';
@@ -1265,6 +1271,7 @@ function dayNotes(k){
  const d=peek(k);if(!d)return[];
  const out=[];
  if(d.sl&&d.sl.note)out.push(['睡眠',d.sl.note]);
+ for(const e of (d.care||[]).slice().sort(careByT))out.push(['护肤'+(e.t?' '+e.t:''),e.text]);
  for(const x in NOTEK)if(d.notes[x])out.push([NOTEK[x],d.notes[x]]);
  if(d.skin&&d.skin.note)out.push(['皮肤记录',d.skin.note]);
  return out;
@@ -1576,13 +1583,14 @@ function rSkin(){
  else{big=r.on?'今晚用阿达帕林/BPO':'今晚休息，只保湿';sub=r.why+'。';btn='<button class="btn ghost" type="button" data-act="irr">今天刺痛、脱皮了</button>'}
  if(r.w>=12)sub+=' 已满 12 周：去「综合」页对比照片，改善不明显就找皮肤科调整。';
  $('#tonight').innerHTML=`<span class="lab" style="margin-top:0">今晚</span><p class="big">${esc(big)}</p><p class="sub">${esc(sub)}</p>${btn}${R(r.set?['aad24','eu','expert']:['aad24'])}`;
- const d=peek(TODAY);
- $('#am').innerHTML=AM.map(x=>ckHTML('am',x,d&&d.am[x.k])).join('');
- $('#pm').innerHTML=PM.filter(x=>x.k!=='rx'||r.on).map(x=>ckHTML('pm',x,d&&d.pm[x.k])).join('')+(r.on?'':'<li class="it n"><span class="dot"></span><p class="d">今晚不用药：洁面后直接保湿。</p></li>');
+ careForm();
+ $('#carelog').innerHTML=careTodayHTML();
+ if($('#fold-care').open)$('#carepast').innerHTML=carePastHTML();
+ const pl=x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(x.t)}</p>${x.d?`<p class="d">${esc(x.d)}</p>`:''}${R(x.r)}</div></li>`;
+ $('#planam').innerHTML=AM.map(pl).join('');
+ $('#planpm').innerHTML=PM.filter(x=>x.k!=='rx'||r.on).map(pl).join('')+(r.on?'':'<li class="it n"><span class="dot"></span><p class="d">今晚不用药：洁面后直接保湿。</p></li>');
  const rxd=$('#rxd');if(document.activeElement!==rxd)rxd.value=S.set.rxStart||'';
  $('#rxref').innerHTML=R(['aad24','eu']);
- noteBox('#cnote',TODAY,d&&d.notes.care);
- $('#caic').innerHTML=caiHTML();
  $('#habits').innerHTML=whyList(HAB);
 }
 function compareHTML(){
@@ -2028,54 +2036,156 @@ function skinPrompt(k,ang,rf,json){
   +(json?'':'\n有结节、囊肿、明显留疤倾向，或比以前明显变差时，直接告诉我该去看皮肤科。\n看不清的就说看不清。不要建议处方药剂量，不要推荐注射填充。用中文分条回答，每条不超过 40 字：1. 各项估计 2. 和以前比 3. 结论 4. 记录里可能有关的因素 5. 接下来 1–2 周的建议，写出依据的证据简称 6. 照片的光线、对焦、角度合不合适。');
 }
 
-/* ---------- 护肤：一句话打勾、AI 看今天的护肤 ---------- */
+/* ---------- 护肤：每次护肤写一段原话，完整存下来；记下马上打分、点评用到的产品、给改进 ---------- */
 const CNM={wash:'洁面',serum:'淡印精华',moist:'保湿',spf:'防晒',rx:'阿达帕林/BPO'};
-function carePrompt(k,json){
- const d=peek(k)||blank(k),r=rx(S.set,k),who=json?'用户':'我',pmL=PM.filter(x=>x.k!=='rx'||r.on);
- const L=(a,p)=>{const y=a.filter(x=>d[p][x.k]).map(x=>CNM[x.k]),n=a.filter(x=>!d[p][x.k]).map(x=>CNM[x.k]);return '做了 '+(y.join('、')||'无')+'；没勾 '+(n.join('、')||'无')};
- let spf=0,rxP=0,rxD=0,irr=0,lg=0;
- for(let i=0;i<7;i++){const x=add(k,-i),y=peek(x),q=rx(S.set,x);if(q.on)rxP++;if(!y)continue;if(Object.keys(y.am).length||Object.keys(y.pm).length)lg++;if(y.am.spf)spf++;if(q.on&&y.pm.rx)rxD++;if(y.skin&&y.skin.irr==='明显')irr++}
+// 按方案估分时每一步的分量：早上防晒、晚上用药最要紧
+const CW={am:{wash:2,serum:1,moist:2,spf:3},pm:{wash:2,rx:3,moist:2}};
+const carePer=(o,h)=>{const a=Object.keys(o.am||{}).length,b=Object.keys(o.pm||{}).length;return a&&b?'both':a?'am':b?'pm':h<15?'am':'pm'};
+const careByT=(x,y)=>String(x.t||'').localeCompare(String(y.t||''))||String(x.id).localeCompare(String(y.id));
+// 记录里认出的步骤 → d.am / d.pm（习惯分、一周统计还用它们）；有护肤记录的日子以记录为准
+function careFlags(d){
+ const o={am:{},pm:{}};
+ for(const e of (d.care||[]).slice().sort(careByT))for(const p of['am','pm']){const s=e.st&&e.st[p];if(s)for(const k in s){if(s[k]===true)o[p][k]=true;else if(s[k]===false)delete o[p][k]}}
+ d.am=o.am;d.pm=o.pm;
+}
+// 按钮上的 data-v 是「日期:id」
+const cid=v=>{const s=String(v||''),i=s.indexOf(':'),k=s.slice(0,i),id=s.slice(i+1);return i>0&&DATE_RE.test(k)&&id?[k,id]:[null,null]};
+const careGet=(k,id)=>{const d=peek(k);return d&&(d.care||[]).find(e=>e.id===id)||null};
+// 没有 AI 时按方案估分：只看原话里写到的步骤
+function careRule(k,e){
+ const r=rx(S.set,k),per=e.p==='both'?['am','pm']:[e.p==='pm'?'pm':'am'],done=[],miss=[],tips=[];let got=0,all=0;
+ for(const p of per)for(const x of p==='am'?AM:PM){
+  if(x.k==='rx'&&(!r.on||r.irr))continue;
+  const w=CW[p][x.k]||1;all+=w;
+  if(e.st&&e.st[p]&&e.st[p][x.k]===true){got+=w;done.push(CNM[x.k])}else miss.push(Object.assign({p},x));
+ }
+ if(e.irr)tips.push({do:e.irr==='明显'?'刺痛明显：今晚和明晚只保湿，好了再用药':'有点刺痛：先涂保湿，再上药',why:'维A酸和 BPO 刚开始常有刺激，保湿能减轻',refs:['expert']});
+ if(/毛巾|洗脸巾|搓/.test(e.text))tips.push({do:'洗完用洗脸巾轻轻按干，别来回搓',why:'摩擦会加重刺激和炎症',refs:['aadskin']});
+ return{score:all?Math.round(100*got/all):null,done:[...new Set(done)],miss,tips,both:per.length>1};
+}
+function careRuleHTML(z){
+ const li=x=>`<li class="it w"><span class="dot"></span><div><p class="t">${z.both?CPER[x.p]+'：':''}${esc(x.t)}</p>${x.d?`<p class="d">${esc(x.d)}</p>`:''}${R(x.r)}</div></li>`;
+ const tp=x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do)}</p><p class="d">${esc(x.why)}</p>${R(x.refs)}</div></li>`;
+ return `<div class="ai"><p class="t">按方案估${z.score!=null?' · '+z.score+' 分':''}</p><p class="d">${z.done.length?'做到了：'+esc(z.done.join('、'))+'。':'没认出方案里的步骤。'}只按写到的步骤算；产品合不合适，要 AI 才能点评。</p>${z.tips.length?`<span class="lab">要注意</span><ul class="list">${z.tips.map(tp).join('')}</ul>`:''}${z.miss.length?`<span class="lab">还差这几步</span><ul class="list">${z.miss.map(li).join('')}</ul>`:''}</div>`;
+}
+function careAIHTML(a){
+ const L=x=>Array.isArray(x)?x:[];
+ const pr=L(a.prod).map(p=>`<li class="it ${p.ok===false?'b':p.ok===true?'':'n'}"><span class="dot"></span><div><p class="t">${esc(p.name)}</p>${p.note?`<p class="d">${esc(p.note)}</p>`:''}</div></li>`).join('');
+ const fx=L(a.fix).map(x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do)}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}</div></li>`).join('');
+ const gd=L(a.good).map(x=>`<li class="it"><span class="dot"></span><p>${esc(x)}</p></li>`).join('');
+ return `<div class="ai"><p class="t">${esc(cj(a.by||'AI','的点评'))}${a.score!=null?' · '+esc(a.score)+' 分':''}${a.t?' · '+esc(a.t):''}</p>${a.summary?`<p class="d">${esc(a.summary)}</p>`:''}${pr?`<span class="lab">用到的产品</span><ul class="list">${pr}</ul>`:''}${fx?`<span class="lab">要改的</span><ul class="list">${fx}</ul>`:''}${gd?`<span class="lab">做得好的</span><ul class="list">${gd}</ul>`:''}${a.next?`<p class="d" style="margin-top:8px"><b>下一次：</b>${esc(a.next)}</p>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}</div>`;
+}
+const careScore=(k,e)=>e.ai&&typeof e.ai==='object'&&e.ai.score!=null?e.ai.score:careRule(k,e).score;
+// 一条护肤记录：原话、分数、点评；今天和以前的都能重新打分、改、删
+function careEntryHTML(k,e){
+ const a=e.ai&&typeof e.ai==='object'?e.ai:null,now=aiNow(),busy=!!S.busy['care:'+k+':'+e.id],z=a?null:careRule(k,e);
+ const sc=a?a.score:busy?null:z.score,cls=sc==null?'n':sc>=80?'':sc>=60?'w':'b',v=esc(k+':'+e.id);
+ const r=k===TODAY?rx(S.set,k):null,irr=r&&e.irr&&r.on&&!r.irr?'<button type="button" class="mini" data-act="irr" style="margin-top:10px">刺痛、脱皮：今晚和明晚只保湿</button>':'';
+ const fb=busy?`<p class="d" style="margin-top:8px">${esc(cj(now?now.n:'AI','在打分…'))}</p>`:a?careAIHTML(a):careRuleHTML(z);
+ const ai=now?`<button type="button" class="mini" data-act="aicare" data-v="${v}"${busy?' disabled':''}>${a?'重新打分':esc(cj('让',now.n,'打分'))}</button>`:ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askcare" data-v="${v}">问 AI</button>`;
+ return `<details class="meal" data-co="${v}"${S.copen.has(k+':'+e.id)?' open':''}><summary><span class="badge ${cls}">${sc==null?(busy?'…':'?'):sc}</span><span class="mt"><span class="slot">${esc((CPER[e.p]||'')+' '+(e.t||''))}</span><span class="tx">${esc(e.text)}</span></span></summary><p class="ctx">${esc(e.text)}</p>${fb}${irr}<div class="row" style="margin-top:12px">${ai}<button type="button" class="mini" data-act="careedit" data-v="${v}">改一下</button><span class="sp"></span><button type="button" class="mini" data-act="caredel" data-v="${v}">删除</button></div></details>`;
+}
+function careTodayHTML(){
+ const d=peek(TODAY),es=d?(d.care||[]).slice().sort(careByT).reverse():[];
+ return es.length?es.map(e=>careEntryHTML(TODAY,e)).join(''):'<p class="d">今天还没记。早上、晚上护肤后各写一段就行，写得越具体（用了什么、先后顺序、皮肤什么感觉），点评越准。</p>';
+}
+// 旧版留下的：早晚打勾、当天写的补充、当天的反馈
+function careOld(d){
+ const t=p=>Object.keys(d[p]).filter(k=>d[p][k]&&CNM[k]).map(k=>CNM[k]).join('、');
+ const am=t('am'),pm=t('pm'),c=d.cai&&typeof d.cai==='object'?d.cai:null;
+ return (am||pm?`<p class="d" style="margin-top:6px">打勾：${am?'早上 '+esc(am):''}${am&&pm?'；':''}${pm?'晚上 '+esc(pm):''}</p>`:'')+(d.notes.care?`<p class="ctx">${esc(d.notes.care)}</p>`:'')+(c&&c.summary?`<p class="d" style="margin-top:6px">当天的反馈：${esc(c.summary)}</p>`:'');
+}
+const careHas=d=>!!d&&!!((d.care&&d.care.length)||d.notes.care||Object.keys(d.am).length||Object.keys(d.pm).length);
+// 「以前的护肤记录」：展开时才画
+function carePastHTML(){
+ const ds=Object.keys(S.days).filter(k=>k<TODAY&&careHas(S.days[k])).sort().reverse();
+ if(!ds.length)return '<p class="d">还没有以前的记录。每天记下的护肤过程和点评会按日期排在这里。</p>';
+ const n=S.cmore||30;
+ return ds.slice(0,n).map(k=>{const d=S.days[k],es=(d.care||[]).slice().sort(careByT),sc=es.map(e=>careScore(k,e)).filter(x=>x!=null);
+  return `<div class="ex"><div class="row"><b>${md(k)} 周${WD[dow(k)]}</b><span class="sp"></span>${sc.length?`<span class="d" style="margin:0">${sc.length>1?'平均 ':''}${Math.round(sc.reduce((a,b)=>a+b,0)/sc.length)} 分</span>`:''}</div>${es.map(e=>careEntryHTML(k,e)).join('')}${es.length?(d.notes.care?`<p class="d" style="margin-top:6px">没记下来的草稿：${esc(d.notes.care)}</p>`:''):careOld(d)}</div>`}).join('')+(ds.length>n?'<button type="button" class="mini" data-act="caremore" style="margin-top:10px">再往前看</button>':'');
+}
+// 输入框：平时写新记录（草稿自动存进 notes.care）；点了「改一下」就改那一条
+function careForm(){
+ const el=$('#cnote'),lab=$('#cnlab'),btn=$('#cnbtn'),now=aiNow(),ed=S.cedit,e=ed&&careGet(ed.k,ed.id);
+ if(ed&&!e)S.cedit=null;
+ if(S.cedit){
+  el.removeAttribute('data-note');
+  const key=ed.k+':'+ed.id;if(el.dataset.ed!==key){el.dataset.ed=key;el.value=e.text}
+  lab.textContent='改这条记录：'+(ed.k===TODAY?'今天':md(ed.k))+' '+(CPER[e.p]||'')+' '+(e.t||'');
+  btn.textContent='改好了，重新打分';
+  $('#cnedit').innerHTML='<button type="button" class="btn ghost" data-act="carecancel">不改了</button>';
+ }else{
+  if(el.dataset.ed){delete el.dataset.ed;el.dataset.k=''}
+  el.setAttribute('data-note','care');
+  lab.textContent='记下这次怎么护肤的';btn.textContent='记下来并打分';$('#cnedit').innerHTML='';
+  const d=peek(TODAY);noteBox('#cnote',TODAY,d&&d.notes.care);
+ }
+ $('#cnhint').textContent='打字或点键盘上的话筒说都行。原话会完整存下来，下面「以前的护肤记录」可以往回翻。'+(now?'记下后 '+now.n+' 马上给这次护肤打分，逐个点评用到的产品，说哪里要改。':ART&&S.mode==='boot'?'':'记下后先按方案估分、列出漏掉的步骤；想让 AI 逐个点评用到的产品，'+(ART?'点记录下面的「问 AI」。':'在「综合」页最下面设置 AI（豆包、DeepSeek 都行），之后记完就自动点评。'));
+}
+function careAdd(){
+ const el=$('#cnote'),t=el?el.value.trim().slice(0,1000):'';
+ if(!t){toast('先写这次怎么护肤的：用了什么、先后顺序、皮肤什么感觉');if(el)el.focus();return}
+ const ed=S.cedit;
+ if(ed){
+  const d=peek(ed.k),e=d&&(d.care||[]).find(x=>x.id===ed.id);S.cedit=null;
+  if(!e){el.value='';render();toast('这条记录已经不在了');return}
+  if(e.text===t){el.value='';render();toast('没有改动');return}
+  const old=clone(e),h=parseInt(e.t,10),hh=Number.isFinite(h)?h:12,o=careParse(t,hh,rx(S.set,ed.k).on);
+  e.text=t;e.p=carePer(o,hh);e.st={am:o.am,pm:o.pm};if(o.irr)e.irr=o.irr;else delete e.irr;delete e.ai;
+  careFlags(d);S.copen.add(ed.k+':'+e.id);el.value='';if(el.blur)el.blur();save(ed.k);render();
+  const undo=()=>{const dd=peek(ed.k),i=dd?dd.care.findIndex(x=>x.id===old.id):-1;if(i<0)return;dd.care[i]=old;careFlags(dd);save(ed.k);render()};
+  if(aiNow()){toast('改好了，正在重新打分',undo);aiCareEntry(ed.k,e.id)}else toast('改好了',undo);
+  return;
+ }
+ const k=TODAY,d=day(k),h=new Date().getHours(),o=careParse(t,h,rx(S.set,k).on);
+ const e={id:Date.now().toString(36),t:hm(),p:carePer(o,h),text:t,st:{am:o.am,pm:o.pm}};if(o.irr)e.irr=o.irr;
+ d.care.push(e);careFlags(d);delete d.notes.care;S.copen.add(k+':'+e.id);el.value='';if(el.blur)el.blur();save(k);render();
+ const undo=()=>{const dd=peek(k),i=dd?dd.care.findIndex(x=>x.id===e.id):-1;if(i<0)return;dd.care.splice(i,1);careFlags(dd);dd.notes.care=e.text;save(k);render()};
+ if(aiNow()){toast('记下了，正在打分',undo);aiCareEntry(k,e.id)}else{const z=careRule(k,e);toast(z.score==null?'记下了':'记下了：按方案估 '+z.score+' 分',undo)}
+}
+// 提问正文：json=true 是 app 里直接调用（要 JSON），false 是复制给别的 AI app 的大白话版本
+function careEntryPrompt(k,id,json){
+ const d=peek(k)||blank(k),e=(d.care||[]).find(x=>x.id===id)||{id:'',text:'',t:'',p:'am'},r=rx(S.set,k),who=json?'用户':'我';
+ const before=(d.care||[]).filter(x=>x.id!==id&&careByT(x,e)<0).sort(careByT).map(x=>(x.t?x.t+' ':'')+'「'+x.text.slice(0,200)+'」').join('；');
+ let spf=0,rxP=0,rxD=0,lg=0;const past=[];
+ for(let i=1;i<=7;i++){const x=add(k,-i),y=peek(x),q=rx(S.set,x);if(q.on)rxP++;if(!y)continue;if(careHas(y))lg++;if(y.am.spf)spf++;if(q.on&&y.pm.rx)rxD++;
+  for(const c of (y.care||[]).slice().sort(careByT).reverse())if(past.length<4)past.push(md(x)+' '+(c.t||'')+'「'+c.text.slice(0,120)+'」'+(c.ai&&c.ai.score!=null?'（'+c.ai.score+' 分）':''))}
  const last=Object.keys(S.days).filter(x=>x<=k&&S.days[x].skin).sort().pop(),ls=last&&S.days[last].skin,la=ls&&Object.values(ls.ai||{}).find(a=>a&&a.iga!=null);
  const refs=['aadskin','apig','aad24','eu','nice','fdabpo','expert'];
- return (json?'你是皮肤护理助手，帮用户检查今天的痤疮护肤做得怎么样。':'我在按方案护肤治痘，请帮我看看今天做得怎么样。')+'只能依据下面的方案和证据要点，不要编造研究或数字，这不是诊断。'
-  +'\n方案：早上 温和洁面 → 淡印精华（烟酰胺或 thiamidol）→ 保湿 → 有色防晒 SPF50+；晚上 洁面 → 阿达帕林/BPO（按计划的晚上）→ 保湿。'
-  +'\n用药：'+(r.set?r.why+(r.on?'，今晚要用药':'，今晚不用药'):'还没开始外用阿达帕林/BPO')
-  +'\n'+md(k)+(k===TODAY?'（现在 '+hm()+'）':'')+'打勾：早上 '+L(AM,'am')+'。晚上 '+L(pmL,'pm')+'。'+(k===TODAY&&new Date().getHours()<20?'晚上的步骤可能还没到时间。':'')
-  +'\n'+who+'写的护肤补充：'+(d.notes.care||'无')
-  +'\n最近 7 天：有护肤记录 '+lg+' 天，防晒 '+spf+' 天'+(rxP?'，该用药 '+rxP+' 晚、用了 '+rxD+' 晚':'')+(irr?'，刺激明显 '+irr+' 天':'')
+ return (json?'你是皮肤护理助手。用户在治痘、淡痘印，每次护肤后写一段话记下过程，你给这一次护肤打分、点评用到的产品、提改进。':'我在治痘、淡痘印，下面是我这次护肤的过程，请帮我打分、点评用到的产品、提改进。')
+  +'这不是诊断。方案和证据只能依据下面列的，不要编造研究或数字；点评具体产品时可以用常识说成分和作用，认不出成分就说不确定、请'+who+'看成分表，不要猜。'
+  +'\n'+who+'的情况：长痘，容易留褐色痘印，肤色大约 Fitzpatrick III–IV 型。'
+  +'\n方案：早上 温和洁面（用指腹，别用毛巾搓）→ 淡印精华（烟酰胺或 thiamidol）→ 保湿 → 有色防晒 SPF50+；晚上 洁面 → 阿达帕林/BPO（按计划的晚上，豌豆大小薄涂全脸）→ 保湿。刺痛、脱皮时先保湿再上药，明显时停两晚。'
+  +'\n用药：'+(r.set?r.why+(r.irr?'，因为刺激这两晚只保湿':r.on?'，今晚要用药':'，今晚不用药'):'还没开始外用阿达帕林/BPO')
+  +'\n这一次：'+md(k)+' '+(e.t||'')+'（'+(CPER[e.p]||'')+'），'+who+'的原话：「'+e.text+'」'
+  +'\n同一天之前记的：'+(before||'无')
+  +'\n之前几次的护肤记录（看有没有反复出现的问题）：'+(past.length?'\n'+past.join('\n'):'无')
+  +'\n最近 7 天：有护肤记录 '+lg+' 天，防晒 '+spf+' 天'+(rxP?'，该用药 '+rxP+' 晚、用了 '+rxD+' 晚':'')
   +'\n最近一次皮肤记录：'+(ls?md(last)+'，新痘 '+(ls.spots==null?'未填':ls.spots)+'，刺激 '+(ls.irr==null?'未填':ls.irr)+(la?'，AI 估计 IGA '+la.iga:''):'无')
-  +'\n之前 6 天写的补充：\n'+(recentNotes(add(k,-1),6)||'无')
   +'\n证据要点'+(json?'（id：简称，结论）':'')+'：\n'+refs.map(x=>(json?x+'：':'')+SRC[x][0]+'，'+SRC[x][3]).join('\n')
-  +'\n补充里提到的情况（刺痛、换产品、冒痘、忘了哪步）要回应。不要建议处方药剂量。'
-  +(json?'':'\n\n请用中文回答，每条不超过 40 字：\n1. 一两句总评\n2. 做得好的，最多 2 条\n3. 要改的，最多 3 条：具体怎么做、为什么\n4. 今晚具体怎么做\n5. 需不需要看皮肤科');
+  +'\n打分 0–100，只看这一次写到的时段，还没到时间的步骤不扣分：步骤全不全、顺序对不对、产品合不合适（会不会刺激、和阿达帕林/BPO 冲不冲突）、手法对不对。90 以上很好，75–89 不错但有小问题，60–74 有明显要改的，60 以下问题较多。'
+  +'\n名字里带「抑菌」的膏霜大多是消毒产品（包装上是「卫消证字」），不是药，也不是普通化妆品，曾有这类产品被查出违规添加激素；遇到要提醒看包装上的批准文号，别长期涂在脸上。'
+  +'\n写到刺痛、脱皮、换了产品、冒痘、漏了哪步的，都要回应。不要建议处方药剂量。'
+  +(json?'':'\n\n请用中文回答，每条不超过 40 字：\n1. 给这次护肤打分（0–100），一两句总评\n2. 逐个点评我用到的产品：起什么作用、合不合适、要注意什么\n3. 做得好的，最多 2 条\n4. 要改的，最多 3 条：具体怎么做、为什么，写出依据的证据简称\n5. 下一次护肤具体怎么做\n6. 需不需要看皮肤科');
 }
-async function aiCare(){
- const k=TODAY,a=aiNow(),bk='care:'+k;if(!a||S.busy[bk])return;
- S.busy[bk]=1;render();
+const CAREJ='\n只输出 JSON，不要别的文字：{"score":0到100的整数,"summary":"一两句总评","steps":{"am":{"步骤 id":true或false},"pm":{"步骤 id":true或false}},"products":[{"name":"用到的产品或做法，用原话","note":"起什么作用、合不合适、要注意什么","ok":true或false}],"good":["做得好的，最多 2 条"],"fix":[{"do":"具体怎么改","why":"为什么","refs":["从上面的 id 里选"]}],"next":"下一次护肤具体怎么做，一句话","doctor":true或false}\nsteps 只写原话里明确提到的步骤。早上的 id：wash 洁面、serum 淡印精华、moist 保湿、spf 防晒；晚上的 id：wash 洁面、rx 阿达帕林/BPO、moist 保湿。做了写 true，明确说没做写 false，没提到的不写。products 最多 5 条，fix 最多 3 条，每条不超过 40 字。用中文。';
+async function aiCareEntry(k,id){
+ const a=aiNow(),bk='care:'+k+':'+id,e0=careGet(k,id);if(!a||!e0||S.busy[bk])return;
+ const txt=e0.text;S.busy[bk]=1;render();
  try{
-  const v=await aiJSON(carePrompt(k,true)+'\n只输出 JSON，不要别的文字：{"summary":"一两句总评","good":["做得好的，最多 2 条"],"fix":[{"do":"具体怎么做","why":"为什么","refs":["从上面的 id 里选"]}],"tonight":"今晚具体怎么做，一句话","doctor":true或false}\nfix 最多 3 条，每条不超过 40 字。用中文。');
-  const ok=r=>(Array.isArray(r)?r:[]).filter(x=>typeof x==='string'&&SRC[x]).slice(0,3);
-  day(k).cai={by:a.n,t:hm(),summary:str(v.summary,160),good:arr(v.good,2),fix:(Array.isArray(v.fix)?v.fix:[]).slice(0,3).map(x=>({do:str(x&&x.do,80),why:str(x&&x.why,80),refs:ok(x&&x.refs)})).filter(x=>x.do),tonight:str(v.tonight,100),doctor:v.doctor===true};
-  save(k);
- }catch(e){aiFail(e)}
+  const v=await aiJSON(careEntryPrompt(k,id,true)+CAREJ);
+  const d=peek(k),e=d&&(d.care||[]).find(x=>x.id===id);if(!e||e.text!==txt)return;// 等结果时这条被删了或改了
+  const okR=r=>(Array.isArray(r)?r:[]).filter(x=>typeof x==='string'&&SRC[x]).slice(0,3);
+  const sc=v.score!==null&&v.score!==''&&typeof v.score!=='boolean'&&Number.isFinite(+v.score)?Math.max(0,Math.min(100,Math.round(+v.score))):null;
+  e.ai={score:sc,summary:str(v.summary,160),prod:(Array.isArray(v.products)?v.products:[]).slice(0,5).map(p=>({name:str(p&&p.name,30),note:str(p&&p.note,90),ok:p&&typeof p.ok==='boolean'?p.ok:null})).filter(p=>p.name),good:arr(v.good,2),fix:(Array.isArray(v.fix)?v.fix:[]).slice(0,3).map(x=>({do:str(x&&x.do,80),why:str(x&&x.why,80),refs:okR(x&&x.refs)})).filter(x=>x.do),next:str(v.next,100),doctor:v.doctor===true,by:a.n,t:hm()};
+  const st=v.steps&&typeof v.steps==='object'?v.steps:null;
+  // AI 认出的步骤更准；原话里已经认出是早上还是晚上的，按原话的时段记，免得把晚上的记录算到早上
+  if(st){const am=careSteps(st.am,CAM),pm=careSteps(st.pm,CPM),had=Object.keys(e.st.am).length+Object.keys(e.st.pm).length,ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+   if(Object.keys(am).length||Object.keys(pm).length){if(had&&e.p!=='both'){const m=Object.assign({},ob(st.am),ob(st.pm));e.st=e.p==='pm'?{am:{},pm:careSteps(m,CPM)}:{am:careSteps(m,CAM),pm:{}}}else{e.st={am,pm};e.p=carePer(e.st,parseInt(e.t,10)||12)}}}
+  careFlags(d);save(k);
+  toast(cj(a.n,'打完分了')+(sc!=null?'：'+sc+' 分':''));
+ }catch(err){aiFail(err)}
  finally{delete S.busy[bk];render()}
-}
-function caiHTML(){
- const d=peek(TODAY),c=d&&d.cai&&typeof d.cai==='object'?d.cai:null,a=aiNow(),busy=!!S.busy['care:'+TODAY],L=x=>Array.isArray(x)?x:[];
- const res=c?`<div class="ai"><p class="t">${esc(cj(c.by||'AI','的反馈'))}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}<ul class="list">${L(c.fix).map(x=>x&&x.do?`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do)}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}</div></li>`:'').join('')}${L(c.good).map(x=>`<li class="it"><span class="dot"></span><p>${esc(x)}</p></li>`).join('')}</ul>${c.tonight?`<p class="d"><b>今晚：</b>${esc(c.tonight)}</p>`:''}${c.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}</div>`:'';
- const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="aicare"${busy?' disabled':''}${c?' style="margin-top:10px"':''}>${busy?esc(cj(a.n,'在看…')):c?'改了再看一次':esc(cj('让',a.n,'看看'))}</button>`
-  :ART&&S.mode==='boot'?'':`<button type="button" class="btn ghost" data-act="askcare">问 AI（复制提问）</button>${ART?'':'<p class="d" style="margin-top:8px">在「综合」页最下面设置 AI，结果就直接出现在这里。</p>'}`;
- return `<h2>今天护肤的反馈</h2>${c?'':'<p class="d">按今天的打勾、写的补充、最近 7 天的用药和防晒，看哪里做得好、哪里要改。</p>'}${res}${btn}`;
-}
-// 识别结果先给人看一遍
-let CNR=null;
-function cnSheet(z){
- const o=z.o,row=(p,n)=>{const y=Object.keys(o[p]).filter(k=>o[p][k]).map(k=>CNM[k]),x=Object.keys(o[p]).filter(k=>!o[p][k]).map(k=>CNM[k]);return y.length||x.length?`<li><b>${n}</b><br><span class="d">${y.length?'打勾：'+y.join('、'):''}${y.length&&x.length?'；':''}${x.length?'没做：'+x.join('、'):''}</span></li>`:''};
- const r=rx(S.set,z.dt),off=o.pm.rx===true&&!r.on?'<p class="d">'+(r.set?'今晚按计划不用药':'还没填用药开始日期')+'，用了药也照样记下，只是清单里不显示这一项。</p>':'';
- const sk=o.spots!=null||o.irr?`<label class="ckl"><input type="checkbox" id="cnsk" checked><span>记到「综合」页的皮肤记录：${[o.spots!=null?'新痘 '+o.spots:'',o.irr?'刺激 '+o.irr:''].filter(Boolean).join('，')}</span></label>`:'';
- const ip=o.irr&&z.canIrr?`<label class="ckl"><input type="checkbox" id="cnirr"${o.irr==='明显'?' checked':''}><span>今晚和明晚只保湿，停用阿达帕林/BPO</span></label><p class="d" style="margin-top:0">有点刺痛的话，先涂保湿再上药一般就够了；刺痛明显、脱皮多才停。</p>`:'';
- const L=row('am','早上')+row('pm','晚上');
- return `<h2 id="sh-t">识别成这样，对吗？</h2><p class="d">${L?'只改下面列出的，没提到的保持原样。':'没认出护肤步骤，只认出了下面这些。'}</p>${L?`<ul class="nlok">${L}</ul>`:''}${off}${sk}${ip}<button class="btn" type="button" data-act="carenlok">就这样</button><button class="btn ghost" type="button" data-act="close">不对，我改一下</button>`;
 }
 
 /* ---------- AI 设置卡片（「综合」页最下面） ---------- */
@@ -2091,7 +2201,7 @@ function aiCfgHTML(){
  return `<h2>AI 分析</h2><p class="d">现在：${now?esc(cj('用',now.n))+'（'+esc(now.model)+'）':'没设置，「问 AI」会复制提问给别的 app'}</p><span class="lab">用哪家</span><div class="chips">${chips}</div>${body}<p class="d" style="margin-top:12px">key 只存在这台设备的浏览器里，不进备份，手机和电脑要分别填；最好在服务商后台给 key 设个消费上限。用 AI 分析时，你的记录和照片会发给你选的那家公司。</p>`;
 }
 
-// 护肤一句话 → 早晚清单。没提到的不动；「没、忘了」算没做
+// 护肤记录的原话 → 做了哪些步骤（算习惯分、一周统计用）。没提到的不动；「没、忘了」算没做
 const CNOT=/异维a酸|异维|吃了?药|喝了?药|中药|西药|口服药?|药店|药房|药妆|药片|药丸|买了?药|开了?药|抗生素/g;
 const CTIME=/早晚|早上|早晨|早起|今早|一早|上午|白天|中午|下午|出门前|起床后?|晚上|睡前|夜里|夜间|晚间|今晚|洗澡后|回家后|昨晚|昨天/g;
 const CTIME0=new RegExp('^(?:'+CTIME.source+')');
@@ -2107,7 +2217,6 @@ const CIRRBIG=/很|特别|非常|严重|明显|厉害|超级|超|巨|好痛|一�
 const CNUM={'一':1,'二':2,'两':2,'俩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'几':4,'好几':4,'一两':2,'两三':3,'三四':4,'三五':4,'四五':5,'五六':6,'很多':7,'好多':7,'一堆':7,'一大堆':7,'不少':6};
 const CSPN='(\\d+|一大堆|一堆|很多|好多|不少|好几|一两|两三|三四|三五|四五|五六|[一二两俩三四五六七八九十几])';
 const CSP1=new RegExp('(?:新冒|新长|冒|爆)(?:出)?了?'+CSPN+'(?=颗|个|粒|处|痘|闭口|粉刺|[,，。；;!！?？、\\s]|$)'),CSP2=new RegExp('(?:长|起|出)了?'+CSPN+'(?:颗|个|粒|处)'),CSP3=new RegExp(CSPN+'(?:颗|个|粒)(?:新)?(?:的)?痘'),CSP0=/没有?(?:再)?(?:冒|长|起|出|爆)(?:新)?(?:的)?痘?|没有?新痘|没新的|一颗都没/;
-const CAM=['wash','serum','moist','spf'],CPM=['wash','rx','moist'];
 function careParse(text,hour,rxOn){
  let s=String(text||'').normalize('NFKC').toLowerCase();
  s=s.replace(CNOT,'□');
@@ -2416,7 +2525,7 @@ async function askSkin(k,ang){
 
 /* ---------- 备份：离线版导出、导入；claude.ai 版复制全部记录带去离线版 ---------- */
 // 备份格式：{app:'kyrj',v:1,at,days:{日期:记录},set:设置,ph:{照片id:data URL}}
-const hasData=d=>!!d&&!!(d.meals.length||Object.keys(d.am).length||Object.keys(d.pm).length||Object.keys(d.sets).length||Object.keys(d.sup).length||d.cardio||d.sleep!=null||d.sl||d.stress!=null||Object.keys(d.notes).length||d.skin);
+const hasData=d=>!!d&&!!(d.meals.length||Object.keys(d.am).length||Object.keys(d.pm).length||Object.keys(d.sets).length||Object.keys(d.sup).length||d.cardio||d.sleep!=null||d.sl||d.stress!=null||Object.keys(d.notes).length||d.skin||(d.care&&d.care.length));
 const phIds=days=>{const o=[];for(const k in days){const s=days[k]&&days[k].skin;if(s)for(const a in s.ph)if(s.ph[a])o.push(s.ph[a])}return o};
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';
 const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
@@ -2571,8 +2680,8 @@ function canon(v){
 }
 const same=(a,b)=>canon(a)===canon(b);
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-// 合并到哪一层：1 表示里面每个 key 各自合并；meals 按每一顿的 id 合并；其余整项取
-const DAYM={am:1,pm:1,sets:1,sup:1,notes:1,skin:{ph:1,ai:1},meals:'id'},SETM={w:1,ov:1,sup:1,supd:1};
+// 合并到哪一层：1 表示里面每个 key 各自合并；meals、care 按每一条的 id 合并；其余整项取
+const DAYM={am:1,pm:1,sets:1,sup:1,notes:1,skin:{ph:1,ai:1},meals:'id',care:'id'},SETM={w:1,ov:1,sup:1,supd:1};
 function m3(b,l,r,lw,sub){
  if(same(l,r))return l;if(same(l,b))return r;if(same(r,b))return l;
  if(sub==='id'&&Array.isArray(l)&&Array.isArray(r)&&l.concat(r).every(x=>x&&x.id!=null)){
@@ -2943,7 +3052,6 @@ const H={
   toast('记好了：'+[n?n+' 组':'',cm?'有氧 '+cm+' 分钟':''].filter(Boolean).join('，')+(cut?'（超过上限的没记）':''),()=>{const dd=day(dt);dd.sets=old.s;dd.cardio=old.c;if(old.n)dd.notes.train=old.n;else delete dd.notes.train;save(dt);render();if(el&&!el.value)el.value=z.t})},
  cmin:(b,v)=>{const d=day(S.selDay);d.cardio=Number(v)||0;save(S.selDay);render()},
  tskip:()=>stopTimer(),
- ck:(b,v)=>{const p=b.dataset.p,d=day(TODAY);if(!d[p])d[p]={};d[p][v]=!d[p][v];if(!d[p][v])delete d[p][v];save(TODAY);render()},
  irr:()=>{S.set.irrUntil=add(TODAY,1);save('settings');render();toast('今晚和明晚只保湿，后天按计划恢复')},
  irroff:()=>{delete S.set.irrUntil;save('settings');render()},
  rxclear:()=>{delete S.set.rxStart;delete S.set.irrUntil;save('settings');render()},
@@ -2953,20 +3061,13 @@ const H={
  saveskin:()=>saveSkin(),
  delskin:(b,v)=>delSkin(v),
  aiskin:(b,v)=>{if(DATE_RE.test(v)&&ANG[b.dataset.a])aiSkin(v,b.dataset.a)},
- aicare:()=>aiCare(),
- askcare:()=>copyText(carePrompt(TODAY,false),'提问已复制：打开你常用的 AI app（比如豆包、DeepSeek），粘贴发送'),
- carenl:()=>{const el=$('#cnote'),t=el?el.value.trim():'';
-  if(!t){toast('先写或说一句，比如：早上洗脸、精华、防晒，晚上洗脸涂药保湿');if(el)el.focus();return}
-  const r=rx(S.set,TODAY),o=careParse(t,new Date().getHours(),r.on);
-  if(!Object.keys(o.am).length&&!Object.keys(o.pm).length&&o.spots==null&&!o.irr)return toast('没认出护肤步骤。可以这样写：早上洗脸、精华、防晒，晚上洗脸、涂药、保湿');
-  CNR={dt:TODAY,o,canIrr:!!S.set.rxStart&&TODAY>=S.set.rxStart&&!r.irr};openSheet(cnSheet(CNR))},
- carenlok:()=>{const z=CNR,sk=$('#cnsk'),ip=$('#cnirr'),wSk=!!(sk&&sk.checked),wIp=!!(ip&&ip.checked);CNR=null;closeSheet(false);if(!z)return;
-  const dt=z.dt,d=day(dt),old={am:Object.assign({},d.am),pm:Object.assign({},d.pm),skin:d.skin?clone(d.skin):null,irr:S.set.irrUntil,sp:S.sk.spots,ir:S.sk.irr};let n=0;
-  for(const p of['am','pm'])for(const k in z.o[p]){if(!!d[p][k]!==z.o[p][k])n++;if(z.o[p][k])d[p][k]=true;else delete d[p][k]}
-  if(wSk){const s=d.skin||(d.skin={ph:{},ai:{}});if(z.o.spots!=null)s.spots=z.o.spots;if(z.o.irr)s.irr=z.o.irr;if(!s.t)s.t=hm();if(S.sk.day===dt){if(z.o.spots!=null)S.sk.spots=z.o.spots;if(z.o.irr)S.sk.irr=z.o.irr}}
-  if(wIp){S.set.irrUntil=add(dt,1);save('settings')}
-  save(dt);render();
-  toast((n?'改了 '+n+' 项':'清单没变')+(wSk?'，皮肤记录记好了':'')+(wIp?'，今晚和明晚只保湿':''),()=>{const dd=day(dt);dd.am=old.am;dd.pm=old.pm;dd.skin=old.skin;if(S.sk.day===dt){S.sk.spots=old.sp;S.sk.irr=old.ir}if(wIp){if(old.irr)S.set.irrUntil=old.irr;else delete S.set.irrUntil;save('settings')}save(dt);render()})},
+ aicare:(b,v)=>{const [k,id]=cid(v);if(k)aiCareEntry(k,id)},
+ askcare:(b,v)=>{const [k,id]=cid(v);if(k)copyText(careEntryPrompt(k,id,false),'提问已复制：打开你常用的 AI app（比如豆包、DeepSeek），粘贴发送')},
+ careadd:()=>careAdd(),
+ careedit:(b,v)=>{const [k,id]=cid(v);if(!k||!careGet(k,id))return;S.cedit={k,id};render();const el=$('#cnote');if(el){el.focus();el.scrollIntoView({block:'center'})}},
+ carecancel:()=>{S.cedit=null;render()},
+ caredel:(b,v)=>{const [k,id]=cid(v),d=k&&peek(k);if(!d)return;const i=d.care.findIndex(e=>e.id===id);if(i<0)return;const e=d.care.splice(i,1)[0];if(S.cedit&&S.cedit.id===id)S.cedit=null;careFlags(d);save(k);render();toast('删掉了这条护肤记录',()=>{const dd=day(k);dd.care.splice(Math.min(i,dd.care.length),0,e);careFlags(dd);save(k);render()})},
+ caremore:()=>{S.cmore=(S.cmore||30)+30;render()},
  aiprov:(b,v)=>{const c=aiCfg();
   if(!v){S.aiP=null;if(c.p){c.p='';aiPut(c);toast('改成复制提问给别的 app')}render();return}
   if(!AIP[v])return;S.aiP=v;if(c.keys[v]&&c.p!==v){c.p=v;aiPut(c);toast(cj('改用',AIP[v].n))}render()},
@@ -3026,7 +3127,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet(fa
 // 「可以考虑的补剂」自己点开后，点「我在吃」重画也保持展开（只认手点的，页面画出来时自动展开的不算）
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('summary');if(m&&m.parentElement&&m.parentElement.id==='supall')S.supAll=!m.parentElement.open},true);
 // 照片对比、全部记录、趋势收起时不画，点开再画（toggle 不冒泡，在捕获阶段接）
-document.addEventListener('toggle',e=>{const id=e.target&&e.target.id;if(id==='fold-cmp'||id==='fold-log'||id==='fold-trend')render()},true);
+document.addEventListener('toggle',e=>{const t=e.target,id=t&&t.id;if(id==='fold-cmp'||id==='fold-log'||id==='fold-trend'||id==='fold-care'){render();return}const co=t&&t.dataset&&t.dataset.co;if(co){if(t.open)S.copen.add(co);else S.copen.delete(co)}},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet(false);else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}});
 document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
