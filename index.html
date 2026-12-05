@@ -112,6 +112,10 @@ textarea{min-height:84px;resize:vertical;display:block}
 .band.hi{background:var(--em);color:#04140d}
 .band.md{background:#f6c36b;color:#2a1800}
 .band.lo{background:#ff9b91;color:#3a0a05}
+.nx{margin-top:6px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--em);background:color-mix(in srgb,var(--em) 8%,transparent)}
+.nx .t{font-size:17px}
+.nx .d{margin-top:8px}
+.nx .k{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:1px}
 .meter.tk{position:relative}
 .meter.tk::after{content:"";position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.45}
 .meter i.md{background:#f6c36b}
@@ -433,7 +437,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-05e';
+const VER='2026-12-05f';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -465,7 +469,7 @@ who:['WHO 2020','A','世界卫生组织身体活动指南','成年人每周 150�
 acsm:['ACSM 2026','A','美国运动医学会立场声明 · 综合 137 篇系统综述','每周至少 2 天练全身主要肌群；增力用约 80% 1RM、每个动作 2–3 组；增肌每个肌群每周约 10 组；练到力竭、器械种类和复杂周期化没有稳定的额外好处。','https://acsm.org/resistance-training-guidelines-update-2026/'],
 schoen:['Schoenfeld 2017','A','J Sports Sci · meta 分析','每个肌群每周组数越多增肌越多，每周 10 组以上效果更明显。','https://doi.org/10.1080/02640414.2016.1210197'],
 refalo:['Refalo 2023','A','Sports Med · meta 分析','练到力竭和留几次不力竭相比，增肌效果相近。',pm('Refalo 2023 resistance training proximity-to-failure skeletal muscle hypertrophy meta-analysis')],
-singer:['Singer 2024','A','Front Sports Act Living · 贝叶斯 meta 分析','组间休息超过 60 秒对增肌略好，超过 90 秒差别不大。',pm('Singer 2024 give it a rest inter-set rest interval muscle hypertrophy Bayesian meta-analysis')],
+singer:['Singer 2024','A','Front Sports Act Living · 贝叶斯 meta 分析（9 项随机研究）','组间歇超过 60 秒对增肌略好，可能是因为后面几组能做更多次；歇超过 90 秒以后看不出额外差别。','https://doi.org/10.3389/fspor.2024.1429789'],
 morton:['Morton 2018','A','Br J Sports Med · 49 项 RCT 的 meta 分析','做力量训练时补充蛋白质有帮助，总摄入约 1.6 g/kg/天 以后收益变平。','https://doi.org/10.1136/bjsports-2017-097608'],
 cdc:['CDC 运动强度','C','美国疾控中心','中等强度：能说话但唱不了歌；高强度：说不了几个词就要换气。','https://www.cdc.gov/physical-activity-basics/measuring/index.html'],
 aadwork:['AAD 患者指南：运动','C','美国皮肤科学会','运动后尽快冲澡或洗脸，换掉汗湿的衣服；头盔、下巴带等摩擦加出汗会引发摩擦性痤疮（acne mechanica）。','https://www.aad.org/public/diseases/acne/causes/workouts'],
@@ -498,7 +502,12 @@ co2m:['CO2 点阵对比微针 2026','A','8 项 RCT、249 人的 meta 分析','CO
 start:['START 2023','B','Dermatol Ther · 24 周双盲半脸试验（药企资助）','121 名中重度痤疮伴痘坑的成人：外用 trifarotene 一侧痘坑减少 5.9 个，对照侧 2.7 个。','https://pmc.ncbi.nlm.nih.gov/articles/PMC10689318/'],
 le8:['Lloyd-Jones 2022 · LE8','A','Circulation · 美国心脏协会（AHA）主席建议','Life’s Essential 8 的计分方法：每项 0–100 分，总分取各项平均、不加权；80 分以上算高，50–79 中等，50 以下偏低。睡眠每晚 7–9 小时 100 分，9–10 小时 90，6–7 小时 70，5–6 小时或 10 小时以上 40，4–5 小时 20，不到 4 小时 0。每周中等强度以上运动 150 分钟以上 100 分，120–149 分钟 90，90–119 分钟 80，60–89 分钟 60，30–59 分钟 40，1–29 分钟 20。','https://doi.org/10.1161/CIR.0000000000001078'],
 hei:['Krebs-Smith 2018 · HEI','A','J Acad Nutr Diet · 健康饮食指数 HEI-2015','美国农业部和国家癌症研究所给饮食质量打分的方法：分成 13 项，每项定满分标准和零分标准，落在中间的按比例给分，再加总。','https://doi.org/10.1016/j.jand.2018.05.021'],
-pqa:['PQA 依从性指标','C','美国药房质量联盟（PQA）','用药依从性用 PDC 衡量：该用药的日子里真正用了的比例。糖尿病、心血管药的分界是 80%，到这个比例才有把握发挥大部分疗效。这条分界来自口服慢病药，外用药没有专门标准。','https://www.pqaalliance.org/assets/docs/PQA_PDC-CMP_Rationale.pdf']
+pqa:['PQA 依从性指标','C','美国药房质量联盟（PQA）','用药依从性用 PDC 衡量：该用药的日子里真正用了的比例。糖尿病、心血管药的分界是 80%，到这个比例才有把握发挥大部分疗效。这条分界来自口服慢病药，外用药没有专门标准。','https://www.pqaalliance.org/assets/docs/PQA_PDC-CMP_Rationale.pdf'],
+grgic18:['Grgic 2018','A','Sports Med · 系统综述（23 项研究、491 人）','组间歇不到 60 秒也能明显长力量；练过的人想把力量练到最大，要歇 2 分钟以上；没练过的人歇 60–120 秒就够。','https://doi.org/10.1007/s40279-017-0788-x'],
+schoen16:['Schoenfeld 2016','B','J Strength Cond Res · 随机对照试验','21 名有训练经验的年轻男性，8 周、每周 3 次全身训练（7 个动作，每个 3 组 8–12RM）：组间歇 3 分钟的一组比歇 1 分钟的，深蹲和卧推最大重量涨得更多，大腿前侧肌肉也长得更多。','https://doi.org/10.1519/JSC.0000000000001272'],
+longo22:['Longo 2022','B','J Strength Cond Res · 随机对照试验','28 人练 10 周单腿伸膝（80% 1RM）：歇 1 分钟和歇 3 分钟，力量涨得差不多；肌肉长多少看总训练量，歇 1 分钟但多做几组、把总量补齐，就和歇 3 分钟长得一样多。','https://doi.org/10.1519/JSC.0000000000003668'],
+desalles:['de Salles 2009','B','Sports Med · 综述（35 项研究）','用 50–90% 1RM 的重量训练时，组间歇 3–5 分钟，后面几组能做更多次；长期看最大力量也涨得更多，因为能用更大的重量、做更多的总量。','https://doi.org/10.2165/11315230-000000000-00000'],
+acsm09:['ACSM 2009','A','Med Sci Sports Exerc · 美国运动医学会立场声明','增肌：主要用 6–12RM 的重量，组间歇 1–2 分钟；有一定训练基础后练大重量（1–6RM），组间歇 3–5 分钟。','https://doi.org/10.1249/MSS.0b013e3181915670']
 };
 const R=ids=>(ids||[]).filter(i=>SRC[i]).map(i=>`<button type="button" class="ref" data-act="ref" data-v="${i}"><b>${SRC[i][1]}</b>${esc(SRC[i][0])}</button>`).join('');
 const DIET=['smith','kwon','meix','juhl','ukb','penso','medmeta','jung','guert','whey','aaddiet','schw','lane','uri','age','shukla','dga','cn','morton'];
@@ -665,6 +674,33 @@ dbug:{n:'死虫',alt:'',sets:2,reps:'每侧 8 次',rest:60,bw:1}
 };
 const SES={A:{n:'力量 A',ex:['sq','bp','row','rdl','plank']},B:{n:'力量 B',ex:['ss','ohp','pull','ht','dbug']},C:{n:'有氧'},R:{n:'休息'}};
 const ROT=[['A','C','B','R','A','C','R'],['B','C','A','R','B','C','R']];
+/* ---------- 组间休息：按动作给基础时间，再看下一组掉没掉次数自动加长 ---------- */
+// 基础：大动作 2 分钟、其他 90 秒、核心 60 秒。Singer 2024：增肌歇超过 60–90 秒以后差别不大；Grgic 2018：没练过的人 60–120 秒就够长力量
+// 同样重量下一组少了 2 个以上，说明没歇够：多歇 1 分钟，大动作最多 3 分钟、其他最多 2.5 分钟。de Salles 2009、Longo 2022：歇不够后面几组做得少，总量少了肌肉就长得少
+// 大动作只做到 5 个以下算大重量，直接歇 3 分钟。ACSM 2009：1–6RM 的大重量歇 3–5 分钟
+// 每组记下这次歇了多久（rs），下次练同一个动作从够用的时间开始
+const restBase=k=>EX[k]?EX[k].rest:90;
+const restCap=k=>{const b=restBase(k);return b>=120?180:b>=90?150:b};
+const restTxt=s=>s<120?s+' 秒':s%60?(s/60).toFixed(1)+' 分钟':s/60+' 分钟';
+// 前后两组少了几个：同样重量、都按个数记才比
+const repDrop=(a,b)=>a&&b&&!a.s&&!b.s&&a.r!=null&&b.r!=null&&(a.w==null?0:a.w)===(b.w==null?0:b.w)?a.r-b.r:null;
+// 这次练这个动作从多长休息开始：看上一次练它时，歇多久后下一组掉了 2 个以上，就多 1 分钟；加长后够了就保持
+function restStart(k,dt){
+ const b=restBase(k),cap=restCap(k),ls=lastSess(k,dt);let r=b,why='';
+ if(ls&&cap>b){const a=ls.sets;for(let i=1;i<a.length;i++){const used=a[i-1].rs||b,dr=repDrop(a[i-1],a[i]);
+  if(dr!=null&&dr>=2){const nx=Math.min(cap,used+60);if(nx>r){r=nx;why='上次歇 '+restTxt(used)+'后少了 '+dr+' 个，这次歇 '+restTxt(nx)}}
+  else if(dr!=null&&dr<=1&&used>r){r=used;why='上次歇 '+restTxt(used)+'够了，这次也歇 '+restTxt(used)}}}
+ return{r,why};
+}
+// 刚记完一组，这次歇多久、为什么
+function restAfter(k,dt,a){
+ const n=a.length,x=a[n-1],p=n>1?a[n-2]:null,cap=restCap(k);let r,why='';
+ if(p&&p.rs)r=p.rs;else{const s=restStart(k,dt);r=s.r;why=s.why}
+ const dr=repDrop(p,x);
+ if(dr!=null&&dr>=2&&r<cap){r=Math.min(cap,r+60);why='比上一组少了 '+dr+' 个，多歇 1 分钟'}
+ if(restBase(k)>=120&&!x.s&&x.r!=null&&x.r<=5&&r<180){r=180;why='只做了 '+x.r+' 个，按大重量歇 3 分钟'}
+ return{r,why};
+}
 
 /* ---------- 护肤、补剂、医美 ---------- */
 const AM=[
@@ -749,7 +785,8 @@ const TRAINWHY=[
 ['每周 3 天全身力量 + 2 天有氧 + 2 天休息，能达到 WHO 的每周 150 分钟有氧和至少 2 天力量。',['who','acsm']],
 ['每个动作 2–3 组，每组留 1–3 次（RIR 1–3）不练到力竭：增肌效果接近力竭，恢复更快。',['acsm','refalo']],
 ['每个大肌群每周 6–10 组；练熟 8–12 周后，主要动作加到 4 组，接近每周 10 组。',['schoen','acsm']],
-['组间休息：大动作 2 分钟，小动作 90 秒，核心 60 秒。',['singer']],
+['组间休息：深蹲、卧推、推举、引体、罗马尼亚硬拉 2 分钟，划船、分腿蹲、臀推 90 秒，核心 60 秒。增肌的话，歇超过 60–90 秒以后再长差别不大；长力量，没练过的人歇 60–120 秒就够，练过一段时间的人歇 2 分钟以上更好。',['singer','grgic18','acsm09']],
+['歇没歇够看下一组：同样重量少了 2 个以上，说明没歇够，后面几组的总量会掉，计时自动多加 1 分钟（大动作最多 3 分钟，其他最多 2.5 分钟），下次练这个动作也从加长后的时间开始。大动作只做到 5 个以下算大重量，直接歇 3 分钟。「少 2 个」是经验标准。',['longo22','desalles','schoen16','acsm09','expert']],
 ['加重：所有组都做到次数上限、还能多做 1–2 次时，下次加一点重量（约 2.5–5%）。',['acsm','expert']],
 ['有氧用中等强度：能说话但唱不了歌。',['cdc','who']],
 ['规律训练让 CRP 下降，体重和体脂降得多的人降得更明显。',['fedewa']],
@@ -787,7 +824,7 @@ function normSets(o){
   const a=o[k];if(!Array.isArray(a))continue;
   const b=[];
   for(const x of a){if(b.length>=30)break;
-   if(x&&typeof x==='object'){const z={w:setNum(x.w,1000),r:setNum(x.r,3600)};if(x.s)z.s=1;b.push(z)}
+   if(x&&typeof x==='object'){const z={w:setNum(x.w,1000),r:setNum(x.r,3600)};if(x.s)z.s=1;if(typeof x.rs==='number'&&x.rs>0&&x.rs<=600)z.rs=Math.round(x.rs);b.push(z)}
    else if(x)b.push({w:null,r:null})}
   if(b.length){out[k]=b;n++}
  }
@@ -1179,51 +1216,63 @@ function weekly(end,G){
  return R;
 }
 const wSig=w=>w.total+'|'+w.parts.map(p=>p[1]==null?'-':p[1]).join(',');
-// 建议：每条有基础权重 p（对痤疮和炎症多重要、证据多强）× 离目标多远，排序后取前 3 条
-function weekTips(w){
+// 建议：每条有基础权重 p（对痤疮和炎症多重要、证据多强）× 离目标多远 s，排第一的就是「下一步」
+// 每条写清楚：现在的数据（now）、接下来 7 天怎么做（do）、依据和证据强度（why，括号里 A/B/C）、一周后看什么（chk）
+// dom 是这条属于哪一项：f 饮食、t 运动、c 护肤、z 睡眠、s 补剂、r 先把记录补上
+function weekTips(w,G){
+ G=G||aggMemo();
  const f=w.food,t=w.train,c=w.care,z=w.rest,tips=[],good=[];
- const T=(p,s,title,detail,refs)=>tips.push({w:p*Math.max(.3,Math.min(1,s)),title,detail,refs});
- const G=(p,text,refs)=>good.push({w:p,text,refs});
- if(z.sleepOk&&z.avg<7)T(9,(7-z.avg)/1.5,'每晚睡够 7 小时','最近 7 天平均 '+z.avg.toFixed(1)+' 小时'+(z.avgBed!=null?'，平均 '+clk(z.avgBed)+' 睡下。接下来 '+clk(z.avgBed-30)+' 前上床':'。接下来提前 30 分钟上床')+'。',['watson','le8','irwin']);
- else if(z.sleepOk&&z.avg>=9)T(3,.6,'别睡太久','最近 7 天平均 '+z.avg.toFixed(1)+' 小时。长期睡太久也和炎症指标升高相关，把起床时间固定下来。',['le8','irwin','windred']);
- else if(z.sleepOk)G(9,'睡眠平均 '+z.avg.toFixed(1)+' 小时，'+z.inR+'/'+z.nights+' 晚在 7–9 小时',['watson','le8']);
- if(!z.sleepOk)T(5,1,'睡前点「要睡了」','最近 7 天只记了 '+z.nights+' 晚睡眠，记满 3 晚才算睡眠分。睡前点一下，早上打开一次，时间会自动记下。',[]);
- if(z.wakeR!=null&&z.wakeR>=90)T(6,z.wakeR/180,'每天同一时间起床','最近 7 天起床时间前后差了 '+durM(z.wakeR)+'。周末也按平时的点起，前后别超过 1 小时。',['windred','expert']);
- else if(z.wakeR!=null&&z.wakeR<=60)G(6,'起床时间规律，前后只差 '+durM(z.wakeR),['windred']);
- if(z.stressOk&&z.stressAvg>=3.5)T(5,(z.stressAvg-3)/2,'压力大：先保睡眠，每天动一动','最近 7 天压力平均 '+z.stressAvg.toFixed(1)+'（满分 5）。考试期压力越大痤疮越重；规律运动能降低 CRP。',['chiu','fedewa']);
- if(!f.ok)T(6,1,'每一顿都记一下','最近 7 天只记了 '+f.n+' 顿（'+f.days+' 天），至少 5 顿、3 天才算饮食分。',[]);
+ const T=(p,s,dom,o,refs)=>{const g=Math.max(.3,Math.min(1,s));tips.push(Object.assign({w:p*g,p,g,dom,refs,why:'',chk:''},o,{detail:o.now+'。'+o.do}))};
+ const OK=(p,dom,text,refs)=>good.push({w:p,dom,text,refs});
+ const pc=(a,b)=>Math.round(100*a/b)+'%';
+ // 睡眠
+ if(z.sleepOk&&z.avg<7)T(9,(7-z.avg)/1.5,'z',{title:'每晚睡够 7 小时',now:'最近 7 天平均 '+z.avg.toFixed(1)+' 小时，'+z.inR+'/'+z.nights+' 晚在 7–9 小时'+(z.avgBed!=null?'，平均 '+clk(z.avgBed)+' 睡下':''),do:(z.avgBed!=null?clk(z.avgBed-30)+' 前上床':'提前 30 分钟上床')+'，起床时间不变。',why:'成年人每晚至少睡 7 小时，是美国睡眠医学会和睡眠研究会的共识（A）；睡眠差和 CRP、IL-6 这类炎症指标升高相关（B，观察研究的 meta 分析）。睡眠和痘痘之间还缺直接的试验。',chk:'睡眠分到 100：每晚都在 7–9 小时。'},['watson','irwin','le8']);
+ else if(z.sleepOk&&z.avg>=9)T(3,.6,'z',{title:'别睡太久',now:'最近 7 天平均 '+z.avg.toFixed(1)+' 小时',do:'固定起床时间，每晚睡 7–9 小时。',why:'LE8 里每晚 9 小时以上开始扣分（A）；长期睡太长也和炎症指标升高相关（B）。',chk:'平均回到 7–9 小时。'},['le8','irwin']);
+ else if(z.sleepOk)OK(9,'z','睡眠平均 '+z.avg.toFixed(1)+' 小时，'+z.inR+'/'+z.nights+' 晚在 7–9 小时',['watson','le8']);
+ if(!z.sleepOk)T(5,1,'r',{title:'睡前点「要睡了」',now:'最近 7 天只记了 '+z.nights+' 晚睡眠',do:'睡前点一下，早上打开一次，时间会自动记下。记满 3 晚才算睡眠分。'},[]);
+ if(z.wakeR!=null&&z.wakeR>=90)T(6,z.wakeR/180,'z',{title:'每天同一时间起床',now:'最近 7 天起床时间前后差了 '+durM(z.wakeR),do:'周末也按平时的点起，前后别超过 1 小时。',why:'英国约 6 万人戴手环测睡眠：睡和起的时间越规律，之后的死亡风险越低，规律比睡多久更能预测风险（B，只能说明相关）。「前后 1 小时」是常用的经验标准（C）。',chk:'起床时间前后差在 1 小时内。'},['windred','expert']);
+ else if(z.wakeR!=null&&z.wakeR<=60)OK(6,'z','起床时间规律，前后只差 '+durM(z.wakeR),['windred']);
+ if(z.stressOk&&z.stressAvg>=3.5)T(5,(z.stressAvg-3)/2,'z',{title:'压力大：先保睡眠，每天动一动',now:'最近 7 天压力平均 '+z.stressAvg.toFixed(1)+'（满分 5）',do:'每天快走或骑车 20–30 分钟，睡眠排在其他事前面。',why:'大学生考试期间压力越大，痤疮越重（B，小型观察研究）；规律运动训练后 CRP 下降（A，meta 分析）。',chk:'压力降到 3 左右，看新痘数有没有跟着变。'},['chiu','fedewa']);
+ // 饮食
+ if(!f.ok)T(6,1,'r',{title:'每一顿都记一下',now:'最近 7 天只记了 '+f.n+' 顿（'+f.days+' 天）',do:'外卖、零食也写上，至少 5 顿、3 天才算饮食分。'},[]);
  else{
-  const wk=v=>v*7/f.days;
-  if(wk(f.sug)>1.5)T(8,wk(f.sug)/5,'含糖饮料和甜品减到每周 1 次以内','最近 7 天 '+f.sug+' 次。奶茶换无糖茶，甜品换整个水果。',['penso','dga']);
-  else if(!f.sug)G(7,'最近 7 天没喝含糖饮料、没吃甜品',['penso','dga']);
-  if(f.main>=3&&f.hgl/f.main>=.4)T(8,f.hgl/f.main,'主食减半，或换糙米、杂粮、薯类',f.hgl+'/'+f.main+' 顿正餐以白米白面为主。先吃菜和肉，再吃主食。',['smith','kwon','shukla']);
-  if(f.main>=3&&f.vegM/f.main<.7)T(6,1-f.vegM/f.main,'每顿放两拳头蔬菜',(f.main-f.vegM)+'/'+f.main+' 顿正餐没蔬菜，深色绿叶菜优先。',['cn','schw']);
-  else if(f.main>=3&&f.vegM/f.main>=.85)G(6,f.vegM+'/'+f.main+' 顿正餐有蔬菜',['cn','schw']);
-  if(f.main>=3&&f.proM/f.main<.7)T(5,1-f.proM/f.main,'每顿正餐放一掌心蛋白质',(f.main-f.proM)+'/'+f.main+' 顿正餐没认出蛋白质：鱼、蛋、豆腐或瘦肉都行。',['dga','morton']);
-  if(wk(f.fry)>=3)T(6,wk(f.fry)/7,'油炸和超加工减半','最近 7 天 '+f.fry+' 次，接下来控制在 '+Math.floor(f.fry/2)+' 次以内。外卖优先选蒸、煮、炖的菜。',['penso','lane','uri']);
-  if(wk(f.fish)<2){const om=w.sup.by.omega?w.sup.by.omega.days:0;T(om>=5?2:4,(2-wk(f.fish))/2,'每周吃 2 次鱼','最近 7 天 '+f.fish+' 次。清蒸或炖都行'+(om>=5?'；你吃了 '+om+' 天鱼油，omega-3 已经补上，吃鱼还能多一份优质蛋白':'；实在吃不到，「饮食」页补剂里有鱼油或藻油')+'。',['cn','jung'])}
-  else G(5,'吃了 '+f.fish+' 次鱼',['cn','jung']);
-  if(f.milk>=3)T(5,f.milk/7,'牛奶换成无糖酸奶或豆浆，试 4–8 周','最近 7 天 '+f.milk+' 次'+(f.skim?'，其中有脱脂或低脂奶':'')+'。观察研究里牛奶、尤其脱脂奶和痤疮相关；换掉后在「皮肤照片」里拍照对比。',['juhl','ukb','expert']);
-  if(f.alc>=2)T(3,f.alc/5,'少喝酒','最近 7 天 '+f.alc+' 次。成年人如饮酒，每天酒精不超过 15 g。',['cn']);
+  const wk=v=>v*7/f.days,pw=v=>f.days<7?'（折合每周 '+wk(v).toFixed(1)+' 次）':'';
+  if(wk(f.sug)>1.5)T(8,wk(f.sug)/5,'f',{title:'含糖饮料和甜品减到每周 1 次以内',now:'最近 7 天 '+f.sug+' 次'+pw(f.sug),do:'奶茶换无糖茶，甜品换整个水果。',why:'法国约 2.4 万名成人的研究：含糖饮料、高脂高糖食物和当前的痤疮相关（B，只能说明相关）；美国膳食指南建议避免添加糖（A）。',chk:'添加糖这项满分：每周最多 1 次。'},['penso','dga']);
+  else if(!f.sug)OK(7,'f','最近 7 天没喝含糖饮料、没吃甜品',['penso','dga']);
+  if(f.main>=3&&f.hgl/f.main>=.4)T(8,f.hgl/f.main,'f',{title:'主食减半，或换糙米、杂粮、薯类',now:f.hgl+'/'+f.main+' 顿正餐以白米白面为主',do:'先吃菜和肉，再吃主食；一半主食换成杂粮或薯类。',why:'两项随机对照试验里，低升糖负荷饮食 10–12 周后痘痘比对照组少（B）；系统综述也认为高升糖饮食和痤疮相关（A）。先吃菜和蛋白、后吃主食能降餐后血糖，但那个试验只有 11 名糖尿病患者（B）。',chk:'以白米白面为主的正餐降到 3 成以下。'},['smith','kwon','meix','shukla']);
+  if(f.main>=3&&f.vegM/f.main<.7)T(6,1-f.vegM/f.main,'f',{title:'每顿放两拳头蔬菜',now:(f.main-f.vegM)+'/'+f.main+' 顿正餐没蔬菜',do:'每顿正餐两拳头蔬菜，深色绿叶菜优先。',why:'中国居民膳食指南建议每天蔬菜 300–500 g（A）；地中海式饮食（蔬菜、全谷、鱼多）的干预试验里 CRP、IL-6 下降（A，meta 分析）。',chk:'有蔬菜的正餐到 8 成以上。'},['cn','schw']);
+  else if(f.main>=3&&f.vegM/f.main>=.85)OK(6,'f',f.vegM+'/'+f.main+' 顿正餐有蔬菜',['cn','schw']);
+  if(f.main>=3&&f.proM/f.main<.7)T(5,1-f.proM/f.main,'f',{title:'每顿正餐放一掌心蛋白质',now:(f.main-f.proM)+'/'+f.main+' 顿正餐没认出蛋白质',do:'鱼、蛋、豆腐或瘦肉，每顿一掌心。',why:'练力量时，蛋白质总量吃到每天约 1.6 g/kg 肌肉长得更多，再多收益变平（A，49 项随机试验的 meta 分析）；美国膳食指南也建议每餐优先蛋白质（A）。',chk:'有蛋白质的正餐到 8 成以上。'},['morton','dga']);
+  if(wk(f.fry)>=3)T(6,wk(f.fry)/7,'f',{title:'油炸和超加工减半',now:'最近 7 天 '+f.fry+' 次'+pw(f.fry),do:'控制在 '+Math.max(1,Math.floor(f.fry/2))+' 次以内，外卖优先选蒸、煮、炖的菜。',why:'超加工食品和心血管死亡、2 型糖尿病等多种不良结局相关（B，伞式综述）；法国约 2.4 万名成人的研究里，高脂高糖食物和痤疮相关（B）。煎、烤、炸产生的 AGE（糖基化终产物）也远多于蒸煮（B）。',chk:'油炸和超加工每周 1–2 次。'},['lane','penso','uri']);
+  if(wk(f.fish)<2){const om=w.sup.by.omega?w.sup.by.omega.days:0;T(om>=5?2:4,(2-wk(f.fish))/2,'f',{title:'每周吃 2 次鱼',now:'最近 7 天 '+f.fish+' 次'+(om>=5?'，鱼油吃了 '+om+' 天':''),do:'清蒸或炖都行'+(om>=5?'；鱼油已经补上 omega-3，吃鱼还多一份优质蛋白。':'；实在吃不到，「饮食」页补剂里有鱼油或藻油。'),why:'膳食指南建议每周吃鱼 2 次（A）；一项双盲随机试验里，每天 2 g omega-3 吃 10 周，炎症和非炎症痘都减少（B）。',chk:'一周吃够 2 次。'},['cn','jung'])}
+  else OK(5,'f','吃了 '+f.fish+' 次鱼',['cn','jung']);
+  if(f.milk>=3)T(5,f.milk/7,'f',{title:'牛奶换成无糖酸奶或豆浆，试 4–8 周',now:'最近 7 天 '+f.milk+' 次牛奶'+(f.skim?'，其中有脱脂或低脂奶':''),do:'换掉 4–8 周，在「皮肤照片」里前后对比，新痘数也对比一下。',why:'14 项观察研究、7.8 万人的 meta 分析：喝牛奶的人痤疮几率更高（OR 1.28），研究之间差异大（B，只能说明相关）；英国约 20 万成人的数据里脱脂奶相关更强，酸奶、奶酪反而更低（B）。证据不算强，所以建议换一段时间自己对比。',chk:'4–8 周后比较新痘数。'},['juhl','ukb','aaddiet']);
+  if(f.alc>=2)T(3,f.alc/5,'f',{title:'少喝酒',now:'最近 7 天 '+f.alc+' 次',do:'要喝的话，每天酒精不超过 15 g（约一罐 330 ml 啤酒）。',why:'中国居民膳食指南：成年人如饮酒，每天酒精不超过 15 g（A）。'},['cn']);
  }
+ // 运动
  if(t.ok){
-  if(t.eqDays<2)T(7,(2-t.eqDays)/2,'每周至少练 2 次力量','最近 7 天练了 '+t.did+' 次（计划 '+t.plan+' 次）。时间紧就每个动作只做 2 组，仍在指南范围内。',['who','acsm']);
-  else G(7,'力量练了 '+t.did+' 次',['who','acsm']);
-  if(t.eqMin<150)T(6,1-t.eqMin/150,'有氧补到每周 150 分钟','最近 7 天 '+t.cmin+' 分钟'+(t.n<7?'（按记录的 '+t.n+' 天折合每周 '+Math.round(t.eqMin)+' 分钟）':'')+'，还差 '+Math.max(1,Math.round(150-t.eqMin))+' 分钟。快走、骑车都算，强度是能说话但唱不了歌。',['who','le8','cdc','fedewa']);
-  else G(6,'有氧 '+t.cmin+' 分钟，够每周 150 分钟',['who','le8']);
+  if(t.eqDays<2)T(7,(2-t.eqDays)/2,'t',{title:'每周至少练 2 次力量',now:'最近 7 天练了 '+t.did+' 次（计划 '+t.plan+' 次）',do:'时间紧就每个动作只做 2 组，也在指南范围内。',why:'WHO 2020 指南：成年人每周至少 2 天力量训练（A）；ACSM 2026 立场声明：每个动作 2–3 组就能有效增力（A）。',chk:'一周练满 2 次，运动分里力量那一半到 100。'},['who','acsm']);
+  else OK(7,'t','力量练了 '+t.did+' 次',['who','acsm']);
+  if(t.eqMin<150)T(6,1-t.eqMin/150,'t',{title:'有氧补到每周 150 分钟',now:'最近 7 天有氧 '+t.cmin+' 分钟'+(t.n<7?'（按记录的 '+t.n+' 天折合每周 '+Math.round(t.eqMin)+' 分钟）':'')+'，还差 '+Math.max(1,Math.round(150-t.eqMin))+' 分钟',do:'快走、骑车都算，强度是能说话但唱不了歌；分成每次 20–30 分钟也行。',why:'WHO 2020 指南：每周 150–300 分钟中等强度有氧（A）；规律运动训练后 CRP 下降（A，meta 分析）。',chk:'一周到 150 分钟，有氧那一半到 100。'},['who','fedewa','cdc']);
+  else OK(6,'t','有氧 '+t.cmin+' 分钟，够每周 150 分钟',['who','le8']);
  }
- if(c.irr)T(5,1,'皮肤有刺激，先减量','最近 7 天有 '+c.irr+' 天刺激明显。用药改隔天，先涂保湿再上药，好了再恢复。',['expert']);
- if(c.rxPlan>=2&&c.rxDone/c.rxPlan<.8)T(8,1-c.rxDone/c.rxPlan,'按计划用阿达帕林/BPO','该用药的 '+c.rxPlan+' 晚只记到 '+c.rxDone+' 晚（'+Math.round(100*c.rxDone/c.rxPlan)+'%，到 80% 才算做到）。坚持满 12 周再判断效果；刺痛就先涂保湿再上药。',['aad24','pqa','nice','expert']);
- else if(c.rxPlan>=2)G(8,'该用药的晚上按计划用了（'+c.rxDone+'/'+c.rxPlan+'）',['aad24','pqa']);
- if(c.spfDue>=3&&c.spf/c.spfDue<.8)T(6,1-c.spf/c.spfDue,'每天早上涂防晒','最近 '+c.spfDue+' 个早上里 '+c.spf+' 个涂了防晒。SPF50+，最好是含氧化铁的有色防晒，痘印才不会加深。',['apig']);
- else if(c.spfDue>=3)G(5,'防晒 '+c.spf+'/'+c.spfDue+' 个早上',['apig']);
+ // 护肤
+ if(c.irr)T(5,1,'c',{title:'皮肤有刺激，先减量',now:'最近 7 天有 '+c.irr+' 天刺激明显',do:'用药改隔天，先涂保湿再上药，好了再恢复。',why:'维A酸类刚开始常见干燥、刺痛，减少次数、先保湿是临床常用的办法（C，专家经验和说明书）。',chk:'刺激消退后恢复原来的频率。'},['expert']);
+ if(c.rxPlan>=2&&c.rxDone/c.rxPlan<.8)T(8,1-c.rxDone/c.rxPlan,'c',{title:'按计划用阿达帕林/BPO',now:'该用药的 '+c.rxPlan+' 晚只记到 '+c.rxDone+' 晚（'+pc(c.rxDone,c.rxPlan)+'）',do:'固定在晚上刷牙后涂；刺痛就先涂保湿再上药。',why:'AAD 2024 指南强烈推荐外用维A酸类和 BPO（A）；NICE 建议首选治疗用满 12 周再判断效果（A），断断续续地用就看不出有没有效。80% 是借用口服慢病药的依从性分界（C）。',chk:'用药做到 80% 以上（该用的 7 晚里至少 6 晚）。'},['aad24','nice','pqa']);
+ else if(c.rxPlan>=2)OK(8,'c','该用药的晚上按计划用了（'+c.rxDone+'/'+c.rxPlan+'）',['aad24','pqa']);
+ if(c.spfDue>=3&&c.spf/c.spfDue<.8)T(6,1-c.spf/c.spfDue,'c',{title:'每天早上涂防晒',now:'最近 '+c.spfDue+' 个早上里 '+c.spf+' 个涂了',do:'SPF50+，最好是含氧化铁的有色防晒。',why:'痘印色沉专家共识（APIG 2025，药企资助）：所有人都用 SPF50+ 防晒，最好是含氧化铁的有色防晒，痘印才不会加深（A）。',chk:'防晒做到 80% 以上。'},['apig']);
+ else if(c.spfDue>=3)OK(5,'c','防晒 '+c.spf+'/'+c.spfDue+' 个早上',['apig']);
+ // 用药满 12 周：到了指南说的复查时间
+ const rr=rx(S.set,TODAY);
+ if(rr.set&&rr.w>=13&&rr.w<=16){const A=[],B=[];for(let i=0;i<28;i++){const a=G(add(S.set.rxStart,i)).sp,b=G(add(TODAY,-i)).sp;if(a!=null)A.push(a);if(b!=null)B.push(b)}
+  T(8,1,'c',{title:'用药满 12 周：该复查效果了',now:'从 '+md(S.set.rxStart)+' 开始用药，现在第 '+rr.w+' 周'+(A.length>=3&&B.length>=3?'；新痘头 4 周平均 '+avgOf(A).toFixed(1)+' 个/次，最近 4 周 '+avgOf(B).toFixed(1)+' 个/次':''),do:'对比第一周和现在的照片、新痘记录；没有明显好转，就约皮肤科调整方案。',why:'NICE 指南：首选治疗用满 12 周时复查效果，效果不好再调整（A）。'},['nice','aad24'])}
  // 补剂：剂量超上限、肌酸断断续续、吃了不建议的东西
  const sp=w.sup.by,sd=k=>sp[k]?sp[k].days:0;
- if(w.sup.plan.includes('creat')&&sd('creat')<5)T(3,(5-sd('creat'))/5,'肌酸每天吃','最近 7 天吃了 '+sd('creat')+'/7 天。肌酸要每天吃，把肌肉里的存量攒满，什么时间吃不重要。',['kreider']);
- for(const k in SUL){const o=sp[k],L=SUL[k];if(o&&o.u===L[1]&&o.mx>L[0])T(8,1,L[2]+'减到每天 '+L[0]+' '+L[1]+' 以内','最近 7 天有一天吃了 '+o.mx+' '+o.u+'，超过成人上限。'+(k==='zinc'?'长期过量会导致铜缺乏；复合维生素里的锌也要算上。':''),[L[3]])}
- if(sp.vitd&&sp.vitd.u==='IU'&&sp.vitd.mx>2000&&sp.vitd.mx<=4000)T(3,.6,'维生素 D 先查血再定剂量','最近 7 天有一天吃了 '+sp.vitd.mx+' IU。没查过血 25(OH)D 的话，长期别超过 2000 IU。',['vitdul','lim']);
- const va=['x:维生素A','x:鱼肝油'].filter(k=>sp[k]);if(va.length)T(7,1,'停掉口服维生素 A','最近 7 天吃了'+va.map(supName).join('、')+'。维生素 A 过量有毒，以后如果用异维A酸更不能一起吃。',['ul','expert']);
- if(sd('x:维生素B12')>=3)T(3,.6,'留意 B12 和冒痘','最近 7 天吃了 '+sd('x:维生素B12')+' 天 B12。小样本研究提示补 B12 可能诱发痘痘；冒得多就停 4 周对比。',['b12']);
+ if(w.sup.plan.includes('creat')&&sd('creat')<5)T(3,(5-sd('creat'))/5,'s',{title:'肌酸每天吃',now:'最近 7 天吃了 '+sd('creat')+'/7 天',do:'每天 3–5 g，什么时间吃都行。',why:'一水肌酸是证据最充分的力量训练补剂（A，ISSN 立场声明）；它要每天吃、把肌肉里的存量攒满才起作用。',chk:'一周吃满 7 天。'},['kreider']);
+ for(const k in SUL){const o=sp[k],L=SUL[k];if(o&&o.u===L[1]&&o.mx>L[0])T(8,1,'s',{title:L[2]+'减到每天 '+L[0]+' '+L[1]+' 以内',now:'最近 7 天有一天吃了 '+o.mx+' '+o.u,do:k==='zinc'?'复合维生素里的锌也要算上。':'几种补剂里的量要加起来算。',why:'超过了美国国立卫生研究院定的成人每天上限（A）'+(k==='zinc'?'；长期补锌过量会导致铜缺乏。':'。')},[L[3]])}
+ if(sp.vitd&&sp.vitd.u==='IU'&&sp.vitd.mx>2000&&sp.vitd.mx<=4000)T(3,.6,'s',{title:'维生素 D 先查血再定剂量',now:'最近 7 天有一天吃了 '+sp.vitd.mx+' IU',do:'没查过血 25(OH)D 的话，先降到每天 2000 IU 以内，查完再定。',why:'成人上限是每天 4000 IU（A）；补维生素 D 改善痤疮的试验只做过缺乏的人：每天 1000 IU、两个月，炎症痘减少（B，样本小）。2000 IU 是保守的经验值（C）。'},['vitdul','lim','expert']);
+ const va=['x:维生素A','x:鱼肝油'].filter(k=>sp[k]);if(va.length)T(7,1,'s',{title:'停掉口服维生素 A',now:'最近 7 天吃了'+va.map(supName).join('、'),do:'先停掉；以后如果用异维A酸，更不能一起吃。',why:'维生素 A（视黄醇）成人上限每天 3000 μg，过量有毒（A）；和异维A酸同吃毒性叠加（C）。'},['ul','expert']);
+ if(sd('x:维生素B12')>=3)T(3,.6,'s',{title:'留意 B12 和冒痘',now:'最近 7 天吃了 '+sd('x:维生素B12')+' 天 B12',do:'冒得多就停 4 周，对比新痘数。',why:'小样本研究：健康人补 B12 后，皮肤上的痤疮丙酸杆菌产生更多促炎物质，10 人里 1 人长了痘（C）。'},['b12']);
  tips.sort((a,b)=>b.w-a.w);good.sort((a,b)=>b.w-a.w);
  return{tips,good};
 }
@@ -1271,7 +1320,7 @@ function weekPrompt(w,json){
   +'\n'+weekLines(w)
   +'\n最近 14 天的照片分析（AI 看照片的粗估，不是诊断）：\n'+(sk||'没有')
   +'\n'+who+'每天写的补充：\n'+(recentNotes(w.e,7)||'无')
-  +'\n程序按规则排的建议：\n'+(tips.map((x,i)=>(i+1)+'. '+x.title+'：'+x.detail).join('\n')||'无')
+  +'\n程序按规则排的建议（括号里是依据）：\n'+(tips.map((x,i)=>(i+1)+'. '+x.title+'：'+x.detail+(x.why?'（'+x.why+'）':'')).join('\n')||'无')
   +'\n证据要点（'+(json?'id：':'')+'简称，结论）：\n'+refs.map(k=>(json?k+'：':'')+SRC[k][0]+'，'+SRC[k][3]).join('\n')
   +(json?'':'\n\n请用中文回答：\n1. 结论：两三句，把习惯和皮肤结果放在一起说\n2. 皮肤最近怎么样（照片分析和新痘记录）\n3. 接下来一周最该做的 3 件事：具体做什么、做到什么程度、为什么\n4. 习惯、补充里的情况和皮肤变化之间，有没有值得留意的联系（一周数据很少，只说可能，不下结论）\n5. 需不需要看皮肤科\n不做医疗诊断。');
 }
@@ -1321,7 +1370,7 @@ function weekHTML(){
   const todo=[['每一顿吃了什么','「饮食」页，外卖也写上'],['睡前点「要睡了」','早上第一次打开会自动记起床时间'],['每次护肤后写一段','「护肤」页：用了什么、怎么用的，记下马上打分'],['每组记下重量和个数，有氧记分钟','「训练」页，可以一句话说完'],['一周拍 1–2 次皮肤照片','这一页下面的「皮肤照片」，同一角度、自然光']];
   return head+`<p class="big">记够两项就出分</p>${live}<ul class="list">${need.map(x=>`<li class="it ${x[1]?'':'n'}"><span class="dot"></span><div><p class="t">${x[0]}${x[1]?' · 够了':''}</p><p class="d">${x[2]}</p></div></li>`).join('')}</ul><span class="lab">每天记这些，分析才准</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" class="mini" data-act="goskin">去拍皮肤照片</button></div>`;
  }
- const pv=weekly(add(TODAY,-7),G),dl=pv.ok?w.total-pv.total:null,{tips,good}=weekTips(w),bd=BAND(w.total);
+ const pv=weekly(add(TODAY,-7),G),dl=pv.ok?w.total-pv.total:null,{tips,good}=weekTips(w,G),bd=BAND(w.total),ev=evalLines(w,pv,G,tips);
  const sg=v=>v>0?'+'+v:v<0?'−'+(-v):'±0';
  const weak=f.ok?f.comp.filter(x=>x.v!=null).sort((a,b)=>a.v-b.v)[0]:null;
  const det={
@@ -1344,14 +1393,18 @@ function weekHTML(){
  const skin=(o.n?'记了 '+o.n+' 次'+(o.avg!=null?'，新痘平均 '+o.avg.toFixed(1)+' 个/次'+(pv.out.avg!=null?'（之前 7 天 '+pv.out.avg.toFixed(1)+'）':''):'')+(o.ph?'，拍了 '+o.ph+' 张照片。':'，没拍照片。'):'这 7 天没记。')
   +(la?'最近一次照片分析（'+md(la.k)+' '+ANG[la.a]+'）：IGA '+(la.r.iga==null?'?':la.r.iga)+(la.r.inflam?'，炎症痘 '+la.r.inflam:'')+(la.r.change?'，和以前比'+la.r.change:'')+'。':'')
   +(o.ph?'':'在下面的「皮肤照片」里一周拍 1–2 次，同一角度、白天自然光，前后才比得出来。');
- const li=(x,k)=>`<li class="it ${k}"><span class="dot"></span><div><p class="t">${esc(x.title||x.text)}</p>${x.detail?`<p class="d">${esc(x.detail)}</p>`:''}${R(x.refs)}</div></li>`;
+ const li=(x,k)=>`<li class="it ${k}"><span class="dot"></span><div><p class="t">${esc(x.title||x.text)}</p>${x.now?`<p class="d">${esc(x.now)}。${esc(x.do)}</p>`:''}${x.why?`<p class="d">依据：${esc(x.why)}</p>`:''}${R(x.refs)}</div></li>`;
+ // 下一步：排第一的那条，写清楚现在怎样、接下来 7 天怎么做、依据、一周后看什么
+ const top=tips[0],lvOf=r=>(r||[]).map(k=>SRC[k]&&SRC[k][1]).filter(Boolean).sort()[0],lv1=top&&lvOf(top.refs);
+ const why1=!top?'':top.dom==='r'?'先把记录补上，后面的分数和建议才准。':(top.g>=Math.max(...tips.map(x=>x.g))-1e-9?'在你该改的几件事里，它离目标差得最多':'它对痘痘和炎症影响更大、证据更强，所以排在前面')+(lv1?'（证据 '+lv1+' 级）。':'。');
+ const nx=top?`<div class="nx"><p class="t">${esc(top.title)}</p><p class="d"><span class="k">为什么先做这件</span>${esc(why1)}</p><p class="d"><span class="k">现在</span>${esc(top.now)}。</p><p class="d"><span class="k">接下来 7 天</span>${esc(top.do)}</p>${top.why?`<p class="d"><span class="k">依据</span>${esc(top.why)}</p>`:''}${top.chk?`<p class="d"><span class="k">一周后看</span>${esc(top.chk)}</p>`:''}${R(top.refs)}</div>`:'';
  const rv=S.set.wrev&&S.set.wrev.e===w.e&&Array.isArray(S.set.wrev.actions)?S.set.wrev:null;
  const rvHTML=rv?`<div class="ai"><p class="t">${esc(cj(rv.by||'Claude','综合分析'))}</p>${rv.summary?`<p class="d">${esc(rv.summary)}</p>`:''}${rv.skin?`<p class="d"><b>皮肤：</b>${esc(rv.skin)}</p>`:''}<ul class="list">${rv.actions.map(a=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(a.do)}</p>${a.why?`<p class="d">${esc(a.why)}</p>`:''}${R(a.refs)}</div></li>`).join('')}</ul>${(Array.isArray(rv.links)?rv.links:[]).map(x=>`<p class="d">可能有关：${esc(x)}</p>`).join('')}${rv.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">建议找皮肤科医生看看</p>${R(['nice'])}`:''}</div>`:'';
  // 分析之后又记了新数据或有了新的照片分析：可以再分析一次
  const ai=aiNow(),stale=!!rv&&(rv.sig!==wSig(w)||skinAIT(TODAY,14)>(rv.t||0));
  const aiBtn=S.busy.week&&ai?'<button type="button" class="mini" disabled>'+esc(cj(ai.n,'在看…'))+'</button>':rv&&!stale?'':ai?'<button type="button" class="mini" data-act="aiweek">'+esc(stale?'数据有更新，再分析一次':cj(ai.n,'综合分析'))+'</button>':ART&&S.mode==='boot'?'':'<button type="button" class="mini" data-act="askweek">问 AI 做综合分析</button>';
  const how=`<details data-co="w:how"${S.copen.has('w:how')?' open':''} style="margin-top:12px"><summary class="lab" style="cursor:pointer;margin:0">${tips.length>3?'其他可以改的、':''}分数怎么算的</summary>${tips.length>3?`<ul class="list">${tips.slice(3).map(x=>li(x,'w')).join('')}</ul>`:''}<ul class="list">${HOW.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p>${R(x[2])}</div></li>`).join('')}</ul></details>`;
- return head+`<p class="ws">${w.total}<small>/100</small><span class="band ${bd[1]}">${bd[0]}</span>${dl!=null?`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl:dl<0?'−'+(-dl):'持平'} 比之前 7 天</span>`:''}</p>${live}${w.skip.length?`<p class="d">${w.skip.join('、')}记得太少，总分只按其余几项平均。</p>`:''}${rows}<p class="d" style="margin-top:8px">每条里的竖线是 80 分，LE8 里「高」的分界。</p><span class="lab">最近 4 周的走势</span>${seg}${chart}<p class="d">${tnote}每个点都是截至那天的 7 天得分。</p><span class="lab">${tips.length?'接下来最该做的 '+Math.min(3,tips.length)+' 件事':'接下来'}</span>${tips.length?`<ul class="list">${tips.slice(0,3).map(x=>li(x,'w')).join('')}</ul>`:'<p class="d">各项都达标了，照这个节奏继续。</p>'}${good.length?`<span class="lab">做得好的</span><ul class="list">${good.slice(0,3).map(x=>li(x,'')).join('')}</ul>`:''}<span class="lab">皮肤变化（结果，不算分）</span><p class="d">${esc(skin)}看效果至少要 6–8 周。</p><div class="row" style="margin-top:8px"><button type="button" class="mini" data-act="goskin">${o.ph?'看皮肤照片和分析':'去拍照'}</button></div>${sl?`<span class="lab">补剂（不算分）</span><p class="d">${esc(sl)}</p>`:''}${rvHTML}${aiBtn?`<div class="row" style="margin-top:12px">${aiBtn}</div>`:''}${how}`;
+ return head+`<p class="ws">${w.total}<small>/100</small><span class="band ${bd[1]}">${bd[0]}</span>${dl!=null?`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl:dl<0?'−'+(-dl):'持平'} 比之前 7 天</span>`:''}</p>${live}${w.skip.length?`<p class="d">${w.skip.join('、')}记得太少，总分只按其余几项平均。</p>`:''}${rows}<p class="d" style="margin-top:8px">每条里的竖线是 80 分，LE8 里「高」的分界。</p><span class="lab">总评</span>${ev.map(x=>`<p class="d" style="margin-top:4px">${esc(x)}</p>`).join('')}<span class="lab">下一步最该做的</span>${top?nx+'<p class="d" style="margin-top:6px">括号里的 A、B、C 是证据强度：A 强（指南、系统综述），B 中（单个试验、观察研究），C 弱（专家经验）。点标签能看原文。</p>':'<p class="d">各项都达标了，照这个节奏继续。</p>'}${tips.length>1?`<span class="lab">还可以做的</span><ul class="list">${tips.slice(1,3).map(x=>li(x,'w')).join('')}</ul>`:''}${good.length?`<span class="lab">做得好的，继续保持</span><ul class="list">${good.slice(0,2).map(x=>li(x,'')).join('')}</ul>`:''}<span class="lab">最近 4 周的走势</span>${seg}${chart}<p class="d">${tnote}每个点都是截至那天的 7 天得分。</p><span class="lab">皮肤变化（结果，不算分）</span><p class="d">${esc(skin)}看效果至少要 6–8 周。</p><div class="row" style="margin-top:8px"><button type="button" class="mini" data-act="goskin">${o.ph?'看皮肤照片和分析':'去拍照'}</button></div>${sl?`<span class="lab">补剂（不算分）</span><p class="d">${esc(sl)}</p>`:''}${rvHTML}${aiBtn?`<div class="row" style="margin-top:12px">${aiBtn}</div>`:''}${how}`;
 }
 
 /* ---------- 统计分析：记录完整度、前后对比（95% 区间）、习惯和冒痘的关系（Spearman + 置换检验） ---------- */
@@ -1387,6 +1440,48 @@ function scatterSVG(xs,ys,lab){
  const pts=xs.map((x,i)=>`<circle class="pt o" cx="${X(x).toFixed(1)}" cy="${(Y(ys[i])+((i*7)%5-2)*1.8).toFixed(1)}" r="4"/>`).join('');
  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}">${g}${pts}${xl}</svg>`;
 }
+// 习惯和冒痘：每次记了新痘，和它之前 7 天（不含当天）的习惯配对，算 Spearman 相关、置换检验、Holm 校正
+// [名字, 取值, 统计表里的说法, 总评里的说法]
+const PRS=[
+ ['综合分',p=>p.w.total,'越高','综合分越高'],
+ ['睡眠时长',p=>p.w.rest.sleepOk?p.w.rest.avg:null,'睡得越多','睡得越多'],
+ ['压力',p=>p.w.rest.stressOk?p.w.rest.stressAvg:null,'压力越大','压力越大'],
+ ['白米白面为主的正餐占比',p=>p.w.food.main>=3?p.w.food.hgl/p.w.food.main:null,'占比越高','白米白面吃得越多'],
+ ['含糖饮料和甜品',p=>p.w.food.days>=3?p.w.food.sug*7/p.w.food.days:null,'吃得越多','含糖饮料和甜品越多'],
+ ['护肤完成率',p=>p.w.care.ok?p.w.care.pct:null,'做得越全','护肤做得越全']
+];
+let ASC=null;// 数据没变就不重算置换检验
+function assocCalc(G){
+ const f0=G.f0,pairs=[];
+ if(f0)for(let i=83;i>=0;i--){const k=add(TODAY,-i),x=G(k);if(x.sp==null||k<=f0)continue;pairs.push({k,y:x.sp,w:weekly(add(k,-1),G)})}
+ const res=PRS.map(([n,get,hi,ph])=>{const xs=[],ys=[];for(const p of pairs){const v=get(p);if(v!=null){xs.push(v);ys.push(p.y)}}return{n,hi,ph,xs,ys,cnt:xs.length,rho:null,p:null,pa:null}});
+ const key=pairs.map(p=>p.k+':'+p.y).join(',')+'#'+res.map(o=>o.xs.join(',')).join('|');
+ if(ASC&&ASC.key===key)return ASC.v;
+ for(const o of res)if(o.cnt>=8){const qx=rankOf(o.xs),qy=rankOf(o.ys),r=pearOf(qx,qy);if(r!=null){o.rho=r;o.p=permP(qx,qy,r)}}
+ const tested=res.filter(o=>o.p!=null),adj=holm(tested.map(o=>o.p));tested.forEach((o,i)=>{o.pa=adj[i]});
+ const v={pairs,res};ASC={key,v};return v;
+}
+// 新冒的痘：最近 7 天（含今天）和之前 21 天比，带 95% 区间
+function spotCmp(G){
+ const f0=G.f0;if(!f0)return '';
+ const a=[],b=[];for(let i=0;i<28;i++){const k=add(TODAY,-i);if(k<f0)break;const v=G(k).sp;if(v!=null)(i<7?a:b).push(v)}
+ if(!a.length&&!b.length)return '还没记新冒的痘。在下面「皮肤照片」里每天点一下「今天新冒的痘」，才看得出这些习惯对皮肤有没有用。';
+ if(a.length<2||b.length<2)return '新痘记了 '+(a.length+b.length)+' 天，最近 7 天和之前 21 天各记满 2 天才能比。';
+ const ci=diffCI(a,b),s=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+ return '新痘：最近 7 天平均 '+avgOf(a).toFixed(1)+' 个/次，之前 21 天 '+avgOf(b).toFixed(1)+' 个/次，差 '+s(ci.d)+'（95% 区间 '+s(ci.lo)+' 到 '+s(ci.hi)+'）'+(ci.hi<0?'，在变好':ci.lo>0?'，在变差':'，还在误差范围内，看不出变化')+'。';
+}
+// 总评：用已有的记录说现在怎么样：总分和变化、最好和最弱的一项、皮肤结果、习惯和冒痘的关系
+function evalLines(w,pv,G,tips){
+ const out=[],bd=BAND(w.total),inc=w.parts.filter(p=>p[1]!=null).sort((a,b)=>b[1]-a[1]);
+ out.push('最近 7 天综合 '+w.total+' 分，属于「'+bd[0]+'」'+(pv.ok?(w.total===pv.total?'，和之前 7 天持平':'，比之前 7 天'+(w.total>pv.total?'高 ':'低 ')+Math.abs(w.total-pv.total)+' 分'):'')+'。');
+ if(inc.length>=2){const hi=inc[0],lo=inc[inc.length-1],dm=(DOMS.find(d=>d[1]===lo[0])||[])[0],tp=tips.find(x=>x.dom===dm);
+  out.push(hi[1]-lo[1]>=15?hi[0]+'最好（'+hi[1]+' 分），'+lo[0]+'最弱（'+lo[1]+' 分）'+(tp?'：'+tp.now:'')+'。':'几项比较均衡，最低的'+lo[0]+'也有 '+lo[1]+' 分。')}
+ out.push(spotCmp(G));
+ const as=assocCalc(G);
+ if(as.pairs.length>=8){const sig0=as.res.filter(o=>o.pa!=null&&o.pa<.05&&Math.abs(o.rho)>=.3),spec=sig0.filter(o=>o.n!=='综合分'),sig=(spec.length?spec:sig0).sort((a,b)=>a.pa-b.pa||Math.abs(b.rho)-Math.abs(a.rho));// 先说具体的习惯，再按 p 和相关强度排
+  out.push(sig.length?'你的记录里，'+sig.slice(0,2).map(o=>'之前 7 天'+o.ph+'，那天冒痘'+(o.rho>0?'越多':'越少')+'（ρ = '+(o.rho>=0?'+':'−')+Math.abs(o.rho).toFixed(2)+'，校正后 p = '+(o.pa<.001?'<0.001':o.pa.toFixed(3))+'）').join('；')+'。这是相关，不一定是原因，细节在「统计分析」。':'习惯和冒痘之间还没看出确定的关系（'+as.pairs.length+' 天的记录），记得越久越看得清。')}
+ return out.filter(Boolean);
+}
 function statHTML(){
  const G=aggMemo(),N=28,ks=Array.from({length:N},(_,i)=>add(TODAY,i-N+1)),ds=ks.map(G),f0=G.f0;
  if(!f0)return '<p class="d">还没有记录。</p>';
@@ -1411,21 +1506,8 @@ function statHTML(){
   const ci=diffCI(a,b),sig=ci&&(ci.lo>0||ci.hi<0);
   return `<div class="cr"><span class="t">${n}</span><b>${ci?fd(ci.d)+u:'—'}</b><span class="s">最近 7 天 ${a.length?fm(avgOf(a))+'（'+a.length+' 天）':'没记'} · 之前 21 天 ${b.length?fm(avgOf(b))+'（'+b.length+' 天）':'没记'}</span><span class="s${sig?' k':''}">${ci?'95% 区间 '+fd(ci.lo)+' 到 '+fd(ci.hi)+u+(sig?' · 有变化':' · 还看不出变化'):'每段至少 2 天才算区间'}</span></div>`;
  }).join('');
- // 3. 习惯和冒痘：每次记了新痘，和它之前 7 天（不含当天）的习惯配对
- const pairs=[];for(let i=83;i>=0;i--){const k=add(TODAY,-i),x=G(k);if(x.sp==null||k<=f0)continue;pairs.push({k,y:x.sp,w:weekly(add(k,-1),G)})}
- const PR=[
-  ['综合分',p=>p.w.total,'越高'],
-  ['睡眠时长',p=>p.w.rest.sleepOk?p.w.rest.avg:null,'睡得越多'],
-  ['压力',p=>p.w.rest.stressOk?p.w.rest.stressAvg:null,'压力越大'],
-  ['白米白面为主的正餐占比',p=>p.w.food.main>=3?p.w.food.hgl/p.w.food.main:null,'占比越高'],
-  ['含糖饮料和甜品',p=>p.w.food.days>=3?p.w.food.sug*7/p.w.food.days:null,'吃得越多'],
-  ['护肤完成率',p=>p.w.care.ok?p.w.care.pct:null,'做得越全']
- ];
- const res=PR.map(([n,get,hi])=>{const xs=[],ys=[];for(const p of pairs){const v=get(p);if(v!=null){xs.push(v);ys.push(p.y)}}
-  const o={n,hi,xs,ys,cnt:xs.length,rho:null,p:null,pa:null};
-  if(xs.length>=8){const rx=rankOf(xs),ry=rankOf(ys),r=pearOf(rx,ry);if(r!=null){o.rho=r;o.p=permP(rx,ry,r)}}
-  return o});
- const tested=res.filter(o=>o.p!=null),adj=holm(tested.map(o=>o.p));tested.forEach((o,i)=>{o.pa=adj[i]});
+ // 3. 习惯和冒痘：算法在 assocCalc，和综合评估的总评共用，数据没变就用缓存
+ const {pairs,res}=assocCalc(G);
  const str_=r=>{const a=Math.abs(r);return a<.1?'几乎没关系':a<.3?'弱':a<.5?'中等':'强'};
  const sc0=res[0];
  let assoc;
@@ -1562,7 +1644,7 @@ function weekGrid(){
 function exCard(dt,d,k,inPlan){
  const e=EX[k],nm=exName(k),a=(d&&d.sets[k])||[],tgt=e&&inPlan?e.sets:0,noW=(e&&e.bw)||isT(k),ls=lastSess(k,dt),K=esc(k);
  const sec=isT(k)||(a.length?!!a[a.length-1].s:false);
- const tag=e?`${e.sets} 组 × ${e.reps} · 休息 ${e.rest>=120?e.rest/60+' 分钟':e.rest+' 秒'}${e.alt?' · 没器械：'+e.alt:''}`:'计划外的动作';
+ const rst=restStart(k,dt),tag=e?`${e.sets} 组 × ${e.reps} · 休息 ${restTxt(rst.r)}${rst.r>e.rest?'（上次不够，加长了）':''}${e.alt?' · 没器械：'+e.alt:''}`:'计划外的动作';
  const wIn=(at,v,lab)=>noW?'':`<input type="number" inputmode="decimal" step="any" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${isBW(k)?'自重':'重量'}" aria-label="${esc(lab)}重量，公斤"><span>kg ×</span>`;
  const rIn=(at,v,lab,s)=>`<input type="number" inputmode="numeric" step="1" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${s?'秒':'个数'}" aria-label="${esc(lab)}${s?'秒数':'个数'}"><span>${s?'秒':'个'}</span>`;
  const rows=a.map((x,i)=>{const lab=nm+'第 '+(i+1)+' 组';return `<li><span class="no">${i+1}</span>${wIn(`data-sk="${K}" data-si="${i}" data-f="w"`,x.w,lab)}${rIn(`data-sk="${K}" data-si="${i}" data-f="r"`,x.r,lab,x.s)}<button type="button" class="del" data-act="delset" data-v="${K}" data-i="${i}" aria-label="删掉${esc(lab)}">✕</button></li>`}).join('');
@@ -3219,10 +3301,10 @@ const H={
   (d.sets[v]||(d.sets[v]=[])).push(x);delete S.pend[v];
   if(w!=null&&S.set.w[v]!==w){S.set.w[v]=w;save('settings')}
   if(dt===TODAY){
-   const n=d.sets[v].length,nm=exName(v),rest=e?e.rest:90;
+   const n=d.sets[v].length,nm=exName(v),rs=restAfter(v,dt,d.sets[v]);
    if(!was&&allDone()){stopTimer();toast('今天的力量练完了，记得冲澡洗脸')}
-   else if(e&&plan.includes(v)&&n===e.sets){const nx=plan.find(k=>nSets(d,k)<EX[k].sets);startTimer(rest,nm+' 做完了'+(nx?'，下一个：'+EX[nx].n:''))}
-   else startTimer(rest,nm+' 第 '+n+' 组'+(w!=null||x.r!=null?'：'+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?x.r+(sec?' 秒':' 个'):''):''));
+   else if(e&&plan.includes(v)&&n===e.sets){const nx=plan.find(k=>nSets(d,k)<EX[k].sets),r0=nx?restBase(nx):rs.r;x.rs=r0;startTimer(r0,nm+' 做完了'+(nx?'，下一个：'+EX[nx].n:''))}
+   else{x.rs=rs.r;startTimer(rs.r,nm+' 第 '+n+' 组'+(w!=null||x.r!=null?'：'+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?x.r+(sec?' 秒':' 个'):''):'')+(rs.why?' · '+rs.why:''))}
   }
   save(dt);render();
  },
