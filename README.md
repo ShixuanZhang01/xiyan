@@ -27,3 +27,7 @@
 - `sw.js`：离线缓存
 - `manifest.webmanifest`、`icon-*.png`：桌面上的名字和图标
 - `logo.svg`：图标源文件（用 Noto Serif SC 900 渲染）
+
+## Claude Code 照片任务
+
+电脑端处理与自动检查步骤见 [队列处理说明](tools/claude-queue/README.md)。工具只处理私有同步仓库中待处理的皮肤照片任务。
