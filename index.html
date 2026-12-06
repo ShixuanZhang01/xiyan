@@ -80,16 +80,17 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 .ih{display:flex;align-items:center;gap:6px}
 .lrow{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .lrow .lab{margin:0}
-.info{flex:0 0 auto;display:inline-grid;place-items:center;width:36px;height:36px;margin:-8px -6px -8px -2px;padding:0;border:0;background:none;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.info::before{content:"i";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:italic 700 13px/1 Georgia,"Times New Roman",serif}
-.info[aria-expanded=true]{color:var(--ink)}
-.info[aria-expanded=true]::before{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* ⓘ 按钮。类名别用 info：「发现」卡片用 info 表示提示类 */
+.ib{flex:0 0 auto;display:inline-grid;place-items:center;width:36px;height:36px;margin:-8px -6px -8px -2px;padding:0;border:0;background:none;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ib::before{content:"i";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:italic 700 13px/1 Georgia,"Times New Roman",serif}
+.ib[aria-expanded=true]{color:var(--ink)}
+.ib[aria-expanded=true]::before{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .more{margin:2px 0 10px}
 .more[hidden]{display:none!important}
 .lead{margin:6px 0 0;font-weight:700;font-size:17px}
 .dg.go>button{display:block;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 7px 10px;min-width:0;cursor:pointer}
 .dg.go>button.ok{border-color:var(--em);border-width:2px}
-.dg .s{display:block;font-size:12px;color:var(--mut);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg.go .s{display:block;font-size:12px;color:var(--mut);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sst{margin:0 0 6px}
 #syncst.bad{color:var(--bad)}
 .ph{font-size:22px;margin:2px 4px 14px}
@@ -396,7 +397,7 @@ textarea.note{min-height:64px}
  <div class="card" id="wkc"></div>
  <div class="card" id="tfind" hidden></div>
  <div class="card" id="chkin">
-  <h2 class="ih">Check-in<button type="button" class="info" data-act="info" data-v="chkin" aria-expanded="false" aria-label="About the check-in"></button></h2>
+  <h2 class="ih">Check-in<button type="button" class="ib" data-act="info" data-v="chkin" aria-expanded="false" aria-label="About the check-in"></button></h2>
   <div class="more" data-i="chkin" hidden><p class="sub">Takes a few seconds. It's saved as soon as you tap, and it's what Insights uses to work out what affects your skin.</p></div>
   <span class="lab">New spots today</span><div class="chips" id="qspots"></div>
   <span class="lab">Irritation (stinging, peeling, redness)</span><div class="chips" id="qirr"></div>
@@ -421,7 +422,7 @@ textarea.note{min-height:64px}
   <textarea id="dnote" class="note" data-note="day" maxlength="500" aria-label="Anything else today" placeholder="Optional, saves by itself. e.g. exam week, hotpot, up late"></textarea>
  </div>
  <div class="card" id="latec">
-  <h2 class="ih">Forgot to log something?<button type="button" class="info" data-act="info" data-v="late" aria-expanded="false" aria-label="About adding missed logs"></button></h2>
+  <h2 class="ih">Forgot to log something?<button type="button" class="ib" data-act="info" data-v="late" aria-expanded="false" aria-label="About adding missed logs"></button></h2>
   <div class="more" data-i="late" hidden><p class="sub">Pick the day, then write what you missed. Food and supplements get logged to that day, and your words are kept as that day's note.</p></div>
   <div class="chips" id="lday" role="group" aria-label="Which day"></div>
   <textarea id="latetext" class="note" maxlength="300" aria-label="What you forgot to log" placeholder="e.g. took creatine 5 g before bed, had protein powder with milk" style="margin-top:10px"></textarea>
@@ -485,13 +486,13 @@ textarea.note{min-height:64px}
  <div class="card" id="fs-today"><h2>Eaten today</h2><div id="meals"></div></div>
  <div class="card" id="fs-next"><h2>Ideas for your next meal</h2><div id="nextmeal"></div></div>
  <div class="card" id="fs-week"><h2>This week</h2><div id="foodweek"></div></div>
- <div class="card" id="chk-food"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-food" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-food" hidden><p class="d" id="chkh-food" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-food">What do you want to try?</label><textarea id="chkq-food" maxlength="600" placeholder="e.g. intermittent fasting 16:8, cutting out dairy for a month, or swapping milk for soy milk"></textarea><button class="btn" type="button" id="chkb-food" data-act="chkadd" data-v="food">Check it</button><div id="chkl-food"></div></div>
+ <div class="card" id="chk-food"><h2 class="ih">Check before you try<button type="button" class="ib" data-act="info" data-v="chk-food" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-food" hidden><p class="d" id="chkh-food" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-food">What do you want to try?</label><textarea id="chkq-food" maxlength="600" placeholder="e.g. intermittent fasting 16:8, cutting out dairy for a month, or swapping milk for soy milk"></textarea><button class="btn" type="button" id="chkb-food" data-act="chkadd" data-v="food">Check it</button><div id="chkl-food"></div></div>
  <details class="card"><summary>Where these ratings come from</summary><ul class="list" id="foodwhy"></ul></details>
  </div>
  <div id="fp-sup" role="tabpanel" aria-labelledby="ft-sup" hidden>
  <nav class="ujump" aria-label="Jump to"><button type="button" data-act="fjump" data-v="supcard">✍️ Log</button><button type="button" data-act="fjump" data-v="sups">✅ Daily list</button><button type="button" data-act="fjump" data-v="saicard">💡 What to take today</button><button type="button" data-act="fjump" data-v="chk-sup">🔍 Check before you try</button><button type="button" data-act="fjump" data-v="supall">📚 Evidence</button></nav>
  <div class="card" id="supcard">
-  <h2 class="ih">Supplements<button type="button" class="info" data-act="info" data-v="sup" aria-expanded="false" aria-label="How logging supplements works"></button></h2>
+  <h2 class="ih">Supplements<button type="button" class="ib" data-act="info" data-v="sup" aria-expanded="false" aria-label="How logging supplements works"></button></h2>
   <div class="more" data-i="sup" hidden><p class="d" style="margin:0">Type it or use the mic on your keyboard, and put the dose in. It also gets ones that aren't on the list, like vitamin C, magnesium or melatonin. You'll see what it picked up before anything is saved. Or just tap them in the list below.</p></div>
   <label class="lab" for="suptext" style="margin-top:6px">What did you take today?</label>
   <textarea id="suptext" class="note" maxlength="300" placeholder="e.g. fish oil 2 caps, zinc 15 mg, creatine 5 g"></textarea>
@@ -500,20 +501,20 @@ textarea.note{min-height:64px}
   <div id="sups"></div>
  </div>
  <div class="card" id="saicard"><h2>What to take today</h2><div id="saic"></div><label class="lab" for="bw">Body weight (optional, used to work out protein and caffeine per kg)</label><div class="row"><input type="number" id="bw" inputmode="decimal" step="any" min="25" max="300" placeholder="e.g. 65" style="flex:1 1 8em"><span>kg</span></div></div>
- <div class="card" id="chk-sup"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-sup" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-sup" hidden><p class="d" id="chkh-sup" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-sup">What do you want to try?</label><textarea id="chkq-sup" maxlength="600" placeholder="e.g. taking 50 mg of zinc a day for my acne, or adding ashwagandha for sleep"></textarea><button class="btn" type="button" id="chkb-sup" data-act="chkadd" data-v="sup">Check it</button><div id="chkl-sup"></div></div>
+ <div class="card" id="chk-sup"><h2 class="ih">Check before you try<button type="button" class="ib" data-act="info" data-v="chk-sup" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-sup" hidden><p class="d" id="chkh-sup" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-sup">What do you want to try?</label><textarea id="chkq-sup" maxlength="600" placeholder="e.g. taking 50 mg of zinc a day for my acne, or adding ashwagandha for sleep"></textarea><button class="btn" type="button" id="chkb-sup" data-act="chkadd" data-v="sup">Check it</button><div id="chkl-sup"></div></div>
  </div>
 </section>
 
 <section class="view" id="v-train">
  <div class="card">
-  <h2 class="ih">This week's plan<button type="button" class="info" data-act="info" data-v="plan" aria-expanded="false" aria-label="About this plan"></button></h2>
+  <h2 class="ih">This week's plan<button type="button" class="ib" data-act="info" data-v="plan" aria-expanded="false" aria-label="About this plan"></button></h2>
   <div class="more" data-i="plan" hidden><p class="sub">3 strength days + 2 cardio days + 2 rest days. Strength A and B are two full-body workouts that take turns week to week. Tap a day to see what's on.</p></div>
   <div class="wg" id="wgrid"></div>
   <span class="lab" id="swaplab">Change this day to</span>
   <div class="chips" id="swap"></div>
  </div>
  <div class="card">
-  <div class="lrow"><label class="lab" for="nltext" id="nllab">Jot down what you did today</label><button type="button" class="info" data-act="info" data-v="nl" aria-expanded="false" aria-label="How to write your workout"></button></div>
+  <div class="lrow"><label class="lab" for="nltext" id="nllab">Jot down what you did today</label><button type="button" class="ib" data-act="info" data-v="nl" aria-expanded="false" aria-label="How to write your workout"></button></div>
   <div class="more" data-i="nl" hidden><p class="d" style="margin:0">Type it or use the mic on your keyboard. You can also do one set per line: the exercise on its own line, then lines like "bar 20 reps" or "+20kg 10 reps". You'll see what it picked up before anything is saved.</p></div>
   <textarea id="nltext" class="note" maxlength="1000" placeholder="e.g. squat 60kg 3x10, bench 40kg 10, 8, 8, ran 30 min"></textarea>
   <button class="btn" type="button" data-act="nlparse">Read and fill in</button>
@@ -524,7 +525,7 @@ textarea.note{min-height:64px}
   <textarea id="tnote" class="note" data-note="train" maxlength="500" placeholder="e.g. squat up to 40 kg, knee a bit sore, felt strong today, swapped an exercise"></textarea>
  </div>
  <div class="card"><h2>Cardio this week</h2><div id="cardio"></div></div>
- <div class="card" id="chk-train"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-train" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-train" hidden><p class="d" id="chkh-train" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-train">What do you want to try?</label><textarea id="chkq-train" maxlength="600" placeholder="e.g. doing legs two days in a row, fasted cardio before breakfast, or training every day"></textarea><button class="btn" type="button" id="chkb-train" data-act="chkadd" data-v="train">Check it</button><div id="chkl-train"></div></div>
+ <div class="card" id="chk-train"><h2 class="ih">Check before you try<button type="button" class="ib" data-act="info" data-v="chk-train" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-train" hidden><p class="d" id="chkh-train" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-train">What do you want to try?</label><textarea id="chkq-train" maxlength="600" placeholder="e.g. doing legs two days in a row, fasted cardio before breakfast, or training every day"></textarea><button class="btn" type="button" id="chkb-train" data-act="chkadd" data-v="train">Check it</button><div id="chkl-train"></div></div>
  <details class="card"><summary>Why this plan</summary><ul class="list" id="trainwhy"></ul></details>
  <div class="card"><h2>Training and acne</h2><ul class="list" id="trainacne"></ul></div>
 </section>
@@ -534,18 +535,18 @@ textarea.note{min-height:64px}
  <div id="sp-care" role="tabpanel" aria-labelledby="st-care">
  <div class="card pk" id="tonight"></div>
  <div class="card">
-  <div class="lrow"><label class="lab" for="cnote" id="cnlab">Write down your skincare</label><button type="button" class="info" data-act="info" data-v="cn" aria-expanded="false" aria-label="How skincare notes work"></button></div>
+  <div class="lrow"><label class="lab" for="cnote" id="cnlab">Write down your skincare</label><button type="button" class="ib" data-act="info" data-v="cn" aria-expanded="false" aria-label="How skincare notes work"></button></div>
   <div class="more" data-i="cn" hidden><p class="d" id="cnhint" style="margin:0"></p></div>
   <textarea id="cnote" class="note" data-note="care" maxlength="1000" placeholder="What you used, in order, and how your skin felt. e.g. cleanser, niacinamide serum, B5 cream, sunscreen; cheeks a bit dry"></textarea>
   <button class="btn" type="button" id="cnbtn" data-act="careadd">Save and score</button>
   <div id="cnedit"></div>
  </div>
  <div class="card"><h2>Skincare today</h2><div id="carelog"></div></div>
- <div class="card" id="chk-skin"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-skin" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-skin" hidden><p class="d" id="chkh-skin" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-skin">What do you want to try?</label><textarea id="chkq-skin" maxlength="600" placeholder="e.g. adding a 2% BHA toner on nights I'm off adapalene, or a vitamin C serum in the morning"></textarea><button class="btn" type="button" id="chkb-skin" data-act="chkadd" data-v="skin">Check it</button><div id="chkl-skin"></div></div>
+ <div class="card" id="chk-skin"><h2 class="ih">Check before you try<button type="button" class="ib" data-act="info" data-v="chk-skin" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-skin" hidden><p class="d" id="chkh-skin" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-skin">What do you want to try?</label><textarea id="chkq-skin" maxlength="600" placeholder="e.g. adding a 2% BHA toner on nights I'm off adapalene, or a vitamin C serum in the morning"></textarea><button class="btn" type="button" id="chkb-skin" data-act="chkadd" data-v="skin">Check it</button><div id="chkl-skin"></div></div>
  <details class="card" id="fold-care"><summary>Earlier skincare logs</summary><div id="carepast"></div></details>
  <details class="card"><summary>Morning and night routine</summary><span class="lab">Morning</span><ul class="list" id="planam"></ul><span class="lab">Night</span><ul class="list" id="planpm"></ul></details>
  <div class="card">
-  <h2 class="ih">Treatment start date<button type="button" class="info" data-act="info" data-v="rx" aria-expanded="false" aria-label="About the treatment schedule"></button></h2>
+  <h2 class="ih">Treatment start date<button type="button" class="ib" data-act="info" data-v="rx" aria-expanded="false" aria-label="About the treatment schedule"></button></h2>
   <label class="lab" for="rxd">The day you started adapalene/BPO</label>
   <div class="row"><input type="date" id="rxd" style="flex:1 1 12em"><button type="button" class="mini" data-act="rxclear">Haven't started</button></div>
   <p class="d more" data-i="rx" hidden style="margin-top:10px">Adapalene/BPO is a prescription medicine, so get it from a GP or dermatologist first. A common strength is 0.1%/2.5%. Once you add the date, the card up top works out whether tonight is a treatment night: weeks 1–2 Mon/Wed/Fri, weeks 3–4 every other night, then every night.</p>
@@ -555,7 +556,7 @@ textarea.note{min-height:64px}
  </div>
  <div id="sp-photo" role="tabpanel" aria-labelledby="st-photo" hidden>
  <div class="card pk" id="skinc">
-  <h2 class="ih">Skin photos<button type="button" class="info" data-act="info" data-v="ph" aria-expanded="false" aria-label="Tips and what happens to your photos"></button></h2>
+  <h2 class="ih">Skin photos<button type="button" class="ib" data-act="info" data-v="ph" aria-expanded="false" aria-label="Tips and what happens to your photos"></button></h2>
   <p class="sub">Same angle and daylight each time, no flash.</p>
   <p class="sub more" data-i="ph" hidden>Take as many as you like, e.g. morning and evening, or before and after washing. Each photo keeps its time and how it was taken, and comparisons and AI checks pair it with earlier photos taken the same way. For a fair trend, keep one regular shot (e.g. every morning before washing): daylight by a window, no flash, no makeup, phone about an arm's length away. Washing can leave skin redder for a while. If AI is set up, each photo you save gets checked against your earlier photos and the last 7 days of food, training, skincare, sleep and supplements.</p>
   <span class="lab">Angle</span><div class="chips" id="angles"></div>
@@ -581,7 +582,7 @@ textarea.note{min-height:64px}
  <nav class="ujump" aria-label="Jump to"><button type="button" data-act="fjump" data-v="ins-trend">📈 Trends</button><button type="button" data-act="fjump" data-v="ins-week">📊 This week</button><button type="button" data-act="fjump" data-v="ins-find">💡 Findings</button><button type="button" data-act="fjump" data-v="ins-stat">🧮 Stats</button><button type="button" data-act="fjump" data-v="ins-ai">🤖 AI review</button></nav>
  <div class="card" id="ins-trend"></div>
  <div class="card" id="ins-week"></div>
- <div class="card" id="ins-find"><h2 class="ih">What your data says<button type="button" class="info" data-act="info" data-v="find" aria-expanded="false" aria-label="Where these come from"></button></h2><p class="sub more" data-i="find" hidden>Worked out from your own logs. Tap one to see the numbers behind it.</p><div id="finds"></div></div>
+ <div class="card" id="ins-find"><h2 class="ih">What your data says<button type="button" class="ib" data-act="info" data-v="find" aria-expanded="false" aria-label="Where these come from"></button></h2><p class="sub more" data-i="find" hidden>Worked out from your own logs. Tap one to see the numbers behind it.</p><div id="finds"></div></div>
  <details class="card" id="ins-stat"><summary>Stats<span class="pv">How complete your logs are, last 7 days vs before, every habit link</span></summary><div id="stats" style="margin-top:12px"></div></details>
  <div class="card" id="ins-ai"></div>
  <details class="card"><summary>Notes from the last 2 weeks</summary><div id="notes"></div></details>
@@ -635,7 +636,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-07b';
+const VER='2026-12-07c';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1407,7 +1408,7 @@ const PT={},BUSY={},RETRY={},LW={};let CT=null,PULLT=0,PULLING=false;
 function syncBad(x){return /fail|Didn't|Can't|only/.test(String(x||''))}
 function setSync(x){S.syncT=x;$('#sync').textContent=x;const g=$('#n-set'),b=syncBad(x);if(g){g.classList.toggle('alert',b);g.setAttribute('aria-label',b?'Settings: '+x:'Settings')}const z=$('#syncst');if(z){z.textContent=x;z.classList.toggle('bad',b)}}
 // ⓘ 说明：默认收起，点开才看；展开状态记在 S.copen，重新渲染也不会收回去
-function IB(id,lab){return `<button type="button" class="info" data-act="info" data-v="${id}" aria-expanded="${S.copen.has('i:'+id)}" aria-label="${esc(lab||'More info')}"></button>`}
+function IB(id,lab){return `<button type="button" class="ib" data-act="info" data-v="${id}" aria-expanded="${S.copen.has('i:'+id)}" aria-label="${esc(lab||'More info')}"></button>`}
 function MO(id,html){return `<div class="more" data-i="${id}"${S.copen.has('i:'+id)?'':' hidden'}>${html}</div>`}
 const STORE=()=>S.mode==='db'||S.mode==='idb';
 function save(key){
@@ -4569,7 +4570,7 @@ const H={
  ftab:(b,v)=>{const was=fTab()===(v==='sup'?'sup':'meals');setFTab(v);render();
   const s=$('#v-food'),t=parseFloat(getComputedStyle($('#ftabs')).top)||0,y=Math.max(0,s.getBoundingClientRect().top+scrollY-t);
   if(was)scrollTo({top:0,behavior:'smooth'});else if(scrollY>y)scrollTo(0,y);fStuck()},
- info:(b,v)=>{const k='i:'+v,o=!S.copen.has(k);if(o)S.copen.add(k);else S.copen.delete(k);for(const m of document.querySelectorAll('.more[data-i="'+v+'"]'))m.hidden=!o;for(const x of document.querySelectorAll('.info[data-v="'+v+'"]'))x.setAttribute('aria-expanded',o)},
+ info:(b,v)=>{const k='i:'+v,o=!S.copen.has(k);if(o)S.copen.add(k);else S.copen.delete(k);for(const m of document.querySelectorAll('.more[data-i="'+v+'"]'))m.hidden=!o;for(const x of document.querySelectorAll('.ib[data-v="'+v+'"]'))x.setAttribute('aria-expanded',o)},
  gotab:(b,v)=>{if(v==='skin')setSTab('care');location.hash='#'+v},
  fjump:(b,v)=>{const el=document.getElementById(v);if(!el)return;if(el.tagName==='DETAILS'){el.open=true;if(v==='supall')S.supAll=true}el.scrollIntoView({behavior:'smooth',block:'start'})},
  gosup:()=>{setFTab('sup');if(S.tab!=='food')location.hash='#food';else render();setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
