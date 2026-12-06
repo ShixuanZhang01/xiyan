@@ -4,7 +4,7 @@
 
 <p align="center">抗炎日记：记饮食、训练、护肤、睡眠和压力，攒够一周后打分，按文献证据排出下周最该改的几件事。</p>
 
-<p align="center"><a href="https://shixuanzhang01.github.io/strange/">打开或安装：shixuanzhang01.github.io/strange</a></p>
+<p align="center"><a href="https://shixuanzhang01.github.io/xiyan/">打开或安装：shixuanzhang01.github.io/xiyan</a></p>
 
 ## 怎么装
 
