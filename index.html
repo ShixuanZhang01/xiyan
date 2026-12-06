@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00a86b">
 <title>熄炎</title>
+<link rel="stylesheet" href="./auth-gate.css">
 <script>
 // 在 claude.ai 里（页面套在框里）才加载 Google 字体；单独打开的离线版不连任何外网，国内也能秒开，并挂上装到桌面用的清单和图标
 (function(){var f=true;try{f=window.self!==window.top}catch(e){}
@@ -363,6 +364,20 @@ textarea.note{min-height:64px}
 </style>
 </head>
 <body>
+<section id="login-gate" lang="zh-CN" aria-labelledby="auth-title">
+  <div class="auth-card">
+    <div class="auth-brand"><img src="./logo.svg" width="32" height="32" alt="">熄炎</div>
+    <h1 id="auth-title">登录你的记录</h1>
+    <p id="auth-status" role="status">正在检查登录状态…</p>
+    <button id="auth-signin" type="button" disabled>前往登录</button>
+    <details>
+      <summary>忘记密码？</summary>
+      <p>点「前往登录」，再选「Forgot password?」，按提示输入 ID。重设链接会发到账号绑定的邮箱。</p>
+    </details>
+  </div>
+  <noscript>需要启用 JavaScript 才能登录《熄炎》。</noscript>
+</section>
+<div id="xiyan-app" hidden>
 <header class="top"><div class="wrap"><div><h1>熄炎</h1><div class="date" id="date">Today</div></div><div class="tr"><span class="sync" id="sync" role="status">Connecting…</span><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></a></div></div></header>
 <main><div class="wrap">
 
@@ -557,6 +572,7 @@ textarea.note{min-height:64px}
 
 <section class="view" id="v-set">
  <h2 class="ph">Settings</h2>
+ <div class="card" id="auth-account" hidden><button id="auth-signout" type="button" class="btn ghost">Sign out / 退出登录</button></div>
  <details class="card" id="fold-ai"><summary>AI analysis<span class="pv" id="aisum"></span></summary><div id="aicfg"></div></details>
  <details class="card" id="fold-gh" hidden><summary>Sync your phone and computer<span class="pv" id="ghsum"></span></summary><div id="ghc"></div></details>
  <div class="card" id="bak"></div>
@@ -577,9 +593,10 @@ textarea.note{min-height:64px}
  <a href="#skin" id="n-skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11z"/></svg>Skin</a>
  <a href="#ins" id="n-ins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M5 16l4.5-5.5 4 3.5L20 6"/><path d="M15.5 6H20v4.5"/></svg>Insights</a>
 </div></nav>
+</div>
 
 <script>
-{
+window.startXiyanApp = function () {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pad=n=>String(n).padStart(2,'0');
@@ -601,7 +618,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-06g';
+const VER='2026-12-06-login';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -4362,7 +4379,7 @@ let BIP=null;
 const installed=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function instHTML(){
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- return `<h2>Add it to your home screen first</h2><p class="sub">Once it's on your home screen it opens without internet, works back in China, and needs no login.</p>${BIP?'<button class="btn" type="button" data-act="inst">Add to home screen</button>':ios?'<p class="sub">iPhone: open this page in Safari, tap the Share button at the bottom, then "Add to Home Screen".</p>':'<p class="sub">Android: in the Chrome or Edge menu, tap "Install app" or "Add to Home screen".</p>'}<p class="sub" style="margin-top:8px">After that, only open it from the home screen icon. On iPhone the icon and Safari keep separate data, so do backup imports from the icon too.</p>`;
+ return `<h2>Add it to your home screen first</h2><p class="sub">${window.XIYAN_AUTH_CONFIG?.enabled?'Open from the home screen for quick access. Sign in while online. Once open you can keep logging offline.':"Once it's on your home screen it opens without internet, works back in China, and needs no login."}</p>${BIP?'<button class="btn" type="button" data-act="inst">Add to home screen</button>':ios?'<p class="sub">iPhone: open this page in Safari, tap the Share button at the bottom, then "Add to Home Screen".</p>':'<p class="sub">Android: in the Chrome or Edge menu, tap "Install app" or "Add to Home screen".</p>'}<p class="sub" style="margin-top:8px">After that, only open it from the home screen icon. On iPhone the icon and Safari keep separate data, so do backup imports from the icon too.</p>`;
 }
 function bakHTML(){
  if(ART&&!APP_URL)return '';// 离线版网址定了再显示搬家入口
@@ -4620,8 +4637,10 @@ if(!ART){
  if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 route();
-boot();
-}
+return boot();
+};
 </script>
+<script src="./auth-config.js"></script>
+<script src="./auth-gate.js"></script>
 </body>
 </html>

@@ -1,0 +1,57 @@
+#xiyan-app[hidden], #login-gate[hidden], #auth-account[hidden] { display: none !important; }
+
+#login-gate {
+  --login-bg: #eaf6ef;
+  --login-ink: #173b2b;
+  --login-accent: #087651;
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--login-bg);
+  color: var(--login-ink);
+  font: 16px/1.55 system-ui, 'Microsoft YaHei', sans-serif;
+}
+
+#login-gate .auth-card {
+  width: min(100%, 26rem);
+  padding: clamp(24px, 6vw, 36px);
+  border: 1px solid #c5e3d2;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 16px 50px #19473012;
+}
+
+#login-gate .auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--login-ink);
+}
+
+#login-gate .auth-brand img { width: 32px; height: 32px; border-radius: 9px; }
+#login-gate h1 { margin: 22px 0 6px; font-size: 1.85rem; line-height: 1.15; }
+#login-gate p { margin: 0 0 16px; color: #3b5d4d; }
+
+#login-gate button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--login-accent);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#login-gate button:disabled { opacity: .55; cursor: default; }
+#login-gate :focus-visible { outline: 2px solid var(--login-accent); outline-offset: 4px; }
+#login-gate details { margin-top: 18px; }
+#login-gate summary { cursor: pointer; font-weight: 600; }
+#login-gate details p { margin: 8px 0 0; }
