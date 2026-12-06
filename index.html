@@ -71,6 +71,27 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 .gear{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #04140d;color:#04140d;text-decoration:none}
 .gear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 .gear[aria-current=page]{background:#04140d;color:var(--em)}
+.top{padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 54px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{justify-content:flex-end;align-items:center}
+.gear{position:relative;width:40px;height:40px;border:0}
+.gear svg{width:24px;height:24px;stroke-linejoin:round}
+.gear.alert::after{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--bad);border:2px solid var(--em)}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ih{display:flex;align-items:center;gap:6px}
+.lrow{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.lrow .lab{margin:0}
+.info{flex:0 0 auto;display:inline-grid;place-items:center;width:36px;height:36px;margin:-8px -6px -8px -2px;padding:0;border:0;background:none;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.info::before{content:"i";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:italic 700 13px/1 Georgia,"Times New Roman",serif}
+.info[aria-expanded=true]{color:var(--ink)}
+.info[aria-expanded=true]::before{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.more{margin:2px 0 10px}
+.more[hidden]{display:none!important}
+.lead{margin:6px 0 0;font-weight:700;font-size:17px}
+.dg.go>button{display:block;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 7px 10px;min-width:0;cursor:pointer}
+.dg.go>button.ok{border-color:var(--em);border-width:2px}
+.dg .s{display:block;font-size:12px;color:var(--mut);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sst{margin:0 0 6px}
+#syncst.bad{color:var(--bad)}
 .ph{font-size:22px;margin:2px 4px 14px}
 .lnk{border:0;background:none;padding:0;font:inherit;color:var(--emi);font-weight:700;text-decoration:underline;cursor:pointer}
 .fi{border-top:1px solid var(--line)}
@@ -363,7 +384,7 @@ textarea.note{min-height:64px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div><h1>熄炎</h1><div class="date" id="date">Today</div></div><div class="tr"><span class="sync" id="sync" role="status">Connecting…</span><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></a></div></div></header>
+<header class="top"><div class="wrap"><h1 class="vh">熄炎</h1><span class="vh" id="sync" role="status">Connecting…</span><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.0 L10.3 2.2 L13.7 2.2 L14.1 5.0 L15.4 5.6 L17.7 3.8 L20.2 6.3 L18.4 8.6 L19.0 9.9 L21.8 10.3 L21.8 13.7 L19.0 14.1 L18.4 15.4 L20.2 17.7 L17.7 20.2 L15.4 18.4 L14.1 19.0 L13.7 21.8 L10.3 21.8 L9.9 19.0 L8.6 18.4 L6.3 20.2 L3.8 17.7 L5.6 15.4 L5.0 14.1 L2.2 13.7 L2.2 10.3 L5.0 9.9 L5.6 8.6 L3.8 6.3 L6.3 3.8 L8.6 5.6Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></div></header>
 <main><div class="wrap">
 
 <section class="view on" id="v-today">
@@ -371,8 +392,8 @@ textarea.note{min-height:64px}
  <div class="card" id="wkc"></div>
  <div class="card" id="tfind" hidden></div>
  <div class="card" id="chkin">
-  <h2>Check-in</h2>
-  <p class="sub">Takes a few seconds. It's saved as soon as you tap, and it's what Insights uses to work out what affects your skin.</p>
+  <h2 class="ih">Check-in<button type="button" class="info" data-act="info" data-v="chkin" aria-expanded="false" aria-label="About the check-in"></button></h2>
+  <div class="more" data-i="chkin" hidden><p class="sub">Takes a few seconds. It's saved as soon as you tap, and it's what Insights uses to work out what affects your skin.</p></div>
   <span class="lab">New spots today</span><div class="chips" id="qspots"></div>
   <span class="lab">Irritation (stinging, peeling, redness)</span><div class="chips" id="qirr"></div>
   <span class="lab">Stress today (1 = chill, 5 = really stressed)</span><div class="chips" id="stress"></div>
@@ -384,7 +405,7 @@ textarea.note{min-height:64px}
   <span class="lab">Still to do today</span>
   <div id="next"></div>
  </div>
- <div class="card">
+ <div class="card" id="slc">
   <h2>Sleep</h2>
   <div id="tonite"></div>
   <div id="lastn"></div>
@@ -393,12 +414,11 @@ textarea.note{min-height:64px}
  <div class="card" id="supc"></div>
  <div class="card">
   <h2>Anything else today</h2>
-  <label class="lab" for="dnote" style="margin-top:0">Anything the buttons don't cover (optional, saves by itself)</label>
-  <textarea id="dnote" class="note" data-note="day" maxlength="500" placeholder="e.g. exam week, super stressed, had hotpot, up late on an assignment, not feeling great"></textarea>
+  <textarea id="dnote" class="note" data-note="day" maxlength="500" aria-label="Anything else today" placeholder="Optional, saves by itself. e.g. exam week, hotpot, up late"></textarea>
  </div>
  <div class="card" id="latec">
-  <h2>Forgot to log something?</h2>
-  <p class="sub">Pick the day, then write what you missed. Food and supplements get logged to that day, and your words are kept as that day's note.</p>
+  <h2 class="ih">Forgot to log something?<button type="button" class="info" data-act="info" data-v="late" aria-expanded="false" aria-label="About adding missed logs"></button></h2>
+  <div class="more" data-i="late" hidden><p class="sub">Pick the day, then write what you missed. Food and supplements get logged to that day, and your words are kept as that day's note.</p></div>
   <div class="chips" id="lday" role="group" aria-label="Which day"></div>
   <textarea id="latetext" class="note" maxlength="300" aria-label="What you forgot to log" placeholder="e.g. took creatine 5 g before bed, had protein powder with milk" style="margin-top:10px"></textarea>
   <button class="btn" type="button" data-act="late">Read and log</button>
@@ -412,8 +432,7 @@ textarea.note{min-height:64px}
  <div class="card" id="fs-log">
   <h2>What did you eat?</h2>
   <div class="chips" id="slots"></div>
-  <label class="lab" for="meal">Dish, ingredients or takeaway, and how it was cooked</label>
-  <textarea id="meal" maxlength="300" placeholder="e.g. chicken rice from the food court, ate half the rice, added a side of greens, unsweetened iced tea"></textarea>
+  <textarea id="meal" maxlength="300" aria-label="What you ate" placeholder="e.g. chicken rice from the food court, half the rice, a side of greens" style="margin-top:12px"></textarea>
   <input class="hide" type="file" id="mealphoto" accept="image/*" multiple>
   <div id="mealpho"></div>
   <span class="lab">How it was cooked (pick any)</span>
@@ -462,37 +481,37 @@ textarea.note{min-height:64px}
  <div class="card" id="fs-today"><h2>Eaten today</h2><div id="meals"></div></div>
  <div class="card" id="fs-next"><h2>Ideas for your next meal</h2><div id="nextmeal"></div></div>
  <div class="card" id="fs-week"><h2>This week</h2><div id="foodweek"></div></div>
- <div class="card" id="chk-food"><h2>Check before you try</h2><p class="d" id="chkh-food" style="margin:0 0 4px"></p><label class="lab" for="chkq-food">What do you want to try?</label><textarea id="chkq-food" maxlength="600" placeholder="e.g. intermittent fasting 16:8, cutting out dairy for a month, or swapping milk for soy milk"></textarea><button class="btn" type="button" id="chkb-food" data-act="chkadd" data-v="food">Check it</button><div id="chkl-food"></div></div>
+ <div class="card" id="chk-food"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-food" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-food" hidden><p class="d" id="chkh-food" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-food">What do you want to try?</label><textarea id="chkq-food" maxlength="600" placeholder="e.g. intermittent fasting 16:8, cutting out dairy for a month, or swapping milk for soy milk"></textarea><button class="btn" type="button" id="chkb-food" data-act="chkadd" data-v="food">Check it</button><div id="chkl-food"></div></div>
  <details class="card"><summary>Where these ratings come from</summary><ul class="list" id="foodwhy"></ul></details>
  </div>
  <div id="fp-sup" role="tabpanel" aria-labelledby="ft-sup" hidden>
  <nav class="ujump" aria-label="Jump to"><button type="button" data-act="fjump" data-v="supcard">✍️ Log</button><button type="button" data-act="fjump" data-v="sups">✅ Daily list</button><button type="button" data-act="fjump" data-v="saicard">💡 What to take today</button><button type="button" data-act="fjump" data-v="chk-sup">🔍 Check before you try</button><button type="button" data-act="fjump" data-v="supall">📚 Evidence</button></nav>
  <div class="card" id="supcard">
-  <h2>Supplements</h2>
-  <label class="lab" for="suptext">Jot down what you took today</label>
-  <textarea id="suptext" class="note" maxlength="300" placeholder="e.g. fish oil 2 caps, zinc 15 mg, creatine 5 g, a scoop of protein"></textarea>
-  <p class="d" style="margin:8px 0 0">Type it or use the mic on your keyboard, and put the dose in. It also gets ones that aren't on the list, like vitamin C, magnesium or melatonin. You'll see what it picked up before anything is saved. Or just tap them in the list below.</p>
+  <h2 class="ih">Supplements<button type="button" class="info" data-act="info" data-v="sup" aria-expanded="false" aria-label="How logging supplements works"></button></h2>
+  <div class="more" data-i="sup" hidden><p class="d" style="margin:0">Type it or use the mic on your keyboard, and put the dose in. It also gets ones that aren't on the list, like vitamin C, magnesium or melatonin. You'll see what it picked up before anything is saved. Or just tap them in the list below.</p></div>
+  <label class="lab" for="suptext" style="margin-top:6px">What did you take today?</label>
+  <textarea id="suptext" class="note" maxlength="300" placeholder="e.g. fish oil 2 caps, zinc 15 mg, creatine 5 g"></textarea>
   <button class="btn" type="button" data-act="supnl">Read and log</button>
   <p class="d" style="margin:8px 0 0">Forgot one yesterday? <button type="button" class="lnk" data-act="golate">Add it on the Today tab</button></p>
   <div id="sups"></div>
  </div>
  <div class="card" id="saicard"><h2>What to take today</h2><div id="saic"></div><label class="lab" for="bw">Body weight (optional, used to work out protein and caffeine per kg)</label><div class="row"><input type="number" id="bw" inputmode="decimal" step="any" min="25" max="300" placeholder="e.g. 65" style="flex:1 1 8em"><span>kg</span></div></div>
- <div class="card" id="chk-sup"><h2>Check before you try</h2><p class="d" id="chkh-sup" style="margin:0 0 4px"></p><label class="lab" for="chkq-sup">What do you want to try?</label><textarea id="chkq-sup" maxlength="600" placeholder="e.g. taking 50 mg of zinc a day for my acne, or adding ashwagandha for sleep"></textarea><button class="btn" type="button" id="chkb-sup" data-act="chkadd" data-v="sup">Check it</button><div id="chkl-sup"></div></div>
+ <div class="card" id="chk-sup"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-sup" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-sup" hidden><p class="d" id="chkh-sup" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-sup">What do you want to try?</label><textarea id="chkq-sup" maxlength="600" placeholder="e.g. taking 50 mg of zinc a day for my acne, or adding ashwagandha for sleep"></textarea><button class="btn" type="button" id="chkb-sup" data-act="chkadd" data-v="sup">Check it</button><div id="chkl-sup"></div></div>
  </div>
 </section>
 
 <section class="view" id="v-train">
  <div class="card">
-  <h2>This week's plan</h2>
-  <p class="sub">3 strength days + 2 cardio days + 2 rest days. Strength A and B are two full-body workouts that take turns week to week. Tap a day to see what's on.</p>
+  <h2 class="ih">This week's plan<button type="button" class="info" data-act="info" data-v="plan" aria-expanded="false" aria-label="About this plan"></button></h2>
+  <div class="more" data-i="plan" hidden><p class="sub">3 strength days + 2 cardio days + 2 rest days. Strength A and B are two full-body workouts that take turns week to week. Tap a day to see what's on.</p></div>
   <div class="wg" id="wgrid"></div>
   <span class="lab" id="swaplab">Change this day to</span>
   <div class="chips" id="swap"></div>
  </div>
  <div class="card">
-  <label class="lab" for="nltext" id="nllab" style="margin-top:0">Jot down what you did today</label>
+  <div class="lrow"><label class="lab" for="nltext" id="nllab">Jot down what you did today</label><button type="button" class="info" data-act="info" data-v="nl" aria-expanded="false" aria-label="How to write your workout"></button></div>
+  <div class="more" data-i="nl" hidden><p class="d" style="margin:0">Type it or use the mic on your keyboard. You can also do one set per line: the exercise on its own line, then lines like "bar 20 reps" or "+20kg 10 reps". You'll see what it picked up before anything is saved.</p></div>
   <textarea id="nltext" class="note" maxlength="1000" placeholder="e.g. squat 60kg 3x10, bench 40kg 10, 8, 8, ran 30 min"></textarea>
-  <p class="d" style="margin:8px 0 0">Type it or use the mic on your keyboard. You can also do one set per line: the exercise on its own line, then lines like "bar 20 reps" or "+20kg 10 reps". You'll see what it picked up before anything is saved.</p>
   <button class="btn" type="button" data-act="nlparse">Read and fill in</button>
  </div>
  <div class="card" id="session"></div>
@@ -501,7 +520,7 @@ textarea.note{min-height:64px}
   <textarea id="tnote" class="note" data-note="train" maxlength="500" placeholder="e.g. squat up to 40 kg, knee a bit sore, felt strong today, swapped an exercise"></textarea>
  </div>
  <div class="card"><h2>Cardio this week</h2><div id="cardio"></div></div>
- <div class="card" id="chk-train"><h2>Check before you try</h2><p class="d" id="chkh-train" style="margin:0 0 4px"></p><label class="lab" for="chkq-train">What do you want to try?</label><textarea id="chkq-train" maxlength="600" placeholder="e.g. doing legs two days in a row, fasted cardio before breakfast, or training every day"></textarea><button class="btn" type="button" id="chkb-train" data-act="chkadd" data-v="train">Check it</button><div id="chkl-train"></div></div>
+ <div class="card" id="chk-train"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-train" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-train" hidden><p class="d" id="chkh-train" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-train">What do you want to try?</label><textarea id="chkq-train" maxlength="600" placeholder="e.g. doing legs two days in a row, fasted cardio before breakfast, or training every day"></textarea><button class="btn" type="button" id="chkb-train" data-act="chkadd" data-v="train">Check it</button><div id="chkl-train"></div></div>
  <details class="card"><summary>Why this plan</summary><ul class="list" id="trainwhy"></ul></details>
  <div class="card"><h2>Training and acne</h2><ul class="list" id="trainacne"></ul></div>
 </section>
@@ -511,29 +530,30 @@ textarea.note{min-height:64px}
  <div id="sp-care" role="tabpanel" aria-labelledby="st-care">
  <div class="card pk" id="tonight"></div>
  <div class="card">
-  <label class="lab" for="cnote" id="cnlab" style="margin-top:0">Write down your skincare</label>
-  <textarea id="cnote" class="note" data-note="care" maxlength="1000" placeholder="In order: what you used, how, and how your skin felt. e.g. washed with cleanser this morning, niacinamide serum and a B5 cream, sunscreen before heading out; cheeks a bit dry"></textarea>
-  <p class="d" id="cnhint" style="margin:8px 0 0"></p>
+  <div class="lrow"><label class="lab" for="cnote" id="cnlab">Write down your skincare</label><button type="button" class="info" data-act="info" data-v="cn" aria-expanded="false" aria-label="How skincare notes work"></button></div>
+  <div class="more" data-i="cn" hidden><p class="d" id="cnhint" style="margin:0"></p></div>
+  <textarea id="cnote" class="note" data-note="care" maxlength="1000" placeholder="What you used, in order, and how your skin felt. e.g. cleanser, niacinamide serum, B5 cream, sunscreen; cheeks a bit dry"></textarea>
   <button class="btn" type="button" id="cnbtn" data-act="careadd">Save and score</button>
   <div id="cnedit"></div>
  </div>
  <div class="card"><h2>Skincare today</h2><div id="carelog"></div></div>
- <div class="card" id="chk-skin"><h2>Check before you try</h2><p class="d" id="chkh-skin" style="margin:0 0 4px"></p><label class="lab" for="chkq-skin">What do you want to try?</label><textarea id="chkq-skin" maxlength="600" placeholder="e.g. adding a 2% BHA toner on nights I'm off adapalene, or a vitamin C serum in the morning"></textarea><button class="btn" type="button" id="chkb-skin" data-act="chkadd" data-v="skin">Check it</button><div id="chkl-skin"></div></div>
+ <div class="card" id="chk-skin"><h2 class="ih">Check before you try<button type="button" class="info" data-act="info" data-v="chk-skin" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-skin" hidden><p class="d" id="chkh-skin" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-skin">What do you want to try?</label><textarea id="chkq-skin" maxlength="600" placeholder="e.g. adding a 2% BHA toner on nights I'm off adapalene, or a vitamin C serum in the morning"></textarea><button class="btn" type="button" id="chkb-skin" data-act="chkadd" data-v="skin">Check it</button><div id="chkl-skin"></div></div>
  <details class="card" id="fold-care"><summary>Earlier skincare logs</summary><div id="carepast"></div></details>
  <details class="card"><summary>Morning and night routine</summary><span class="lab">Morning</span><ul class="list" id="planam"></ul><span class="lab">Night</span><ul class="list" id="planpm"></ul></details>
  <div class="card">
-  <h2>Treatment start date</h2>
+  <h2 class="ih">Treatment start date<button type="button" class="info" data-act="info" data-v="rx" aria-expanded="false" aria-label="About the treatment schedule"></button></h2>
   <label class="lab" for="rxd">The day you started adapalene/BPO</label>
   <div class="row"><input type="date" id="rxd" style="flex:1 1 12em"><button type="button" class="mini" data-act="rxclear">Haven't started</button></div>
-  <p class="d" style="margin-top:10px">Adapalene/BPO is a prescription medicine, so get it from a GP or dermatologist first. A common strength is 0.1%/2.5%. Once you add the date, the card up top works out whether tonight is a treatment night: weeks 1–2 Mon/Wed/Fri, weeks 3–4 every other night, then every night.</p>
+  <p class="d more" data-i="rx" hidden style="margin-top:10px">Adapalene/BPO is a prescription medicine, so get it from a GP or dermatologist first. A common strength is 0.1%/2.5%. Once you add the date, the card up top works out whether tonight is a treatment night: weeks 1–2 Mon/Wed/Fri, weeks 3–4 every other night, then every night.</p>
   <div id="rxref"></div>
  </div>
  <div class="card"><h2>Daily habits</h2><ul class="list" id="habits"></ul></div>
  </div>
  <div id="sp-photo" role="tabpanel" aria-labelledby="st-photo" hidden>
  <div class="card pk" id="skinc">
-  <h2>Skin photos</h2>
-  <p class="sub">Once or twice a week is plenty: same angle, daylight by a window, no flash, no makeup, phone about an arm's length away. If AI is set up, each photo you save gets checked: it compares with your older photos, looks at the last 7 days of food, training, skincare, sleep and supplements, and tells you how things look and what to try.</p>
+  <h2 class="ih">Skin photos<button type="button" class="info" data-act="info" data-v="ph" aria-expanded="false" aria-label="Tips and what happens to your photos"></button></h2>
+  <p class="sub">Same angle and daylight each time, no flash.</p>
+  <p class="sub more" data-i="ph" hidden>Once or twice a week is plenty: same angle, daylight by a window, no flash, no makeup, phone about an arm's length away. If AI is set up, each photo you save gets checked: it compares with your older photos, looks at the last 7 days of food, training, skincare, sleep and supplements, and tells you how things look and what to try.</p>
   <span class="lab">Angle</span><div class="chips" id="angles"></div>
   <input class="hide" type="file" id="photo" accept="image/*">
   <label class="btn ghost" for="photo" id="photobtn">Take or choose a photo</label>
@@ -543,7 +563,7 @@ textarea.note{min-height:64px}
   <label class="lab" for="snote">Note (e.g. week 2 off milk)</label>
   <input type="text" id="snote" maxlength="200">
   <button class="btn" type="button" data-act="saveskin" id="saveskin">Save</button>
-  <p class="d" id="phnote" style="margin-top:10px"></p>
+  <p class="d more" data-i="ph" hidden id="phnote" style="margin-top:10px"></p>
  </div>
  <div class="card" id="skinai" hidden></div>
  <details class="card" id="fold-cmp"><summary>Before and after photos</summary><div id="compare"></div></details>
@@ -553,10 +573,10 @@ textarea.note{min-height:64px}
 </section>
 
 <section class="view" id="v-ins">
- <nav class="ujump" aria-label="Jump to"><button type="button" data-act="fjump" data-v="ins-find">💡 Findings</button><button type="button" data-act="fjump" data-v="ins-week">📊 This week</button><button type="button" data-act="fjump" data-v="ins-trend">📈 Trends</button><button type="button" data-act="fjump" data-v="ins-stat">🧮 Stats</button><button type="button" data-act="fjump" data-v="ins-ai">🤖 AI review</button></nav>
- <div class="card" id="ins-find"><h2>What your data says</h2><p class="sub">Worked out from your own logs. Tap one to see the numbers behind it.</p><div id="finds"></div></div>
- <div class="card" id="ins-week"></div>
+ <nav class="ujump" aria-label="Jump to"><button type="button" data-act="fjump" data-v="ins-trend">📈 Trends</button><button type="button" data-act="fjump" data-v="ins-week">📊 This week</button><button type="button" data-act="fjump" data-v="ins-find">💡 Findings</button><button type="button" data-act="fjump" data-v="ins-stat">🧮 Stats</button><button type="button" data-act="fjump" data-v="ins-ai">🤖 AI review</button></nav>
  <div class="card" id="ins-trend"></div>
+ <div class="card" id="ins-week"></div>
+ <div class="card" id="ins-find"><h2 class="ih">What your data says<button type="button" class="info" data-act="info" data-v="find" aria-expanded="false" aria-label="Where these come from"></button></h2><p class="sub more" data-i="find" hidden>Worked out from your own logs. Tap one to see the numbers behind it.</p><div id="finds"></div></div>
  <details class="card" id="ins-stat"><summary>Stats<span class="pv">How complete your logs are, last 7 days vs before, every habit link</span></summary><div id="stats" style="margin-top:12px"></div></details>
  <div class="card" id="ins-ai"></div>
  <details class="card"><summary>Notes from the last 2 weeks</summary><div id="notes"></div></details>
@@ -610,7 +630,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-06h';
+const VER='2026-12-06i';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1361,7 +1381,12 @@ function nMerge(x){if(!x)return false;const v=normNight(x);if(v.u>(S.set.night.u
 const peek=dt=>S.days[dt];
 const day=dt=>S.days[dt]||(S.days[dt]=blank(dt));
 const PT={},BUSY={},RETRY={},LW={};let CT=null,PULLT=0,PULLING=false;
-function setSync(x){$('#sync').textContent=x}
+// 同步状态不放顶部：正常时不打扰，出问题才在设置按钮上亮红点，详情在设置页的备份卡片里
+function syncBad(x){return /fail|Didn't|Can't|only/.test(String(x||''))}
+function setSync(x){S.syncT=x;$('#sync').textContent=x;const g=$('#n-set'),b=syncBad(x);if(g){g.classList.toggle('alert',b);g.setAttribute('aria-label',b?'Settings: '+x:'Settings')}const z=$('#syncst');if(z){z.textContent=x;z.classList.toggle('bad',b)}}
+// ⓘ 说明：默认收起，点开才看；展开状态记在 S.copen，重新渲染也不会收回去
+function IB(id,lab){return `<button type="button" class="info" data-act="info" data-v="${id}" aria-expanded="${S.copen.has('i:'+id)}" aria-label="${esc(lab||'More info')}"></button>`}
+function MO(id,html){return `<div class="more" data-i="${id}"${S.copen.has('i:'+id)?'':' hidden'}>${html}</div>`}
 const STORE=()=>S.mode==='db'||S.mode==='idb';
 function save(key){
  // 每条记录打上修改时间 u：离线版启动时 localStorage 和 IndexedDB 两份里取新的；claude.ai 版拉别的设备的改动、导入备份合并时也看它
@@ -1867,13 +1892,13 @@ function weekParts(full,G){
  G=G||aggMemo();const w=weekly(TODAY,G),range=mdS(w.s)+'–'+mdS(w.e);
  const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out,sl=supLine(w.sup.by,w.sup.plan,7);
  const td=G(TODAY),inc=[td.f.n?plu(td.f.n,'meal'):'',td.care?plu(td.care,'skincare routine'):'',td.sl!=null?"last night's sleep":'',td.sets?plu(td.sets,'strength set'):'',td.cmin?td.cmin+' min of cardio':'',td.st!=null?'stress':'',td.skin?'skin check':''].filter(Boolean);
- const head=`<span class="lab" style="margin-top:0">Your score · past 7 days (${range}) · updates live</span>`;
+ const head=`<div class="lab ih" style="margin-top:0">Weekly score · ${range}${IB('wk','How the weekly score works')}</div>`;
  const live=`<p class="d">${inc.length?'Counted from today so far: '+inc.join(', ')+'. ':'Nothing logged today yet. '}It updates every time you log something, and stuff you haven't done yet today won't cost you points.</p>`;
  if(!w.ok){
-  const need=[['Food',f.ok,f.n+'/5 meals and '+f.days+'/3 days logged'],['Exercise',t.ok,Math.min(w.logged,w.tracked)+'/3 days logged in the past week'],['Skincare',c.ok,Math.min(w.logged,w.tracked)+'/3 days logged in the past week'],['Sleep',z.sleepOk,z.nights+'/3 nights logged']];
+  const lg=Math.min(w.logged,w.tracked),tl=[['Food',f.ok,f.n+'/5','meals',(Math.min(1,f.n/5)+Math.min(1,f.days/3))/2,'food'],['Exercise',t.ok,lg+'/3','days',Math.min(1,lg/3),'train'],['Skincare',c.ok,lg+'/3','days',Math.min(1,lg/3),'skin'],['Sleep',z.sleepOk,z.nights+'/3','nights',Math.min(1,z.nights/3),'slc']];
   const todo=[['What you eat at every meal','On the Food tab. Takeaway counts too'],['Tap "Going to bed" before you sleep','Your wake-up time gets logged the first time you open the app in the morning'],['A quick note after each skincare routine','On the Skin tab: what you used and how. It gets rated straight away'],['Weight and reps for every set, minutes for cardio','On the Training tab. One sentence is enough'],['Skin photos once or twice a week','On the Skin tab, under Photos. Same angles, natural light']];
   if(full)return{hero:'',week:`<h2>This week</h2><p class="d">Log at least two areas (food, exercise, skincare, sleep) to get scores and tips for the week.</p>`,trend:`<h2>Trends</h2><span class="lab">Week by week</span>${trendHTML()}`,ai:''};
-  return{hero:head+`<p class="big">Log two areas to get a score</p>${live}<ul class="list">${need.map(x=>`<li class="it ${x[1]?'':'n'}"><span class="dot"></span><div><p class="t">${x[0]}${x[1]?' · enough logged':''}</p><p class="d">${x[2]}</p></div></li>`).join('')}</ul><span class="lab">Log these every day for accurate results</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" class="mini" data-act="goskin">Take skin photos</button></div>`};
+  return{hero:head+MO('wk',live+`<span class="lab">Log these every day for accurate results</span><ul class="list">${todo.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p></div></li>`).join('')}</ul>`)+`<p class="lead">Log 2 areas to get your score</p><div class="dg go">${tl.map(x=>`<button type="button" data-act="${x[5]==='slc'?'fjump':'gotab'}" data-v="${x[5]}" class="${x[1]?'ok':''}"><small>${x[0]}</small><b>${x[2]}</b><span class="meter"><i style="width:${Math.round(x[4]*100)}%"></i></span><span class="s">${x[1]?'enough':x[3]}</span></button>`).join('')}</div>`};
  }
  const pv=weekly(add(TODAY,-7),G),dl=pv.ok?w.total-pv.total:null,{tips,good}=weekTips(w,G),bd=BAND(w.total);
  const sg=v=>v>0?'+'+v:v<0?'−'+(-v):'±0';
@@ -1914,7 +1939,7 @@ function weekParts(full,G){
  const glance=(ic.length>=2?(hi[1]-lo[1]>=15?'Best: '+hi[0]+'. Weakest: '+lo[0]+'. ':'Pretty even across the board. Lowest is '+lo[0]+' at '+lo[1]+'. '):'')+(w.skip.length?w.skip.join(' and ')+' not scored yet, too little logged. ':'');
  const F=(id,title,pvt,body,lazy)=>`<details data-co="${id}"${S.copen.has(id)?' open':''}${lazy?' data-lz="1"':''}><summary><span class="st">${title}</span>${pvt?`<span class="pv">${esc(pvt)}</span>`:''}</summary><div class="fb">${body}</div></details>`;
  const dlts=w.parts.map(([n,sc])=>{const q=pv.parts.find(p=>p[0]===n)[1];return sc!=null&&q!=null&&sc!==q?n+' '+sg(sc-q):''}).filter(Boolean);
- const hero=head+`<p class="ws">${w.total}<small>/100</small><span class="band ${bd[1]}">${bd[0]}</span>${dl!=null?`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl+' vs last week':dl<0?'−'+(-dl)+' vs last week':'Same as last week'}</span>`:''}</p>${dg}${glance?`<p class="d" style="margin-top:8px">${esc(glance)}</p>`:''}${nx}`;
+ const hero=head+MO('wk',live)+`<p class="ws">${w.total}<small>/100</small><span class="band ${bd[1]}">${bd[0]}</span>${dl!=null?`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+'+dl+' vs last week':dl<0?'−'+(-dl)+' vs last week':'Same as last week'}</span>`:''}</p>${dg}${glance?`<p class="d" style="margin-top:8px">${esc(glance)}</p>`:''}${nx}`;
  if(!full)return{hero};
  const week=`<h2>This week</h2><p class="sub">${range}${dlts.length?' · vs last week: '+esc(dlts.join(' · ')):pv.ok?' · about the same as last week':''}</p>${live}${rows}<p class="d" style="margin-top:8px">The line in each bar marks 80, where LE8 counts as "high".</p>`
   +(good.length?`<span class="lab">Going well</span><ul class="list">${good.map(x=>li(x,'')).join('')}</ul>`:'')
@@ -2776,7 +2801,6 @@ function rIns(){
  $('#howsc').innerHTML=`<ul class="list">${HOW.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}</p>${R(x[2])}</div></li>`).join('')}</ul>`;
 }
 function render(){
- $('#date').textContent=WDL[dow(TODAY)]+', '+md(TODAY);
  const f={today:rToday,food:rFood,train:rTrain,skin:rSkin,ins:rIns,set:rSet}[S.tab];
  try{f()}catch(err){console.error(err);const v=$('#v-'+S.tab);if(v&&!v.querySelector('.err'))v.insertAdjacentHTML('afterbegin','<p class="card err">Something went wrong on this page. Try refreshing.</p>')}
 }
@@ -3277,7 +3301,7 @@ function careEntryHTML(k,e){
 }
 function careTodayHTML(){
  const d=peek(TODAY),es=d?(d.care||[]).slice().sort(careByT).reverse():[];
- return es.length?es.map(e=>careEntryHTML(TODAY,e)).join(''):'<p class="d">Nothing logged today. Just jot down a few lines after your morning and night routines. The more detail (what you used, in what order, how your skin felt), the better the feedback.</p>';
+ return es.length?es.map(e=>careEntryHTML(TODAY,e)).join(''):'<p class="d">Nothing logged today.</p>';
 }
 // 旧版留下的：早晚打勾、当天写的补充、当天的反馈
 function careOld(d){
@@ -4408,7 +4432,7 @@ function bakHTML(){
  if(ART&&!APP_URL)return '';// 离线版网址定了再显示搬家入口
  if(ART)return `<h2>Keep using it back in China</h2><p class="d">claude.ai doesn't open in mainland China. The offline version lives on your home screen, needs no login and works without internet${APP_URL?`：<a href="${esc(APP_URL)}" target="_blank" rel="noopener">${esc(APP_URL.replace(/^https?:\/\//,''))}</a>`:''}。</p><p class="d">To bring your logs over, tap the button below to copy them, then in the offline version tap "Import backup", then "Import from clipboard".</p><button class="btn ghost" type="button" data-act="bakcopy">Copy all logs</button><p class="d" style="margin-top:10px">It works the other way too: tap "Export backup" in the offline version, import it here and pick "Merge".</p><button class="btn ghost" type="button" data-act="bakin">Import backup</button>`;
  const nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length,np=phIds(S.days).length,b=S.set.bak,ago=b?gap(ymd(new Date(b)),TODAY):null;
- return `<h2>Backup</h2><p class="d">Your logs ${ghCfg()?"are stored in this device's browser and synced to your GitHub repo":"are only stored in this device's browser"}: ${plu(nd,'day')} of logs, ${plu(np,'photo')}. ${b?'Last backup: '+(ago?plu(ago,'day')+' ago':'today'):'No backup yet'}.</p><div class="two"><button class="btn" type="button" data-act="bakout">Export backup</button><button class="btn ghost" type="button" data-act="bakin">Import backup</button></div><p class="d" style="margin-top:10px">Save backup files to Files, a cloud drive or WeChat File Transfer. Always export before you switch phones, delete the home screen icon or clear your browser data.${ghCfg()?'':' To move logs between your phone and computer, use "Sync your phone and computer" above, or tap "Export backup" on one and "Import backup" on the other, then pick "Merge".'}${S.pst===false?' This browser may clear data when your phone runs low on space, so back up often.':''}</p><p class="lab" style="margin-bottom:0">Offline version · ${VER}</p>`;
+ return `<h2>Backup and sync</h2><p class="sst">Status: <b id="syncst" class="${syncBad(S.syncT)?'bad':''}">${esc(S.syncT||'')}</b></p><p class="d">Your logs ${ghCfg()?"are stored in this device's browser and synced to your GitHub repo":"are only stored in this device's browser"}: ${plu(nd,'day')} of logs, ${plu(np,'photo')}. ${b?'Last backup: '+(ago?plu(ago,'day')+' ago':'today'):'No backup yet'}.</p><div class="two"><button class="btn" type="button" data-act="bakout">Export backup</button><button class="btn ghost" type="button" data-act="bakin">Import backup</button></div><p class="d" style="margin-top:10px">Save backup files to Files, a cloud drive or WeChat File Transfer. Always export before you switch phones, delete the home screen icon or clear your browser data.${ghCfg()?'':' To move logs between your phone and computer, use "Sync your phone and computer" above, or tap "Export backup" on one and "Import backup" on the other, then pick "Merge".'}${S.pst===false?' This browser may clear data when your phone runs low on space, so back up often.':''}</p><p class="lab" style="margin-bottom:0">Offline version · ${VER}</p>`;
 }
 
 /* ---------- 事件 ---------- */
@@ -4509,6 +4533,8 @@ const H={
  ftab:(b,v)=>{const was=fTab()===(v==='sup'?'sup':'meals');setFTab(v);render();
   const s=$('#v-food'),t=parseFloat(getComputedStyle($('#ftabs')).top)||0,y=Math.max(0,s.getBoundingClientRect().top+scrollY-t);
   if(was)scrollTo({top:0,behavior:'smooth'});else if(scrollY>y)scrollTo(0,y);fStuck()},
+ info:(b,v)=>{const k='i:'+v,o=!S.copen.has(k);if(o)S.copen.add(k);else S.copen.delete(k);for(const m of document.querySelectorAll('.more[data-i="'+v+'"]'))m.hidden=!o;for(const x of document.querySelectorAll('.info[data-v="'+v+'"]'))x.setAttribute('aria-expanded',o)},
+ gotab:(b,v)=>{if(v==='skin')setSTab('care');location.hash='#'+v},
  fjump:(b,v)=>{const el=document.getElementById(v);if(!el)return;if(el.tagName==='DETAILS'){el.open=true;if(v==='supall')S.supAll=true}el.scrollIntoView({behavior:'smooth',block:'start'})},
  gosup:()=>{setFTab('sup');if(S.tab!=='food')location.hash='#food';else render();setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
  selday:(b,v)=>{S.selDay=v;render()},
