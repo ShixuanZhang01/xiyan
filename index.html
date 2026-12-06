@@ -54,9 +54,18 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:15px;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.ftabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-.ftabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
-.ftabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.utabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;gap:28px;margin:0 0 12px;padding:0 18px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.utabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg);display:none}
+.utabs.stuck{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:0 calc(50vw - 50% + 18px);border-radius:0;border-width:0 0 1px;box-shadow:0 12px 20px -18px rgba(0,0,0,.5)}
+.utabs.stuck::before{display:block}
+.utabs button{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 2px;border:0;background:none;color:var(--mut);font:inherit;font-size:min(17px,4.6vw);font-weight:600;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.utabs .ui{font-size:min(26px,7vw);line-height:1}
+.utabs button[aria-selected=true]{color:var(--ink);font-weight:800}
+.utabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;border-radius:4px 4px 0 0;background:var(--ink)}
+.ujump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px}
+.ujump::-webkit-scrollbar{display:none}
+.ujump button{flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+#v-food .card,#v-food details,#sups{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 72px)}
 .btn{display:block;width:100%;min-height:50px;padding:12px 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;margin-top:14px;text-align:center}
 .btn.em{background:var(--em);color:#04140d}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
@@ -380,9 +389,10 @@ textarea.note{min-height:64px}
 </section>
 
 <section class="view" id="v-food">
- <div class="ftabs" role="group" aria-label="Meals or supplements"><button type="button" id="ft-meals" data-act="ftab" data-v="meals" aria-pressed="true">Meals</button><button type="button" id="ft-sup" data-act="ftab" data-v="sup" aria-pressed="false">Supplements</button></div>
- <div id="fp-meals">
- <div class="card">
+ <div class="utabs" id="ftabs" role="tablist" aria-label="Food"><button type="button" role="tab" id="ft-meals" aria-controls="fp-meals" data-act="ftab" data-v="meals" aria-selected="true"><span class="ui" aria-hidden="true">🍜</span>Meals</button><button type="button" role="tab" id="ft-sup" aria-controls="fp-sup" data-act="ftab" data-v="sup" aria-selected="false"><span class="ui" aria-hidden="true">💊</span>Supplements</button></div>
+ <div id="fp-meals" role="tabpanel" aria-labelledby="ft-meals">
+ <nav class="ujump" aria-label="Jump to"><button type="button" data-act="fjump" data-v="fs-log">✍️ Log a meal</button><button type="button" data-act="fjump" data-v="labbox">🥫 Packaged food</button><button type="button" data-act="fjump" data-v="fs-today">🍽️ Eaten today</button><button type="button" data-act="fjump" data-v="fs-next">💡 Next meal</button><button type="button" data-act="fjump" data-v="fs-week">📊 This week</button><button type="button" data-act="fjump" data-v="chk-food">🔍 Check before you try</button></nav>
+ <div class="card" id="fs-log">
   <h2>What did you eat?</h2>
   <div class="chips" id="slots"></div>
   <label class="lab" for="meal">Dish, ingredients or takeaway, and how it was cooked</label>
@@ -431,13 +441,14 @@ textarea.note{min-height:64px}
   </details>
   <button class="btn em" type="button" data-act="addmeal">Log and rate</button>
  </div>
- <div class="card"><h2>Eaten today</h2><div id="meals"></div></div>
- <div class="card"><h2>Ideas for your next meal</h2><div id="nextmeal"></div></div>
- <div class="card"><h2>This week</h2><div id="foodweek"></div></div>
+ <div class="card" id="fs-today"><h2>Eaten today</h2><div id="meals"></div></div>
+ <div class="card" id="fs-next"><h2>Ideas for your next meal</h2><div id="nextmeal"></div></div>
+ <div class="card" id="fs-week"><h2>This week</h2><div id="foodweek"></div></div>
  <div class="card" id="chk-food"><h2>Check before you try</h2><p class="d" id="chkh-food" style="margin:0 0 4px"></p><label class="lab" for="chkq-food">What do you want to try?</label><textarea id="chkq-food" maxlength="600" placeholder="e.g. intermittent fasting 16:8, cutting out dairy for a month, or swapping milk for soy milk"></textarea><button class="btn" type="button" id="chkb-food" data-act="chkadd" data-v="food">Check it</button><div id="chkl-food"></div></div>
  <details class="card"><summary>Where these ratings come from</summary><ul class="list" id="foodwhy"></ul></details>
  </div>
- <div id="fp-sup" hidden>
+ <div id="fp-sup" role="tabpanel" aria-labelledby="ft-sup" hidden>
+ <nav class="ujump" aria-label="Jump to"><button type="button" data-act="fjump" data-v="supcard">✍️ Log</button><button type="button" data-act="fjump" data-v="sups">✅ Daily list</button><button type="button" data-act="fjump" data-v="saicard">💡 What to take today</button><button type="button" data-act="fjump" data-v="chk-sup">🔍 Check before you try</button><button type="button" data-act="fjump" data-v="supall">📚 Evidence</button></nav>
  <div class="card" id="supcard">
   <h2>Supplements</h2>
   <label class="lab" for="suptext">Jot down what you took today</label>
@@ -536,7 +547,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-06a';
+const VER='2026-12-06b';
 const APP_URL='https://shixuanzhang01.github.io/strange/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1753,15 +1764,17 @@ function weekPrompt(w,json){
   +(json?'':"\n\nPlease answer in casual, everyday English:\n1. Bottom line: two or three sentences, covering habits and skin results together\n2. How my skin has been lately (photo analysis and new spot counts)\n3. The 3 most important things to do next week: exactly what, how much, and why\n4. Any links worth noticing between my habits or notes and changes in my skin (a week of data is very little, so only say what might be going on, don't draw conclusions)\n5. Whether I should see a dermatologist\nNo medical diagnosis.");
 }
 async function aiWeek(){
- const w=weekly(TODAY),a=aiNow();if(!w.ok||!a||S.busy.week)return;
+ const w=weekly(TODAY),a=aiNow();if(!w.ok||!a||aiBusy('week'))return;
+ const j={kind:'week',bk:'week',title:'Weekly review, '+md(w.s)+'–'+md(w.e),e:w.e,sig:wSig(w)};
  S.busy.week=1;render();
- try{
-  const v=await aiJSON(weekPrompt(w,true)+'\n\nOutput JSON only, no other text: {"summary":"bottom line in two or three sentences, covering habits and skin results together","skin":"how the skin has been lately: what the photo analysis and new spot counts show, one or two sentences; with no photos, just use the spot counts","actions":[{"do":"exactly what to do next week and how much","why":"why","refs":["pick from the ids above"]}],"links":["possible links between habits or notes and changes in the skin, 2 at most; a week of data is very little, so only say what might be going on"],"doctor":true or false}\nAt most 3 actions, each do and why under 25 words. Write in casual, everyday English. No medical diagnosis.');
-  const ok=r=>(Array.isArray(r)?r:[]).filter(x=>typeof x==='string'&&SRC[x]).slice(0,4);
-  S.set.wrev={e:w.e,sig:wSig(w),summary:str(v.summary,400),skin:str(v.skin,320),actions:(Array.isArray(v.actions)?v.actions:[]).slice(0,3).map(a=>({do:str(a&&a.do,200),why:str(a&&a.why,200),refs:ok(a&&a.refs)})).filter(a=>a.do),links:arr(v.links,2),doctor:v.doctor===true,by:a.n,t:Date.now()};
-  save('settings');
- }catch(e){aiFail(e)}
+ try{ccWeek(await aiJSON(weekPrompt(w,true)+'\n\nOutput JSON only, no other text: {"summary":"bottom line in two or three sentences, covering habits and skin results together","skin":"how the skin has been lately: what the photo analysis and new spot counts show, one or two sentences; with no photos, just use the spot counts","actions":[{"do":"exactly what to do next week and how much","why":"why","refs":["pick from the ids above"]}],"links":["possible links between habits or notes and changes in the skin, 2 at most; a week of data is very little, so only say what might be going on"],"doctor":true or false}\nAt most 3 actions, each do and why under 25 words. Write in casual, everyday English. No medical diagnosis.',null,j),j,a.n)}
+ catch(e){aiFail(e)}
  finally{delete S.busy.week;render()}
+}
+function ccWeek(v,j,by){
+  const ok=r=>(Array.isArray(r)?r:[]).filter(x=>typeof x==='string'&&SRC[x]).slice(0,4);
+  S.set.wrev={e:j.e,sig:j.sig,summary:str(v.summary,400),skin:str(v.skin,320),actions:(Array.isArray(v.actions)?v.actions:[]).slice(0,3).map(a=>({do:str(a&&a.do,200),why:str(a&&a.why,200),refs:ok(a&&a.refs)})).filter(a=>a.do),links:arr(v.links,2),doctor:v.doctor===true,by,t:Date.now()};
+  save('settings');return true;
 }
 // 「分数怎么算的」
 const HOW=[
@@ -1830,7 +1843,7 @@ function weekHTML(){
  const rvHTML=rv?`<div class="ai"><p class="t">${esc(byN(rv.by)+"'s weekly review")}</p>${rv.summary?`<p class="d">${esc(rv.summary)}</p>`:''}${rv.skin?`<p class="d"><b>Skin: </b>${esc(rv.skin)}</p>`:''}<ul class="list">${rv.actions.map(a=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(a.do)}</p>${a.why?`<p class="d">${esc(a.why)}</p>`:''}${R(a.refs)}</div></li>`).join('')}</ul>${(Array.isArray(rv.links)?rv.links:[]).map(x=>`<p class="d">Possible link: ${esc(x)}</p>`).join('')}${rv.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:''}</div>`:'';
  // 分析之后又记了新数据或有了新的照片分析：可以再分析一次
  const ai=aiNow(),stale=!!rv&&(rv.sig!==wSig(w)||skinAIT(TODAY,14)>(rv.t||0));
- const aiBtn=S.busy.week&&ai?'<button type="button" class="mini" disabled>'+esc(ai.n+' is checking…')+'</button>':rv&&!stale?'':ai?'<button type="button" class="mini" data-act="aiweek">'+esc(stale?'New data, check again':'Check my week with '+ai.n)+'</button>':ART&&S.mode==='boot'?'':'<button type="button" class="mini" data-act="askweek">Ask AI about my week</button>';
+ const aiBtn=aiBusy('week')&&ai?'<button type="button" class="mini" disabled>'+esc(aiBusyT(ai,'week'))+'</button>':rv&&!stale?'':ai?'<button type="button" class="mini" data-act="aiweek">'+esc(stale?'New data, check again':'Check my week with '+ai.n)+'</button>':ART&&S.mode==='boot'?'':'<button type="button" class="mini" data-act="askweek">Ask AI about my week</button>';
  // 第一眼：总分、四项、一句话、下一步；其余的点开看
  const dg=`<div class="dg">${w.parts.map(([n,sc])=>{const b=sc==null?null:BAND(sc);return `<div><small>${n}</small><b>${sc==null?'—':sc}</b><span class="meter"><i class="${b?b[1]:''}" style="width:${sc==null?0:sc}%"></i></span></div>`}).join('')}</div>`;
  const ic=w.parts.filter(p=>p[1]!=null).sort((a,b)=>b[1]-a[1]),hi=ic[0],lo=ic[ic.length-1];
@@ -1990,7 +2003,7 @@ function mealHTML(m,demo){
  const a=A(m),sc=a.score,cls=sc==null?'n':sc>=80?'':sc>=60?'w':'b';
  const flags=a.flags.map(x=>`<li class="it ${x.k}"><span class="dot"></span><div><p>${esc(x.t)}</p>${R(x.r)}</div></li>`).join('')||`<li class="it n"><span class="dot"></span><p>Couldn't pick out any foods. Try wording it differently, or tap "${aiNow()?esc('Check with '+aiNow().n):'Ask AI'}".</p></li>`;
  const tips=a.tips.length?`<span class="lab">How to make this kind of meal better</span>${a.tips.map(x=>`<p class="d">${esc(x)}</p>`).join('')}${R(a.lab&&a.lab.ok?['ns23','fsa16','nova']:['smith','dga','cn'])}`:'';
- const tools=demo?'':`<div class="row" style="margin-top:12px">${m.ai?'':aiNow()?`<button type="button" class="mini" data-act="aimeal" data-v="${esc(m.id)}">${esc('Check with '+aiNow().n)}</button>`:ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askai" data-v="${esc(m.id)}">Ask AI</button>`}<span class="sp"></span><button type="button" class="mini" data-act="delmeal" data-v="${esc(m.id)}">Delete</button></div>`;
+ const tools=demo?'':`<div class="row" style="margin-top:12px">${m.ai?'':aiNow()?(aiBusy('meal:'+TODAY+':'+m.id)?`<button type="button" class="mini" disabled>${esc(aiBusyT(aiNow(),'meal:'+TODAY+':'+m.id))}</button>`:`<button type="button" class="mini" data-act="aimeal" data-v="${esc(m.id)}">${esc('Check with '+aiNow().n)}</button>`):ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askai" data-v="${esc(m.id)}">Ask AI</button>`}<span class="sp"></span><button type="button" class="mini" data-act="delmeal" data-v="${esc(m.id)}">Delete</button></div>`;
  return `<details class="meal"${demo||S.open===m.id?' open':''}><summary><span class="badge ${cls}">${sc==null?'?':sc}</span><span class="mt"><span class="slot">${esc(slotN(m.slot))} ${esc(m.t||'')}${a.lab&&a.lab.ok?' · Nutri-Score '+gtxt(a.lab):''}${m.pho?' · from photo':''}</span><span class="tx">${esc(m.text)}</span></span></summary>${labHTML(m,a)}${m.pho?phoHTML(m.pho):''}<ul class="list">${flags}</ul>${tips}${m.ai?aiMealHTML(m.ai):''}${tools}</details>`;
 }
 function aiMealHTML(a){
@@ -2051,7 +2064,7 @@ function rToday(){
  $('#supc').innerHTML=supSumHTML();
  rSkinRec();
  const sg=aiSig();if(sg!==AISIG){AISIG=sg;$('#aicfg').innerHTML=aiCfgHTML()}
- const an=aiNow();$('#aisum').textContent=ART?(S.sample?'Using Claude':'Not available right now'):an?'Using '+an.n:'Not set up, tap to pick one';
+ const an=aiNow();$('#aisum').textContent=ART?(S.sample?'Using Claude':'Not available right now'):an?'Using '+an.n+(an.cc&&ccWait().length?' · '+ccWait().length+' waiting':''):'Not set up, tap to pick one';
  if(S.aiE&&S.aiE!==AIEO){AIEO=S.aiE;$('#fold-ai').open=true}
  rGh();
  const ic=$('#inst'),showI=!ART&&!installed();ic.hidden=!showI;if(showI)ic.innerHTML=instHTML();
@@ -2195,18 +2208,23 @@ async function mealPhoto(input){
 function rMealPho(){
  const el=$('#mealpho');if(!el)return;
  const a=aiNow(),p=S.pho;
- const btn=a&&a.img?(S.busy.mpho?`<button class="btn ghost" type="button" disabled>${esc(a.n+' is checking…')}</button>`:`<label class="btn ghost" for="mealphoto">Snap this meal and let ${esc(a.n)} identify it</label>`):!ART?'<p class="d" style="margin:8px 0 0">Set up an AI under "AI analysis" at the bottom of the Overview tab, and you can snap a photo to log a meal.</p>':'';
+ const btn=a&&a.img?(S.busy.mpho?`<button class="btn ghost" type="button" disabled>${esc(a.n+' is checking…')}</button>`:`<label class="btn ghost" for="mealphoto">Snap this meal and let ${esc(a.n)} identify it</label>`):a&&a.cc?'<p class="d" style="margin:8px 0 0">Claude Code answers later, so filling this in from a photo needs an AI with an API key. Type it in instead, then tap "Check with Claude Code" on the meal.</p>':!ART?'<p class="d" style="margin:8px 0 0">Set up an AI under "AI analysis" at the bottom of the Overview tab, and you can snap a photo to log a meal.</p>':'';
  el.innerHTML=btn+(p?`<div class="ai"><p class="t">Photo estimate (rough${p.conf?', '+esc(p.conf)+' confidence':''})</p>${phoBody(p)}<p class="d">This gets saved when you tap "Log and rate". You can edit the text above first.</p><div class="row" style="margin-top:6px"><button type="button" class="mini" data-act="phoclear">Don't use this estimate</button></div></div>`:'');
 }
 // 饮食页的两个小页：meals 三餐、sup 补剂，记住上次停在哪个
 let FTAB=null;
 const fTab=()=>FTAB||(FTAB=LS.get('ftab')==='sup'?'sup':'meals');
 const setFTab=v=>{FTAB=v==='sup'?'sup':'meals';LS.set('ftab',FTAB)};
+const SLOTI={早餐:'🥣',午餐:'🍱',晚餐:'🍲',加餐:'🍎'};
+// 顶上的切换栏滑到屏幕顶就贴住，换成贴边的样子（上面再垫一条底色，挡住状态栏下面滑过去的内容）
+let FSTK=0;
+function fStuck(){const b=$('#ftabs');if(!b||!b.offsetParent)return;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+0.5)}
+addEventListener('scroll',()=>{if(!FSTK)FSTK=requestAnimationFrame(()=>{FSTK=0;fStuck()})},{passive:true});
 function rFood(){
  rChk('food');rChk('sup');
- const ft=fTab();$('#fp-meals').hidden=ft!=='meals';$('#fp-sup').hidden=ft!=='sup';$('#ft-meals').setAttribute('aria-pressed',ft==='meals');$('#ft-sup').setAttribute('aria-pressed',ft==='sup');
+ const ft=fTab();$('#fp-meals').hidden=ft!=='meals';$('#fp-sup').hidden=ft!=='sup';$('#ft-meals').setAttribute('aria-selected',ft==='meals');$('#ft-sup').setAttribute('aria-selected',ft==='sup');
  const cur=S.slot||guessSlot();
- $('#slots').innerHTML=chipRow('slot',SLOTS,cur,slotN);
+ $('#slots').innerHTML=chipRow('slot',SLOTS,cur,x=>(SLOTI[x]?SLOTI[x]+' ':'')+slotN(x));
  $('#methods').innerHTML=METHODS.map(x=>`<button type="button" class="chip" data-act="method" data-v="${x}" aria-pressed="${S.ms.includes(x)}">${methN(x)}</button>`).join('');
  const rec=recentMeals();
  $('#recent').innerHTML=rec.length?`<span class="lab">Eaten lately (tap to fill in)</span><div class="chips">${rec.map(t=>`<button type="button" class="chip" data-act="recent" data-v="${esc(t)}">${esc(t.length>14?t.slice(0,14)+'…':t)}</button>`).join('')}</div>`:'';
@@ -2550,8 +2568,8 @@ function compareHTML(){
 }
 // 一天的皮肤记录：照片、AI 分析的按钮和结果
 function skinEntry(k){
- const s=S.days[k].skin,ph=s.ph,ai=aiNow(),can=ai&&ai.img;
-  const btn=a=>{if(can){if(S.busy['skin:'+k+':'+a])return `<button type="button" class="mini" disabled>${esc(ai.n+' is checking…')}</button>`;return `<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">${s.ai[a]?'Check again':esc('Check with '+ai.n)}</button>`}return ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">Ask AI</button>`};
+ const s=S.days[k].skin,ph=s.ph,ai=aiNow(),can=ai&&(ai.img||ai.cc);
+  const btn=a=>{if(can){if(aiBusy('skin:'+k+':'+a))return `<button type="button" class="mini" disabled>${esc(aiBusyT(ai,'skin:'+k+':'+a))}</button>`;return `<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">${s.ai[a]?'Check again':esc('Check with '+ai.n)}</button>`}return ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">Ask AI</button>`};
   const pics=Object.keys(ANG).filter(a=>ph[a]).map(a=>`<figure>${phImg(ph[a],md(k)+' '+ANG[a],' loading="lazy"')}<figcaption class="lab" style="margin:4px 0">${ANG[a]}</figcaption>${btn(a)}</figure>`).join('');
   const res=Object.keys(ANG).filter(a=>s.ai[a]&&typeof s.ai[a]==='object').map(a=>`<span class="lab">${ANG[a]} · ${esc(byN(s.ai[a].by)+"'s rough take, not a diagnosis")}</span>`+aiSkinHTML(s.ai[a])).join('');
   return `<div class="ex"><div class="row"><b>${md(k)}</b><span class="sp"></span><span class="d" style="margin:0">New spots ${esc(s.spots==null?'—':s.spots)} · irritation ${esc(s.irr==null?'—':irrN(s.irr).toLowerCase())}</span></div>${s.note?`<p class="d" style="margin-top:4px">${esc(s.note)}</p>`:''}${pics?`<div class="thumbs">${pics}</div>`:''}${res}<button type="button" class="mini" data-act="delskin" data-v="${k}" style="margin-top:10px">Delete this entry</button></div>`;
@@ -2812,7 +2830,7 @@ async function saveSkin(){
  }
  sk.spots=S.sk.spots;sk.irr=S.sk.irr;sk.note=$('#snote').value.trim().slice(0,200);sk.t=hm();
  // 存了照片、设置了能看图的 AI：自动分析
- const ai=shot&&aiNow(),go=!!(ai&&ai.img);
+ const ai=shot&&aiNow(),go=!!(ai&&(ai.img||ai.cc));
  if(sk.irr==='明显'&&S.set.rxStart){S.set.irrUntil=add(TODAY,1);save('settings');toast('Saved. Your skin is quite irritated, so just moisturise tonight and tomorrow night')}
  else toast(go?'Saved. '+ai.n+' is checking the photo…':'Saved');
  save(TODAY);render();
@@ -2838,7 +2856,7 @@ const AIP={
 function aiCfg(){
  const c=LS.get('ai'),o={p:'',keys:{},models:{}};if(!c||typeof c!=='object')return o;
  for(const k in AIP){if(c.keys&&typeof c.keys[k]==='string'&&c.keys[k])o.keys[k]=c.keys[k];if(c.models&&typeof c.models[k]==='string'&&c.models[k])o.models[k]=c.models[k]}
- if(AIP[c.p])o.p=c.p;return o;
+ if(AIP[c.p]||c.p==='cc')o.p=c.p;return o;
 }
 const aiPut=c=>{if(!LS.set('ai',c))toast("Couldn't save. Your phone's storage might be full")};
 // 粘贴的 key 先在本机查一遍：常见的错是复制了列表里被遮住的 key，或者把 Claude 订阅的登录 token 当成 API key
@@ -2853,6 +2871,7 @@ function keyBad(p,k){
 function aiNow(){
  if(ART)return S.sample?{p:'claude.ai',n:'Claude',img:S.img}:null;
  const c=aiCfg(),k=c.p&&c.keys[c.p];
+ if(c.p==='cc')return ghCfg()?{p:'cc',n:'Claude Code',img:false,cc:true,model:'your Claude plan'}:null;
  return k?{p:c.p,n:AIP[c.p].n,img:true,key:k,model:c.models[c.p]||AIP[c.p].model}:null;
 }
 // 中文和英文名字之间加空格：「GPT 在看…」「豆包在看…」
@@ -2865,9 +2884,49 @@ async function callJSON(input,opts){
  return v;
 }
 const cutJSON=x=>{const s=String(x||''),i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<i)throw{code:'bad_output'};let v;try{v=JSON.parse(s.slice(i,j+1))}catch(e){throw{code:'bad_output'}}if(!v||typeof v!=='object')throw{code:'bad_output'};return v};
+/* ---------- Claude Code 代答：不用 API 额度。问题放进同步仓库 kyrj/ai/，电脑上的 Claude Code 答完写回同一个文件，下次同步取回来写进记录 ---------- */
+const AIK={week:ccWeek,meal:ccMeal,skin:ccSkin,care:ccCare,sup:ccSup,chk:ccChk};
+const CCID=/^q[a-z0-9]{8,30}$/,CCST=['new','sent','done','cancel'];
+let CCR,CCV=[];
+// 本机排着的问题：new 还没传，sent 等回答，done 已写进记录、等删仓库里的文件，cancel 取消了、等删文件
+function CCQ(){
+ let raw=null;try{raw=localStorage.getItem('kyrj:ccq')}catch(e){}
+ if(raw!==CCR){CCR=raw;let q=null;try{q=JSON.parse(raw)}catch(e){}CCV=Array.isArray(q)?q.filter(j=>j&&typeof j==='object'&&CCID.test(j.id)&&AIK[j.kind]&&typeof j.bk==='string'&&CCST.includes(j.st)):[]}
+ return CCV.map(j=>Object.assign({},j));
+}
+const ccPut=q=>LS.set('ccq',q);
+const ccWait=()=>CCQ().filter(j=>j.st==='new'||j.st==='sent');
+const ccq=bk=>ccWait().find(j=>j.bk===bk)||null;
+const aiBusy=bk=>!!(S.busy[bk]||ccq(bk));
+const aiBusyT=(a,bk)=>ccq(bk)?'Waiting for Claude Code…':(a?a.n:'AI')+' is checking…';
+const ccWhen=t=>{const d=ymd(new Date(t));return (d===TODAY?'today ':md(d)+' ')+tm(t)};
+function ccDev(){let d=LS.get('ccdev');if(typeof d!=='string'||!/^[a-z0-9]{8}$/.test(d)){d=(Math.random().toString(36).slice(2)+'00000000').slice(0,8);LS.set('ccdev',d)}return d}
+function ccAdd(job,prompt){
+ const q=CCQ();if(q.some(j=>j.bk===job.bk&&(j.st==='new'||j.st==='sent')))return true;
+ q.push(Object.assign({},job,{id:'q'+ccDev()+Date.now().toString(36)+Math.random().toString(36).slice(2,4),st:'new',at:Date.now(),p:String(prompt),img:Array.isArray(job.img)?job.img.map(String):[],sha:''}));
+ if(!ccPut(q))return false;
+ AISIG='';ghSoon(800);return true;
+}
+// 同步这一轮改过的状态写回去：同步途中新加的问题不丢，途中取消的保持取消
+function ccSave(w,rm){const by=new Map(w.map(j=>[j.id,j]));ccPut(CCQ().filter(j=>!rm.has(j.id)).map(j=>{const x=by.get(j.id);return !x?j:j.st==='cancel'&&x.st!=='done'?Object.assign({},x,{st:'cancel'}):x}))}
+const CCHOW='Answer "prompt" the way it asks: put the JSON object it asks for in "answer", set "status" to "done", "by" to "Claude Code" and "answered" to the time. Files in "photos" are in this repo, in order (Photo 1, Photo 2 and so on). If you cannot answer, set "status" to "error" and put the reason in "error".';
+function ccText(j,ph){return JSON.stringify({app:'kyrj',type:'question for Claude Code',v:1,id:j.id,kind:j.kind,title:j.title||'',asked:new Date(j.at).toISOString(),dev:ccDev(),status:'waiting',photos:ph,howto:CCHOW,prompt:j.p||'',answer:null},null,1)+'\n'}
+// 取回来的回答写进记录（用和直接调用 AI 时同一套处理）
+function ccApply(list){
+ let n=0,last='',err='';
+ for(const [j,o] of list){
+  if(o.status==='error'){err="Claude Code couldn't answer: "+(j.title||'a question')+(typeof o.error==='string'&&o.error?'. '+o.error.slice(0,120):'');continue}
+  let ok=null;try{ok=AIK[j.kind](o.answer,j,'Claude Code')!==false}catch(e){}
+  if(ok){n++;last=j.title||''}
+  else err=ok===false?'Skipped Claude Code’s answer to “'+(j.title||'a question')+'”: it changed since you asked':'Couldn’t use Claude Code’s answer to “'+(j.title||'a question')+'”';
+ }
+ return {n,last,err};
+}
+function ccToast(r){const m=r.err||(r.n>1?'Claude Code answered '+r.n+' questions':r.n?'Claude Code answered: '+r.last:'');if(m){GH.cct=Date.now();toast(m)}}
 // 统一的调用，返回解析好的 JSON。images 是照片 Blob，按顺序是图 1、图 2……
-async function aiJSON(prompt,images){
+async function aiJSON(prompt,images,job){
  const a=aiNow();if(!a)throw{code:'no_ai'};
+ if(a.cc){if(!job)throw{code:'cc_no'};if(!ccAdd(job,prompt))throw{code:'cc_fail'};throw{code:'queued'}}
  images=images||[];
  if(a.p==='claude.ai')return callJSON(prompt,images.length?{images,modelTier:'default'}:{modelTier:'default'});
  const urls=[];for(const b of images)urls.push(await toDataURL(b));
@@ -2896,7 +2955,12 @@ async function aiJSON(prompt,images){
 function aiErr(e){const c=e&&e.code;if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){S.sample=null;toast("Claude analysis isn't available here");render()}else if(c==='rate_limited'||c==='resource_exhausted')toast('Claude is busy right now. Try again in a bit');else toast("The analysis didn't work. Try again later")}
 // 出错时说清楚原因。toast 说结论；「综合」页的 AI 设置里留着原因和服务商返回的原文（像 key 的长串换成 …）
 function aiFail(e){
+ const c0=e&&e.code;
+ if(c0==='queued'){toast('Sent to Claude Code. The answer shows up here once it has answered');return}
+ if(c0==='cc_no'){toast("Claude Code can't do this one on the spot. Type it in instead");return}
+ if(c0==='cc_fail'){toast("Couldn't queue it for Claude Code. Your phone's storage might be full");return}
  const a=aiNow();if(!a||a.p==='claude.ai'){aiErr(e);return}
+ if(a.cc){toast("That didn't work. Try again");return}
  const c=e&&e.code,st=e&&e.status||0,raw=String(e&&e.msg||''),m=raw.toLowerCase(),n=a.n,P=AIP[a.p];
  const geo=st===403&&/not allowed|unsupported_country|country|region|territory|not available in your/.test(m);
  const t=c==='timeout'?n+' took too long to answer. Try again later'
@@ -2917,34 +2981,40 @@ function aiFail(e){
 const str=(x,n)=>typeof x==='string'?x.slice(0,n||80):(typeof x==='number'?String(x):'');
 const arr=(x,n)=>Array.isArray(x)?x.map(y=>str(y,200)).filter(Boolean).slice(0,n||3):[];
 async function aiMeal(id,b){
- const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===id),a=aiNow();if(!m||!a)return;
- b.disabled=true;b.textContent=a.n+' is checking…';
+ const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===id),a=aiNow(),bk='meal:'+TODAY+':'+id;if(!m||!a||aiBusy(bk))return;
+ const j={kind:'meal',bk,title:'Meal: '+String(m.text||'').slice(0,70),k:TODAY,eid:id};
+ S.busy[bk]=1;b.disabled=true;b.textContent=a.n+' is checking…';
  const prompt=mealPrompt(m,d,true)+'\n\nOutput JSON only, no other text: {"score":integer 0 to 100,"summary":"one-line verdict","good":["what this meal does well, up to 3"],"watch":["what to watch out for, up to 3"],"better":"how to make this same meal better: exactly what to swap, add or cut","next":{"slot":"next meal","ideas":[{"dish":"dish and how to cook it","why":"what it adds"}]},"refs":["ids from the evidence above"]}\nWrite in casual, everyday English, each item under 20 words. No medical diagnosis.';
- try{
-  const v=await aiJSON(prompt);
+ try{ccMeal(await aiJSON(prompt,null,j),j,a.n)}
+ catch(e){aiFail(e)}
+ finally{delete S.busy[bk];render()}
+}
+function ccMeal(v,j,by){
+ const d=peek(j.k),m=d&&d.meals.find(x=>x.id===j.eid);if(!m)return false;
   const nx=v.next&&typeof v.next==='object'?v.next:{};
-  m.ai={score:Number.isFinite(+v.score)?Math.max(0,Math.min(100,Math.round(+v.score))):null,summary:str(v.summary,200),good:arr(v.good),watch:arr(v.watch),better:str(v.better,240),next:{slot:str(nx.slot,20),ideas:(Array.isArray(nx.ideas)?nx.ideas:[]).slice(0,2).map(i=>({dish:str(i&&i.dish,100),why:str(i&&i.why,100)})).filter(i=>i.dish)},refs:(Array.isArray(v.refs)?v.refs:[]).filter(r=>DIET.includes(r)).slice(0,5),by:a.n};
-  S.open=id;save(TODAY);render();
- }catch(e){aiFail(e);b.disabled=false;b.textContent='Check with '+a.n}
+  m.ai={score:Number.isFinite(+v.score)?Math.max(0,Math.min(100,Math.round(+v.score))):null,summary:str(v.summary,200),good:arr(v.good),watch:arr(v.watch),better:str(v.better,240),next:{slot:str(nx.slot,20),ideas:(Array.isArray(nx.ideas)?nx.ideas:[]).slice(0,2).map(i=>({dish:str(i&&i.dish,100),why:str(i&&i.why,100)})).filter(i=>i.dish)},refs:(Array.isArray(v.refs)?v.refs:[]).filter(r=>DIET.includes(r)).slice(0,5),by};
+  S.open=j.eid;save(j.k);return true;
 }
 // 照片分析：今天这张 + 上一张 + 最早一张（基线），最多 3 张；记录里存下是谁看的、和哪几天比的
 async function aiSkin(k,ang){
  const d=peek(k),a=aiNow(),bk='skin:'+k+':'+ang;
- if(!d||!d.skin||!d.skin.ph[ang]||!a||!a.img||S.busy[bk])return;
+ if(!d||!d.skin||!d.skin.ph[ang]||!a||!(a.img||a.cc)||aiBusy(bk))return;
  const pid=d.skin.ph[ang];S.busy[bk]=1;render();
  try{
   const rf=skinRefs(k,ang),ds=refDays(k,rf);
-  const images=[];for(const x of ds)images.push(await PH.blob(S.days[x].skin.ph[ang]));
+  const j={kind:'skin',bk,title:ANG[ang]+' skin photo, '+md(k),k,ang,pid:String(pid),cmp:ds.slice(0,-1),img:ds.map(x=>String(S.days[x].skin.ph[ang]))};
+  const images=[];if(!a.cc)for(const x of ds)images.push(await PH.blob(S.days[x].skin.ph[ang]));
   const prompt=skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what is better and what is worse than before, under 50 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, up to 3"],"summary":"bottom line: how the skin is doing now and which logged factors are most likely linked, under 50 words","links":["possible links between a habit and skin changes, up to 2; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much","why":"why, based on the photos and logs","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 25 words"}],"doctor":true or false,"photo_quality":"one line on whether the lighting, focus and angle are OK"}\nUp to 4 advice items, most important first, do and why each under 25 words; everything else under 25 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.';
-  const v=await aiJSON(prompt,images);
-  const s=peek(k)&&peek(k).skin;if(!s||s.ph[ang]!==pid)return;// 等结果时这张照片被删了或换了
-  const iga=Number.isInteger(+v.iga)&&v.iga!==null&&v.iga!==''&&typeof v.iga!=='boolean'?Math.max(0,Math.min(4,+v.iga)):null;
-  const procs=(Array.isArray(v.procedures)?v.procedures:[]).map(p=>{const nm=str(p&&p.name,100),i=procIdx(nm),o=i>=0?PROCOPT[i]:PROCOPT.find(x=>nm&&x.slice(0,8).toLowerCase()===nm.slice(0,8).toLowerCase());return o?{name:o,why:str(p&&p.why,160)}:null}).filter(Boolean).slice(0,2);
-  s.ai[ang]={iga,inflam:str(v.inflam,30),comedones:str(v.comedones,12),pie:str(v.pie,12),pih:str(v.pih,12),scars:str(v.scars,12),irritation:str(v.irritation,12),change:str(v.change,12),vs:str(v.vs,300),notes:arr(v.notes),summary:str(v.summary,300),links:arr(v.links,2),advice:(Array.isArray(v.advice)?v.advice:[]).slice(0,4).map(x=>({do:str(x&&x.do,160),why:str(x&&x.why,160),refs:(Array.isArray(x&&x.refs)?x.refs:[]).filter(r=>typeof r==='string'&&SRC[r]).slice(0,4)})).filter(x=>x.do),procedures:procs,doctor:v.doctor===true,photo_quality:str(v.photo_quality,160),by:a.n,cmp:ds.slice(0,-1),t:Date.now()};
-  save(k);
-  toast(a.n+' is done. '+(S.tab==='today'?'See the results under Skin photos':'See the results under Skin photos on the Overview tab'));
+  if(ccSkin(await aiJSON(prompt,images,j),j,a.n))toast(a.n+' is done. '+(S.tab==='today'?'See the results under Skin photos':'See the results under Skin photos on the Overview tab'));
  }catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
+}
+function ccSkin(v,j,by){
+ const s=peek(j.k)&&peek(j.k).skin;if(!s||String(s.ph[j.ang])!==String(j.pid))return false;// 等结果时这张照片被删了或换了
+  const iga=Number.isInteger(+v.iga)&&v.iga!==null&&v.iga!==''&&typeof v.iga!=='boolean'?Math.max(0,Math.min(4,+v.iga)):null;
+  const procs=(Array.isArray(v.procedures)?v.procedures:[]).map(p=>{const nm=str(p&&p.name,100),i=procIdx(nm),o=i>=0?PROCOPT[i]:PROCOPT.find(x=>nm&&x.slice(0,8).toLowerCase()===nm.slice(0,8).toLowerCase());return o?{name:o,why:str(p&&p.why,160)}:null}).filter(Boolean).slice(0,2);
+  s.ai[j.ang]={iga,inflam:str(v.inflam,30),comedones:str(v.comedones,12),pie:str(v.pie,12),pih:str(v.pih,12),scars:str(v.scars,12),irritation:str(v.irritation,12),change:str(v.change,12),vs:str(v.vs,300),notes:arr(v.notes),summary:str(v.summary,300),links:arr(v.links,2),advice:(Array.isArray(v.advice)?v.advice:[]).slice(0,4).map(x=>({do:str(x&&x.do,160),why:str(x&&x.why,160),refs:(Array.isArray(x&&x.refs)?x.refs:[]).filter(r=>typeof r==='string'&&SRC[r]).slice(0,4)})).filter(x=>x.do),procedures:procs,doctor:v.doctor===true,photo_quality:str(v.photo_quality,160),by,cmp:Array.isArray(j.cmp)?j.cmp.filter(x=>DATE_RE.test(x)):[],t:Date.now()};
+  save(j.k);return true;
 }
 // 提问正文：json=true 给 Claude（要 JSON），false 是复制给别的 AI app 的大白话版本
 function mealPrompt(m,d,json){
@@ -3023,10 +3093,10 @@ function careAIHTML(a){
 const careScore=(k,e)=>e.ai&&typeof e.ai==='object'&&e.ai.score!=null?e.ai.score:careRule(k,e).score;
 // 一条护肤记录：原话、分数、点评；今天和以前的都能重新打分、改、删
 function careEntryHTML(k,e){
- const a=e.ai&&typeof e.ai==='object'?e.ai:null,now=aiNow(),busy=!!S.busy['care:'+k+':'+e.id],z=a?null:careRule(k,e);
+ const a=e.ai&&typeof e.ai==='object'?e.ai:null,now=aiNow(),busy=aiBusy('care:'+k+':'+e.id),z=a?null:careRule(k,e);
  const sc=a?a.score:busy?null:z.score,cls=sc==null?'n':sc>=80?'':sc>=60?'w':'b',v=esc(k+':'+e.id);
  const r=k===TODAY?rx(S.set,k):null,irr=r&&e.irr&&r.on&&!r.irr?'<button type="button" class="mini" data-act="irr" style="margin-top:10px">Stinging or peeling? Just moisturise tonight and tomorrow</button>':'';
- const fb=busy?`<p class="d" style="margin-top:8px">${esc((now?now.n:'AI')+' is scoring…')}</p>`:a?careAIHTML(a):careRuleHTML(z);
+ const fb=busy?`<p class="d" style="margin-top:8px">${esc(ccq('care:'+k+':'+e.id)?'Waiting for Claude Code…':(now?now.n:'AI')+' is scoring…')}</p>`:a?careAIHTML(a):careRuleHTML(z);
  const ai=now?`<button type="button" class="mini" data-act="aicare" data-v="${v}"${busy?' disabled':''}>${a?'Score again':esc('Score with '+now.n)}</button>`:ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askcare" data-v="${v}">Ask AI</button>`;
  return `<details class="meal" data-co="${v}"${S.copen.has(k+':'+e.id)?' open':''}><summary><span class="badge ${cls}">${sc==null?(busy?'…':'?'):sc}</span><span class="mt"><span class="slot">${esc((CPER[e.p]||'')+' '+(e.t||''))}</span><span class="tx">${esc(e.text)}</span></span></summary><p class="ctx">${esc(e.text)}</p>${fb}${irr}<div class="row" style="margin-top:12px">${ai}<button type="button" class="mini" data-act="careedit" data-v="${v}">Edit</button><span class="sp"></span><button type="button" class="mini" data-act="caredel" data-v="${v}">Delete</button></div></details>`;
 }
@@ -3079,14 +3149,14 @@ function careAdd(){
   e.text=t;e.p=carePer(o,hh);e.st={am:o.am,pm:o.pm};if(o.irr)e.irr=o.irr;else delete e.irr;delete e.ai;
   careFlags(d);S.copen.add(ed.k+':'+e.id);el.value='';if(el.blur)el.blur();save(ed.k);render();
   const undo=()=>{const dd=peek(ed.k),i=dd?dd.care.findIndex(x=>x.id===old.id):-1;if(i<0)return;dd.care[i]=old;careFlags(dd);save(ed.k);render()};
-  if(aiNow()){toast('Saved. Scoring it again…',undo);aiCareEntry(ed.k,e.id)}else toast('Saved',undo);
+  if(aiNow()){toast(aiNow().cc?'Saved. Sent to Claude Code to score':'Saved. Scoring it again…',undo);aiCareEntry(ed.k,e.id,true)}else toast('Saved',undo);
   return;
  }
  const k=TODAY,d=day(k),h=new Date().getHours(),o=careParse(t,h,rx(S.set,k).on);
  const e={id:Date.now().toString(36),t:hm(),p:carePer(o,h),text:t,st:{am:o.am,pm:o.pm}};if(o.irr)e.irr=o.irr;
  d.care.push(e);careFlags(d);delete d.notes.care;S.copen.add(k+':'+e.id);el.value='';if(el.blur)el.blur();save(k);render();
  const undo=()=>{const dd=peek(k),i=dd?dd.care.findIndex(x=>x.id===e.id):-1;if(i<0)return;dd.care.splice(i,1);careFlags(dd);dd.notes.care=e.text;save(k);render()};
- if(aiNow()){toast('Saved. Scoring it now…',undo);aiCareEntry(k,e.id)}else{const z=careRule(k,e);toast(z.score==null?'Saved':'Saved. Quick score from your routine: '+z.score+'/100',undo)}
+ if(aiNow()){toast(aiNow().cc?'Saved. Sent to Claude Code to score':'Saved. Scoring it now…',undo);aiCareEntry(k,e.id,true)}else{const z=careRule(k,e);toast(z.score==null?'Saved':'Saved. Quick score from your routine: '+z.score+'/100',undo)}
 }
 // 提问正文：json=true 是 app 里直接调用（要 JSON），false 是复制给别的 AI app 的大白话版本
 function careEntryPrompt(k,id,json){
@@ -3114,36 +3184,44 @@ function careEntryPrompt(k,id,json){
   +(json?'':"\n\nPlease answer in casual, everyday English, each point under 30 words:\n1. A score for this routine (0–100) and a sentence or two on how it went\n2. Each product I used: what it does, whether it suits me, what to watch out for\n3. What I did well, 2 points at most\n4. What to change, 3 points at most: exactly what to do and why, naming the evidence it's based on\n5. Exactly what to do next time\n6. Whether I should see a dermatologist");
 }
 const CAREJ='\nOutput JSON only, nothing else: {"score":integer 0 to 100,"summary":"a sentence or two on how it went","steps":{"am":{"step id":true or false},"pm":{"step id":true or false}},"products":[{"name":"product or method used, in the user\'s own words","note":"what it does, whether it suits, what to watch out for","ok":true or false}],"good":["what went well, at most 2"],"fix":[{"do":"exactly what to change","why":"why","refs":["ids from the list above"]}],"next":"what to do next time, in one sentence","doctor":true or false}\nIn steps, only include steps the entry clearly mentions. Morning ids: wash = cleanser, serum = mark-fading serum, moist = moisturiser, spf = sunscreen. Night ids: wash = cleanser, rx = adapalene/BPO, moist = moisturiser. Use true if it was done, false if the entry clearly says it was not, and leave out anything not mentioned. products: at most 5; fix: at most 3; each item under 25 words. Write in casual, everyday English.';
-async function aiCareEntry(k,id){
- const a=aiNow(),bk='care:'+k+':'+id,e0=careGet(k,id);if(!a||!e0||S.busy[bk])return;
- const txt=e0.text;S.busy[bk]=1;render();
- try{
-  const v=await aiJSON(careEntryPrompt(k,id,true)+CAREJ);
-  const d=peek(k),e=d&&(d.care||[]).find(x=>x.id===id);if(!e||e.text!==txt)return;// 等结果时这条被删了或改了
+async function aiCareEntry(k,id,quiet){
+ const a=aiNow(),bk='care:'+k+':'+id,e0=careGet(k,id);if(!a||!e0||aiBusy(bk))return;
+ const j={kind:'care',bk,title:'Skincare: '+String(e0.text||'').slice(0,70),k,eid:id,txt:e0.text};
+ S.busy[bk]=1;render();
+ try{const sc=ccCare(await aiJSON(careEntryPrompt(k,id,true)+CAREJ,null,j),j,a.n);if(sc!==false)toast(a.n+(sc!=null?' scored it '+sc+'/100':' is done'))}
+ catch(err){if(!(quiet&&err&&err.code==='queued'))aiFail(err)}
+ finally{delete S.busy[bk];render()}
+}
+function ccCare(v,j,by){
+  const d=peek(j.k),e=d&&(d.care||[]).find(x=>x.id===j.eid);if(!e||e.text!==j.txt)return false;// 等结果时这条被删了或改了
   const okR=r=>(Array.isArray(r)?r:[]).filter(x=>typeof x==='string'&&SRC[x]).slice(0,3);
   const sc=v.score!==null&&v.score!==''&&typeof v.score!=='boolean'&&Number.isFinite(+v.score)?Math.max(0,Math.min(100,Math.round(+v.score))):null;
-  e.ai={score:sc,summary:str(v.summary,300),prod:(Array.isArray(v.products)?v.products:[]).slice(0,5).map(p=>({name:str(p&&p.name,60),note:str(p&&p.note,200),ok:p&&typeof p.ok==='boolean'?p.ok:null})).filter(p=>p.name),good:arr(v.good,2),fix:(Array.isArray(v.fix)?v.fix:[]).slice(0,3).map(x=>({do:str(x&&x.do,180),why:str(x&&x.why,180),refs:okR(x&&x.refs)})).filter(x=>x.do),next:str(v.next,200),doctor:v.doctor===true,by:a.n,t:hm()};
+  e.ai={score:sc,summary:str(v.summary,300),prod:(Array.isArray(v.products)?v.products:[]).slice(0,5).map(p=>({name:str(p&&p.name,60),note:str(p&&p.note,200),ok:p&&typeof p.ok==='boolean'?p.ok:null})).filter(p=>p.name),good:arr(v.good,2),fix:(Array.isArray(v.fix)?v.fix:[]).slice(0,3).map(x=>({do:str(x&&x.do,180),why:str(x&&x.why,180),refs:okR(x&&x.refs)})).filter(x=>x.do),next:str(v.next,200),doctor:v.doctor===true,by,t:hm()};
   const st=v.steps&&typeof v.steps==='object'?v.steps:null;
   // AI 认出的步骤更准；原话里已经认出是早上还是晚上的，按原话的时段记，免得把晚上的记录算到早上
   if(st){const am=careSteps(st.am,CAM),pm=careSteps(st.pm,CPM),had=Object.keys(e.st.am).length+Object.keys(e.st.pm).length,ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
    if(Object.keys(am).length||Object.keys(pm).length){if(had&&e.p!=='both'){const m=Object.assign({},ob(st.am),ob(st.pm));e.st=e.p==='pm'?{am:{},pm:careSteps(m,CPM)}:{am:careSteps(m,CAM),pm:{}}}else{e.st={am,pm};e.p=carePer(e.st,parseInt(e.t,10)||12)}}}
-  careFlags(d);save(k);
-  toast(a.n+(sc!=null?' scored it '+sc+'/100':' is done'));
- }catch(err){aiFail(err)}
- finally{delete S.busy[bk];render()}
+  careFlags(d);save(j.k);return sc;
 }
 
 /* ---------- AI 设置卡片（「综合」页最下面） ---------- */
 let AISIG='',AIEO=null;
 // 只在设置变了的时候重画，免得正在粘贴 key 时输入框被清空
-function aiSig(){const c=aiCfg();return JSON.stringify([ART,!!S.sample,S.aiP,c.p,Object.keys(c.keys).map(k=>k+c.keys[k].slice(-4)),c.models,!!S.busy.aitest,S.aiE&&S.aiE.p+S.aiE.t+S.aiE.det])}
+function aiSig(){const c=aiCfg();return JSON.stringify([ART,!!S.sample,S.aiP,c.p,!!ghCfg(),CCQ().map(j=>j.id+j.st).join(),Object.keys(c.keys).map(k=>k+c.keys[k].slice(-4)),c.models,!!S.busy.aitest,S.aiE&&S.aiE.p+S.aiE.t+S.aiE.det])}
 function aiCfgHTML(){
  if(ART)return `<p class="d">${S.sample?'Here the app uses Claude (built into claude.ai) to check your meals, skincare and photos. Nothing to set up.':'Claude analysis is not available here right now. Tap "Ask AI" to copy the question, then paste it into another AI app.'}</p><p class="d">The offline version (the one on your phone's home screen) can use Doubao, DeepSeek, GPT or Claude instead. Set that up on this page in the offline version.</p>`;
  const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p,P=AIP[p],k=P&&c.keys[p],now=aiNow(),busy=!!S.busy.aitest;
- const chips=[['','No key']].concat(Object.keys(AIP).map(x=>[x,AIP[x].n+(c.keys[x]?' ✓':'')])).map(x=>`<button type="button" class="chip" data-act="aiprov" data-v="${x[0]}" aria-pressed="${x[0]===p}">${esc(x[1])}</button>`).join('');
- const body=!P?'<p class="d" style="margin-top:10px">It works without a key too: "Ask AI" copies a ready-made question (and you can share the photos), then you paste it into an app like ChatGPT, DeepSeek or Doubao. With a key, results show up right here in the app, and photos get analysed as soon as you add them.</p>'
+ const chips=[['','No key'],['cc','Claude Code'+(ghCfg()?' ✓':'')]].concat(Object.keys(AIP).map(x=>[x,AIP[x].n+(c.keys[x]?' ✓':'')])).map(x=>`<button type="button" class="chip" data-act="aiprov" data-v="${x[0]}" aria-pressed="${x[0]===p}">${esc(x[1])}</button>`).join('');
+ const body=p==='cc'?ccCfgHTML():!P?'<p class="d" style="margin-top:10px">It works without a key too: "Ask AI" copies a ready-made question (and you can share the photos), then you paste it into an app like ChatGPT, DeepSeek or Doubao. With a key, results show up right here in the app, and photos get analysed as soon as you add them.</p>'
   :`<label class="lab" for="aikey">${esc(P.n)} API key</label><input type="password" id="aikey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${k?'Saved: ••••'+esc(k.slice(-4))+'. Paste a new one to replace it':'Paste your API key'}"><label class="lab" for="aimodel">Model</label><input type="text" id="aimodel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.models[p]||P.model)}"><p class="d" style="margin-top:8px">${esc(P.tip)} <a href="${esc(P.key)}" target="_blank" rel="noopener">Get a key</a></p><div class="two"><button class="btn" type="button" data-act="aisave"${busy?' disabled':''}>${busy?'Testing…':'Save and test'}</button><button class="btn ghost" type="button" data-act="aidel"${k&&!busy?'':' disabled'}>Delete key</button></div>${S.aiE&&S.aiE.p===p?`<p class="d" style="margin-top:8px;color:var(--bad)">Last try failed: ${esc(S.aiE.t)}${S.aiE.det?'<br>The provider said: '+esc(S.aiE.det):''}</p>`:''}`;
- return `<p class="d">Right now: ${now?'using '+esc(now.n)+' ('+esc(now.model)+')':'not set up, so "Ask AI" copies the question for another app'}</p><span class="lab">Provider</span><div class="chips">${chips}</div>${body}<p class="d" style="margin-top:12px">Your key stays in this device's browser and isn't included in backups, so your phone and computer each need their own. It's a good idea to set a spending limit on the key in the provider's dashboard. When AI checks something, your logs and photos are sent to the company you picked.</p>`;
+ return `<p class="d">Right now: ${now?'using '+esc(now.n)+' ('+esc(now.model)+')':'not set up, so "Ask AI" copies the question for another app'}</p><span class="lab">Provider</span><div class="chips">${chips}</div>${body}${p==='cc'?'<p class="d" style="margin-top:12px">With Claude Code, each question (with the logs it mentions, and skin photos for photo checks) goes to your private GitHub repo and then to Claude.</p>':`<p class="d" style="margin-top:12px">Your key stays in this device's browser and isn't included in backups, so your phone and computer each need their own. It's a good idea to set a spending limit on the key in the provider's dashboard. When AI checks something, your logs and photos are sent to the company you picked.</p>`}`;
+}
+function ccCfgHTML(){
+ return `<p class="d" style="margin-top:10px">Uses your Claude plan, so you don't need API credit. Questions wait in your private sync repo on GitHub, Claude Code on your computer answers them, and the answers show up here after the next sync. Your computer needs to be on with the Claude app open.</p>${ghCfg()?'':'<p class="d" style="margin-top:8px;color:var(--bad)">Set up "Sync your phone and computer" below first. Until then, "Ask AI" just copies the question.</p>'}<p class="d" style="margin-top:8px">Filling in a meal or a nutrition label from a photo needs an instant answer, so those are off. Everything else works: meal checks, skincare scores, skin photos, what to take today, the weekly review and Check before you try.</p>${ccListHTML()}`;
+}
+function ccListHTML(){
+ const q=ccWait();if(!q.length)return '';
+ return `<span class="lab">Waiting for Claude Code</span><ul class="list">${q.map(j=>`<li class="it n"><span class="dot"></span><div><p>${esc(j.title||'Question')}</p><p class="d" style="margin:2px 0 0">Asked ${esc(ccWhen(j.at))}${j.st==='new'?', not uploaded yet':''}</p><button type="button" class="mini" data-act="cccancel" data-v="${esc(j.id)}" style="margin-top:6px">Cancel</button></div></li>`).join('')}</ul>`;
 }
 
 // 护肤记录的原话 → 做了哪些步骤（算习惯分、一周统计用）。没提到的不动；「没、忘了」算没做
@@ -3509,10 +3587,14 @@ function supPrompt(k,json){
 // AI 回的英文单位 → 记录用的单位
 const SUK={cap:'粒',capsule:'粒',softgel:'粒',pill:'粒',tab:'片',tablet:'片',scoop:'勺',sachet:'包',packet:'包',stick:'包',vial:'支',mcg:'μg',ug:'μg',µg:'μg',iu:'IU',gram:'g',milligram:'mg',microgram:'μg'};
 async function aiSup(){
- const k=TODAY,a=aiNow(),bk='sup:'+k;if(!a||S.busy[bk])return;
+ const k=TODAY,a=aiNow(),bk='sup:'+k;if(!a||aiBusy(bk))return;
+ const j={kind:'sup',bk,title:'What to take today ('+md(k)+')',k};
  S.busy[bk]=1;render();
- try{
-  const v=await aiJSON(supPrompt(k,true)+'\nOutput JSON only, nothing else: {"summary":"a sentence or two overall","today":[{"k":"an id from the list above, or x:name","n":dose as a number,"u":"unit: mg, μg, g, IU, ml, capsule, tablet, scoop, sachet or vial","when":"when to take it","why":"why, based on the logs","refs":["ids from the evidence list"]}],"skip":[{"k":"id","why":"why it is not needed or not advised today"}],"food":"how to cover it with food today, in one sentence","warn":["things to watch out for, at most 2"],"doctor":true or false}\ntoday: at most 4; skip: at most 3; each item under 25 words. Write in casual, everyday English.');
+ try{ccSup(await aiJSON(supPrompt(k,true)+'\nOutput JSON only, nothing else: {"summary":"a sentence or two overall","today":[{"k":"an id from the list above, or x:name","n":dose as a number,"u":"unit: mg, μg, g, IU, ml, capsule, tablet, scoop, sachet or vial","when":"when to take it","why":"why, based on the logs","refs":["ids from the evidence list"]}],"skip":[{"k":"id","why":"why it is not needed or not advised today"}],"food":"how to cover it with food today, in one sentence","warn":["things to watch out for, at most 2"],"doctor":true or false}\ntoday: at most 4; skip: at most 3; each item under 25 words. Write in casual, everyday English.',null,j),j,a.n)}
+ catch(e){aiFail(e)}
+ finally{delete S.busy[bk];render()}
+}
+function ccSup(v,j,by){
   const okR=x=>(Array.isArray(x)?x:[]).filter(y=>typeof y==='string'&&SUPREF.includes(y)&&SRC[y]).slice(0,3);
   const today=(Array.isArray(v.today)?v.today:[]).map(x=>{
    const kk=supKey(x&&x.k)||supKey(x&&x.name);if(!kk||kk==='x:维生素A'||kk==='x:鱼肝油')return null;
@@ -3521,16 +3603,14 @@ async function aiSup(){
    else{n=Math.round(n*100)/100;const L=SUL[kk];if(L&&u===L[1]&&n>L[0])n=L[0]}// 超过上限的按上限
    return{k:kk,n,u,when:str(x.when,40),why:str(x.why,200),refs:okR(x.refs)}}).filter(Boolean).slice(0,4);
   const skip=(Array.isArray(v.skip)?v.skip:[]).map(x=>{const kk=supKey(x&&x.k)||supKey(x&&x.name);return kk?{k:kk,why:str(x.why,200)}:null}).filter(Boolean).slice(0,3);
-  day(k).sai={by:a.n,t:hm(),summary:str(v.summary,300),today,skip,food:str(v.food,200),warn:arr(v.warn,2),doctor:v.doctor===true};
-  save(k);
- }catch(e){aiFail(e)}
- finally{delete S.busy[bk];render()}
+  day(j.k).sai={by,t:hm(),summary:str(v.summary,300),today,skip,food:str(v.food,200),warn:arr(v.warn,2),doctor:v.doctor===true};
+  save(j.k);return true;
 }
 function saiHTML(){
- const d=peek(TODAY),c=d&&d.sai&&typeof d.sai==='object'?d.sai:null,a=aiNow(),busy=!!S.busy['sup:'+TODAY],L=x=>Array.isArray(x)?x:[],tk=(d&&d.sup)||{};
+ const d=peek(TODAY),c=d&&d.sai&&typeof d.sai==='object'?d.sai:null,a=aiNow(),busy=aiBusy('sup:'+TODAY),L=x=>Array.isArray(x)?x:[],tk=(d&&d.sup)||{};
  const li=x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}${x.n!=null?' '+esc(x.n+' '+x.u):''}${x.when?' · '+esc(x.when):''}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}<div style="margin-top:8px">${tk[x.k]?`<span class="d">Logged today${doseTxt(tk[x.k])?' '+esc(doseTxt(tk[x.k])):''}. To change it, tap it in the list below</span>`:`<button type="button" class="mini" data-act="saitake" data-v="${esc(x.k)}" data-n="${x.n==null?'':x.n}" data-u="${esc(x.u||'')}">Took it, log it</button>`}</div></div></li>`;
  const res=c?`<div class="ai"><p class="t">${esc(byN(c.by||'AI')+"'s suggestions")}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${L(c.today).length?`<span class="lab">Take today</span><ul class="list">${L(c.today).map(li).join('')}</ul>`:''}${L(c.skip).length?`<span class="lab">Not needed today</span><ul class="list">${L(c.skip).map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}</div></li>`).join('')}</ul>`:''}${c.food?`<p class="d" style="margin-top:8px"><b>From food:</b> ${esc(c.food)}</p>`:''}${L(c.warn).map(x=>`<p class="d" style="color:var(--bad)">${esc(x)}</p>`).join('')}${c.doctor?'<p class="t" style="margin-top:8px;color:var(--bad)">Check with a doctor or pharmacist first</p>':''}</div>`:'';
- const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="aisup"${busy?' disabled':''}${c?' style="margin-top:10px"':''}>${busy?esc(a.n+' is checking…'):c?'Logs changed? Check again':esc('Ask '+a.n+' what to take today')}</button>`
+ const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="aisup"${busy?' disabled':''}${c?' style="margin-top:10px"':''}>${busy?esc(aiBusyT(a,'sup:'+TODAY)):c?'Logs changed? Check again':esc('Ask '+a.n+' what to take today')}</button>`
   :ART&&S.mode==='boot'?'':`<button type="button" class="btn ghost" data-act="asksup">Ask AI (copies the question)</button>${ART?'':'<p class="d" style="margin-top:8px">Set up AI at the bottom of the Overview tab and the results will show up right here.</p>'}`;
  return `${c?'':'<p class="d">Looks at what you ate in the last 3 days, today\'s training, sleep, skin and what you\'ve already taken, checks it against the evidence, and says which supplements to take today, how much and when.</p>'}${res}${btn}`;
 }
@@ -3614,16 +3694,14 @@ function chkNorm(v,by){
   src:(Array.isArray(v.sources)?v.sources:[]).map(s=>({n:str(s&&s.name,160),f:str(s&&s.finding,220)})).filter(s=>s.n).slice(0,3),by,t:hm()};
 }
 async function aiChk(k,id){
- const a=aiNow(),bk='chk:'+k+':'+id,e0=chkGet(k,id);if(!a||!e0||S.busy[bk])return;
- const q=e0.q;S.busy[bk]=1;S.copen.add(bk);render();
- try{
-  const v=await aiJSON(chkPrompt(k,id,true)+CHKJ);
-  const e=chkGet(k,id);if(!e||e.q!==q)return;// 等结果时这条被删了
-  e.ai=chkNorm(v,a.n);save(k);
-  const V=CHKV[e.ai.v];toast(a.n+': '+(V?V[1]:'have a look at what it said'));
- }catch(err){aiFail(err)}
+ const a=aiNow(),bk='chk:'+k+':'+id,e0=chkGet(k,id);if(!a||!e0||aiBusy(bk))return;
+ const j={kind:'chk',bk,title:'Check: '+String(e0.q||'').slice(0,70),k,eid:id,q:e0.q};
+ S.busy[bk]=1;S.copen.add(bk);render();
+ try{if(ccChk(await aiJSON(chkPrompt(k,id,true)+CHKJ,null,j),j,a.n)){const e=chkGet(k,id),V=e&&e.ai&&CHKV[e.ai.v];toast(a.n+': '+(V?V[1]:'have a look at what it said'))}}
+ catch(err){aiFail(err)}
  finally{delete S.busy[bk];render()}
 }
+function ccChk(v,j,by){const e=chkGet(j.k,j.eid);if(!e||e.q!==j.q)return false;e.ai=chkNorm(v,by);save(j.k);return true}
 function chkAIHTML(a){
  const V=CHKV[a.v],L=x=>Array.isArray(x)?x:[],li=(c,x)=>`<li class="it${c}"><span class="dot"></span><p>${esc(x)}</p></li>`;
  const src=L(a.src).map(s=>`<li class="it n"><span class="dot"></span><div><p class="t">${esc(s.n)}</p>${s.f?`<p class="d">${esc(s.f)}</p>`:''}<p class="d"><a href="${esc(pm(s.n))}" target="_blank" rel="noopener">Look it up on PubMed</a></p></div></li>`).join('');
@@ -3638,8 +3716,8 @@ function chkAIHTML(a){
   +`</div>`;
 }
 function chkEntryHTML(k,e){
- const a=e.ai&&typeof e.ai==='object'?e.ai:null,now=aiNow(),co='chk:'+k+':'+e.id,busy=!!S.busy[co],V=a&&CHKV[a.v],v=esc(k+':'+e.id);
- const fb=busy?`<p class="d" style="margin-top:8px">${esc((now?now.n:'AI')+' is checking…')}</p>`:a?chkAIHTML(a):'<p class="d" style="margin-top:8px">Not checked yet.</p>';
+ const a=e.ai&&typeof e.ai==='object'?e.ai:null,now=aiNow(),co='chk:'+k+':'+e.id,busy=aiBusy(co),V=a&&CHKV[a.v],v=esc(k+':'+e.id);
+ const fb=busy?`<p class="d" style="margin-top:8px">${esc(aiBusyT(now,co))}</p>`:a?chkAIHTML(a):'<p class="d" style="margin-top:8px">Not checked yet.</p>';
  const btn=now?`<button type="button" class="mini" data-act="aichk" data-v="${v}"${busy?' disabled':''}>${a?'Check again':esc('Check with '+now.n)}</button>`:ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askchk" data-v="${v}">Ask AI</button>`;
  return `<details class="meal" data-co="${esc(co)}"${S.copen.has(co)?' open':''}><summary><span class="badge ${busy?'n':V?V[2]:'n'}">${busy?'…':V?V[0]:'?'}</span><span class="mt"><span class="slot">${esc((k===TODAY?'Today':md(k))+(e.t?' '+e.t:''))}</span><span class="tx">${esc(e.q)}</span></span></summary><p class="ctx">${esc(e.q)}</p>${fb}<div class="row" style="margin-top:12px">${btn}<span class="sp"></span><button type="button" class="mini" data-act="chkdel" data-v="${v}">Delete</button></div></details>`;
 }
@@ -3782,7 +3860,7 @@ async function bakCopy(){
 // 睡眠状态（night）和上次备份时间（bak）是每台设备自己的，不同步：睡眠是各自看锁屏时间算的，同步过去会记错起床时间。
 const GHAPI='https://api.github.com';
 const GHREPO=/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
-const GHREADME='This repo holds the logs from the offline version of the 熄炎 (xiyan) app: kyrj/days has one file per month, kyrj/settings.json is your settings, and kyrj/ph has your skin photos.\nThe app writes and merges these files itself, so leave them alone. Keep this repo Private.\n';
+const GHREADME='This repo holds the logs from the offline version of the 熄炎 (xiyan) app: kyrj/days has one file per month, kyrj/settings.json is your settings, kyrj/ph has your skin photos, and kyrj/ai has questions waiting for Claude Code.\nThe app writes and merges these files itself, so leave them alone. Keep this repo Private.\n';
 const GH={run:null,show:false,again:'',t:null,at:0,first:0,last:0,lat:0,err:'',hard:false,info:null,base:null,dl:new Map(),noph:new Set(),badph:new Set()};
 const ghCfg=()=>{const c=LS.get('gh');return c&&typeof c.repo==='string'&&GHREPO.test(c.repo)&&typeof c.tok==='string'&&c.tok?c:null};
 const ghMeta=()=>{const c=ghCfg(),m=LS.get('ghc');return c&&m&&m.repo===c.repo?m:null};
@@ -3922,22 +4000,30 @@ async function ghOnce(why){
   await ghApi(P+'/contents/kyrj/README.md','PUT',{message:'xiyan: start syncing',content:b64(utf8(GHREADME))});
   head=(await ghApi(P+'/git/ref/heads/'+BR)).object.sha;
  }
- if(head===meta.head&&!ghDirty()&&!(await ghPhWork(meta)))return 'same';
+ if(head===meta.head&&!ghDirty()&&!CCQ().some(j=>j.st!=='sent'||j.wait)&&!(await ghPhWork(meta)))return 'same';
  // 仓库里现在有哪些文件
  const cm=await ghApi(P+'/git/commits/'+head),tr=await ghApi(P+'/git/trees/'+cm.tree.sha+'?recursive=1');
  if(tr.truncated)throw{gh:'big'};
- const rm={},rph={};let rset='';
+ const rm={},rph={},rai={};let rset='';
  for(const e of tr.tree||[]){
   if(!e||e.type!=='blob')continue;const p=String(e.path);let x;
   if((x=/^kyrj\/days\/(\d{4}-\d{2})\.json$/.exec(p)))rm[x[1]]=e.sha;
   else if(p==='kyrj/settings.json')rset=e.sha;
   else if((x=/^kyrj\/ph\/(.+)\.(jpe?g|png|webp|gif)$/.exec(p))&&PID.test(x[1]))rph[x[1]]={sha:e.sha,path:p,t:PHTYPE[x[2]]};
+  else if((x=/^kyrj\/ai\/(q[a-z0-9]{8,30})\.json$/.exec(p)))rai[x[1]]={sha:e.sha,path:p};
  }
  // 只下载上次同步以后变了的文件
  const get=async sha=>{if(!GH.dl.has(sha)){const j=await ghApi(P+'/git/blobs/'+sha);GH.dl.set(sha,unutf8(unb64(j.content)))}return GH.dl.get(sha)};
  const R={},chB=[];
  for(const M in rm){const b=base.m[M];if(b&&b.s===rm[M])R[M]=b.d;else{R[M]=ghDaysParse(await get(rm[M]),M);chB.push(M)}}
  let Rs=null;if(rset){if(base.set&&base.set.s===rset)Rs=base.set.v;else{Rs=ghSetParse(await get(rset));chB.push('set')}}
+ // Claude Code 回答了的问题：文件和传上去时不一样了，就取回来看看
+ const cq=CCQ(),ccGot=[];
+ for(const j of cq){
+  const r=rai[j.id];if(j.st!=='sent'||!r||r.sha===j.sha)continue;
+  let o=null;try{o=JSON.parse(await get(r.sha))}catch(e){}
+  if(o&&o.id===j.id&&(o.status==='done'&&isObj(o.answer)||o.status==='error'))ccGot.push([j,o]);else j.sha=r.sha;
+ }
  // 合并（这一段不 await，不会和手上正在做的修改交错）
  const now=Date.now(),loc={},months=new Set(Object.keys(rm));
  for(const k in S.days){const d=S.days[k];if(d.u||hasData(d)){const M=k.slice(0,7);(loc[M]||(loc[M]={}))[k]=d;months.add(M)}}
@@ -3964,11 +4050,15 @@ async function ghOnce(why){
  const old=new Set(phIds(Object.fromEntries(apply.filter(a=>S.days[a[0]]).map(a=>[a[0],S.days[a[0]]]))).map(String));
  for(const [k,x] of apply)S.days[k]=clone(x);
  if(applyS){const n=normSet(clone(Ms));n.night=S.set.night;if(S.set.bak!=null)n.bak=S.set.bak;S.set=n}
+ // 回答写进记录；正在输入或开着弹窗时先不动，下一轮再写
+ let ccRes=null;
+ if(ccGot.length){if(why==='auto'&&ghBusyUI())for(const [j] of ccGot)j.wait=1;else{ccRes=ccApply(ccGot);for(const [j] of ccGot){j.st='done';delete j.wait}}ccSave(cq,new Set())}
  const wr=apply.map(a=>IDB.put('docs','d'+a[0],clone(S.days[a[0]])));if(applyS)wr.push(IDB.put('docs','settings',clone(S.set)));
  // 本机现在已经包含仓库里的版本：以后拿仓库这一份当「上次同步版本」
  for(const M of chB)if(M!=='set')base.m[M]={s:rm[M],d:R[M]};
  if(chB.includes('set'))base.set={s:rset,v:Rs};
  if(apply.length||applyS){clearTimeout(CT);CT=setTimeout(lsSave,300);render()}
+ if(ccRes){AISIG='';render();ccToast(ccRes)}
  try{await Promise.all(wr.concat(chB.map(ghKeep)))}catch(e){}
  // 照片：本机不再用的删掉；仓库没有的传上去（每轮最多 10 张）
  const refs=[...new Set(phIds(S.days).map(String))].filter(id=>PID.test(id)),rs=new Set(refs);
@@ -3984,6 +4074,16 @@ async function ghOnce(why){
  const used=new Set(refs);for(const M in R)for(const id of phIds(R[M]))used.add(String(id));
  const delPh=Object.keys(rph).filter(id=>!used.has(id));
  for(const id of delPh)ent.push({path:rph[id].path,mode:'100644',type:'blob',sha:null});
+ // 新问题传上去；回答已经写进记录的、取消了的、这台设备留下没人管的问题文件删掉
+ const ccUp=[],ccRm=new Set(),dev=ccDev(),mine=new Set(cq.map(j=>j.id));
+ for(const j of cq){
+  if(j.st==='new'){
+   const ph=[];let ok=true;for(const id of j.img||[]){const x=rph[id]||(upPh.find(u=>u[0]===id)||[])[1];if(x)ph.push(x.path);else ok=false}
+   if(ok){const t=ccText(j,ph);ent.push({path:'kyrj/ai/'+j.id+'.json',mode:'100644',type:'blob',content:t});ccUp.push([j,t])}
+  }else if(j.st==='done'||j.st==='cancel'){if(rai[j.id])ent.push({path:rai[j.id].path,mode:'100644',type:'blob',sha:null});ccRm.add(j.id)}
+  else if(!rai[j.id]&&!j.wait)ccRm.add(j.id);// 文件没了：别的设备处理了，或者被删了
+ }
+ for(const id in rai)if(id.startsWith('q'+dev)&&!mine.has(id))ent.push({path:rai[id].path,mode:'100644',type:'blob',sha:null});
  const txt={};for(const M of up){txt[M]=ghDaysText(nb[M]);ent.push({path:'kyrj/days/'+M+'.json',mode:'100644',type:'blob',content:txt[M]})}
  const st=upS?ghSetText(Ms):'';if(upS)ent.push({path:'kyrj/settings.json',mode:'100644',type:'blob',content:st});
  let nh=head;
@@ -3993,12 +4093,14 @@ async function ghOnce(why){
   try{await ghApi(P+'/git/refs/heads/'+BR,'PATCH',{sha:nc.sha,force:false})}
   catch(e){if(e&&e.gh==='http'&&(e.st===422||e.st===409))return 'retry';throw e}
   nh=nc.sha;
+  for(const [j,t] of ccUp){j.st='sent';j.sha=await gitSha(utf8(t));delete j.p}
   for(const M of up)base.m[M]={s:await gitSha(utf8(txt[M])),d:clone(nb[M])};
   if(upS)base.set={s:await gitSha(utf8(st)),v:clone(Ms)};
   for(const [id,x] of upPh)rph[id]=x;
   for(const id of delPh)delete rph[id];
   try{await Promise.all(up.map(ghKeep).concat(upS?[ghKeep('set')]:[]))}catch(e){}
  }
+ if(cq.length)ccSave(cq,ccRm);
  LS.set('ghc',{repo:c.repo,head:nh,ph:Object.keys(rph),at:Date.now()});
  // 本机缺的照片从仓库下载（每轮最多 20 张）
  let have=null;try{have=new Set((await IDB.keys('ph')).map(String))}catch(e){}
@@ -4025,7 +4127,7 @@ async function ghSync(why){
    for(let i=0;;i++){r=await ghOnce(why);if(r!=='retry')break;if(i>=2)throw{gh:'race'}}
    if(r==='later'){GH.lat=Math.min(120000,(GH.lat||7500)*2);ghSoon(GH.lat);return r}
    GH.lat=0;GH.err='';GH.hard=false;GH.dl.clear();
-   if(r==='more')ghSoon(8000);
+   if(r==='more')ghSoon(8000);else if(CCQ().some(j=>j.st==='sent')&&document.visibilityState==='visible')ghSoon(30000);
   }catch(e){
    GH.err=ghMsg(e);GH.hard=ghHard(e);
    if(e&&e.gh!=='off'&&!GH.hard)ghSoon(why==='manual'?60000:120000);
@@ -4170,7 +4272,10 @@ const H={
   if(ok){S.set.supd[v]={n,u};save('settings')}
   save(TODAY);render();toast('Logged '+supName(v)+(ok?' '+n+' '+unitN(u,n):''))},
  goskin:()=>{if(S.tab!=='today')location.hash='#today';setTimeout(()=>{const c=$('#skinc');if(c)c.scrollIntoView({block:'start'})},80)},
- ftab:(b,v)=>{setFTab(v);render();const g=$('#v-food .ftabs');if(g&&g.getBoundingClientRect().top<0)g.scrollIntoView({block:'start'})},
+ ftab:(b,v)=>{const was=fTab()===(v==='sup'?'sup':'meals');setFTab(v);render();
+  const s=$('#v-food'),t=parseFloat(getComputedStyle($('#ftabs')).top)||0,y=Math.max(0,s.getBoundingClientRect().top+scrollY-t);
+  if(was)scrollTo({top:0,behavior:'smooth'});else if(scrollY>y)scrollTo(0,y);fStuck()},
+ fjump:(b,v)=>{const el=document.getElementById(v);if(!el)return;if(el.tagName==='DETAILS'){el.open=true;if(v==='supall')S.supAll=true}el.scrollIntoView({behavior:'smooth',block:'start'})},
  gosup:()=>{setFTab('sup');if(S.tab!=='food')location.hash='#food';else render();setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
  selday:(b,v)=>{S.selDay=v;render()},
  swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');render()},
@@ -4251,7 +4356,9 @@ const H={
  caremore:()=>{S.cmore=(S.cmore||30)+30;render()},
  aiprov:(b,v)=>{const c=aiCfg();
   if(!v){S.aiP=null;if(c.p){c.p='';aiPut(c);toast('Switched to copying the question for another app')}render();return}
+  if(v==='cc'){S.aiP=null;if(c.p!=='cc'){c.p='cc';aiPut(c);toast(ghCfg()?'Switched to Claude Code':'Switched to Claude Code. Set up sync first')}render();return}
   if(!AIP[v])return;S.aiP=v;if(c.keys[v]&&c.p!==v){c.p=v;aiPut(c);toast('Switched to '+AIP[v].n)}render()},
+ cccancel:(b,v)=>{const q=CCQ(),j=q.find(x=>x.id===v);if(!j)return;if(j.st==='new')ccPut(q.filter(x=>x!==j));else{j.st='cancel';ccPut(q);ghSoon(800)}AISIG='';render();toast('Cancelled')},
  aisave:async()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||S.busy.aitest)return;
   const ki=$('#aikey'),mi=$('#aimodel'),key=(ki?ki.value:'').replace(/[\u200b-\u200d\u2060\ufeff]/g,'').trim(),model=(mi?mi.value:'').trim();
   if(!key&&!c.keys[p]){toast('Paste your API key first');if(ki)ki.focus();return}
@@ -4289,7 +4396,7 @@ const H={
   if(ti)ti.value='';const a=document.activeElement;if(a&&a.blur)a.blur();
   GH.hard=false;GH.err='';GH.info=null;footX();render();
   await ghSync('manual');render();toast(GH.err||'Connected and synced')},
- ghnow:async()=>{if(GH.run){toast('Already syncing, hang on');return}GH.hard=false;await ghSync('manual');render();toast(GH.err||'Synced')},
+ ghnow:async()=>{if(GH.run){toast('Already syncing, hang on');return}GH.hard=false;const t0=Date.now();await ghSync('manual');render();if(GH.err||!(GH.cct>=t0))toast(GH.err||'Synced')},
  ghoff:async()=>{const ok=await ask('Stop syncing with GitHub?','Disconnect');if(!ok)return;if(GH.run)await GH.run;clearTimeout(GH.t);GH.t=null;LS.rm('gh');await ghReset();GH.err='';GH.hard=false;footX();setSync('Saved on this device');render();toast('Disconnected. Your logs are still on this device and in the repo')},
  bakclip:(b,v)=>{if(!CLIP)return;const s=v==='txt'?CLIP.txt:CLIP.all,no=()=>toast(v==='txt'?"Couldn't copy. Try again in a bit":"Couldn't copy. Try \"Copy text only\" first");try{navigator.clipboard.writeText(s).then(()=>{closeSheet(false);toast('Copied. Now import it in the offline version')},no)}catch(e){no()}},
  inst:()=>{const p=BIP;if(!p)return;BIP=null;p.prompt();Promise.resolve(p.userChoice).catch(()=>{}).then(()=>render())}
