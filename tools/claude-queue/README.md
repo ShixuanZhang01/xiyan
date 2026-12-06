@@ -4,6 +4,10 @@
 
 先安装官方 Claude Code 命令行、在电脑上登录自己的账户，并用 Git 克隆一个专用副本，指向**私有同步仓库**。还需要 Node.js 22 和能推送该仓库的 Git 登录。[Claude Code 安装说明](https://code.claude.com/docs/en/setup)
 
+Windows 上请用官方安装脚本安装 Claude Code（装好是 `claude.exe`）。用 npm 装的是 `claude.cmd`，Node 不能直接启动它，worker 会提示找不到 Claude Code。
+
+这个工具只处理皮肤照片任务。护肤记录、饮食、补剂、周报这些问题它会跳过，需要另外回答。
+
 在工具目录中运行：
 
 ```powershell
