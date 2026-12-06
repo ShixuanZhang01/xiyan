@@ -396,6 +396,13 @@ textarea.note{min-height:64px}
   <label class="lab" for="dnote" style="margin-top:0">Anything the buttons don't cover (optional, saves by itself)</label>
   <textarea id="dnote" class="note" data-note="day" maxlength="500" placeholder="e.g. exam week, super stressed, had hotpot, up late on an assignment, not feeling great"></textarea>
  </div>
+ <div class="card" id="latec">
+  <h2>Forgot to log something?</h2>
+  <p class="sub">Pick the day, then write what you missed. Food and supplements get logged to that day, and your words are kept as that day's note.</p>
+  <div class="chips" id="lday" role="group" aria-label="Which day"></div>
+  <textarea id="latetext" class="note" maxlength="300" aria-label="What you forgot to log" placeholder="e.g. took creatine 5 g before bed, had protein powder with milk" style="margin-top:10px"></textarea>
+  <button class="btn" type="button" data-act="late">Read and log</button>
+ </div>
 </section>
 
 <section class="view" id="v-food">
@@ -450,6 +457,7 @@ textarea.note{min-height:64px}
    <button class="mini" type="button" data-act="labclear" style="margin-top:10px">Clear</button>
   </details>
   <button class="btn em" type="button" data-act="addmeal">Log and rate</button>
+  <p class="d" style="margin:8px 0 0">Forgot a meal from yesterday? <button type="button" class="lnk" data-act="golate">Add it on the Today tab</button></p>
  </div>
  <div class="card" id="fs-today"><h2>Eaten today</h2><div id="meals"></div></div>
  <div class="card" id="fs-next"><h2>Ideas for your next meal</h2><div id="nextmeal"></div></div>
@@ -465,6 +473,7 @@ textarea.note{min-height:64px}
   <textarea id="suptext" class="note" maxlength="300" placeholder="e.g. fish oil 2 caps, zinc 15 mg, creatine 5 g, a scoop of protein"></textarea>
   <p class="d" style="margin:8px 0 0">Type it or use the mic on your keyboard, and put the dose in. It also gets ones that aren't on the list, like vitamin C, magnesium or melatonin. You'll see what it picked up before anything is saved. Or just tap them in the list below.</p>
   <button class="btn" type="button" data-act="supnl">Read and log</button>
+  <p class="d" style="margin:8px 0 0">Forgot one yesterday? <button type="button" class="lnk" data-act="golate">Add it on the Today tab</button></p>
   <div id="sups"></div>
  </div>
  <div class="card" id="saicard"><h2>What to take today</h2><div id="saic"></div><label class="lab" for="bw">Body weight (optional, used to work out protein and caffeine per kg)</label><div class="row"><input type="number" id="bw" inputmode="decimal" step="any" min="25" max="300" placeholder="e.g. 65" style="flex:1 1 8em"><span>kg</span></div></div>
@@ -601,7 +610,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-06g';
+const VER='2026-12-06h';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2194,7 +2203,7 @@ function rToday(){
  $('#tonite').innerHTML=tonightHTML();
  $('#lastn').innerHTML=lastHTML();
  $('#sl7').innerHTML=sl7HTML();
- noteBox('#dnote',TODAY,d&&d.notes.day);
+ noteBox('#dnote',TODAY,d&&d.notes.day);lateChips();
  $('#stress').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-act="stress" data-v="${n}" aria-pressed="${!!d&&d.stress===n}">${n}</button>`).join('');
  const sk=d&&d.skin;
  $('#qspots').innerHTML=chipRow('qspots',SPOTS,sk?sk.spots:null);
@@ -3717,6 +3726,37 @@ function supHTML(){
 }
 // 识别结果先给人看一遍
 let SNR=null;
+/* ---------- 补记：忘了记的饮食和补剂 ---------- */
+// 选哪天（默认昨天），一句话写下来：补剂按补剂识别，剩下的文字里有吃的就记成一餐；原话存成那天的备注
+const LDAYS=[[1,'Yesterday'],[2,'Day before'],[0,'Today']];
+let LT=null;
+const ldayN=o=>o===1?'yesterday':o===0?'today':'the day before yesterday';
+function lateChips(){const el=$('#lday');if(!el)return;const cur=S.lday==null?1:S.lday;el.innerHTML=LDAYS.map(([o,n])=>`<button type="button" class="chip" data-act="lday" data-v="${o}" aria-pressed="${o===cur}">${n} · ${md(add(TODAY,-o))}</button>`).join('')}
+// 去掉补剂的名字再看有没有吃的，免得「鱼油」「奶蓟草」被当成食物
+function lateFood(t,items){
+ let s=String(t||'').normalize('NFKC').toLowerCase();
+ for(const x of SUP)if(x.al)s=s.replace(new RegExp(x.al.source,'g'),' ');
+ for(const x of items)if(/^x:/.test(x.k))s=s.split(String(supName(x.k)).toLowerCase()).join(' ');
+ return !!s.trim()&&A({text:s}).score!=null;
+}
+// 只留吃的那几段：「睡前吃了creatine；用牛奶冲蛋白粉」→「用牛奶冲蛋白粉」。一段都挑不出来就用原话
+function lateMealText(t,items){const seg=String(t||'').split(/[；;，,、。!！？?\n]+|以及|还有|然后|另外/).map(x=>x.trim()).filter(Boolean),f=seg.filter(x=>lateFood(x,items));return (f.length?f.join('；'):String(t||'')).slice(0,300)}
+function lateSlot(t,a){const s=String(t||'').toLowerCase(),ml=!!a&&!!(a.veg||a.gl>=1||a.whole||a.fish||(a.pro&&!a.milk&&!a.whey&&!a.ferm&&!a.drink));
+ if(/早餐|早饭|breakfast/.test(s))return '早餐';if(/午餐|午饭|lunch/.test(s))return '午餐';if(/晚餐|晚饭|dinner|supper/.test(s))return '晚餐';
+ // 只写了时间（晚上、中午）：像一顿饭（有主食、菜、鱼或肉）才算正餐，单个水果、饮料、坚果、奶昔算加餐
+ if(/睡前|夜宵|宵夜|零食|加餐|before bed|bedtime|late[- ]night|snack/.test(s)||!ml)return '加餐';
+ return /早上|早晨|morning/.test(s)?'早餐':/中午|noon|midday/.test(s)?'午餐':/晚上|今晚|昨晚|evening|tonight|last night/.test(s)?'晚餐':'加餐'}
+// 原话里写了哪天（前天/昨天/今天），和选的不一样就提醒，不自动改
+const lateSaid=t=>{const m=String(t||'').toLowerCase().match(/前天|day before yesterday|昨天|昨晚|昨日|yesterday|last night|今天|今早|今晚|today|tonight|this morning/);if(!m)return null;const w=m[0];return{w,o:/前天|day before/.test(w)?2:/昨|yesterday|last night/.test(w)?1:0}};
+function lateWarn(z){const sd=lateSaid(z.t);return sd&&sd.o!==z.o?`<p class="d" style="color:var(--bad);margin-top:6px">You wrote "${esc(sd.w)}", which sounds like ${ldayN(sd.o)} (${md(add(TODAY,-sd.o))}). If you meant that day, tap "Not quite" and pick it above.</p>`:''}
+function lateSheet(z){
+ const li=z.items.map((x,i)=>`<li><label class="ckl"><input type="checkbox" data-lt="${i}"${(z.off||[]).includes(String(i))?'':' checked'}><span><b>${esc(supName(x.k))}</b> ${x.neg?'not taken':x.n!=null?esc(x.n+' '+unitN(x.u,x.n))+(x.df?' (your usual)':''):'taken'}</span></label></li>`).join('');
+ let ml='';
+ if(z.meal){const a=A(z.meal),tg=[...new Set((a.flags||[]).map(f=>String(f.t||'').split(':')[0].trim()).filter(Boolean))].slice(0,3);
+  ml=`<li><label class="ckl"><input type="checkbox" data-lt="m"${(z.off||[]).includes('m')?'':' checked'}><span><b>${esc(slotN(z.meal.slot))}</b> ${a.score!=null?a.score+'/100':''}${tg.length?' · '+esc(tg.join(', ')):''}</span></label><div class="chips" role="group" aria-label="Which meal" style="margin:6px 0 2px 34px">${SLOTS.map(s=>`<button type="button" class="chip" data-act="lslot" data-v="${s}" aria-pressed="${s===z.meal.slot}">${esc(slotN(s))}</button>`).join('')}</div></li>`}
+ const none=!li&&!ml,when=esc(ldayN(z.o)+' ('+WDL[dow(z.k)]+', '+md(z.k)+')');
+ return `<h2 id="sh-t">${none?'Save it as a note?':'Did I get this right?'}</h2><p class="d">${none?"Couldn't spot any food or supplements in it. It can still go in as a note for "+when+'.':'Adding to '+when+". Untick anything that's wrong."}</p>${lateWarn(z)}${none?'':`<ul class="nlok">${li}${ml}</ul>`}<p class="d" style="margin-top:8px">Your words are kept as a note for that day${none?'':' too'}.</p><button class="btn" type="button" data-act="lateok">${none?'Save the note':'Add it'}</button><button class="btn ghost" type="button" data-act="close">Not quite, I'll fix it</button>`;
+}
 function supSheet(z){
  const r=z.r,d=peek(TODAY),tk=(d&&d.sup)||{};
  const li=r.items.map(x=>{const was=tk[x.k],un=/^x:/.test(x.k)&&!CSUPM[x.k];
@@ -4433,6 +4473,28 @@ const H={
   save(TODAY);save('settings');render();
   const el=$('#suptext');if(el)el.value='';
   toast(([n?'Logged '+plu(n,'supplement'):'',m?'removed '+m:''].filter(Boolean).join(', ')||'Nothing to change')+(cut?" (30 a day max, the rest weren't saved)":''),()=>{const dd=day(TODAY);dd.sup=old.s;S.set.sup=old.p;S.set.supd=old.q;save(TODAY);save('settings');render();if(el&&!el.value)el.value=z.t})},
+ lday:(b,v)=>{const o=Number(v);if(o===0||o===1||o===2){S.lday=o;lateChips()}},
+ late:()=>{const el=$('#latetext'),t=el?el.value.trim():'';
+  if(!t){toast('Write what you forgot first, e.g. took creatine before bed');if(el)el.focus();return}
+  const o=S.lday==null?1:S.lday,k=add(TODAY,-o),r=supParse(t,supDef);
+  // 没见过的名字如果其实是吃的（「一杯拿铁」），不当补剂
+  const items=r.items.filter(x=>!(/^x:/.test(x.k)&&!CSUPM[x.k]&&A({text:String(supName(x.k))}).score!=null));
+  LT={o,k,t,items,meal:null};const mt=lateFood(t,items)?lateMealText(t,items):'';if(mt)LT.meal={slot:lateSlot(t,A({text:mt,ms:[],slot:'加餐'})),text:mt,ms:[]};openSheet(lateSheet(LT))},
+ lateok:()=>{const z=LT;LT=null;if(!z)return;
+  const on=new Set([...document.querySelectorAll('#sheet [data-lt]')].filter(c=>c.checked).map(c=>c.dataset.lt));closeSheet(false);
+  const d=day(z.k),old={s:clone(d.sup),m:clone(d.meals),n:d.notes.day,q:clone(S.set.supd)},got=[];
+  z.items.forEach((x,i)=>{if(!on.has(String(i)))return;
+   if(x.neg){if(d.sup[x.k]){delete d.sup[x.k];got.push('removed '+supName(x.k))}return}
+   if(!d.sup[x.k]&&Object.keys(d.sup).length>=30)return;
+   d.sup[x.k]=x.n!=null?{n:x.n,u:x.u}:true;if(x.n!=null&&!x.df)S.set.supd[x.k]={n:x.n,u:x.u};got.push(supName(x.k))});
+  if(z.meal&&on.has('m')){d.meals.push({id:Date.now().toString(36),slot:z.meal.slot,text:z.meal.text,ms:[],t:''});got.push('a '+slotN(z.meal.slot).toLowerCase())}
+  const pv=d.notes.day||'';let nt=(pv?pv+'\n':'')+'Added later: '+z.t;if(nt.length>500)nt=nt.slice(-500);d.notes.day=nt;
+  save(z.k);save('settings');render();
+  const el=$('#latetext');if(el)el.value='';
+  const dn=z.o===2?md(z.k):ldayN(z.o);
+  toast(got.length?'Added to '+dn+': '+got.join(', '):'Saved as a note for '+dn,()=>{const dd=day(z.k);dd.sup=old.s;dd.meals=old.m;if(old.n)dd.notes.day=old.n;else delete dd.notes.day;S.set.supd=old.q;save(z.k);save('settings');render();const e2=$('#latetext');if(e2&&!e2.value)e2.value=z.t})},
+ lslot:(b,v)=>{if(!LT||!LT.meal||!SLOTS.includes(v))return;LT.off=[...document.querySelectorAll('#sheet [data-lt]')].filter(c=>!c.checked).map(c=>c.dataset.lt);LT.meal.slot=v;openSheet(lateSheet(LT))},
+ golate:()=>{location.hash='#today';setTimeout(()=>{const c=$('#latec');if(c)c.scrollIntoView({block:'start'});const t=$('#latetext');if(t)try{t.focus({preventScroll:true})}catch(_){}},80)},
  aisup:()=>aiSup(),
  asksup:()=>copyText(supPrompt(TODAY,false),'Question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in'),
  saitake:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;const d=day(TODAY);if(d.sup[v])return;
