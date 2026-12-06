@@ -600,7 +600,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-06c';
+const VER='2026-12-06d';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -4060,6 +4060,7 @@ function ghMsg(e){
  if(e.gh==='off')return '';
  if(e.gh==='net')return navigator.onLine===false?"You're offline. It'll sync once you're back online":"Can't reach GitHub. It'll try again soon";
  if(e.gh==='public')return 'This repo is public, so anyone can see your logs. Make it Private on GitHub first, then sync';
+ if(e.gh==='pages')return 'This repo also runs a GitHub Pages website, which would put your logs online for anyone to see. Use a separate private repo just for sync, like xiyan-data';
  if(e.gh==='race')return "Your other device is syncing right now. It'll try again soon";
  if(e.gh==='bad')return "Can't make sense of the sync files in the repo. They may have been edited by hand";
  if(e.gh==='big')return 'Too many files in the repo to read them all';
@@ -4071,7 +4072,7 @@ function ghMsg(e){
  return 'GitHub error ('+s+"). It'll try again soon";
 }
 // 这些错误不自己好：停掉自动同步，等改设置或者手动点「现在同步」
-const ghHard=e=>!!e&&(e.gh==='public'||e.gh==='bad'||e.gh==='http'&&(e.st===401||e.st===404||e.st===403&&!ghRL(e)));
+const ghHard=e=>!!e&&(e.gh==='public'||e.gh==='pages'||e.gh==='bad'||e.gh==='http'&&(e.st===401||e.st===404||e.st===403&&!ghRL(e)));
 
 const utf8=s=>new TextEncoder().encode(s);
 const unutf8=u=>new TextDecoder().decode(u);
@@ -4153,6 +4154,7 @@ async function ghOnce(why){
  if(!GH.info||GH.info.repo!==c.repo){
   const r=await ghApi('/repos/'+c.repo);
   if(r.private!==true)throw{gh:'public'};
+  if(r.has_pages===true)throw{gh:'pages'};// 开了 Pages 的仓库会把默认分支当网站公开发布
   GH.info={repo:c.repo,br:String(r.default_branch||'main')};
  }
  const P='/repos/'+c.repo,BR=GH.info.br.split('/').map(encodeURIComponent).join('/');
