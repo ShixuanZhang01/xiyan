@@ -242,6 +242,7 @@ textarea{min-height:84px;resize:vertical;display:block}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
 .thumbs figure{margin:0}
 .thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.thumbs .mini{display:block;width:100%;white-space:normal;font-size:12px;line-height:1.25;padding:6px 8px;min-height:36px}
 .cmp{position:relative;aspect-ratio:3/4;max-height:72vh;background:var(--soft);border-radius:14px;overflow:hidden;margin-top:12px}
 .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cmp .tp{position:absolute;inset:0}
@@ -600,7 +601,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-06f';
+const VER='2026-12-06g';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */

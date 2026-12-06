@@ -1,6 +1,6 @@
 // 离线版缓存：每次都先用手机里存的这一份打开（没网、网很慢、网站被墙都能用），
 // 有网时在后台取新版，下次打开生效。改了图标或清单时把 V 换个日期。
-const V = 'kyrj-2026-12-06f';
+const V = 'kyrj-2026-12-06g';
 const CORE = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 
 // 带过跳转的响应不能直接交给页面导航，复制一份干净的
