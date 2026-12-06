@@ -262,6 +262,8 @@ textarea{min-height:84px;resize:vertical;display:block}
 .prev{width:132px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;margin-top:12px}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
 .thumbs figure{margin:0}
+.thumbs .fw{display:block;font-weight:400}
+.thumbs .mini+.mini{margin-top:4px}
 .thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
 .thumbs .mini{display:block;width:100%;white-space:normal;font-size:12px;line-height:1.25;padding:6px 8px;min-height:36px}
 .cmp{position:relative;aspect-ratio:3/4;max-height:72vh;background:var(--soft);border-radius:14px;overflow:hidden;margin-top:12px}
@@ -553,8 +555,9 @@ textarea.note{min-height:64px}
  <div class="card pk" id="skinc">
   <h2 class="ih">Skin photos<button type="button" class="info" data-act="info" data-v="ph" aria-expanded="false" aria-label="Tips and what happens to your photos"></button></h2>
   <p class="sub">Same angle and daylight each time, no flash.</p>
-  <p class="sub more" data-i="ph" hidden>Once or twice a week is plenty: same angle, daylight by a window, no flash, no makeup, phone about an arm's length away. If AI is set up, each photo you save gets checked: it compares with your older photos, looks at the last 7 days of food, training, skincare, sleep and supplements, and tells you how things look and what to try.</p>
+  <p class="sub more" data-i="ph" hidden>Take as many as you like, e.g. morning and evening, or before and after washing. Each photo keeps its time and how it was taken, and comparisons and AI checks pair it with earlier photos taken the same way. For a fair trend, keep one regular shot (e.g. every morning before washing): daylight by a window, no flash, no makeup, phone about an arm's length away. Washing can leave skin redder for a while. If AI is set up, each photo you save gets checked against your earlier photos and the last 7 days of food, training, skincare, sleep and supplements.</p>
   <span class="lab">Angle</span><div class="chips" id="angles"></div>
+  <span class="lab">When</span><div id="pwhen"></div>
   <input class="hide" type="file" id="photo" accept="image/*">
   <label class="btn ghost" for="photo" id="photobtn">Take or choose a photo</label>
   <div id="photoprev"></div>
@@ -630,7 +633,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-06i';
+const VER='2026-12-07a';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1309,6 +1312,23 @@ const SLOTN={早餐:'Breakfast',午餐:'Lunch',晚餐:'Dinner',加餐:'Snack',�
 const METHODS=['蒸','煮','炖','凉拌','清炒','红烧','煎','烤','炸','外卖/速食'];
 const METHN={蒸:'Steamed',煮:'Boiled',炖:'Stewed',凉拌:'Cold dish',清炒:'Light stir-fry',红烧:'Red-braised',煎:'Pan-fried',烤:'Grilled or roasted',炸:'Deep-fried','外卖/速食':'Takeaway or instant'},methN=k=>METHN[k]||k;
 const ANG={front:'Front',left:'Left side',right:'Right side'};
+// 一天可以拍多张：每个角度第一张的 key 还是 front/left/right，之后是 front.2、front.3…，旧记录不用改
+const SHOT_RE=/^(front|left|right)(\.\d{1,2})?$/;
+const angOf=a=>String(a).split('.')[0];
+const angN=a=>ANG[angOf(a)]||'Photo';
+// 每张照片怎么拍的存在 skin.pm[key]：t 时间，d 早上/晚上，w 洗脸前/后。对比和 AI 分析优先找同样拍法的旧照片
+const PMD={am:'Morning',pm:'Evening'},PMW={pre:'before washing',post:'after washing'};
+const partOfDay=()=>new Date().getHours()<14?'am':'pm';
+const curPd=()=>S.sk.pd&&Date.now()-(S.sk.pdT||0)<2*3600e3?S.sk.pd:partOfDay();
+const curPw=()=>S.sk.pw&&Date.now()-(S.sk.pwT||0)<2*3600e3?S.sk.pw:'';
+function shotMeta(s,a){const m=s&&s.pm&&s.pm[a];return m&&typeof m==='object'?m:{}}
+function shotLab(s,a){const m=shotMeta(s,a);return [m.t||'',PMD[m.d]||'',PMW[m.w]||''].filter(Boolean).join(' · ')}
+const sameCond=(s1,a1,s2,a2)=>{const m=shotMeta(s1,a1),n=shotMeta(s2,a2);return (m.d||'')===(n.d||'')&&(m.w||'')===(n.w||'')};
+function shotKeys(s){if(!s||!s.ph)return[];const o=Object.keys(ANG);return Object.keys(s.ph).filter(a=>s.ph[a]&&SHOT_RE.test(a)).sort((x,y)=>o.indexOf(angOf(x))-o.indexOf(angOf(y))||String(shotMeta(s,x).t||'').localeCompare(String(shotMeta(s,y).t||''))||x.localeCompare(y,undefined,{numeric:true}))}
+function allShots(ang){const out=[];for(const k of Object.keys(S.days).sort()){const s=S.days[k].skin;for(const a of shotKeys(s))if(angOf(a)===ang)out.push({k,a})}return out}
+function newShotKey(s,ang){if(!s.ph[ang])return ang;let n=2;while(s.ph[ang+'.'+n])n++;return ang+'.'+n}
+// 某天某个角度最新的一次 AI 分析
+const dayAI=(s,ang)=>{let b=null;if(s&&s.ai)for(const a of Object.keys(s.ai))if(angOf(a)===ang){const r=s.ai[a];if(r&&typeof r==='object'&&(!b||(r.t||0)>(b.t||0)))b=r}return b};
 const SPOTS=['0','1–2','3–5','6+'];
 const SPOTN={'0':0,'1–2':1.5,'3–5':4,'6+':7};
 const IRR=['无','轻','明显'];
@@ -1824,13 +1844,13 @@ function weekLines(w){
 function skinAILines(k,n){
  const out=[];
  for(let i=0;i<n;i++){const x=add(k,-i),d=peek(x),s=d&&d.skin;if(!s||!s.ai)continue;
-  for(const a of Object.keys(ANG)){const r=s.ai[a];if(r&&typeof r==='object')out.push(md(x)+' '+ANG[a]+': IGA '+(r.iga==null?'?':r.iga)+', inflamed spots '+(r.inflam||'?')+', vs before '+(r.change||'?')+(r.vs?' ('+r.vs+')':'')+(r.summary?'. Summary at the time: '+r.summary:''))}}
+  for(const a of shotKeys(s)){const r=s.ai[a];if(r&&typeof r==='object')out.push(md(x)+' '+angN(a)+(shotLab(s,a)?' ('+shotLab(s,a)+')':'')+': IGA '+(r.iga==null?'?':r.iga)+', inflamed spots '+(r.inflam||'?')+', vs before '+(r.change||'?')+(r.vs?' ('+r.vs+')':'')+(r.summary?'. Summary at the time: '+r.summary:''))}}
  return out.slice(0,4).join('\n');
 }
 // 最近 n 天里最新的一次照片分析：{k 日期, a 角度, r 结果}，同一天先看正面
 function lastSkinAI(k,n){
  for(let i=0;i<n;i++){const x=add(k,-i),d=peek(x),s=d&&d.skin;if(!s||!s.ai)continue;
-  for(const a of Object.keys(ANG)){const r=s.ai[a];if(r&&typeof r==='object')return{k:x,a,r}}}
+  for(const g of Object.keys(ANG)){const ks=shotKeys(s).filter(a=>angOf(a)===g&&s.ai[a]&&typeof s.ai[a]==='object');if(ks.length){const a=ks[ks.length-1];return{k:x,a,r:s.ai[a]}}}}
  return null;
 }
 // 最近 n 天照片分析的最新时间，用来判断综合分析之后有没有新的照片结果
@@ -1921,7 +1941,7 @@ function weekParts(full,G){
  // 拍照是为了看结果，不算行动建议，提醒放在这里
  const la=lastSkinAI(TODAY,14);
  const skin=(o.n?plu(o.n,'skin check')+' logged'+(o.avg!=null?', '+o.avg.toFixed(1)+' new spots per check on average'+(pv.out.avg!=null?' ('+pv.out.avg.toFixed(1)+' the week before)':''):'')+(o.ph?', '+plu(o.ph,'photo')+'. ':', no photos. '):'Nothing logged in these 7 days. ')
-  +(la?'Latest photo analysis ('+md(la.k)+', '+ANG[la.a]+'): IGA '+(la.r.iga==null?'?':la.r.iga)+(la.r.inflam?', inflamed spots '+la.r.inflam:'')+(la.r.change?', vs before: '+la.r.change:'')+'. ':'')
+  +(la?'Latest photo analysis ('+md(la.k)+', '+angN(la.a)+'): IGA '+(la.r.iga==null?'?':la.r.iga)+(la.r.inflam?', inflamed spots '+la.r.inflam:'')+(la.r.change?', vs before: '+la.r.change:'')+'. ':'')
   +(o.ph?'':'Take photos once or twice a week on the Skin tab, from the same angles in daylight, so you can compare over time. ');
  const li=(x,k)=>`<li class="it ${k}"><span class="dot"></span><div><p class="t">${esc(x.title||x.text)}</p>${x.now?`<p class="d">${esc(x.now)}. ${esc(x.do)}</p>`:''}${x.why?`<p class="d">Why: ${esc(x.why)}</p>`:''}${R(x.refs)}</div></li>`;
  // 下一步：排第一的那条，写清楚现在怎样、接下来 7 天怎么做、依据、一周后看什么
@@ -2743,20 +2763,23 @@ function rSkin(){
  $('#habits').innerHTML=whyList(HAB);
 }
 function compareHTML(){
- const ang=S.cmp.ang;
- const ds=Object.keys(S.days).filter(k=>{const s=S.days[k].skin;return s&&s.ph[ang]}).sort();
+ const ang=S.cmp.ang,all=allShots(ang),id=x=>x.k+'|'+x.a,sk=x=>S.days[x.k].skin;
+ const lb=x=>{const l=shotLab(sk(x),x.a);return md(x.k)+(l?' · '+l:'')},tg=x=>{const t=shotMeta(sk(x),x.a).t;return md(x.k)+(t?' '+t:'')};
  const ch=`<div class="chips">${Object.keys(ANG).map(k=>`<button type="button" class="chip" data-act="cang" data-v="${k}" aria-pressed="${k===ang}">${ANG[k]}</button>`).join('')}</div>`;
- if(ds.length<2)return ch+`<p class="d" style="margin-top:12px">${ds.length?'Take one more photo from the same angle and you can drag to compare.':'No photos from this angle yet.'}</p>`;
- let a=S.cmp.a,b=S.cmp.b;if(!ds.includes(a))a=ds[0];if(!ds.includes(b))b=ds[ds.length-1];
- const opt=sel=>ds.map(x=>`<option value="${x}"${x===sel?' selected':''}>${md(x)}</option>`).join('');
- return ch+`<div class="row" style="margin-top:12px"><label class="sp"><span class="lab" style="margin-top:0">Left</span><select id="ca">${opt(a)}</select></label><label class="sp"><span class="lab" style="margin-top:0">Right</span><select id="cb">${opt(b)}</select></label></div><div class="cmp">${phImg(S.days[a].skin.ph[ang],'Photo from '+md(a))}<div class="tp" id="ctp" style="clip-path:inset(0 0 0 50%)">${phImg(S.days[b].skin.ph[ang],'Photo from '+md(b))}</div><span class="ln" id="cln" style="left:50%"></span><span class="tag" style="left:10px">${md(a)}</span><span class="tag" style="right:10px">${md(b)}</span><input type="range" id="cr" min="0" max="100" value="50" aria-label="Drag left or right to compare the two photos"></div>`;
+ if(all.length<2)return ch+`<p class="d" style="margin-top:12px">${all.length?'Take one more photo from the same angle and you can drag to compare.':'No photos from this angle yet.'}</p>`;
+ const last=all[all.length-1],same=all.filter(x=>sameCond(sk(x),x.a,sk(last),last.a));
+ let a=all.find(x=>id(x)===S.cmp.a),b=all.find(x=>id(x)===S.cmp.b);if(!b)b=last;if(!a)a=(same.length>1?same:all)[0];if(id(a)===id(b))a=all[0]===b?all[1]:all[0];
+ const opt=sel=>all.map(x=>`<option value="${esc(id(x))}"${id(x)===id(sel)?' selected':''}>${esc(lb(x))}</option>`).join('');
+ const diff=!sameCond(sk(a),a.a,sk(b),b.a);
+ return ch+`<div class="row" style="margin-top:12px"><label class="sp"><span class="lab" style="margin-top:0">Left</span><select id="ca">${opt(a)}</select></label><label class="sp"><span class="lab" style="margin-top:0">Right</span><select id="cb">${opt(b)}</select></label></div>${diff?'<p class="d" style="margin-top:6px">These two were taken differently (time of day or before/after washing), so redness may not compare fairly.</p>':''}<div class="cmp">${phImg(sk(a).ph[a.a],'Photo from '+lb(a))}<div class="tp" id="ctp" style="clip-path:inset(0 0 0 50%)">${phImg(sk(b).ph[b.a],'Photo from '+lb(b))}</div><span class="ln" id="cln" style="left:50%"></span><span class="tag" style="left:10px">${esc(tg(a))}</span><span class="tag" style="right:10px">${esc(tg(b))}</span><input type="range" id="cr" min="0" max="100" value="50" aria-label="Drag left or right to compare the two photos"></div>`;
 }
 // 一天的皮肤记录：照片、AI 分析的按钮和结果
 function skinEntry(k){
  const s=S.days[k].skin,ph=s.ph,ai=aiNow(),can=ai&&(ai.img||ai.cc);
   const btn=a=>{if(can){if(aiBusy('skin:'+k+':'+a))return `<button type="button" class="mini" disabled>${esc(aiBusyT(ai,'skin:'+k+':'+a))}</button>`;return `<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">${s.ai[a]?'Check again':esc('Check with '+ai.n)}</button>`}return ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">Ask AI</button>`};
-  const pics=Object.keys(ANG).filter(a=>ph[a]).map(a=>`<figure>${phImg(ph[a],md(k)+' '+ANG[a],' loading="lazy"')}<figcaption class="lab" style="margin:4px 0">${ANG[a]}</figcaption>${btn(a)}</figure>`).join('');
-  const res=Object.keys(ANG).filter(a=>s.ai[a]&&typeof s.ai[a]==='object').map(a=>`<span class="lab">${ANG[a]} · ${esc(byN(s.ai[a].by)+"'s rough take, not a diagnosis")}</span>`+aiSkinHTML(s.ai[a])).join('');
+  const ks=shotKeys(s);
+  const pics=ks.map(a=>{const l=shotLab(s,a);return `<figure>${phImg(ph[a],md(k)+' '+angN(a)+(l?' '+l:''),' loading="lazy"')}<figcaption class="lab" style="margin:4px 0">${esc(angN(a))}${l?`<span class="fw">${esc(l)}</span>`:''}</figcaption>${btn(a)}<button type="button" class="mini" data-act="delshot" data-v="${k}" data-a="${a}">Delete photo</button></figure>`}).join('');
+  const res=ks.filter(a=>s.ai[a]&&typeof s.ai[a]==='object').map(a=>{const l=shotLab(s,a);return `<span class="lab">${esc(angN(a))}${l?' · '+esc(l):''} · ${esc(byN(s.ai[a].by)+"'s rough take, not a diagnosis")}</span>`+aiSkinHTML(s.ai[a])}).join('');
   return `<div class="ex"><div class="row"><b>${md(k)}</b><span class="sp"></span><span class="d" style="margin:0">New spots ${esc(s.spots==null?'—':s.spots)} · irritation ${esc(s.irr==null?'—':irrN(s.irr).toLowerCase())}</span></div>${s.note?`<p class="d" style="margin-top:4px">${esc(s.note)}</p>`:''}${pics?`<div class="thumbs">${pics}</div>`:''}${res}<button type="button" class="mini" data-act="delskin" data-v="${k}" style="margin-top:10px">Delete this entry</button></div>`;
 }
 function logHTML(){
@@ -2777,8 +2800,9 @@ function rSkinRec(){
  const d=peek(TODAY),s=d&&d.skin;
  if(S.sk.day!==TODAY){S.sk.day=TODAY;S.sk.spots=s?s.spots:null;S.sk.irr=s?s.irr:null;const n=$('#snote');if(document.activeElement!==n)n.value=s&&s.note||''}
  $('#angles').innerHTML=Object.keys(ANG).map(k=>`<button type="button" class="chip" data-act="ang" data-v="${k}" aria-pressed="${k===S.sk.ang}">${ANG[k]}</button>`).join('');
- const cur=s&&s.ph[S.sk.ang];
- $('#photoprev').innerHTML=S.sk.url?`<img class="prev" src="${esc(S.sk.url)}" alt="Photo to save">`:cur?`${phImg(cur,"Today's "+ANG[S.sk.ang].toLowerCase()+' photo',' class="prev"')}<p class="d" style="margin-top:6px">You've already got a photo from this angle today. Picking another one replaces it.</p>`:'';
+ const td=s?shotKeys(s).filter(a=>angOf(a)===S.sk.ang):[],pd=curPd(),pw=curPw();
+ $('#pwhen').innerHTML=`<div class="chips">${Object.keys(PMD).map(k=>`<button type="button" class="chip" data-act="pd" data-v="${k}" aria-pressed="${k===pd}">${PMD[k]}</button>`).join('')}</div><div class="chips" style="margin-top:8px">${Object.keys(PMW).map(k=>`<button type="button" class="chip" data-act="pw" data-v="${k}" aria-pressed="${k===pw}">${PMW[k][0].toUpperCase()+PMW[k].slice(1)}</button>`).join('')}</div>`;
+ $('#photoprev').innerHTML=S.sk.url?`<img class="prev" src="${esc(S.sk.url)}" alt="Photo to save">`:td.length?`<p class="d" style="margin:8px 0 0">Already today (${esc(ANG[S.sk.ang].toLowerCase())}): ${td.map(a=>esc(shotLab(s,a)||'1 photo')).join('; ')}. New photos are added, nothing gets replaced.</p>`:'';
  $('#photobtn').textContent=S.sk.url?'Pick a different one':'Take or choose a photo';
  $('#spots').innerHTML=chipRow('qspots',SPOTS,s?s.spots:null);
  $('#irr').innerHTML=chipRow('qirr',IRR,s?s.irr:null,irrN);
@@ -3014,7 +3038,7 @@ function skinQuick(f,v){
  save(TODAY);render();
 }
 async function saveSkin(){
- const btn=$('#saveskin'),ang=S.sk.ang;let shot=false;
+ const btn=$('#saveskin'),ang=S.sk.ang;let shot=false,key=ang;
  if(!S.sk.blob&&!$('#snote').value.trim()){toast('Take a photo first. New spots are saved as soon as you tap them');return}
  const d=day(TODAY),sk=d.skin||(d.skin={ph:{},ai:{}});
  if(S.sk.blob){
@@ -3022,8 +3046,9 @@ async function saveSkin(){
   btn.disabled=true;btn.textContent=ART?'Uploading…':'Saving…';
   try{
    const id=await PH.put(S.sk.blob);
-   const old=sk.ph[ang];sk.ph[ang]=id;delete sk.ai[ang];
-   if(old&&old!==id){try{await PH.del(old)}catch(e){}}
+   key=newShotKey(sk,ang);sk.ph[key]=id;delete sk.ai[key];
+   if(!sk.pm||typeof sk.pm!=='object')sk.pm={};
+   const pm={t:hm(),d:curPd()},pw=curPw();if(pw)pm.w=pw;sk.pm[key]=pm;
    clearPick();shot=true;
   }catch(e){btn.disabled=false;btn.textContent='Save';toast(e&&(e.code==='quota_exceeded'||e.name==='QuotaExceededError')?'Storage is full. Delete some old photos and try again':ART?"Upload didn't work, try again later":"Photo didn't save, try again later");return}
   btn.disabled=false;btn.textContent='Save';
@@ -3033,13 +3058,21 @@ async function saveSkin(){
  const ai=shot&&aiNow(),go=!!(ai&&(ai.img||ai.cc));
  toast(go?'Saved. '+ai.n+' is checking the photo…':'Saved');
  save(TODAY);render();
- if(go)aiSkin(TODAY,ang);
+ if(go)aiSkin(TODAY,key);
 }
 async function delSkin(k){
  const ok=await ask('Delete the skin entry and photos from '+md(k)+"? Deleted photos can't be recovered.",'Delete');if(!ok)return;
  const d=peek(k);if(!d||!d.skin)return;
  for(const id of Object.values(d.skin.ph)){try{await PH.del(id)}catch(e){}}
  d.skin=null;save(k);render();toast('Deleted');
+}
+async function delShot(k,a){
+ const d=peek(k),s=d&&d.skin;if(!s||!s.ph[a])return;
+ const l=shotLab(s,a),ok=await ask('Delete this '+angN(a).toLowerCase()+' photo from '+md(k)+(l?' ('+l+')':'')+"? It can't be recovered.",'Delete');if(!ok)return;
+ const id=s.ph[a];try{await PH.del(id)}catch(e){}
+ delete s.ph[a];delete s.ai[a];if(s.pm)delete s.pm[a];
+ if(!Object.keys(s.ph).length&&s.spots==null&&s.irr==null&&!s.note)d.skin=null;
+ save(k);render();toast('Photo deleted');
 }
 
 /* ---------- AI 分析：claude.ai 版用自带的 Claude；离线版用「综合」页里选的那家 ---------- */
@@ -3200,9 +3233,9 @@ async function aiSkin(k,ang){
  if(!d||!d.skin||!d.skin.ph[ang]||!a||!(a.img||a.cc)||aiBusy(bk))return;
  const pid=d.skin.ph[ang];S.busy[bk]=1;render();
  try{
-  const rf=skinRefs(k,ang),ds=refDays(k,rf);
-  const j={kind:'skin',bk,title:ANG[ang]+' skin photo, '+md(k),k,ang,pid:String(pid),cmp:ds.slice(0,-1),img:ds.map(x=>String(S.days[x].skin.ph[ang]))};
-  const images=[];if(!a.cc)for(const x of ds)images.push(await PH.blob(S.days[x].skin.ph[ang]));
+  const rf=skinRefs(k,ang),ds=refShots(k,ang,rf),pidOf=x=>S.days[x.k].skin.ph[x.a],l=shotLab(d.skin,ang);
+  const j={kind:'skin',bk,title:angN(ang)+' skin photo, '+md(k)+(l?' '+l:''),k,ang,pid:String(pid),cmp:ds.slice(0,-1).map(x=>x.k),img:ds.map(x=>String(pidOf(x)))};
+  const images=[];if(!a.cc)for(const x of ds)images.push(await PH.blob(pidOf(x)));
   const prompt=skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what is better and what is worse than before, under 50 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, up to 3"],"summary":"bottom line: how the skin is doing now and which logged factors are most likely linked, under 50 words","links":["possible links between a habit and skin changes, up to 2; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much","why":"why, based on the photos and logs","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 25 words"}],"doctor":true or false,"photo_quality":"one line on whether the lighting, focus and angle are OK"}\nUp to 4 advice items, most important first, do and why each under 25 words; everything else under 25 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.';
   if(ccSkin(await aiJSON(prompt,images,j),j,a.n))toast(a.n+' is done. '+(S.tab==='skin'&&sTab()==='photo'?'See the results under Latest photos':'See the results on the Skin tab, under Photos'));
  }catch(e){aiFail(e)}
@@ -3222,21 +3255,21 @@ function mealPrompt(m,d,json){
  return 'You are a nutrition and skin health assistant. '+(json?'The user wants':'I want')+' fewer acne breakouts and lower whole-body inflammation, and '+(json?'they also do':'I also do')+' strength training. Only use the evidence points below'+(json?'':' to answer')+'. Do not make up studies or numbers'+(json?'':', and name each piece of evidence you use by its short name')+'.\nEvidence points'+(json?' (id: content)':'')+':\n'+ev+'\n\nThis meal ('+slotN(m.slot)+'): "'+m.text+'"\nCooking: '+((m.ms||[]).map(methN).join(', ')||'not filled in')+(m.lab?'\n'+labLine(m.lab,a.lab):'')+(m.pho?'\nFrom the photo (rough AI estimate): '+phoText(m.pho)+(m.pho.items.length?'; '+m.pho.items.map(i=>i.n+(i.g!=null?' '+i.g+' g':'')).join(', '):''):'')+'\nOther meals today: '+others+'\n'+(json?"The user's":'My')+' notes today: '+(d.notes.day||'none')+'\n'+(json?'Keyword check: ':"The app's keyword check: ")+(a.flags.map(x=>x.t).join('; ')||'none')
   +(json?'':'\n\nPlease answer in casual, everyday English, in short points:\n1. Score this meal out of 100, with a one-line verdict\n2. What it does well, up to 3\n3. What to watch out for, up to 3\n4. How to make this same meal better: exactly what to swap, add or cut\n5. What to eat for '+slotN(nextMeal().slot).toLowerCase()+': two specific dishes and how to cook them, and what each adds\nNo medical diagnosis.');
 }
-// 同一角度以前的照片：最早一张（基线）和上一张
-function skinRefs(k,ang){const ds=Object.keys(S.days).filter(x=>x<k&&S.days[x].skin&&S.days[x].skin.ph[ang]).sort();return{base:ds.length>1?ds[0]:null,prev:ds.length?ds[ds.length-1]:null}}
-const refDays=(k,rf)=>[rf.base,rf.prev].filter(Boolean).concat(k);
+// 同一角度、更早的照片：最早一张（基线）和上一张。先找同样拍法的（早上/晚上、洗脸前/后），没有才用别的
+function skinRefs(k,a){const all=allShots(angOf(a)),i=all.findIndex(x=>x.k===k&&x.a===a),prev=i<0?all.filter(x=>x.k<k):all.slice(0,i),s=peek(k)&&peek(k).skin,same=prev.filter(x=>sameCond(S.days[x.k].skin,x.a,s,a)),ds=same.length?same:prev;return{base:ds.length>1?ds[0]:null,prev:ds.length?ds[ds.length-1]:null,mixed:!same.length&&prev.length>0}}
+const refShots=(k,a,rf)=>[rf.base,rf.prev].filter(Boolean).concat({k,a});
 // 之前几次皮肤记录（最多 8 次）：新痘、刺激、当时 AI 的估计
 function skinHist(k,ang){
- return Object.keys(S.days).filter(x=>x<k&&S.days[x].skin).sort().slice(-8).map(x=>{const s=S.days[x].skin,a=s.ai&&s.ai[ang];
+ return Object.keys(S.days).filter(x=>x<k&&S.days[x].skin).sort().slice(-8).map(x=>{const s=S.days[x].skin,a=dayAI(s,angOf(ang));
   return md(x)+': new spots '+(s.spots==null?'not filled in':s.spots)+', irritation '+(s.irr==null?'not filled in':irrN(s.irr).toLowerCase())+(a?', AI estimate IGA '+(a.iga==null?'?':a.iga)+', inflamed spots '+(a.inflam||'?')+(a.change?', '+skv(a.change):''):'')}).join('\n');
 }
 // 照片分析默认带上的皮肤相关证据（再加上一周建议里用到的）
 const SKREF=['nice','aad24','aadskin','apig','smith','juhl','jung'];
 function skinPrompt(k,ang,rf,json){
- const d=peek(k),s=d.skin,r=rx(S.set,k),ds=refDays(k,rf),lab=(rf.base?['earliest, the baseline']:[]).concat(rf.prev?['previous']:[],['this one']),my=json?"The user's":'My';
+ const d=peek(k),s=d.skin,r=rx(S.set,k),ds=refShots(k,ang,rf),lab=(rf.base?['earliest, the baseline']:[]).concat(rf.prev?['previous']:[],['this one']),my=json?"The user's":'My';
  const w=weekly(add(k,-1)),tips=w.ok?weekTips(w).tips:[],refs=[...new Set(tips.flatMap(x=>x.refs).concat(SKREF))].filter(x=>SRC[x]&&x!=='expert');
  return (json?"You're helping the user track their acne. Look at the photos together with their recent habit logs and give a bottom line plus advice. This isn't a diagnosis: only describe what you can see in the photos.":"I'm tracking my acne and want to look at my photos together with my recent habit logs. Please give me a bottom line and advice. This isn't a diagnosis: please only describe what you can see in the photos.")+' Only use the evidence points below for advice. Do not make up studies or numbers.\n'
-  +(ds.length>1?ds.map((x,i)=>'Photo '+(i+1)+' is from '+md(x)+' ('+lab[i]+')').join(', ')+'. All are '+ANG[ang].toLowerCase()+' photos.':'There is only one '+ANG[ang].toLowerCase()+' photo, from '+md(k)+', with nothing earlier to compare.')
+  +(ds.length>1?ds.map((x,i)=>{const l=shotLab(S.days[x.k].skin,x.a);return 'Photo '+(i+1)+' is from '+md(x.k)+(l?' ('+l+')':'')+', '+lab[i]}).join('; ')+'. All are '+angN(ang).toLowerCase()+' photos.'+(rf.mixed?' They were not all taken the same way (time of day or before/after washing). Washing can leave skin redder for a while, so be careful comparing redness.':''):'There is only one '+angN(ang).toLowerCase()+' photo, from '+md(k)+', with nothing earlier to compare.')
   +'\n'+(json?'Background':'About me')+': '+(r.set?'using adapalene/BPO on the skin, '+r.why:'not on any skin treatment yet')+'; new spots this time (self-rated): '+(s.spots==null?'not filled in':s.spots)+'; irritation: '+(s.irr==null?'not filled in':irrN(s.irr).toLowerCase())+'; note: '+(s.note||'none')+'. Skin tone roughly Fitzpatrick III–IV, prone to brown marks.'
   +'\n'+my+' earlier skin checks:\n'+(skinHist(k,ang)||'none')
   +'\n'+my+' notes from the last 7 days (might be linked to skin changes; for context only, do not read too much into them):\n'+(recentNotes(k,7)||'none')
@@ -3982,14 +4015,14 @@ function copyText(s,ok){
 let SHARE=null;
 async function askSkin(k,ang){
  const d=peek(k);if(!d||!d.skin||!d.skin.ph[ang])return;
- const rf=skinRefs(k,ang),dates=refDays(k,rf),ids=dates.map(x=>S.days[x].skin.ph[ang]);
+ const rf=skinRefs(k,ang),sh=refShots(k,ang,rf),dates=sh.map(x=>{const t=shotMeta(S.days[x.k].skin,x.a).t;return x.k+(t?' '+t:'')}),ids=sh.map(x=>S.days[x.k].skin.ph[x.a]);
  const can=!ART&&!!navigator.canShare;
  const my=SHARE={prompt:skinPrompt(k,ang,rf,false),files:null};
- sheet(`<h2 id="sh-t">Show ${ids.length>1?'these '+ids.length+' photos':'this photo'} to another AI</h2><p class="d">Use an AI app that can read images, like ChatGPT, Doubao or Qwen. The photos get sent to that company, so skip this if you're not OK with that.${ART?'':' Or set up AI at the bottom of the Overview tab and the results will show up right here.'}</p><button class="btn" type="button" data-act="cpprompt">1. Copy the question</button>${can?'<button class="btn ghost" type="button" data-act="shareph" id="shareph" disabled>2. Getting the photos ready…</button>':''}<div class="thumbs">${ids.map((id,i)=>`<figure>${phImg(id,'Photo '+(i+1))}<figcaption class="lab" style="margin:4px 0">Photo ${i+1} · ${md(dates[i])}</figcaption></figure>`).join('')}</div><p class="d" style="margin-top:8px">${can?"If sharing doesn't work, press":'Press'} and hold ${ids.length>1?'each photo':'the photo'} to save it, then in the AI app pick ${ids.length>1?'them in order ('+ids.map((x,i)=>'Photo '+(i+1)).join(', ')+')':'it'} and paste in the question.</p><button class="btn ghost" type="button" data-act="close">Close</button>`);
+ sheet(`<h2 id="sh-t">Show ${ids.length>1?'these '+ids.length+' photos':'this photo'} to another AI</h2><p class="d">Use an AI app that can read images, like ChatGPT, Doubao or Qwen. The photos get sent to that company, so skip this if you're not OK with that.${ART?'':' Or set up AI in Settings (the gear at the top) and the results will show up right here.'}</p><button class="btn" type="button" data-act="cpprompt">1. Copy the question</button>${can?'<button class="btn ghost" type="button" data-act="shareph" id="shareph" disabled>2. Getting the photos ready…</button>':''}<div class="thumbs">${ids.map((id,i)=>`<figure>${phImg(id,'Photo '+(i+1))}<figcaption class="lab" style="margin:4px 0">Photo ${i+1} · ${md(dates[i].slice(0,10))+dates[i].slice(10)}</figcaption></figure>`).join('')}</div><p class="d" style="margin-top:8px">${can?"If sharing doesn't work, press":'Press'} and hold ${ids.length>1?'each photo':'the photo'} to save it, then in the AI app pick ${ids.length>1?'them in order ('+ids.map((x,i)=>'Photo '+(i+1)).join(', ')+')':'it'} and paste in the question.</p><button class="btn ghost" type="button" data-act="close">Close</button>`);
  if(!can)return;
  const bt=()=>$('#shareph');
  try{
-  const files=[];for(let i=0;i<ids.length;i++){const b=await PH.blob(ids[i]);files.push(new File([b],'photo'+(i+1)+'-'+dates[i]+'.jpg',{type:b.type||'image/jpeg'}))}
+  const files=[];for(let i=0;i<ids.length;i++){const b=await PH.blob(ids[i]);files.push(new File([b],'photo'+(i+1)+'-'+dates[i].replace(' ','-').replace(':','')+'.jpg',{type:b.type||'image/jpeg'}))}
   if(SHARE!==my)return;
   if(navigator.canShare({files})){my.files=files;if(bt()){bt().disabled=false;bt().textContent='2. Share the photos to the AI app'}}else if(bt())bt().remove();
  }catch(e){if(SHARE===my&&bt())bt().remove()}
@@ -4601,7 +4634,10 @@ const H={
  qirr:(b,v)=>skinQuick('irr',v),
  saveskin:()=>saveSkin(),
  delskin:(b,v)=>delSkin(v),
- aiskin:(b,v)=>{if(DATE_RE.test(v)&&ANG[b.dataset.a])aiSkin(v,b.dataset.a)},
+ delshot:(b,v)=>{if(DATE_RE.test(v)&&SHOT_RE.test(b.dataset.a||''))delShot(v,b.dataset.a)},
+ pd:(b,v)=>{if(PMD[v]){S.sk.pd=v;S.sk.pdT=Date.now();render()}},
+ pw:(b,v)=>{if(PMW[v]){S.sk.pw=curPw()===v?'':v;S.sk.pwT=Date.now();render()}},
+ aiskin:(b,v)=>{if(DATE_RE.test(v)&&SHOT_RE.test(b.dataset.a||''))aiSkin(v,b.dataset.a)},
  aicare:(b,v)=>{const [k,id]=cid(v);if(k)aiCareEntry(k,id)},
  chkadd:(b,v)=>chkAdd(v),
  aichk:(b,v)=>{const [k,id]=cid(v);if(k)aiChk(k,id)},
@@ -4636,7 +4672,7 @@ const H={
  askweek:()=>{const w=weekly(TODAY);if(w.ok)copyText(weekPrompt(w,false),'Weekly review question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in')},
  cang:(b,v)=>{S.cmp={ang:v,a:null,b:null};render()},
  askai:(b,v)=>{const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===v);if(m)copyText(mealPrompt(m,d,false),'Question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in')},
- askskin:(b,v)=>{if(DATE_RE.test(v)&&ANG[b.dataset.a])askSkin(v,b.dataset.a)},
+ askskin:(b,v)=>{if(DATE_RE.test(v)&&SHOT_RE.test(b.dataset.a||''))askSkin(v,b.dataset.a)},
  cpprompt:()=>{if(SHARE)copyText(SHARE.prompt,'Question copied')},
  shareph:()=>{if(SHARE&&SHARE.files)navigator.share({files:SHARE.files}).catch(()=>{})},
  bakout:()=>bakOut(),
