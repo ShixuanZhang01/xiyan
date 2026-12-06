@@ -248,6 +248,82 @@ textarea{min-height:84px;resize:vertical;display:block}
 .sl .add{margin-left:auto;flex:none;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer;white-space:nowrap}
 .addx{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:nowrap}
 .addx input{flex:1 1 auto}
+/* 训练页：参照健身房 app 的课程表。顶上一条日期，点哪天看哪天；一个动作一行，右边一个按钮，点开在面板里记 */
+.tth{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.tti{margin:0;font-size:26px;font-weight:900;letter-spacing:-.4px}
+.twk{margin:0;color:var(--mut);font-size:14px}
+.twk b{color:var(--ink)}
+.tstrip{position:relative;display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:16px;overscroll-behavior-x:contain}
+.tstrip::-webkit-scrollbar{display:none}
+.tdy{flex:0 0 58px;height:78px;padding:0;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;scroll-snap-align:start}
+.tdy small{font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--mut)}
+.tdy b{font-size:24px;line-height:1.05;font-weight:800}
+.tdy i{width:6px;height:6px;border-radius:50%;margin-top:3px}
+.tdy i.w{background:var(--em)}
+.tdy i.c{border:1.5px solid var(--em)}
+.tdy i.ok{width:auto;height:auto;border-radius:0;font-style:normal;font-size:12px;font-weight:800;line-height:1;color:var(--emi)}
+.tdy.past{opacity:.75}
+.tdy[aria-pressed=true]{background:var(--ink);border-color:var(--ink);opacity:1}
+.tdy[aria-pressed=true] small,.tdy[aria-pressed=true] b,.tdy[aria-pressed=true] i.ok{color:#45d6a0}
+.tdy[aria-pressed=true] i.w{background:#45d6a0}
+.tdy[aria-pressed=true] i.c{border-color:#45d6a0}
+.tdh{display:flex;align-items:flex-end;gap:10px;margin:16px 0 0}
+.tdh h3{flex:1;margin:0;font-size:22px;line-height:1.1;font-weight:900;text-transform:uppercase;letter-spacing:-.3px}
+.tchg{flex:none;min-height:36px;padding:4px 14px;border:1.5px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tmeta{margin:4px 0 10px;color:var(--mut);font-size:14px}
+.tcall{display:flex;gap:10px;align-items:flex-start;margin:0 0 4px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
+.tcall>div{flex:1}
+.tcall b{display:block;font-size:15px}
+.tcall .ic{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--em);color:#04140d}
+.tcall.plan .ic{background:transparent;border:1.5px dashed var(--mut);color:var(--mut)}
+.tcall .ib{margin:-6px -6px -6px 0}
+.tlist{list-style:none;margin:0;padding:0}
+.trow{display:grid;grid-template-columns:54px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.trow .l{font-size:15px;font-weight:800;line-height:1.15}
+.trow .l span{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.trow .n{font-size:16px;font-weight:900;line-height:1.15;text-transform:uppercase;letter-spacing:-.2px;overflow-wrap:anywhere}
+.trow .s{margin-top:3px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tact{min-width:66px;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:800;letter-spacing:.5px;white-space:nowrap;cursor:pointer}
+.tact.part{border-color:var(--em);color:var(--emi)}
+.tact.done{background:var(--em);border-color:var(--em);color:#04140d}
+.tact.opt{border-color:var(--line);color:var(--mut)}
+.tadd{display:block;width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;color:var(--emi);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.tnl{margin:8px 0 0;font-size:14px;color:var(--mut)}
+.tnl b{color:var(--ink)}
+.tfoot{display:flex;gap:8px;margin:10px 0 0}
+.tfoot button{flex:1;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+/* 记录面板：一组一行，两组之间写实际歇了多久，最后一组下面是正在歇的计时 */
+.lhd{display:flex;align-items:flex-start;gap:10px}
+.lhd h2{flex:1;margin:0 0 4px;font-weight:900;text-transform:uppercase}
+.lx{flex:0 0 44px;height:44px;margin:-10px -10px 0 0;border:0;background:none;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
+.ltg{margin:0 0 8px;color:var(--mut);font-size:14px}
+.lset{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:4px 0}
+.lset.one{grid-template-columns:22px minmax(0,1fr) 44px}
+.lset .no{font-weight:800;color:var(--mut)}
+.lset .lin{display:flex;align-items:center;gap:6px;height:46px;padding:0 10px;border:1px solid var(--line);border-radius:10px;cursor:text}
+.lset .lin input{flex:1;width:100%;min-width:0;margin:0;padding:0;border:0;background:none;font:inherit;font-size:17px;font-weight:700;color:var(--ink);outline:none;-moz-appearance:textfield}
+.lset .lin input::-webkit-outer-spin-button,.lset .lin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.lset .lin span{color:var(--mut);font-size:13px;font-weight:700}
+.lset .lin:focus-within{border-color:var(--ink);box-shadow:0 0 0 2px var(--tint)}
+.lset.new .lin{border-color:var(--ink)}
+.lset .del{width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.lrst{margin:0 0 0 30px;padding:1px 0 1px 10px;border-left:2px solid var(--line);font-size:13px;color:var(--mut)}
+.lrst b{color:var(--ink)}
+.lrst.short{border-left-color:#f6c36b}
+.lrst.short b{color:var(--warn)}
+.ltmr{margin:6px 0 6px 30px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.ltmr .t{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:800}
+.ltmr .t span{color:var(--mut);font-weight:700;white-space:nowrap}
+.ltmr .bar{height:6px;margin:7px 0;border-radius:3px;background:var(--line);overflow:hidden}
+.ltmr .bar i{display:block;width:0;height:100%;background:var(--em)}
+.ltmr.over .bar i{background:var(--emi)}
+.ltmr p{margin:0;font-size:13px;color:var(--mut)}
+.lfb{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.lmore{display:block;min-height:40px;margin:10px 0 0;padding:0;border:0;background:none;color:var(--emi);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.tpick{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tpick b{display:block;font-size:15px}
+.tpick span{font-size:13px;color:var(--mut)}
+.tpick[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .nlok{list-style:none;padding:0;margin:0 0 6px}
 .nlok li{padding:10px 0;border-top:1px solid var(--line)}
 .nlok li:first-child{border-top:0}
@@ -506,28 +582,14 @@ textarea.note{min-height:64px}
 </section>
 
 <section class="view" id="v-train">
- <div class="card">
-  <h2 class="ih">This week's plan<button type="button" class="ib" data-act="info" data-v="plan" aria-expanded="false" aria-label="About this plan"></button></h2>
-  <div class="more" data-i="plan" hidden><p class="sub">3 strength days + 2 cardio days + 2 rest days. Strength A and B are two full-body workouts that take turns week to week. Tap a day to see what's on.</p></div>
-  <div class="wg" id="wgrid"></div>
-  <span class="lab" id="swaplab">Change this day to</span>
-  <div class="chips" id="swap"></div>
+ <div class="card tcard">
+  <div class="tth"><h2 class="tti">Training</h2><p class="twk" id="twk"></p></div>
+  <div class="tstrip" id="tstrip" role="group" aria-label="Pick a day"></div>
+  <div id="tday"></div>
  </div>
- <div class="card">
-  <div class="lrow"><label class="lab" for="nltext" id="nllab">Jot down what you did today</label><button type="button" class="ib" data-act="info" data-v="nl" aria-expanded="false" aria-label="How to write your workout"></button></div>
-  <div class="more" data-i="nl" hidden><p class="d" style="margin:0">Type it or use the mic on your keyboard. You can also do one set per line: the exercise on its own line, then lines like "bar 20 reps" or "+20kg 10 reps". You'll see what it picked up before anything is saved.</p></div>
-  <textarea id="nltext" class="note" maxlength="1000" placeholder="e.g. squat 60kg 3x10, bench 40kg 10, 8, 8, ran 30 min"></textarea>
-  <button class="btn" type="button" data-act="nlparse">Read and fill in</button>
- </div>
- <div class="card" id="session"></div>
- <div class="card">
-  <label class="lab" for="tnote" id="tnotelab" style="margin-top:0">Training notes (optional)</label>
-  <textarea id="tnote" class="note" data-note="train" maxlength="500" placeholder="e.g. squat up to 40 kg, knee a bit sore, felt strong today, swapped an exercise"></textarea>
- </div>
- <div class="card"><h2>Cardio this week</h2><div id="cardio"></div></div>
- <div class="card" id="chk-train"><h2 class="ih">Check before you try<button type="button" class="ib" data-act="info" data-v="chk-train" aria-expanded="false" aria-label="How checking first works"></button></h2><div class="more" data-i="chk-train" hidden><p class="d" id="chkh-train" style="margin:0 0 4px"></p></div><label class="lab" for="chkq-train">What do you want to try?</label><textarea id="chkq-train" maxlength="600" placeholder="e.g. doing legs two days in a row, fasted cardio before breakfast, or training every day"></textarea><button class="btn" type="button" id="chkb-train" data-act="chkadd" data-v="train">Check it</button><div id="chkl-train"></div></div>
- <details class="card"><summary>Why this plan</summary><ul class="list" id="trainwhy"></ul></details>
- <div class="card"><h2>Training and acne</h2><ul class="list" id="trainacne"></ul></div>
+ <details class="card" id="chk-train"><summary>Check before you try</summary><p class="d" id="chkh-train" style="margin:8px 0 4px"></p><label class="lab" for="chkq-train">What do you want to try?</label><textarea id="chkq-train" maxlength="600" placeholder="e.g. doing legs two days in a row, fasted cardio before breakfast, or training every day"></textarea><button class="btn" type="button" id="chkb-train" data-act="chkadd" data-v="train">Check it</button><div id="chkl-train"></div></details>
+ <details class="card"><summary>Why this plan</summary><p class="d" style="margin:8px 0 0">3 strength days + 2 cardio days + 2 rest days. Strength A and B are two full-body workouts that take turns week to week.</p><ul class="list" id="trainwhy"></ul></details>
+ <details class="card"><summary>Training and acne</summary><ul class="list" id="trainacne"></ul></details>
 </section>
 
 <section class="view" id="v-skin">
@@ -636,7 +698,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-07c';
+const VER='2026-12-07d';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1175,18 +1237,21 @@ const ROT=[['A','C','B','R','A','C','R'],['B','C','A','R','B','C','R']];
 // 基础：大动作 2 分钟、其他 90 秒、核心 60 秒。Singer 2024：增肌歇超过 60–90 秒以后差别不大；Grgic 2018：没练过的人 60–120 秒就够长力量
 // 同样重量下一组少了 2 个以上，说明没歇够：多歇 1 分钟，大动作最多 3 分钟、其他最多 2.5 分钟。de Salles 2009、Longo 2022：歇不够后面几组做得少，总量少了肌肉就长得少
 // 大动作只做到 5 个以下算大重量，直接歇 3 分钟。ACSM 2009：1–6RM 的大重量歇 3–5 分钟
-// 每组记下这次歇了多久（rs），下次练同一个动作从够用的时间开始
+// 每组记下这次该歇多久（rs）；练的时候边练边记，还会存下实际歇了多久（ra）。下次练同一个动作从实际够用的时间开始
 const restBase=k=>EX[k]?EX[k].rest:90;
 const restCap=k=>{const b=restBase(k);return b>=120?180:b>=90?150:b};
-const restTxt=s=>s<120?s+' s':s%60?(s/60).toFixed(1)+' min':s/60+' min';
+const restTxt=s=>s<120?s+' s':s%60?fmt(s)+' min':s/60+' min';
 // 前后两组少了几个：同样重量、都按个数记才比
 const repDrop=(a,b)=>a&&b&&!a.s&&!b.s&&a.r!=null&&b.r!=null&&(a.w==null?0:a.w)===(b.w==null?0:b.w)?a.r-b.r:null;
-// 这次练这个动作从多长休息开始：看上一次练它时，歇多久后下一组掉了 2 个以上，就多 1 分钟；加长后够了就保持
+// 这次练这个动作从多长休息开始：看上一次练它时，歇多久后下一组掉了 2 个以上，就多 1 分钟；加长后够了就保持。
+// 有实际休息时间（ra）就按实际的算；「够用」取计划和实际里短的那个
 function restStart(k,dt){
  const b=restBase(k),cap=restCap(k),ls=lastSess(k,dt);let r=b,why='';
- if(ls&&cap>b){const a=ls.sets;for(let i=1;i<a.length;i++){const used=a[i-1].rs||b,dr=repDrop(a[i-1],a[i]);
-  if(dr!=null&&dr>=2){const nx=Math.min(cap,used+60);if(nx>r){r=nx;why='Last time you rested '+restTxt(used)+' and dropped '+plu(dr,'rep')+', so rest '+restTxt(nx)+' this time'}}
-  else if(dr!=null&&dr<=1&&used>r){r=used;why=restTxt(used)+' was enough last time, so the same again'}}}
+ if(ls&&cap>b){const a=ls.sets;for(let i=1;i<a.length;i++){const pl=a[i-1].rs||b,ra=a[i-1].ra,used=ra?Math.min(cap,Math.max(30,Math.round(ra/15)*15)):pl,dr=repDrop(a[i-1],a[i]);
+  if(dr!=null&&dr>=2){
+   if(ra&&ra<pl*.8){if(pl>r||!why){r=Math.max(r,pl);why='Last time you rested '+fmt(ra)+' of '+fmt(pl)+' and dropped '+plu(dr,'rep')+', so take the full rest'}}
+   else{const nx=Math.min(cap,used+60);if(nx>r){r=nx;why='Last time you rested '+(ra?fmt(ra):restTxt(used))+' and dropped '+plu(dr,'rep')+', so rest '+restTxt(nx)+' this time'}}}
+  else if(dr!=null&&dr<=1&&Math.min(pl,used)>r){r=Math.min(pl,used);why=restTxt(r)+' was enough last time, so the same again'}}}
  return{r,why};
 }
 // 刚记完一组，这次歇多久、为什么
@@ -1194,7 +1259,10 @@ function restAfter(k,dt,a){
  const n=a.length,x=a[n-1],p=n>1?a[n-2]:null,cap=restCap(k);let r,why='';
  if(p&&p.rs)r=p.rs;else{const s=restStart(k,dt);r=s.r;why=s.why}
  const dr=repDrop(p,x);
- if(dr!=null&&dr>=2&&r<cap){r=Math.min(cap,r+60);why=plu(dr,'rep')+' down on the last set, so an extra minute'}
+ // 掉了 2 个以上：如果上一组其实没歇满（不到计划的八成），先把计划的时间歇满；歇满了还掉，才多歇 1 分钟
+ if(dr!=null&&dr>=2){
+  if(p.ra&&p.ra<r*.8)why='You rested '+fmt(p.ra)+' of '+fmt(r)+' and dropped '+plu(dr,'rep')+', so take the full rest this time';
+  else if(r<cap){r=Math.min(cap,r+60);why=plu(dr,'rep')+' down on the last set, so an extra minute'}}
  if(restBase(k)>=120&&!x.s&&x.r!=null&&x.r<=5&&r<180){r=180;why='Only '+plu(x.r,'rep')+', so it counts as heavy: rest 3 min'}
  return{r,why};
 }
@@ -1360,7 +1428,7 @@ function normSets(o){
   const a=o[k];if(!Array.isArray(a))continue;
   const b=[];
   for(const x of a){if(b.length>=30)break;
-   if(x&&typeof x==='object'){const z={w:setNum(x.w,1000),r:setNum(x.r,3600)};if(x.s)z.s=1;if(typeof x.rs==='number'&&x.rs>0&&x.rs<=600)z.rs=Math.round(x.rs);b.push(z)}
+   if(x&&typeof x==='object'){const z={w:setNum(x.w,1000),r:setNum(x.r,3600)};if(x.s)z.s=1;if(typeof x.rs==='number'&&x.rs>0&&x.rs<=600)z.rs=Math.round(x.rs);if(typeof x.t==='number'&&x.t>1.5e9&&x.t<5e9)z.t=Math.round(x.t);if(typeof x.ra==='number'&&x.ra>0&&x.ra<=3600)z.ra=Math.round(x.ra);b.push(z)}
    else if(x)b.push({w:null,r:null})}
   if(b.length){out[k]=b;n++}
  }
@@ -1565,7 +1633,8 @@ function phLoad(id){
 const phImg=(id,alt,extra)=>`<img src="${esc(PH.url(id))}" data-ph="${esc(id)}" alt="${esc(alt)}"${extra||''}>`;
 
 /* ---------- 计算 ---------- */
-const planOf=dt=>{const o=S.set.ov&&S.set.ov[dt];if(o&&SES[o])return o;const wi=Math.floor(gap('2024-01-01',mon(dt))/7);return ROT[((wi%2)+2)%2][dow(dt)]};
+const planBase=dt=>{const wi=Math.floor(gap('2024-01-01',mon(dt))/7);return ROT[((wi%2)+2)%2][dow(dt)]};
+const planOf=dt=>{const o=S.set.ov&&S.set.ov[dt];return o&&SES[o]?o:planBase(dt)};
 const nSets=(d,k)=>d&&d.sets&&Array.isArray(d.sets[k])?d.sets[k].length:0;
 const allSets=d=>{let n=0;if(d&&d.sets)for(const k in d.sets)n+=nSets(d,k);return n};
 // 完成了几组：计划里的动作每个最多算到计划组数；换成计划外的动作也算，合起来不超过计划总组数
@@ -2445,55 +2514,147 @@ function rFood(){
  $('#foodweek').innerHTML=foodWeekHTML();
  $('#foodwhy').innerHTML=whyList(FOODWHY);
 }
-function weekGrid(){
- const m=mon(TODAY);
- return Array.from({length:7},(_,i)=>{const dt=add(m,i),tp=planOf(dt),d=peek(dt);let done=false;
-  if(d){if(tp==='C')done=(d.cardio||0)>=30;else if(tp!=='R'){const s=setsDone(d,tp);done=s.done>=s.total}}
-  const lab={A:'Lift A',B:'Lift B',C:'Cardio',R:'Rest'}[tp];
-  return `<button type="button" data-act="selday" data-v="${dt}" class="${done?'done':''}" aria-pressed="${dt===S.selDay}" aria-label="${WDL[i]} ${lab}${done?', done':''}"><span>${dt===TODAY?'Today':WD[i]}</span><b>${lab}</b></button>`}).join('');
+/* ---------- 训练页：参照健身房 app 的课程表 ----------
+   顶上一条日期（上周一到下周日，21 天），点哪天看哪天；当天的计划一个动作一行，右边一个按钮。
+   组在面板里记：每记一组开始计时，记下一组时把实际歇了多久存到上一组（ra），下次的休息时间按它来定 */
+const TDAYS=21,tFrom=()=>add(mon(TODAY),-7);
+// 这一天练完没有：有氧日有氧满 30 分钟，力量日计划里的组都做完
+function tDone(dt){const tp=planOf(dt),d=peek(dt);if(!d||tp==='R')return false;if(tp==='C')return(d.cardio||0)>=30;const s=setsDone(d,tp);return s.total>0&&s.done>=s.total}
+function tWeek(){
+ const m=mon(TODAY);let n=0,done=0,cm=0;
+ for(let i=0;i<7;i++){const dt=add(m,i),d=peek(dt);if(d)cm+=d.cardio||0;if(planOf(dt)!=='R'){n++;if(tDone(dt))done++}}
+ return `This week <b>${done} of ${n}</b> done · cardio <b>${cm}</b> / 150 min`;
 }
-// 一个动作的卡片：做过的组一行一行列出来（数字可以直接改），最后一行是下一组，默认填上一组的数字
-function exCard(dt,d,k,inPlan){
- const e=EX[k],nm=exName(k),a=(d&&d.sets[k])||[],tgt=e&&inPlan?e.sets:0,noW=(e&&e.bw)||isT(k),ls=lastSess(k,dt),K=esc(k);
- const sec=isT(k)||(a.length?!!a[a.length-1].s:false);
- const rst=restStart(k,dt),tag=e?`${e.sets} sets × ${e.reps} · rest ${restTxt(rst.r)}${rst.r>e.rest?' (longer, the last rest was too short)':''}${e.alt?' · no equipment: '+e.alt:''}`:'Not in your plan';
- const wIn=(at,v,lab)=>noW?'':`<input type="number" inputmode="decimal" step="any" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${isBW(k)?'BW':'kg'}" aria-label="${esc(lab)} weight in kg"><span>kg ×</span>`;
- const rIn=(at,v,lab,s)=>`<input type="number" inputmode="numeric" step="1" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${s?'secs':'reps'}" aria-label="${esc(lab)} ${s?'seconds':'reps'}"><span>${s?'s':'reps'}</span>`;
- const rows=a.map((x,i)=>{const lab=nm+' set '+(i+1);return `<li><span class="no">${i+1}</span>${wIn(`data-sk="${K}" data-si="${i}" data-f="w"`,x.w,lab)}${rIn(`data-sk="${K}" data-si="${i}" data-f="r"`,x.r,lab,x.s)}<button type="button" class="del" data-act="delset" data-v="${K}" data-i="${i}" aria-label="Delete ${esc(lab)}">✕</button></li>`}).join('');
- const p=S.pend[k]||{},prev=a.length?a[a.length-1]:ls?ls.sets[0]:null;
- const pw=p.w!=null?p.w:prev&&prev.w!=null?prev.w:!isBW(k)&&S.set.w[k]!=null?S.set.w[k]:null,pr=p.r!=null?p.r:prev?prev.r:null,lab=nm+' set '+(a.length+1);
- const nw=`<li class="new"><span class="no">${a.length+1}</span>${wIn(`data-pk="${K}" data-pf="w"`,pw,lab)}${rIn(`data-pk="${K}" data-pf="r"`,pr,lab,sec)}<button type="button" class="add" data-act="addset" data-v="${K}">Log set</button></li>`;
- return `<div class="ex"><div class="exh"><div><div class="nm">${esc(nm)}</div><div class="tg">${esc(tag)}</div>${ls?`<div class="tg">Last time (${md(ls.dt)}): ${esc(setsText(ls.sets))}</div>`:''}</div><span class="cnt${tgt&&a.length>=tgt?' ok':''}">${tgt?a.length+'/'+tgt:a.length} sets</span></div><ul class="sl">${rows}${nw}</ul></div>`;
+function tStrip(){
+ const f=tFrom();let h='';
+ for(let i=0;i<TDAYS;i++){
+  const dt=add(f,i),tp=planOf(dt),done=dt<=TODAY&&tDone(dt);
+  const mk=done?'<i class="ok">✓</i>':tp==='A'||tp==='B'?'<i class="w"></i>':tp==='C'?'<i class="c"></i>':'<i></i>';
+  h+=`<button type="button" class="tdy${dt<TODAY?' past':''}" data-act="selday" data-v="${dt}" aria-pressed="${dt===S.selDay}" aria-label="${WDL[dow(dt)]} ${md(dt)}: ${SES[tp].n}${done?', done':''}"><small>${dt===TODAY?'TODAY':WD[dow(dt)].toUpperCase()}</small><b>${parse(dt).getDate()}</b>${mk}</button>`;
+ }
+ return h;
 }
-function sessionHTML(dt){
- const tp=planOf(dt),d=peek(dt);
- const head=`<h2>${dt===TODAY?'Today':WD[dow(dt)]+' '+md(dt)} · ${SES[tp].n}</h2>`;
- const cm=(d&&d.cardio)||0,CH=[15,20,30,45,60];
- const cbox=`<span class="lab">${tp==='C'?'Minutes of cardio':'Cardio after lifting (optional, counts toward your 150 a week)'}${cm&&!CH.includes(cm)?' · '+cm+' min logged':''}</span><div class="chips">${CH.map(n=>`<button type="button" class="chip" data-act="cmin" data-v="${n}" aria-pressed="${cm===n}">${n} min</button>`).join('')}${cm?'<button type="button" class="chip" data-act="cmin" data-v="0" aria-pressed="false">Clear</button>':''}</div>`;
+const tRange=e=>e.reps.replace(' reps a side',' a side').replace(' reps','');
+// 「60 × 10, 10, 8」：一行放得下的简写，重量相同的几组连着写
+function setsShort(a){
+ if(a.every(x=>x.w==null&&x.r==null))return plu(a.length,'set');
+ const g=[];for(const x of a){const p=g[g.length-1];if(p&&p.w===x.w&&p.s===!!x.s)p.r.push(x.r);else g.push({w:x.w,s:!!x.s,r:[x.r]})}
+ return g.map(p=>(p.w!=null?p.w+' × ':'')+p.r.map(r=>r==null?'?':r+(p.s?' s':'')).join(', ')).join(' · ');
+}
+// 这一天练了多久：第一组到最后一组记下的时刻（只有边练边记的才有）
+function tDur(d){let lo=Infinity,hi=0;if(d&&d.sets)for(const k in d.sets)for(const x of d.sets[k])if(x.t){lo=Math.min(lo,x.t);hi=Math.max(hi,x.t)}const m=Math.round((hi-lo)/60);return hi>lo&&m>=5&&m<=240?m+1:0}
+const trow=(l1,l2,n,s,b)=>`<li class="trow"><div class="l">${l1}<span>${l2}</span></div><div><div class="n">${n}</div><div class="s">${s}</div></div>${b}</li>`;
+function tBtn(dt,k,n,tot){
+ if(dt>TODAY)return '';
+ const K=esc(k),nm=esc(exName(k));
+ if(tot&&n>=tot)return `<button type="button" class="tact done" data-act="tlog" data-v="${K}" aria-label="${nm}: done">DONE</button>`;
+ if(n)return `<button type="button" class="tact part" data-act="tlog" data-v="${K}" aria-label="${nm}: ${n}${tot?' of '+tot:''} sets">${tot?n+'/'+tot:plu(n,'set')}</button>`;
+ return `<button type="button" class="tact" data-act="tlog" data-v="${K}" aria-label="Log ${nm}">LOG</button>`;
+}
+const tCall=(cls,ic,b,t,info)=>`<div class="tcall${cls?' '+cls:''}"><span class="ic" aria-hidden="true">${ic}</span><div><b>${b}</b>${t}</div>${info?`<button type="button" class="ib" data-act="tinfo" data-v="${info}" aria-label="How this works"></button>`:''}</div>`;
+function tDayHTML(dt){
+ const tp=planOf(dt),d=peek(dt),isTd=dt===TODAY,past=dt<TODAY,fut=dt>TODAY,dl=(isTd?'Today':WD[dow(dt)])+' '+md(dt),cm=(d&&d.cardio)||0;
  const plan=SES[tp].ex||[],ks=plan.concat(Object.keys((d&&d.sets)||{}),S.xtra[dt]||[]).filter((k,i,a)=>a.indexOf(k)===i);
- const cards=ks.map(k=>exCard(dt,d,k,plan.includes(k))).join('');
- const addx=`<div class="row addx"><input type="text" id="xname" maxlength="24" enterkeyhint="done" placeholder="${plan.length?'Add another exercise, e.g. curls':'Did strength too? e.g. squats'}" aria-label="Add an exercise"><button type="button" class="chip" data-act="addex">Add</button></div>`;
- if(tp==='R')return head+`<p class="sub">Rest day: a 20–30 minute walk is fine, and get 7 hours of sleep tonight. Your muscles recover while you rest, so you'll have more in the tank next session.</p>${R(['who','watson'])}`+cards+addx;
- if(tp==='C')return head+`<p class="sub">40–50 minutes at a moderate pace: an uphill walk, a jog, a bike ride or a swim all work. You should be able to talk but not sing. Two cardio days plus 10–15 minutes after each strength day gets you to 150 minutes a week.</p>${R(['who','cdc'])}`+cbox+cards+addx;
- const s=setsDone(d,tp);
- return head+`<p class="sub">Finish each set with 1–3 reps left in the tank (RIR 1–3, reps in reserve). No need to go to failure. Fill in the weight and reps for each set; tapping "Log set" starts the rest timer. Same as the last set? Just tap it. Done: ${s.done}/${s.total} sets.</p>${R(['acsm','refalo','singer'])}`+cards+addx+cbox;
+ let h=`<div class="tdh"><h3>${SES[tp].n}</h3><button type="button" class="tchg" data-act="tchg">Change</button></div>`,rows='';
+ for(const k of ks){const e=EX[k],inP=plan.includes(k),a=(d&&d.sets[k])||[],ls=a.length?null:lastSess(k,dt);
+  rows+=trow(inP?e.sets+' sets':'Extra',e?tRange(e):'',esc(exName(k)),a.length?esc(setsShort(a)):ls?'Last: '+esc(setsShort(ls.sets)):'First time',tBtn(dt,k,a.length,inP?e.sets:0))}
+ const cbtn=tot=>fut?'':`<button type="button" class="tact${cm>=tot?' done':cm?' part':tot<30?' opt':''}" data-act="tcar" aria-label="${cm?'Cardio: '+cm+' min':'Log cardio'}">${cm>=tot?'DONE':cm?cm+' min':'LOG'}</button>`;
+ if(tp==='R'){
+  h+=`<p class="tmeta">${dl} · recovery</p>`+tCall('plan','z','Recovery day','A 20–30 min walk is fine · 7 h+ of sleep'+(isTd?' tonight':''),'R');
+  rows=trow('20–30','min','Easy walk',cm?cm+' min logged':'Optional'+(isTd?', any time today':''),cbtn(20))+rows;
+ }else if(tp==='C'){
+  h+=`<p class="tmeta">${dl} · 40–50 min</p>`+(cm?tCall('','✓',cm+' min done','Counts toward 150 min a week','C'):past?tCall('plan','–','Nothing logged','Tap LOG to add it',''):tCall('plan','…','40–50 min, moderate pace','You can talk but not sing','C'));
+  rows=trow('40–50','min','Cardio',cm?cm+' min logged':'Uphill walk, jog, bike or swim',cbtn(30))+rows;
+ }else{
+  const s=setsDone(d,tp),mins=tDur(d);
+  h+=`<p class="tmeta">${dl} · ${plu(plan.length,'exercise')} · ${mins?mins+' min':'about 50 min'}</p>`;
+  h+=s.total&&s.done>=s.total?tCall('','✓','Done · all '+s.total+' sets',mins?mins+' min from first set to last':isTd?'Shower and wash your face soon':'Every planned set is logged','S')
+   :s.done?tCall('','…',s.done+' of '+s.total+' sets done',isTd?'Rest is timed after each set':'You can still add the missing sets','S')
+   :isTd?tCall('','↑','Leave 1–3 reps in the tank','Tap LOG after each set: rest is timed and saved','S')
+   :past?tCall('plan','–','Nothing logged','Tap LOG to add it','')
+   :tCall('plan','…','Planned','Weights carry on from your last session','S');
+  if(!fut)rows+=trow('10–15','min','Easy cardio',cm?cm+' min logged':'Optional · counts toward 150',cbtn(10));
+ }
+ h+=`<ul class="tlist">${rows}</ul>`;
+ if(!fut){
+  h+='<button type="button" class="tadd" data-act="taddx">+ Add an exercise</button>';
+  const nt=d&&d.notes&&d.notes.train;if(nt)h+=`<p class="tnl"><b>Note:</b> ${esc(nt)}</p>`;
+  h+=`<div class="tfoot"><button type="button" data-act="tnl">Type it in</button>${ART&&S.mode==='boot'?'':'<button type="button" data-act="tai" aria-label="Ask AI about my week">AI week review</button>'}</div>`;
+ }
+ return h;
 }
-function cardioHTML(){
- const m=mon(TODAY);let t=0;for(let i=0;i<7;i++){const d=peek(add(m,i));if(d)t+=d.cardio||0}
- return `<div class="row"><b style="font-size:20px">${t} / 150 min</b><span class="sp"></span><span class="lab" style="margin:0">goal: 150–300 min a week</span></div><div class="meter" role="img" aria-label="Cardio this week: ${t} min"><i style="width:${Math.min(100,Math.round(t/150*100))}%"></i></div>${R(['who','fedewa'])}`;
+const TINFO={
+ S:['How your sets and rests work',"Finish each set with 1–3 reps left in the tank (RIR 1–3, reps in reserve). No need to go to failure. Tap LOG after each set: the rest timer starts, and the time until you log the next set is saved as your real rest. Big lifts start at 2 minutes of rest, the others at 90 seconds, core at 60. If a set drops 2 or more reps after a full rest, the next rest gets a minute longer; if the rest was cut short, you're told to take the full time first. Under 5 reps on a big lift counts as heavy: 3 minutes. Sets logged later, all at once, save no rest times.",['acsm','refalo','singer','acsm09','desalles','grgic18']],
+ C:['Cardio days',"40–50 minutes at a moderate pace: an uphill walk, a jog, a bike ride or a swim all work. You should be able to talk but not sing. Two cardio days plus 10–15 minutes after each strength day gets you to 150 minutes a week.",['who','cdc','fedewa']],
+ R:['Rest days',"A 20–30 minute walk is fine, and get 7 hours of sleep tonight. Your muscles recover while you rest, so you'll have more in the tank next session.",['who','watson']]};
+/* ---------- 训练页的面板：记组、换课、有氧、一句话记录、加动作 ---------- */
+let NLT='';const LWHY={};
+const tHd=t=>`<div class="lhd"><h2 id="sh-t">${esc(t)}</h2><button type="button" class="lx" data-act="close" aria-label="Close">×</button></div>`;
+// 做这一组大概用了多久：按秒记的就是那么多秒，按个数记的一个算 3 秒，再加 5 秒填数字
+const setDur=x=>x.s?Math.min(300,x.r||30):Math.min(120,(x.r||8)*3)+5;
+const lrst=x=>{const sh=x.rs&&x.ra<x.rs*.8;return `<div class="lrst${sh?' short':''}">rested <b>${fmt(x.ra)}</b>${sh?' · planned '+fmt(x.rs):''}</div>`};
+function logSheet(k){
+ const dt=S.selDay,d=peek(dt),e=EX[k],nm=exName(k),a=(d&&d.sets[k])||[],plan=SES[planOf(dt)].ex||[],tgt=e&&plan.includes(k)?e.sets:0,K=esc(k),isTd=dt===TODAY;
+ const noW=(e&&e.bw)||isT(k),sec=isT(k)||(a.length?!!a[a.length-1].s:false),ls=lastSess(k,dt),rst=restStart(k,dt);
+ const tag=(isTd?'':WD[dow(dt)]+' '+md(dt)+' · ')+(e?`${e.sets} sets × ${e.reps} · rest ${restTxt(rst.r)}`:'Not in your plan')+(e&&e.alt?' · no equipment: '+e.alt:'');
+ let h=tHd(nm)+`<p class="ltg">${esc(tag)}${ls?'<br>Last time ('+md(ls.dt)+'): '+esc(setsText(ls.sets)):''}${!a.length&&rst.why?'<br>'+esc(rst.why):''}</p>`;
+ const wIn=(at,v,lab)=>noW?'':`<label class="lin"><input type="number" inputmode="decimal" step="any" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${isBW(k)?'BW':'kg'}" aria-label="${esc(lab)} weight in kg"><span>kg</span></label>`;
+ const rIn=(at,v,lab,s)=>`<label class="lin"><input type="number" inputmode="numeric" step="1" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${s?'secs':'reps'}" aria-label="${esc(lab)} ${s?'seconds':'reps'}"><span>${s?'s':'reps'}</span></label>`;
+ a.forEach((x,i)=>{const lab=nm+' set '+(i+1);
+  h+=`<div class="lset${noW?' one':''}"><span class="no">${i+1}</span>${wIn(`data-sk="${K}" data-si="${i}" data-f="w"`,x.w,lab)}${rIn(`data-sk="${K}" data-si="${i}" data-f="r"`,x.r,lab,x.s)}<button type="button" class="del" data-act="delset" data-v="${K}" data-i="${i}" aria-label="Delete ${esc(lab)}">✕</button></div>`;
+  if(i<a.length-1&&x.ra)h+=lrst(x)});
+ const last=a[a.length-1],all=plan.length>0&&plan.every(q=>nSets(d,q)>=EX[q].sets),fin=tgt&&a.length>=tgt,nx=fin?plan.find(q=>nSets(d,q)<EX[q].sets):null;
+ if(all&&a.length&&isTd)h+='<p class="lfb"><b>Strength done for today.</b> Shower and wash your face soon.</p>';
+ else if(isTd&&last&&last.t&&Date.now()/1000-last.t<900)h+=`<div class="ltmr" id="ltmr"><div class="t"><b id="ltt">Resting</b><span id="ltg"></span></div><div class="bar"><i id="ltb"></i></div><p>${esc(nx?'Next up: '+EX[nx].n:LWHY[k]||'Planned rest: '+restTxt(last.rs||restBase(k)))}</p></div>`;
+ const p=S.pend[k]||{},prev=last||(ls?ls.sets[0]:null),n=a.length+1,lab=nm+' set '+n;
+ const pw=p.w!=null?p.w:prev&&prev.w!=null?prev.w:!isBW(k)&&S.set.w[k]!=null?S.set.w[k]:null,pr=p.r!=null?p.r:prev?prev.r:null,nr=last?(last.rs||restBase(k)):rst.r;
+ h+=`<div data-box><div class="lset new${noW?' one':''}"><span class="no">${n}</span>${wIn(`data-pk="${K}" data-pf="w"`,pw,lab)}${rIn(`data-pk="${K}" data-pf="r"`,pr,lab,sec)}<span></span></div>`;
+ if(nx)h+=`<button type="button" class="btn" data-act="tlog" data-v="${esc(nx)}">Next up: ${esc(exName(nx))}</button>`;
+ h+=`<button type="button" class="btn${fin?' ghost':''}" data-act="addset" data-v="${K}">${fin?'Log an extra set':'Log set '+n+(tgt&&n>=tgt?' · last set':isTd?' · then rest '+restTxt(nr):'')}</button></div>`;
+ h+=`<button type="button" class="lmore" data-act="tinfo" data-v="S">${isTd||a.some(x=>x.t)?'How rest is timed':'Sets logged later save no rest times'}</button>`;
+ return h;
+}
+// 面板里正在歇的计时：从上一组记下的时刻算起，到了时间也接着走，实际歇多久下一组记下时存
+function logTick(){
+ if(!LOGK||!$('#sheet').classList.contains('on'))return;
+ const el=$('#ltt');if(!el)return;
+ const d=peek(S.selDay),a=d&&d.sets[LOGK],x=a&&a[a.length-1];if(!x||!x.t)return;
+ const s=Math.max(0,Math.round(Date.now()/1000-x.t)),of=x.rs||restBase(LOGK),ov=s>=of;
+ el.textContent=ov?'Rested '+fmt(s)+' · go when ready':'Resting '+fmt(s);
+ $('#ltg').textContent=ov?'':'of '+fmt(of);
+ $('#ltb').style.width=Math.min(100,s/of*100).toFixed(1)+'%';
+ const t=$('#ltmr');t.classList.toggle('over',ov);if(s>=900)t.hidden=true;
+}
+function openLog(k){sheet(logSheet(k));LOGK=k;logTick();LIV=setInterval(logTick,1000)}
+function paintLog(){
+ if(!LOGK||!$('#sheet').classList.contains('on'))return;
+ const p=$('#pane'),y=p.scrollTop;p.innerHTML=logSheet(LOGK);p.scrollTop=y;logTick();
+ const b=p.querySelector('[data-box]');if(b)b.scrollIntoView({block:'nearest'});
+}
+function chgSheet(dt){
+ const ov=S.set.ov[dt],O=[['P','As planned',SES[planBase(dt)].n],['A','Strength A','Squat, bench press, barbell row, Romanian deadlift, plank'],['B','Strength B','Split squat, overhead press, pull-ups, hip thrust, dead bug'],['C','Cardio','40–50 min at a moderate pace'],['R','Rest','A walk is fine']];
+ return tHd('Change '+(dt===TODAY?'today':WD[dow(dt)]+' '+md(dt)))+O.map(([k,l,s])=>`<button type="button" class="tpick" data-act="swap" data-v="${k}" aria-pressed="${k==='P'?!ov:ov===k}"><b>${l}</b><span>${esc(s)}</span></button>`).join('');
+}
+function carSheet(dt){
+ const d=peek(dt),cm=(d&&d.cardio)||0,CH=[10,15,20,30,45,60],C=planOf(dt)==='C';
+ return tHd('Cardio · '+(dt===TODAY?'today':WD[dow(dt)]+' '+md(dt)))+`<p class="ltg">${C?'40–50 min at a moderate pace: you can talk but not sing.':'Optional after lifting: 10–15 min counts toward your 150 a week.'}${cm&&!CH.includes(cm)?' '+cm+' min logged.':''}</p><div class="chips">${CH.map(n=>`<button type="button" class="chip" data-act="cmin" data-v="${n}" aria-pressed="${cm===n}">${n} min</button>`).join('')}${cm?'<button type="button" class="chip" data-act="cmin" data-v="0" aria-pressed="false">Clear</button>':''}</div>${R(['who','fedewa'])}`;
+}
+function nlIn(dt){
+ const d=peek(dt),me=dt===TODAY?'today':md(dt);
+ return tHd('Type it in · '+me)+`<label class="lab" for="nltext" style="margin-top:0">What you did, in one line</label><textarea id="nltext" class="note" maxlength="1000" placeholder="e.g. squat 60kg 3x10, bench 40kg 10, 8, 8, ran 30 min">${esc(NLT)}</textarea><p class="d" style="margin:6px 0 0">Type it or use the mic on your keyboard. One set per line works too: the exercise on its own line, then lines like "bar 20 reps" or "+20kg 10 reps". You'll see what it picked up before anything is saved.</p><button class="btn" type="button" data-act="nlparse">Read and fill in</button><label class="lab" for="tnote">Notes for ${me} (optional)</label><textarea id="tnote" class="note" data-note="train" data-k="${dt}" maxlength="500" placeholder="e.g. knee a bit sore, felt strong today, swapped an exercise">${esc((d&&d.notes&&d.notes.train)||'')}</textarea>`;
+}
+function addxSheet(dt){
+ const plan=SES[planOf(dt)].ex||[];
+ return tHd('Add an exercise')+`<div class="row addx" style="margin-top:4px;padding-top:0;border-top:0"><input type="text" id="xname" maxlength="24" enterkeyhint="done" placeholder="${plan.length?'e.g. curls, lunges, deadlift':'Did strength too? e.g. squats'}" aria-label="Exercise name"><button type="button" class="chip" data-act="addex">Add</button></div>`;
 }
 function rTrain(){
  rChk('train');
- if(!S.selDay||gap(mon(TODAY),S.selDay)<0||gap(mon(TODAY),S.selDay)>6)S.selDay=TODAY;
- $('#wgrid').innerHTML=weekGrid();
- const ov=S.set.ov[S.selDay];
- $('#swaplab').textContent='Switch '+(S.selDay===TODAY?'today':md(S.selDay))+' to';
- $('#swap').innerHTML=[['P','As planned'],['A','Strength A'],['B','Strength B'],['C','Cardio'],['R','Rest']].map(([k,l])=>`<button type="button" class="chip" data-act="swap" data-v="${k}" aria-pressed="${k==='P'?!ov:ov===k}">${l}</button>`).join('');
- $('#session').innerHTML=sessionHTML(S.selDay);
- const sd=peek(S.selDay);$('#tnotelab').textContent=(S.selDay===TODAY?"Today's":md(S.selDay))+' training notes (optional)';
- $('#nllab').textContent='Log your workout in one line'+(S.selDay===TODAY?'':' ('+md(S.selDay)+')');
- noteBox('#tnote',S.selDay,sd&&sd.notes.train);
- $('#cardio').innerHTML=cardioHTML();
+ const f=tFrom();if(!S.selDay||gap(f,S.selDay)<0||gap(f,S.selDay)>=TDAYS)S.selDay=TODAY;
+ $('#twk').innerHTML=tWeek();
+ const st=$('#tstrip');st.innerHTML=tStrip();
+ // 第一次打开（或者过了零点）把选中的那天滚到最左边；之后用户自己滑到哪就停在哪
+ if(rTrain.at!==TODAY&&$('#v-train').classList.contains('on')&&st.clientWidth){rTrain.at=TODAY;const b=st.querySelector('[aria-pressed=true]');if(b)st.scrollLeft=b.offsetLeft-16}
+ $('#tday').innerHTML=tDayHTML(S.selDay);
  $('#trainwhy').innerHTML=whyList(TRAINWHY);
  $('#trainacne').innerHTML=whyList(TRAINACNE);
 }
@@ -2833,10 +2994,10 @@ function render(){
 }
 
 /* ---------- 弹层、提示、计时 ---------- */
-let TT=null,ASK=null,TM=null;
+let TT=null,ASK=null,TM=null,LOGK=null,LIV=null;
 function toast(msg,undo){const t=$('#toast'),u=$('#tsu');$('#tst').textContent=msg;u.hidden=!undo;u.onclick=()=>{t.classList.remove('on');if(undo)undo()};t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),undo?6000:2600)}
-function sheet(html){$('#pane').innerHTML=html;$('#sheet').classList.add('on');const f=$('#pane button');if(f)f.focus()}
-function closeSheet(v){$('#sheet').classList.remove('on');if(ASK){const r=ASK;ASK=null;r(!!v)}}
+function sheet(html){LOGK=null;if(LIV){clearInterval(LIV);LIV=null}$('#pane').innerHTML=html;$('#sheet').classList.add('on');const f=$('#pane button');if(f)f.focus()}
+function closeSheet(v){$('#sheet').classList.remove('on');LOGK=null;if(LIV){clearInterval(LIV);LIV=null}if(ASK){const r=ASK;ASK=null;r(!!v)}}
 function ask(q,ok){return new Promise(res=>{if(ASK)ASK(false);ASK=res;sheet(`<h2 id="sh-t">${esc(q)}</h2><button class="btn" type="button" data-act="askyes" style="background:var(--bad);color:#fff">${esc(ok)}</button><button class="btn ghost" type="button" data-act="close">Cancel</button>`)})}
 function openRef(id){const s=SRC[id];if(!s)return;sheet(`<span class="lab" style="margin-top:0"><span class="lv ${s[1]}">${s[1]}</span>${esc(s[2])}</span><h2 id="sh-t">${esc(s[0])}</h2><p>${esc(s[3])}</p>${s[4]?`<p><a href="${esc(s[4])}" target="_blank" rel="noopener">Open the source or abstract</a></p>`:''}<p class="lab">A strong: guidelines, expert consensus, systematic reviews of randomised trials · B moderate: small randomised trials, observational studies and reviews of them · C weak: expert opinion, studies without a control group</p><button class="btn ghost" type="button" data-act="close">Close</button>`)}
 const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
@@ -4575,38 +4736,47 @@ const H={
  fjump:(b,v)=>{const el=document.getElementById(v);if(!el)return;if(el.tagName==='DETAILS'){el.open=true;if(v==='supall')S.supAll=true}el.scrollIntoView({behavior:'smooth',block:'start'})},
  gosup:()=>{setFTab('sup');if(S.tab!=='food')location.hash='#food';else render();setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
  selday:(b,v)=>{S.selDay=v;render()},
- swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');render()},
+ tlog:(b,v)=>{if(EX[v]||XKEY.test(v))openLog(v)},
+ tchg:()=>sheet(chgSheet(S.selDay)),
+ tcar:()=>sheet(carSheet(S.selDay)),
+ tnl:()=>{sheet(nlIn(S.selDay));const t=$('#nltext');if(t)t.focus()},
+ taddx:()=>{sheet(addxSheet(S.selDay));const t=$('#xname');if(t)t.focus()},
+ tinfo:(b,v)=>{const x=TINFO[v];if(x)sheet(tHd(x[0])+'<p>'+esc(x[1])+'</p>'+R(x[2]))},
+ tai:()=>{if(!weekly(TODAY).ok)return toast('Log a few more days first, then ask about your week');if(aiNow()){location.hash='#today';H.aiweek()}else H.askweek()},
+ swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');closeSheet(false);render()},
  addset:(b,v)=>{
-  const dt=S.selDay,li=b.closest('li');if(!li||(!EX[v]&&!XKEY.test(v)))return;
+  const dt=S.selDay,li=b.closest('[data-box]')||b.closest('li');if(!li||(!EX[v]&&!XKEY.test(v)))return;
   const wi=li.querySelector('[data-pf="w"]'),ri=li.querySelector('[data-pf="r"]'),w=wi?numIn(wi.value,1000):null,r=ri?numIn(ri.value,3600):null;
   const d=day(dt),tp=planOf(dt),plan=SES[tp].ex||[],e=EX[v],a=d.sets[v];
   if(!a&&Object.keys(d.sets).length>=30)return toast('You can log up to 30 exercises a day');
   if(a&&a.length>=30)return toast('You can log up to 30 sets per exercise');
   const allDone=()=>plan.length>0&&plan.every(k=>nSets(d,k)>=EX[k].sets),was=allDone(),sec=isT(v)||(a&&a.length?!!a[a.length-1].s:false);
   const x={w,r:r==null?null:Math.round(r)};if(sec)x.s=1;
-  (d.sets[v]||(d.sets[v]=[])).push(x);delete S.pend[v];
+  const arr=d.sets[v]||(d.sets[v]=[]);
+  // 实际歇了多久：上一组记下的时刻到这一组记下的时刻，减掉做这一组大概用的时间。两组挨着补记的、隔了 15 分钟以上的都不算
+  if(dt===TODAY){const now=Math.round(Date.now()/1000),p=arr[arr.length-1];x.t=now;if(p&&p.t){const ra=now-p.t-setDur(x);if(ra>=15&&ra<=900)p.ra=ra;else delete p.ra}}
+  arr.push(x);delete S.pend[v];
   if(w!=null&&S.set.w[v]!==w){S.set.w[v]=w;save('settings')}
   if(dt===TODAY){
    const n=d.sets[v].length,nm=exName(v),rs=restAfter(v,dt,d.sets[v]);
    if(!was&&allDone()){stopTimer();toast('Strength done for today. Shower and wash your face soon')}
-   else if(e&&plan.includes(v)&&n===e.sets){const nx=plan.find(k=>nSets(d,k)<EX[k].sets),r0=nx?restBase(nx):rs.r;x.rs=r0;startTimer(r0,nm+' done'+(nx?'. Next up: '+EX[nx].n:''))}
-   else{x.rs=rs.r;startTimer(rs.r,nm+' set '+n+(w!=null||x.r!=null?': '+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?(sec?x.r+' s':plu(x.r,'rep')):''):'')+(rs.why?' · '+rs.why:''))}
+   else if(e&&plan.includes(v)&&n===e.sets){const nx=plan.find(k=>nSets(d,k)<EX[k].sets),r0=nx?restBase(nx):rs.r;x.rs=r0;LWHY[v]='';startTimer(r0,nm+' done'+(nx?'. Next up: '+EX[nx].n:''))}
+   else{x.rs=rs.r;LWHY[v]=rs.why||'';startTimer(rs.r,nm+' set '+n+(w!=null||x.r!=null?': '+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?(sec?x.r+' s':plu(x.r,'rep')):''):'')+(rs.why?' · '+rs.why:''))}
   }
-  save(dt);render();
+  save(dt);render();paintLog();
  },
  delset:(b,v)=>{const i=Number(b.dataset.i),dt=S.selDay,d=peek(dt),a=d&&d.sets[v];if(!a||!a[i])return;
   const x=a.splice(i,1)[0];
   if(!a.length){delete d.sets[v];if(!(SES[planOf(dt)].ex||[]).includes(v))(S.xtra[dt]||(S.xtra[dt]=[])).push(v)}
-  save(dt);render();
-  toast('Deleted '+exName(v)+' set '+(i+1),()=>{const dd=day(dt),aa=dd.sets[v]||(dd.sets[v]=[]);aa.splice(Math.min(i,aa.length),0,x);save(dt);render()})},
+  save(dt);render();paintLog();
+  toast('Deleted '+exName(v)+' set '+(i+1),()=>{const dd=day(dt),aa=dd.sets[v]||(dd.sets[v]=[]);aa.splice(Math.min(i,aa.length),0,x);save(dt);render();paintLog()})},
  addex:()=>{const el=$('#xname'),t=el?el.value.trim():'';if(!t){if(el)el.focus();return}
-  const ks=nlNames(nlNorm(t));if(ks[0]==='c')return toast('For cardio, pick the minutes below or use the one-line log above');
+  const ks=nlNames(nlNorm(t));if(ks[0]==='c')return toast('For cardio, tap the cardio row or use Type it in');
   let k=ks.find(q=>EX[q]||/^x:/.test(q));if(!k){const n=nlNorm(t).replace(/[.\/\[\]*~`'"\\]/g,'').trim().slice(0,24);if(!n)return;k='x:'+n}
   const dt=S.selDay,d=peek(dt);
   if((SES[planOf(dt)].ex||[]).includes(k)||(d&&d.sets[k])||(S.xtra[dt]||[]).includes(k))toast(exName(k)+' is already on the list');
   else(S.xtra[dt]||(S.xtra[dt]=[])).push(k);
-  render();
-  const f=[...document.querySelectorAll('#session [data-pk]')].find(x=>x.dataset.pk===k);if(f){f.scrollIntoView({block:'center'});f.focus()}},
+  render();if(dt<=TODAY)openLog(k);else closeSheet(false)},
  nlparse:()=>{const el=$('#nltext'),t=el?el.value.trim():'';
   if(!t){toast('Type or say what you did first, e.g. squat 60kg 3x10');if(el)el.focus();return}
   const r=nlParse(t,nlOpt());if(!r.items.length)return toast("Couldn't spot an exercise and sets. Try something like: squat 60kg 3x10");
@@ -4626,9 +4796,9 @@ const H={
   // 有氧的速度、距离没有单独的格子，记到训练补充里
   if(det.length){const t=(d.notes.train||'').trim();d.notes.train=((t?t+'\n':'')+det.join('\n')).slice(0,500)}
   save(dt);if(ws)save('settings');render();
-  const el=$('#nltext');if(el)el.value='';
+  NLT='';const el=$('#nltext');if(el)el.value='';
   toast('Logged '+[n?plu(n,'set'):'',cm?cm+' min cardio':''].filter(Boolean).join(' and ')+(cut?" (some went over the limit and weren't saved)":''),()=>{const dd=day(dt);dd.sets=old.s;dd.cardio=old.c;if(old.n)dd.notes.train=old.n;else delete dd.notes.train;save(dt);render();if(el&&!el.value)el.value=z.t})},
- cmin:(b,v)=>{const d=day(S.selDay);d.cardio=Number(v)||0;save(S.selDay);render()},
+ cmin:(b,v)=>{const d=day(S.selDay);d.cardio=Number(v)||0;save(S.selDay);closeSheet(false);render();toast(d.cardio?'Cardio: '+d.cardio+' min':'Cardio cleared')},
  tskip:()=>stopTimer(),
  irr:()=>{S.set.irrUntil=add(TODAY,1);save('settings');render();toast('Just moisturise tonight and tomorrow night. Back to the plan the day after.')},
  irroff:()=>{delete S.set.irrUntil;save('settings');render()},
@@ -4714,13 +4884,13 @@ document.addEventListener('change',e=>{
  else if(t.id==='bakfile'){const f=t.files&&t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bakParse(r.result);r.onerror=()=>toast("Can't read this file");r.readAsText(f)}
  else if(t.dataset&&t.dataset.sk){const d=peek(S.selDay),a=d&&d.sets[t.dataset.sk],x=a&&a[Number(t.dataset.si)];if(!x)return;const f=t.dataset.f==='w'?'w':'r',v=numIn(t.value,f==='w'?1000:3600);x[f]=f==='r'&&v!=null?Math.round(v):v;save(S.selDay)}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.lf&&t.closest('#labbox')){const k=t.dataset.lf;if(LABK.includes(k))S.lab.v[k]=t.value;else S.lab[k]=t.value;if(k==='amt'||k==='net')S.lab.fr=null;labPrev();return}if(t.dataset&&t.dataset.note){setNote(t.dataset.note,t.dataset.k,t.value);return}if(t.dataset&&t.dataset.pk){const o=S.pend[t.dataset.pk]||(S.pend[t.dataset.pk]={});o[t.dataset.pf]=t.value;return}if(e.target.id==='cr'){const v=e.target.value,tp=$('#ctp'),ln=$('#cln');if(tp)tp.style.clipPath='inset(0 0 0 '+v+'%)';if(ln)ln.style.left=v+'%'}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='nltext'){NLT=t.value;return}if(t.dataset&&t.dataset.lf&&t.closest('#labbox')){const k=t.dataset.lf;if(LABK.includes(k))S.lab.v[k]=t.value;else S.lab[k]=t.value;if(k==='amt'||k==='net')S.lab.fr=null;labPrev();return}if(t.dataset&&t.dataset.note){setNote(t.dataset.note,t.dataset.k,t.value);return}if(t.dataset&&t.dataset.pk){const o=S.pend[t.dataset.pk]||(S.pend[t.dataset.pk]={});o[t.dataset.pf]=t.value;return}if(e.target.id==='cr'){const v=e.target.value,tp=$('#ctp'),ln=$('#cln');if(tp)tp.style.clipPath='inset(0 0 0 '+v+'%)';if(ln)ln.style.left=v+'%'}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet(false);render()}});
 // 「可以考虑的补剂」自己点开后，点「我在吃」重画也保持展开（只认手点的，页面画出来时自动展开的不算）
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('summary');if(m&&m.parentElement&&m.parentElement.id==='supall')S.supAll=!m.parentElement.open},true);
 // 照片对比、全部记录、趋势收起时不画，点开再画（toggle 不冒泡，在捕获阶段接）
 document.addEventListener('toggle',e=>{const t=e.target,id=t&&t.id;if(id==='fold-cmp'||id==='fold-log'||id==='fold-trend'||id==='fold-care'){render();return}const co=t&&t.dataset&&t.dataset.co;if(co){if(t.open)S.copen.add(co);else S.copen.delete(co);if(t.open&&t.dataset.lz)render()}},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet(false);else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on')){closeSheet(false);render()}else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}});
 document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
  if(document.hidden){nHidden(t0);flushAll();ghHidden();return}
