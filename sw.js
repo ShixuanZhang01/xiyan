@@ -1,6 +1,7 @@
 // 离线版缓存：每次都先用手机里存的这一份打开（没网、网很慢、网站被墙都能用），
-// 有网时在后台取新版，下次打开生效。改了图标或清单时把 V 换个日期。
-const V = 'kyrj-2026-12-07a';
+// 有网时在后台取新版。新版装好后接管页面，页面没在输入就自己刷新（见 index.html 的 updInit）。
+// 每次发布都把 V 换成新的版本号。
+const V = 'kyrj-2026-12-07b';
 const CORE = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 
 // 带过跳转的响应不能直接交给页面导航，复制一份干净的
@@ -9,7 +10,8 @@ const clean = res => res.redirected
   : res;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache: 'reload' 绕过浏览器自己的 HTTP 缓存，装进来的一定是刚发布的文件，不是几分钟前的旧副本
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

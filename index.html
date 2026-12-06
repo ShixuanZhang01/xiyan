@@ -297,6 +297,8 @@ details.card[open]>summary{margin-bottom:6px}
 .tbox button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:40px;padding:4px 12px;cursor:pointer}
 .pr{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(127,127,127,.35);overflow:hidden}
 .pr i{display:block;height:100%;width:100%;background:var(--em);transition:width .25s linear}
+.updp{margin-right:auto;min-height:36px;padding:6px 14px;border:0;border-radius:999px;background:#04140d;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.updp[hidden]{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
 .toast.on{display:flex}
 .toast button{background:transparent;border:0;color:var(--em);font-weight:800;cursor:pointer;min-height:36px}
@@ -386,7 +388,7 @@ textarea.note{min-height:64px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><h1 class="vh">熄炎</h1><span class="vh" id="sync" role="status">Connecting…</span><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.0 L10.3 2.2 L13.7 2.2 L14.1 5.0 L15.4 5.6 L17.7 3.8 L20.2 6.3 L18.4 8.6 L19.0 9.9 L21.8 10.3 L21.8 13.7 L19.0 14.1 L18.4 15.4 L20.2 17.7 L17.7 20.2 L15.4 18.4 L14.1 19.0 L13.7 21.8 L10.3 21.8 L9.9 19.0 L8.6 18.4 L6.3 20.2 L3.8 17.7 L5.6 15.4 L5.0 14.1 L2.2 13.7 L2.2 10.3 L5.0 9.9 L5.6 8.6 L3.8 6.3 L6.3 3.8 L8.6 5.6Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></div></header>
+<header class="top"><div class="wrap"><h1 class="vh">熄炎</h1><span class="vh" id="sync" role="status">Connecting…</span><button type="button" class="updp" id="updp" data-act="upd" hidden>New version ready · Update</button><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.0 L10.3 2.2 L13.7 2.2 L14.1 5.0 L15.4 5.6 L17.7 3.8 L20.2 6.3 L18.4 8.6 L19.0 9.9 L21.8 10.3 L21.8 13.7 L19.0 14.1 L18.4 15.4 L20.2 17.7 L17.7 20.2 L15.4 18.4 L14.1 19.0 L13.7 21.8 L10.3 21.8 L9.9 19.0 L8.6 18.4 L6.3 20.2 L3.8 17.7 L5.6 15.4 L5.0 14.1 L2.2 13.7 L2.2 10.3 L5.0 9.9 L5.6 8.6 L3.8 6.3 L6.3 3.8 L8.6 5.6Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></div></header>
 <main><div class="wrap">
 
 <section class="view on" id="v-today">
@@ -633,7 +635,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-07a';
+const VER='2026-12-07b';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -4470,6 +4472,7 @@ function bakHTML(){
 
 /* ---------- 事件 ---------- */
 const H={
+ upd:()=>updGo(),
  ref:(b,v)=>openRef(v),
  close:()=>{closeSheet(false);render()},
  nnote:()=>openSheet(`<h2 id="sh-t">Anything to add about tonight?</h2>${nightNote("Write anything. It saves as you type and goes into tonight's sleep log when you wake up")}<button class="btn" type="button" data-act="close">Done</button>`),
@@ -4728,6 +4731,56 @@ setInterval(()=>pull(),120000);
 setInterval(()=>{if(!document.hidden)ghSoon(0)},300000);
 addEventListener('online',()=>ghSoon(1000));
 setInterval(ntick,1000);
+// 新版本：切回 app 时去网站看一眼 sw.js（冷启动时浏览器自己会看）。新版接管页面后，
+// 刚打开或刚切回来、没在打字、没有做到一半的操作，就直接刷新成新版；否则顶部出现「New version ready · Update」，
+// 点它或者下次切回 app 时再刷新。发布时 VER 和 sw.js 的 V 一起换。
+const UPD={reg:null,had:false,ready:false,go:false,chk:0,vis:Date.now(),typed:0};
+function updCheck(){
+ const r=UPD.reg;if(!r||Date.now()-UPD.chk<60000)return;
+ UPD.chk=Date.now();r.update().catch(()=>{});
+}
+function updSafe(){
+ if(document.hidden||Date.now()-UPD.vis>20000||UPD.typed>UPD.vis)return false;
+ const a=document.activeElement,tg=a&&a.tagName;
+ if(a&&(a.isContentEditable||tg==='TEXTAREA'||tg==='SELECT'||tg==='INPUT'&&!/^(button|checkbox|radio|submit|reset|range|color|file)$/.test(a.type)))return false;
+ if($('#sheet').classList.contains('on')||$('#night').classList.contains('on')||TM)return false;
+ const n=S.set.night;if(n&&n.st==='bed')return false;
+ return !(Object.keys(S.busy).length||Object.keys(S.pend).length||S.sk.blob||GH.run);
+}
+async function updStale(){
+ try{
+  const me='kyrj-'+VER,ks=(await caches.keys()).filter(k=>k.startsWith('kyrj-'));
+  if(!ks.length||ks.includes(me)||!ks.some(k=>k>me))return false;
+  const k=ks.sort().pop();if(sessionStorage.getItem('updKick')===k)return false;
+  sessionStorage.setItem('updKick',k);return true;
+ }catch(err){return false}
+}
+const updKick=()=>updStale().then(s=>{if(s&&!UPD.ready){UPD.ready=true;updTry()}});
+function updTry(){
+ if(!UPD.ready||UPD.go||document.hidden)return;
+ if(updSafe())updGo();else $('#updp').hidden=false;
+}
+async function updGo(){
+ if(UPD.go)return;UPD.go=true;$('#updp').hidden=true;
+ flushAll();
+ const busy=()=>Object.values(BUSY).some(Boolean)||Object.values(PT).some(Boolean);
+ for(let i=0;i<20&&busy();i++)await new Promise(r=>setTimeout(r,150));
+ location.reload();
+}
+function updInit(){
+ if(!('serviceWorker' in navigator)||!window.isSecureContext)return;
+ const sw=navigator.serviceWorker;UPD.had=!!sw.controller;
+ sw.addEventListener('controllerchange',()=>{if(!UPD.had){UPD.had=true;return}UPD.ready=true;updTry()});
+ sw.register('sw.js').then(r=>{
+  UPD.reg=r;updKick();
+  // 仓库改名前的旧网址 /strange/ 已经停了，它留在这台设备上的离线版也注销掉
+  sw.getRegistrations().then(rs=>{for(const x of rs)if(x.scope.endsWith('/strange/'))x.unregister()}).catch(()=>{});
+ }).catch(()=>{});
+ for(const ev of['keydown','input'])addEventListener(ev,()=>{UPD.typed=Date.now()},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;UPD.vis=Date.now();UPD.typed=0;if(UPD.ready)updTry();else{updCheck();updKick()}});
+ addEventListener('pageshow',ev=>{if(ev.persisted){UPD.vis=Date.now();UPD.typed=0;updCheck()}});
+ setInterval(()=>{if(!document.hidden)updCheck()},1800000);
+}
 const TABS=['today','food','train','skin','ins','set'];
 function route(){
  const h=location.hash.slice(1);if(h==='change')setSTab('photo');S.tab=TABS.includes(h)?h:h==='change'?'skin':'today';
@@ -4741,7 +4794,7 @@ if(!ART){
  footX();
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;render()});
  addEventListener('appinstalled',()=>{BIP=null;render()});
- if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ updInit();
 }
 route();
 boot();
