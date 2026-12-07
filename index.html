@@ -299,9 +299,13 @@ textarea{min-height:84px;resize:vertical;display:block}
 .lhd h2{flex:1;margin:0 0 4px;font-weight:900;text-transform:uppercase}
 .lx{flex:0 0 44px;height:44px;margin:-10px -10px 0 0;border:0;background:none;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
 .ltg{margin:0 0 8px;color:var(--mut);font-size:14px}
-.lset{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:4px 0}
-.lset.one{grid-template-columns:22px minmax(0,1fr) 44px}
-.lset .no{font-weight:800;color:var(--mut)}
+.lset{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:4px 0}
+.lset.one{grid-template-columns:30px minmax(0,1fr) 44px}
+.lset .no{font-weight:800;color:var(--mut);text-align:center}
+.lset button.no{width:30px;height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;font:inherit;font-weight:800;color:var(--mut);cursor:pointer}
+.lset.wu button.no{background:var(--soft);color:var(--warn)}
+.lset.wu .lin input{color:var(--mut)}
+.lwu{margin:4px 0 0;font-size:13px;color:var(--mut)}
 .lset .lin{display:flex;align-items:center;gap:6px;height:46px;padding:0 10px;border:1px solid var(--line);border-radius:10px;cursor:text}
 .lset .lin input{flex:1;width:100%;min-width:0;margin:0;padding:0;border:0;background:none;font:inherit;font-size:17px;font-weight:700;color:var(--ink);outline:none;-moz-appearance:textfield}
 .lset .lin input::-webkit-outer-spin-button,.lset .lin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -309,7 +313,7 @@ textarea{min-height:84px;resize:vertical;display:block}
 .lset .lin:focus-within{border-color:var(--ink);box-shadow:0 0 0 2px var(--tint)}
 .lset.new .lin{border-color:var(--ink)}
 .lset .del{width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:18px;cursor:pointer}
-.lrst{margin:0 0 0 30px;padding:1px 0 1px 10px;border-left:2px solid var(--line);font-size:13px;color:var(--mut)}
+.lrst{margin:0 0 0 38px;padding:1px 0 1px 10px;border-left:2px solid var(--line);font-size:13px;color:var(--mut)}
 .lrst b{color:var(--ink)}
 .lrst.short{border-left-color:#f6c36b}
 .lrst.short b{color:var(--warn)}
@@ -324,6 +328,8 @@ textarea{min-height:84px;resize:vertical;display:block}
 .lsc{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 .lsc b{display:block;font-size:16px;margin-bottom:2px}
 .lsc small{display:block;margin-top:6px;color:var(--mut);font-size:12px}
+.ai.trv{margin-top:12px}
+.ai.trv .btn{margin-top:10px}
 .lmore{display:block;min-height:40px;margin:10px 0 0;padding:0;border:0;background:none;color:var(--emi);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .tpick{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .tpick b{display:block;font-size:15px}
@@ -703,7 +709,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-07e';
+const VER='2026-12-07f';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -773,9 +779,9 @@ grgic18:['Grgic 2018','A','Sports Med · systematic review (23 studies, 491 peop
 schoen16:['Schoenfeld 2016','B','J Strength Cond Res · randomised controlled trial','21 trained young men, 8 weeks, full-body 3 times a week (7 exercises, 3 sets of 8–12RM each): resting 3 minutes between sets led to bigger gains in squat and bench 1RM, and more muscle at the front of the thigh, than resting 1 minute.','https://doi.org/10.1519/JSC.0000000000001272'],
 longo22:['Longo 2022','B','J Strength Cond Res · randomised controlled trial','28 people did single-leg extensions for 10 weeks (80% 1RM): resting 1 or 3 minutes gave similar strength gains. Muscle growth came down to total volume, so resting 1 minute but adding sets to match the volume grew as much muscle as resting 3 minutes.','https://doi.org/10.1519/JSC.0000000000003668'],
 desalles:['de Salles 2009','B','Sports Med · review (35 studies)','Training at 50–90% 1RM, resting 3–5 minutes between sets lets you do more reps in later sets. Over time max strength goes up more too, because you can lift heavier and do more total volume.','https://doi.org/10.2165/11315230-000000000-00000'],
-acsm09:['ACSM 2009','A','Med Sci Sports Exerc · American College of Sports Medicine position stand','For muscle growth: mostly 6–12RM weights with 1–2 minutes of rest between sets. Once you have some training under your belt, go heavy (1–6RM) with 3–5 minutes of rest. When you can do 1–2 more reps than your target with a weight, add 2–10% to it.','https://doi.org/10.1249/MSS.0b013e3181915670'],
+acsm09:['ACSM 2009','A','Med Sci Sports Exerc · American College of Sports Medicine position stand','For muscle growth: mostly 6–12RM weights with 1–2 minutes of rest between sets. Once you have some training under your belt, go heavy (1–6RM) with 3–5 minutes of rest. When you can do 1–2 more reps than your target with a weight, add 2–10% to it. Put big muscle groups before small ones, multi-joint exercises before single-joint ones, and heavier lifts before lighter ones. Train 2–3 days a week as a beginner, 3–4 after about 6 months of steady training, and 4–5 when advanced.','https://doi.org/10.1249/MSS.0b013e3181915670'],
 craven22:['Craven 2022','A','Sports Med · systematic review and meta-analysis (69 studies)','Sleeping 6 hours or less lowered exercise performance by about 8% on average, strength included. The drop was consistent after a night without sleep or a night cut short by waking early; after a late bedtime it was not. Afternoon sessions suffered, morning ones were largely unaffected.','https://doi.org/10.1007/s40279-022-01706-y'],
-iversen21:['Iversen 2021','B','Sports Med · narrative review','For strength training on little time: favour multi-joint exercises (a leg exercise, an upper-body push and an upper-body pull) and at least 4 sets a week per muscle group at 6–15RM. Supersets, drop sets and rest-pause roughly halve session time while keeping the volume, but are probably better for muscle growth than for maximal strength.','https://doi.org/10.1007/s40279-021-01490-1'],
+iversen21:['Iversen 2021','B','Sports Med · narrative review','For strength training on little time: favour multi-joint exercises (a leg exercise, an upper-body push and an upper-body pull) and at least 4 sets a week per muscle group at 6–15RM. Supersets, drop sets and rest-pause roughly halve session time while keeping the volume, but are probably better for muscle growth than for maximal strength. Warm up with lighter sets of the exercise itself, and only make stretching a priority if you want more flexibility.','https://doi.org/10.1007/s40279-021-01490-1'],
 robbins10:['Robbins 2010','B','J Strength Cond Res · brief review','Alternating sets for opposing muscles (such as a press and a row) with rest in between appears to be an efficient, time-saving way to build strength and power, though the evidence is mixed.','https://doi.org/10.1519/JSC.0b013e3181f00bfc'],
 stults14:['Stults-Kolehmainen 2014','B','J Strength Cond Res · observational study (31 students)','The more stress people were under, the more slowly their strength and energy came back over the 4 days after a hard leg press session.','https://doi.org/10.1519/JSC.0000000000000335'],
 bart08:['Bartholomew 2008','B','J Strength Cond Res · 12-week training study (135 students)','After 12 weeks of weight training classes, students reporting less life stress gained more on bench press and squat than those reporting more.','https://doi.org/10.1519/JSC.0b013e318173d0bf'],
@@ -793,6 +799,9 @@ whonss:['WHO 2023 sweeteners','A','World Health Organization · conditional reco
 whofat:['WHO 2023 fats','A','World Health Organization','Saturated fat under 10% of daily energy, trans fat under 1% (strong recommendation).','https://www.who.int/publications/i/item/9789240073630'],
 iarc:['Bouvard 2015','A','Lancet Oncol · International Agency for Research on Cancer (IARC) evaluation','Processed meat (cured, smoked, fermented and so on) is a Group 1 carcinogen and red meat is Group 2A. Each extra 50 g of processed meat a day raises bowel cancer risk by about 18%.','https://doi.org/10.1016/S1470-2045(15)00444-1']
 };
+// AI 的回答要短：只要重点，一个意思只说一次，没新东西的栏留空（用户 2026-12-07 的要求）
+const BRIEF=' Keep it short: the user reads this on a phone and wants the key points only. Say each point once and never repeat it in another field; leave a field empty ("" or []) when there is nothing new to add.';
+const BRIEFC='Keep it short: key points only, one sentence each, nothing said twice.';
 const R=ids=>(ids||[]).filter(i=>SRC[i]).map(i=>`<button type="button" class="ref" data-act="ref" data-v="${i}"><b>${SRC[i][1]}</b>${esc(SRC[i][0])}</button>`).join('');
 const DIET=['smith','kwon','meix','juhl','ukb','penso','medmeta','jung','guert','whey','aaddiet','schw','lane','uri','age','shukla','dga','cn','morton','ns23','nsmort','nscvd','fsa16','gb28050','gb7718','nova','hall19','whosug','whonss','whofat','iarc'];
 
@@ -1258,7 +1267,7 @@ const repDrop=(a,b)=>a&&b&&!a.s&&!b.s&&a.r!=null&&b.r!=null&&(a.w==null?0:a.w)==
 // 有实际休息时间（ra）就按实际的算；「够用」取计划和实际里短的那个
 function restStart(k,dt){
  const b=restBase(k),cap=restCap(k),ls=lastSess(k,dt);let r=b,why='';
- if(ls&&cap>b&&!(PAIR[k]&&isShort(ls.dt))){const a=ls.sets;for(let i=1;i<a.length;i++){const pl=a[i-1].rs||b,ra=a[i-1].ra,used=ra?Math.min(cap,Math.max(30,Math.round(ra/15)*15)):pl,dr=repDrop(a[i-1],a[i]);
+ if(ls&&cap>b&&!(PAIR[k]&&isShort(ls.dt))){const a=ls.sets,f=warmIx(k,a);for(let i=1;i<a.length;i++){if(f[i-1]||f[i])continue;const pl=a[i-1].rs||b,ra=a[i-1].ra,used=ra?Math.min(cap,Math.max(30,Math.round(ra/15)*15)):pl,dr=repDrop(a[i-1],a[i]);
   if(dr!=null&&dr>=2){
    if(ra&&ra<pl*.8){if(pl>r||!why){r=Math.max(r,pl);why='Last time you rested '+fmt(ra)+' of '+fmt(pl)+' and dropped '+plu(dr,'rep')+', so take the full rest'}}
    else{const nx=Math.min(cap,used+60);if(nx>r){r=nx;why='Last time you rested '+(ra?fmt(ra):restTxt(used))+' and dropped '+plu(dr,'rep')+', so rest '+restTxt(nx)+' this time'}}}
@@ -1269,12 +1278,12 @@ function restStart(k,dt){
 function restAfter(k,dt,a){
  const n=a.length,x=a[n-1],p=n>1?a[n-2]:null,cap=restCap(k);let r,why='';
  if(p&&p.rs&&!pairOf(k,dt))r=p.rs;else{const s=restStart(k,dt);r=s.r;why=s.why}
- const dr=repDrop(p,x);
+ const f=warmIx(k,a),wu=f[n-1]||warmingUp(k,dt,x),dr=wu||f[n-2]||warmingUp(k,dt,p)?null:repDrop(p,x);
  // 掉了 2 个以上：如果上一组其实没歇满（不到计划的八成），先把计划的时间歇满；歇满了还掉，才多歇 1 分钟
  if(dr!=null&&dr>=2){
   if(p.ra&&p.ra<r*.8)why='You rested '+fmt(p.ra)+' of '+fmt(r)+' and dropped '+plu(dr,'rep')+', so take the full rest this time';
   else if(r<cap){r=Math.min(cap,r+60);why=plu(dr,'rep')+' down on the last set, so an extra minute'}}
- if(restBase(k)>=120&&!x.s&&x.r!=null&&x.r<=5&&r<180){r=180;why='Only '+plu(x.r,'rep')+', so it counts as heavy: rest 3 min'}
+ if(restBase(k)>=120&&!wu&&!x.s&&x.r!=null&&x.r<=5&&r<180){r=180;why='Only '+plu(x.r,'rep')+', so it counts as heavy: rest 3 min'}
  return{r,why};
 }
 
@@ -1290,14 +1299,15 @@ const lcN=k=>k==='rdl'?'Romanian deadlift':exName(k).toLowerCase();
 // 下次重量用双重递进（ACSM 2009、Plotkin 2022）：每组都做到范围上限才加重量；每组都低于下限就减一档
 function exEval(k,dt,a){
  const e=EX[k],rr=repRange(k);if(!e||!rr||!a||!a.length)return null;
- const P=e.sets,xs=a.slice(0,P),n=xs.length,tm=isT(k),u=tm?' s':/a side/.test(e.reps)?' a side':'',rg=tRange(e);
+ const f=warmIx(k,a),wi=[];a.forEach((x,i)=>{if(!f[i])wi.push(i)});if(!wi.length)return null;
+ const P=e.sets,ix=wi.slice(0,P),xs=ix.map(i=>a[i]),n=xs.length,nwu=a.length-wi.length,tm=isT(k),u=tm?' s':/a side/.test(e.reps)?' a side':'',rg=tRange(e);
  const ws=e.bw?[]:xs.map(x=>x.w).filter(w=>w!=null&&w>0),W=ws.length?Math.max(...ws):null;
  const rs=xs.filter(x=>x.r!=null),inR=rs.filter(x=>x.r>=rr.lo).length;
  const top=n>=P&&rs.length===n&&xs.every(x=>x.r>=rr.hi&&(W==null||x.w===W)),low=rs.length>0&&rs.every(x=>x.r<rr.lo);
  let rN=0,rOk=0,cut=false;
- for(let i=0;i<n-1;i++){const x=xs[i];if(!x.ra)continue;rN++;if(x.ra>=(x.rs||restBase(k))*.8)rOk++;else{const dr=repDrop(x,xs[i+1]);if(dr!=null&&dr>=2)cut=true}}
+ for(let i=0;i<n-1;i++){const x=xs[i];if(!x.ra||ix[i+1]!==ix[i]+1)continue;rN++;if(x.ra>=(x.rs||restBase(k))*.8)rOk++;else{const dr=repDrop(x,xs[i+1]);if(dr!=null&&dr>=2)cut=true}}
  const ls=lastSess(k,dt);let pg=1;
- if(ls){const b=ls.sets.slice(0,P),bv=e.bw?[]:b.map(x=>x.w).filter(w=>w!=null&&w>0),BW=bv.length?Math.max(...bv):null;
+ if(ls){const b=workSets(k,ls.sets).slice(0,P),bv=e.bw?[]:b.map(x=>x.w).filter(w=>w!=null&&w>0),BW=bv.length?Math.max(...bv):null;
   if(W!=null&&BW!=null&&W!==BW)pg=W>BW?1:-1;
   else{const m=Math.min(n,b.length),sa=xs.slice(0,m).reduce((s,x)=>s+(x.r||0),0),sb=b.slice(0,m).reduce((s,x)=>s+(x.r||0),0);pg=n>b.length||sa>sb?1:n<b.length||sa<sb?-1:0}}
  const score=Math.round(40*n/P+(rs.length?30*inR/rs.length:30)+(rN?15*rOk/rN:15)+(pg>0?15:pg===0?10:5));
@@ -1312,13 +1322,13 @@ function exEval(k,dt,a){
  else fb=list+': inside '+rg+'. '+(W!=null?'Stay at '+W+' kg and aim for '+rr.hi+' on every set.':'Next time aim for '+aim+'.');
  if(cut)fb+=' One short rest came right before a 2-rep drop, so take the full rest next time.';
  const nx=top?'<em>'+(nw!=null?nw+' ↑':'harder ↑')+'</em>':dw!=null?dw+' ↓':W!=null?'same':n>=P&&rs.length?'aim '+aim:'';
- const parts=['sets '+n+'/'+P,rs.length?(tm?'time':'reps')+' in range '+inR+'/'+rs.length:'no reps logged',rN?'full rests '+rOk+'/'+rN:'rests not timed',ls?(pg>0?'up on last time':pg===0?'same as last time':'down on last time'):'first time'].join(' · ');
- return{score,n,P,W,top,low,nw,dw,cut,pg,fb,nx,parts};
+ const parts=['sets '+n+'/'+P,rs.length?(tm?'time':'reps')+' in range '+inR+'/'+rs.length:'no reps logged',rN?'full rests '+rOk+'/'+rN:'rests not timed',ls?(pg>0?'up on last time':pg===0?'same as last time':'down on last time'):'first time'].concat(nwu?[plu(nwu,'warm-up')+' not scored']:[]).join(' · ');
+ return{score,n,P,W,top,low,nw,dw,cut,pg,fb,nx,parts,nwu};
 }
 // 一次力量训练的分数：计划里的动作按组数加权平均，一组都没做的动作算 0
 function tScore(dt){
  const plan=SES[planOf(dt)].ex||[],d=peek(dt);let sum=0,wt=0;const ups=[],miss=[];
- for(const k of plan){const e=EX[k],a=(d&&d.sets[k])||[];wt+=e.sets;if(!a.length){miss.push(exName(k));continue}
+ for(const k of plan){const e=EX[k],a=(d&&d.sets[k])||[];wt+=e.sets;if(!nSets(d,k)){miss.push(exName(k));continue}
   const v=exEval(k,dt,a);sum+=v.score*e.sets;if(v.top)ups.push(exName(k)+(v.nw!=null?' '+v.nw+' kg':' (harder)'))}
  return{score:wt?Math.round(sum/wt):0,ups,miss};
 }
@@ -1515,7 +1525,7 @@ function normSets(o){
   const a=o[k];if(!Array.isArray(a))continue;
   const b=[];
   for(const x of a){if(b.length>=30)break;
-   if(x&&typeof x==='object'){const z={w:setNum(x.w,1000),r:setNum(x.r,3600)};if(x.s)z.s=1;if(typeof x.rs==='number'&&x.rs>0&&x.rs<=600)z.rs=Math.round(x.rs);if(typeof x.t==='number'&&x.t>1.5e9&&x.t<5e9)z.t=Math.round(x.t);if(typeof x.ra==='number'&&x.ra>0&&x.ra<=3600)z.ra=Math.round(x.ra);b.push(z)}
+   if(x&&typeof x==='object'){const z={w:setNum(x.w,1000),r:setNum(x.r,3600)};if(x.s)z.s=1;if(typeof x.rs==='number'&&x.rs>0&&x.rs<=600)z.rs=Math.round(x.rs);if(typeof x.t==='number'&&x.t>1.5e9&&x.t<5e9)z.t=Math.round(x.t);if(typeof x.ra==='number'&&x.ra>0&&x.ra<=3600)z.ra=Math.round(x.ra);if(x.wu===1||x.wu===0)z.wu=x.wu;b.push(z)}
    else if(x)b.push({w:null,r:null})}
   if(b.length){out[k]=b;n++}
  }
@@ -1534,7 +1544,7 @@ function norm(v,dt){
  for(const k in NOTEK)if(typeof nt[k]==='string'&&nt[k].trim())d.notes[k]=nt[k].slice(0,k==='care'?1000:500);
  if(!d.skin||typeof d.skin!=='object')d.skin=null;
  else{if(!d.skin.ph||typeof d.skin.ph!=='object')d.skin.ph={};if(!d.skin.ai||typeof d.skin.ai!=='object')d.skin.ai={}}
- for(const x of['cai','sai'])if(d[x]!=null&&(typeof d[x]!=='object'||Array.isArray(d[x])))d[x]=null;
+ for(const x of['cai','sai','trv'])if(d[x]!=null&&(typeof d[x]!=='object'||Array.isArray(d[x])))d[x]=null;
  return d;
 }
 function normSet(v){
@@ -1723,7 +1733,22 @@ const phImg=(id,alt,extra)=>`<img src="${esc(PH.url(id))}" data-ph="${esc(id)}" 
 /* ---------- 计算 ---------- */
 const planBase=dt=>{const wi=Math.floor(gap('2024-01-01',mon(dt))/7);return ROT[((wi%2)+2)%2][dow(dt)]};
 const planOf=dt=>{const o=S.set.ov&&S.set.ov[dt];return o&&SES[o]?o:planBase(dt)};
-const nSets=(d,k)=>d&&d.sets&&Array.isArray(d.sets[k])?d.sets[k].length:0;
+// 热身组：负重动作里，比当天这个动作最重一组轻 10% 以上、又排在第一组重的之前的组；之后更轻的算递减组，照常算。
+// 10% 这条线是本应用定的。点组号可以手动改（wu:1 算热身，wu:0 算正式组）。热身组不算组数、不打分，给 AI 的统计里单独写
+function warmIx(k,a){
+ const o=[];if(!Array.isArray(a))return o;
+ const wt=!isBW(k)&&!isT(k);let m=0,hv=false;
+ if(wt)for(const x of a)if(x&&!x.s&&x.w!=null&&x.w>m)m=x.w;
+ for(const x of a){let w=false;
+  if(wt&&m>0&&x&&!x.s&&x.w!=null){if(x.w*10>=m*9)hv=true;else w=!hv}
+  if(x&&x.wu===1)w=true;else if(x&&x.wu===0)w=false;
+  o.push(w)}
+ return o;
+}
+const workSets=(k,a)=>{const f=warmIx(k,a);return(Array.isArray(a)?a:[]).filter((x,i)=>!f[i])};
+// 边练边记时还不知道后面有多重：这一组比上次正式组里最重的轻 10% 以上，就当还在热身（只用来定提示和休息，不存）
+function warmingUp(k,dt,x){if(!x||x.w==null||x.s||isBW(k)||isT(k))return false;const ls=lastSess(k,dt);if(!ls)return false;const m=Math.max(0,...workSets(k,ls.sets).map(y=>y.w||0));return m>0&&x.w*10<m*9}
+const nSets=(d,k)=>d&&d.sets&&Array.isArray(d.sets[k])?workSets(k,d.sets[k]).length:0;
 const allSets=d=>{let n=0;if(d&&d.sets)for(const k in d.sets)n+=nSets(d,k);return n};
 // 完成了几组：计划里的动作每个最多算到计划组数；换成计划外的动作也算，合起来不超过计划总组数
 function setsDone(d,tp){let done=0,total=0,extra=0;const ex=SES[tp].ex;
@@ -1740,6 +1765,8 @@ function setsText(a){
  const g=[];for(const x of a){const p=g[g.length-1];if(p&&p.w===x.w&&p.s===!!x.s)p.r.push(x.r);else g.push({w:x.w,s:!!x.s,r:[x.r]})}
  return g.map(p=>(p.w!=null?p.w+' kg × ':'')+(p.r.every(r=>r==null)?plu(p.r.length,'set'):p.r.map(r=>r==null?'?':r).join(', ')+(p.s?' s':' reps'))).join('; ');
 }
+// 热身组单独写在前面：「warm-up 20 kg × 20 reps; 40 kg × 15 reps · 70 kg × 7, 3, 7, 5 reps」
+function setsTextW(k,a){const f=warmIx(k,a),wu=a.filter((x,i)=>f[i]),wk=a.filter((x,i)=>!f[i]);return(wu.length?'warm-up '+setsText(wu)+(wk.length?' · ':''):'')+(wk.length?setsText(wk):'')}
 // 这个动作在 dt 之前最近一次的记录
 function lastSess(k,dt){const ks=Object.keys(S.days).filter(x=>x<dt).sort();for(let i=ks.length-1;i>=0;i--){const a=S.days[ks[i]].sets[k];if(a&&a.length)return{dt:ks[i],sets:a}}return null}
 function rx(st,dt){
@@ -1990,15 +2017,15 @@ function scoreLine(s,e){const out=[];for(let k=s;k<=e;k=add(k,1)){const tp=planO
 // 一周里每个动作做了几组、最重的一组（不负重的写最多几个或最长几秒）、实际休息的范围
 function liftLines(s,e){
  const m={};for(let k=s;k<=e;k=add(k,1)){const d=peek(k);if(!d)continue;
-  for(const x in d.sets){const o=m[x]||(m[x]={n:0,top:null,ra:[]});for(const z of d.sets[x]){o.n++;if(z.ra)o.ra.push(z.ra);if(z.w!=null&&(!o.top||z.w>o.top.w||(z.w===o.top.w&&(z.r||0)>(o.top.r||0))))o.top=z;if(z.r!=null&&(!o.best||z.r>o.best.r))o.best=z}}}
- return Object.keys(m).map(x=>{const o=m[x],t=o.top,b=o.best,rp=(n,s)=>s?n+' s':plu(n,'rep'),lo=o.ra.length?Math.min(...o.ra):0,hi=o.ra.length?Math.max(...o.ra):0;return exName(x)+' '+plu(o.n,'set')+(t?', heaviest '+t.w+' kg'+(t.r!=null?' × '+rp(t.r,t.s):''):b?(b.s?', longest ':', most ')+rp(b.r,b.s):'')+(lo?', real rest '+fmt(lo)+(hi>lo?'–'+fmt(hi):''):'')}).join('; ');
+  for(const x in d.sets){const o=m[x]||(m[x]={n:0,wu:0,top:null,ra:[]}),f=warmIx(x,d.sets[x]);d.sets[x].forEach((z,i)=>{if(f[i]){o.wu++;return}o.n++;if(z.ra)o.ra.push(z.ra);if(z.w!=null&&(!o.top||z.w>o.top.w||(z.w===o.top.w&&(z.r||0)>(o.top.r||0))))o.top=z;if(z.r!=null&&(!o.best||z.r>o.best.r))o.best=z})}}
+ return Object.keys(m).map(x=>{const o=m[x],t=o.top,b=o.best,rp=(n,s)=>s?n+' s':plu(n,'rep'),lo=o.ra.length?Math.min(...o.ra):0,hi=o.ra.length?Math.max(...o.ra):0;return exName(x)+' '+plu(o.n,'set')+(o.wu?' (+'+plu(o.wu,'warm-up')+')':'')+(t?', heaviest '+t.w+' kg'+(t.r!=null?' × '+rp(t.r,t.s):''):b?(b.s?', longest ':', most ')+rp(b.r,b.s):'')+(lo?', real rest '+fmt(lo)+(hi>lo?'–'+fmt(hi):''):'')}).join('; ');
 }
 // 一周记录的几行摘要：综合分析、照片分析共用
 function weekLines(w){
  const f=w.food,t=w.train,c=w.care,z=w.rest,o=w.out,pv=weekly(add(w.e,-7));
  return "The app's overall score (based on the American Heart Association's Life's Essential 8: each area 0–100, overall is the average): "+(w.ok?w.total+'/100 ('+w.parts.filter(p=>p[1]!=null).map(p=>p[0]+' '+p[1]).join(', ')+(w.skip.length?'; '+w.skip.join(', ')+' not scored, too little logged':'')+')'+(pv.ok?', previous 7 days '+pv.total:''):'not enough logged yet')
   +'\nFood: '+(f.ok?plu(f.n,'meal')+' ('+plu(f.days,'day')+'), average meal score (from keywords) '+Math.round(f.avg)+'; sugary drinks or desserts '+f.sug+', fried or ultra-processed '+f.fry+', fish '+f.fish+', main meals mostly refined carbs '+f.hgl+'/'+f.main+', main meals with veg '+f.vegM+'/'+f.main+', main meals with protein '+f.proM+'/'+f.main+', milk '+f.milk:'only '+plu(f.n,'meal')+' logged')+(f.lab.n?'\nPackaged food (from nutrition panels): '+plu(f.lab.n,'item')+', '+gDist(f.lab)+(f.lab.n>f.lab.noAmt?', eaten: sugars '+Math.round(f.lab.sug)+' g, sodium '+Math.round(f.lab.na)+' mg, saturated fat '+f.lab.sfa.toFixed(1)+' g':'')+(f.lab.noAmt?' ('+f.lab.noAmt+' with no amount eaten)':''):'')
-  +'\nExercise: cardio '+t.cmin+' min'+(shortCm(w.s,w.e)?' (hard-pace minutes on short-on-time days counted double, as WHO does)':'')+', strength on '+plu(t.did,'day')+' ('+t.plan+' planned, planned sets done '+t.done+'/'+t.total+')'+(liftLines(w.s,w.e)?'\nStrength details (sets per exercise, heaviest set, real rest between sets where it was timed): '+liftLines(w.s,w.e):'')+(scoreLine(w.s,w.e)?"\nStrength session scores (this app's own rules, out of 100: sets done 40, reps in range 30, full rests 15, progress on last time 15): "+scoreLine(w.s,w.e):'')
+  +'\nExercise: cardio '+t.cmin+' min'+(shortCm(w.s,w.e)?' (hard-pace minutes on short-on-time days counted double, as WHO does)':'')+', strength on '+plu(t.did,'day')+' ('+t.plan+' planned, planned sets done '+t.done+'/'+t.total+')'+(liftLines(w.s,w.e)?'\nStrength details (working sets per exercise, warm-up sets in brackets, heaviest set, real rest between sets where it was timed): '+liftLines(w.s,w.e):'')+(scoreLine(w.s,w.e)?"\nStrength session scores (this app's own rules, out of 100: sets done 40, reps in range 30, full rests 15, progress on last time 15): "+scoreLine(w.s,w.e):'')
   +'\nSkincare: '+Math.round(c.pct*100)+'% of the routine done (weighted), sunscreen '+c.spf+'/'+c.spfDue+' mornings'+(c.rxPlan?', treatment on '+c.rxDone+' of '+c.rxPlan+' planned nights':', no topical treatment yet')+(c.irr?', bad irritation on '+plu(c.irr,'day'):'')+(c.qAvg!=null?', average routine rating '+Math.round(c.qAvg):'')
   +'\nSleep and stress: '+(z.sleepOk?'average '+z.avg.toFixed(1)+' h ('+plu(z.nights,'night')+', '+z.inR+' in the 7–9 h range)':'only '+plu(z.nights,'night')+' of sleep logged')+(z.avgBed!=null?', average bedtime '+clk(z.avgBed):'')+(z.wakeR!=null?', wake-up time varied by '+z.wakeR+' min':'')+(z.stressOk?', average stress '+z.stressAvg.toFixed(1)+'/5':'')
   +'\nSkin: '+(o.n?plu(o.n,'check')+' logged'+(o.avg!=null?', '+o.avg.toFixed(1)+' new spots per check on average':'')+(pv.out.avg!=null?' (previous 7 days '+pv.out.avg.toFixed(1)+')':''):'nothing logged')
@@ -2033,13 +2060,13 @@ function weekPrompt(w,json){
   +'\n'+(json?"The user's":'My')+' daily notes:\n'+(recentNotes(w.e,7)||'none')
   +"\nSuggestions ranked by the app's rules (evidence in brackets):\n"+(tips.map((x,i)=>(i+1)+'. '+x.title+': '+x.detail+(x.why?' ('+x.why+')':'')).join('\n')||'none')
   +'\nEvidence points ('+(json?'id: ':'')+'short name, finding):\n'+refs.map(k=>(json?k+': ':'')+SRC[k][0]+', '+SRC[k][3]).join('\n')
-  +(json?'':"\n\nPlease answer in casual, everyday English:\n1. Bottom line: two or three sentences, covering habits and skin results together\n2. How my skin has been lately (photo analysis and new spot counts)\n3. The 3 most important things to do next week: exactly what, how much, and why\n4. Any links worth noticing between my habits or notes and changes in my skin (a week of data is very little, so only say what might be going on, don't draw conclusions)\n5. Whether I should see a dermatologist\nNo medical diagnosis.");
+  +(json?'':"\n\nPlease answer in casual, everyday English. "+BRIEFC+"\n1. Bottom line, habits and skin together\n2. How my skin has been lately (photo analysis and new spot counts)\n3. The 2 most important things to do next week: exactly what and how much\n4. A link worth noticing between my habits and my skin, if any (a week of data is very little, so only say what might be going on)\n5. Whether I should see a dermatologist\nNo medical diagnosis.");
 }
 async function aiWeek(){
  const w=weekly(TODAY),a=aiNow();if(!w.ok||!a||aiBusy('week'))return;
  const j={kind:'week',bk:'week',title:'Weekly review, '+md(w.s)+'–'+md(w.e),e:w.e,sig:wSig(w)};
  S.busy.week=1;render();
- try{ccWeek(await aiJSON(weekPrompt(w,true)+'\n\nOutput JSON only, no other text: {"summary":"bottom line in two or three sentences, covering habits and skin results together","skin":"how the skin has been lately: what the photo analysis and new spot counts show, one or two sentences; with no photos, just use the spot counts","actions":[{"do":"exactly what to do next week and how much","why":"why","refs":["pick from the ids above"]}],"links":["possible links between habits or notes and changes in the skin, 2 at most; a week of data is very little, so only say what might be going on"],"doctor":true or false}\nAt most 3 actions, each do and why under 25 words. Write in casual, everyday English. No medical diagnosis.',null,j),j,a.n)}
+ try{ccWeek(await aiJSON(weekPrompt(w,true)+'\n\nOutput JSON only, no other text: {"summary":"bottom line in one sentence under 25 words, habits and skin together","skin":"how the skin has been lately, one sentence under 20 words, from the photo analysis or the new spot counts","actions":[{"do":"exactly what to do next week and how much, under 15 words","why":"why, under 12 words","refs":["pick from the ids above"]}],"links":["a possible link between a habit or note and the skin, under 15 words; at most 1, and only say might: a week of data is very little"],"doctor":true or false}\nAt most 2 actions, most important first. Write in casual, everyday English. No medical diagnosis.'+BRIEF,null,j),j,a.n)}
  catch(e){aiFail(e)}
  finally{delete S.busy.week;render()}
 }
@@ -2366,13 +2393,14 @@ function aiMealHTML(a){
 }
 // 以前的分析存的是中文档位
 const SKV={少:'few',中:'some',多:'lots',无:'none',轻:'mild',明显:'obvious',变好:'better',差不多:'same',变差:'worse',无法判断:'unclear'},skv=x=>SKV[x]||x;
-function aiSkinHTML(a){
+function aiSkinHTML(a,key){
  const v=x=>x==null||x===''?'—':esc(skv(x)),L=x=>Array.isArray(x)?x:[];
  const li=(x,k)=>L(x).map(y=>`<li class="it ${k}"><span class="dot"></span><p>${esc(y)}</p></li>`).join('');
  const pr=L(a.procedures).map(p=>{const i=procIdx(p&&p.name);return i<0?'':`<li class="it"><span class="dot"></span><div><p class="t">${esc(PROCOPT[i])}</p>${p.why?`<p class="d">${esc(p.why)}</p>`:''}${R(PROCREF[i])}</div></li>`}).join('');
  const cmp=L(a.cmp).filter(x=>typeof x==='string'&&DATE_RE.test(x));
  const adv=L(a.advice).filter(x=>x&&typeof x==='object'&&x.do).map(x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(x.do)}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}</div></li>`).join('');
- return `<div class="ai">${a.summary?`<p class="t">Bottom line: ${esc(a.summary)}</p>`:''}<p class="d">IGA ${v(a.iga)} · inflamed spots ${v(a.inflam)} · blackheads/whiteheads ${v(a.comedones)} · red marks ${v(a.pie)} · dark marks ${v(a.pih)} · scars ${v(a.scars)} · irritation ${v(a.irritation)} · vs before ${v(a.change)}</p>${a.vs?`<p class="d"><b>Compared with before: </b>${esc(a.vs)}${cmp.length?' (vs photos from '+cmp.map(md).join(', ')+')':''}</p>`:''}${L(a.notes).map(x=>`<p class="d">${esc(x)}</p>`).join('')}${L(a.links).length?`<span class="lab">Might be linked to your recent logs</span><ul class="list">${li(a.links,'n')}</ul>`:''}${adv?`<span class="lab">Advice</span><ul class="list">${adv}</ul>`:''}${L(a.next).length?`<span class="lab">Next steps</span><ul class="list">${li(a.next,'w')}</ul>`:''}${L(a.tips).length?`<span class="lab">How to improve</span><ul class="list">${li(a.tips,'')}</ul>`:''}${pr?`<span class="lab">Clinic treatments to ask about</span><ul class="list">${pr}</ul>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:''}${a.photo_quality?`<p class="d" style="margin-top:6px">Photo: ${esc(a.photo_quality)}</p>`:''}</div>`;
+ const more=`<p class="d">Blackheads/whiteheads ${v(a.comedones)} · red marks ${v(a.pie)} · dark marks ${v(a.pih)} · scars ${v(a.scars)} · irritation ${v(a.irritation)}</p>${a.vs?`<p class="d"><b>Compared with before: </b>${esc(a.vs)}${cmp.length?' (vs photos from '+cmp.map(md).join(', ')+')':''}</p>`:''}${L(a.notes).map(x=>`<p class="d">${esc(x)}</p>`).join('')}${L(a.links).length?`<span class="lab">Might be linked to your recent logs</span><ul class="list">${li(a.links,'n')}</ul>`:''}${L(a.next).length?`<span class="lab">Next steps</span><ul class="list">${li(a.next,'w')}</ul>`:''}${L(a.tips).length?`<span class="lab">How to improve</span><ul class="list">${li(a.tips,'')}</ul>`:''}${pr?`<span class="lab">Clinic treatments to ask about</span><ul class="list">${pr}</ul>`:''}${a.photo_quality?`<p class="d" style="margin-top:6px">Photo: ${esc(a.photo_quality)}</p>`:''}`;
+ return `<div class="ai">${a.summary?`<p class="t">Bottom line: ${esc(a.summary)}</p>`:''}<p class="d">IGA ${v(a.iga)} · inflamed spots ${v(a.inflam)} · vs before ${v(a.change)}</p>${adv?`<span class="lab">Advice</span><ul class="list">${adv}</ul>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:''}<details class="mr"${key?` data-co="${esc(key)}"${S.copen.has(key)?' open':''}`:''}><summary>Details</summary>${more}</details></div>`;
 }
 
 /* ---------- 文字补充 ---------- */
@@ -2633,6 +2661,8 @@ function setsShort(a){
  const g=[];for(const x of a){const p=g[g.length-1];if(p&&p.w===x.w&&p.s===!!x.s)p.r.push(x.r);else g.push({w:x.w,s:!!x.s,r:[x.r]})}
  return g.map(p=>(p.w!=null?p.w+' × ':'')+p.r.map(r=>r==null?'?':r+(p.s?' s':'')).join(', ')).join(' · ');
 }
+// 一行里只写正式组，热身写个数：「70 × 7, 3, 7, 5 · +2 warm-ups」
+function setsShortW(k,a){const w=workSets(k,a),n=a.length-w.length;return(w.length?setsShort(w):'')+(n?(w.length?' · ':'')+'+'+plu(n,'warm-up'):'')}
 // 这一天练了多久：第一组到最后一组记下的时刻（只有边练边记的才有）
 function tDur(d){let lo=Infinity,hi=0;if(d&&d.sets)for(const k in d.sets)for(const x of d.sets[k])if(x.t){lo=Math.min(lo,x.t);hi=Math.max(hi,x.t)}const m=Math.round((hi-lo)/60);return hi>lo&&m>=5&&m<=240?m+1:0}
 const trow=(l1,l2,n,s,b)=>`<li class="trow"><div class="l">${l1}<span>${l2}</span></div><div><div class="n">${n}</div><div class="s">${s}</div></div>${b}</li>`;
@@ -2650,10 +2680,10 @@ function tDayHTML(dt){
  let h=`<div class="tdh"><h3>${SES[tp].n}</h3><button type="button" class="tchg" data-act="tchg">Change</button></div>`,rows='';
  // 每行第二行：练过的写这次的组和下次怎么办（62.5 ↑ / same / aim …），没练的写上次的组；上次每组都到上限、今天又不是保持日，先写加到多少
  const sh=isShort(dt),hold=isTd&&plan.length?tReady(dt).hold:false;
- for(const k of ks){const e=EX[k],inP=plan.includes(k),a=(d&&d.sets[k])||[],ls=a.length?null:lastSess(k,dt);let sub='First time';
-  if(a.length){sub=esc(setsShort(a));const v=e&&(past||a.length>=e.sets)?exEval(k,dt,a):null;if(v&&v.nx)sub+=' · '+v.nx}
-  else if(ls){const v=e&&!hold?exEval(k,ls.dt,ls.sets):null;sub=(v&&v.top?'<em>'+(v.nw!=null?v.nw+' kg':'Harder')+' ↑</em> · last ':'Last: ')+esc(setsShort(ls.sets))}
-  rows+=trow(inP?e.sets+' sets':'Extra',e?tRange(e):'',esc(exName(k)),sub,tBtn(dt,k,a.length,inP?e.sets:0))}
+ for(const k of ks){const e=EX[k],inP=plan.includes(k),a=(d&&d.sets[k])||[],wn=workSets(k,a).length,ls=a.length?null:lastSess(k,dt);let sub='First time';
+  if(a.length){const nwu=a.length-wn;sub=esc(wn?setsShort(workSets(k,a)):setsShortW(k,a));const v=e&&(past||wn>=e.sets)?exEval(k,dt,a):null;if(v&&v.nx)sub+=' · '+v.nx;if(wn&&nwu)sub+=' · +'+plu(nwu,'warm-up')}
+  else if(ls){const v=e&&!hold?exEval(k,ls.dt,ls.sets):null,lw=workSets(k,ls.sets);sub=(v&&v.top?'<em>'+(v.nw!=null?v.nw+' kg':'Harder')+' ↑</em> · last ':'Last: ')+esc(lw.length?setsShort(lw):setsShortW(k,ls.sets))}
+  rows+=trow(inP?e.sets+' sets':'Extra',e?tRange(e):'',esc(exName(k)),sub,tBtn(dt,k,wn,inP?e.sets:0))}
  const cbtn=tot=>fut?'':`<button type="button" class="tact${cm>=tot?' done':cm?' part':tot<30?' opt':''}" data-act="tcar" aria-label="${cm?'Cardio: '+cm+' min':'Log cardio'}">${cm>=tot?'DONE':cm?cm+' min':'LOG'}</button>`;
  if(tp==='R'){
   h+=`<p class="tmeta">${dl} · recovery</p>`+tCall('plan','z','Recovery day','A 20–30 min walk is fine · 7 h+ of sleep'+(isTd?' tonight':''),'R');
@@ -2679,6 +2709,7 @@ function tDayHTML(dt){
  if(!fut){
   h+='<button type="button" class="tadd" data-act="taddx">+ Add an exercise</button>';
   const nt=d&&d.notes&&d.notes.train;if(nt)h+=`<p class="tnl"><b>Note:</b> ${esc(nt)}</p>`;
+  if(allSets(d)||cm)h+=trvHTML(dt);
   h+=`<div class="tfoot"><button type="button" data-act="tnl">Type it in</button>${ART&&S.mode==='boot'?'':'<button type="button" data-act="tai" aria-label="Ask AI about my week">AI week review</button>'}</div>`;
  }
  return h;
@@ -2687,15 +2718,96 @@ const TINFO={
  S:['How your sets and rests work',"Finish each set with 1–3 reps left in the tank (RIR 1–3, reps in reserve). No need to go to failure. Tap LOG after each set: the rest timer starts, and the time until you log the next set is saved as your real rest. Big lifts start at 2 minutes of rest, the others at 90 seconds, core at 60. If a set drops 2 or more reps after a full rest, the next rest gets a minute longer; if the rest was cut short, you're told to take the full time first. Under 5 reps on a big lift counts as heavy: 3 minutes. Sets logged later, all at once, save no rest times.",['acsm','refalo','singer','acsm09','desalles','grgic18']],
  C:['Cardio days',"40–50 minutes at a moderate pace: an uphill walk, a jog, a bike ride or a swim all work. You should be able to talk but not sing. Two cardio days plus 10–15 minutes after each strength day gets you to 150 minutes a week.",['who','cdc','fedewa']],
  R:['Rest days',"A 20–30 minute walk is fine, and get 7 hours of sleep tonight. Your muscles recover while you rest, so you'll have more in the tank next session.",['who','watson']],
- P:['How scores and next weights work',"Each exercise gets a score out of 100 once its planned sets are logged: sets done are worth 40 points, reps inside the target range 30, full rests 15 (a rest counts as full at 80% of the planned time or more) and progress on last time 15 (more weight or more reps; the same gets 10, less gets 5). Rests and reps that weren't logged don't cost points. The split of points is this app's own; what each part rewards comes from the sources below. The session score averages the planned exercises, weighted by sets, and a skipped exercise counts as 0. Next weight uses double progression: keep the weight and add reps until every set reaches the top of the range, then add about 5% (2.5 kg steps from 20 kg up, 2 kg steps below). ACSM advises adding 2–10% once you can do 1–2 reps more than your target, and in a trial with trained people, adding reps first worked about as well as adding weight first. If every set falls below the range, the weight drops one step.",['acsm09','plotkin22','schoen','singer','acsm']],
+ P:['How scores and next weights work',"Each exercise gets a score out of 100 once its planned sets are logged: sets done are worth 40 points, reps inside the target range 30, full rests 15 (a rest counts as full at 80% of the planned time or more) and progress on last time 15 (more weight or more reps; the same gets 10, less gets 5). Rests and reps that weren't logged don't cost points. The split of points is this app's own; what each part rewards comes from the sources below. The session score averages the planned exercises, weighted by sets, and a skipped exercise counts as 0. Next weight uses double progression: keep the weight and add reps until every set reaches the top of the range, then add about 5% (2.5 kg steps from 20 kg up, 2 kg steps below). ACSM advises adding 2–10% once you can do 1–2 reps more than your target, and in a trial with trained people, adding reps first worked about as well as adding weight first. If every set falls below the range, the weight drops one step. Warm-up sets aren't counted or scored: a set more than 10% lighter than that day's heaviest set of the exercise, done before it, shows as W. Tap a set's number to switch it. The 10% line is the app's own.",['acsm09','plotkin22','schoen','singer','acsm']],
  D:["How today's call is made","Before your first set, the app checks last night's sleep. In a meta-analysis of 69 studies, 6 hours or less lowered performance by about 8% on average, strength included. The drop was consistent after no sleep or after waking early, not after a late bedtime, and morning sessions were largely unaffected. So 4 hours or less, or 6 hours or less plus waking an hour or more before your usual time (the middle of the past week's wake times), makes it a hold day: same weights as last time, and train in the morning if you can. Without wake times to compare, 6 hours or less counts as a hold day to be safe. Otherwise, any lift where every set reached the top of its range last time goes up. Stress of 4 or 5 out of 5 shows as a reminder only: in two smaller studies, students under more stress recovered more slowly after heavy leg training and gained less strength over 12 weeks. Protein shows up because getting enough each day helps strength training build muscle; the app can only see which meals had some.",['craven22','watson','stults14','bart08','morton']],
  T:['The short version',"For about 30 minutes of strength work, exercises go in pairs, done in turns: bench press with barbell row (or overhead press with pull-ups), and the hip exercise with the core one, with 60 seconds between. Each lift still gets about 2½ minutes before its next set, and every planned set stays, so the volume is the same. The squat or split squat stays on its own with its normal rest. A review of time-saving methods found that paired sets and similar techniques roughly halve session time while keeping the volume, but they are probably better for muscle growth than for maximal strength, so keep this for busy days. Pairing a push with a pull is also described as an efficient way to build strength, though that evidence is mixed. Short cardio is 20–25 minutes at a hard pace, where you can only say a few words at a time. WHO counts each vigorous minute as two moderate ones, so it matches 40–50 minutes at a moderate pace.",['iversen21','robbins10','who','cdc']]};
+/* ---------- 训练页：这次训练的 AI 点评（设计、组间休息、频率，配上饮食、补剂、睡眠）。回答要短，只说重点 ---------- */
+// 给 AI 的文献：app 里核对过出处的那些
+const TREF=['acsm','acsm09','schoen','schoen16','refalo','singer','grgic18','longo22','desalles','iversen21','robbins10','plotkin22','craven22','watson','stults14','bart08','morton','issnpro','kreider','whey','creathair','caff','caffsleep','who','cdc','aadwork','fedewa'];
+// 一个动作这一天的每组：热身标出来，写几点做的、之后实际歇了多久（计划多久）
+function setLog(k,a){
+ const f=warmIx(k,a);let c=0;
+ return a.map((x,i)=>(f[i]?'warm-up':'set '+(++c))+' '+(x.w!=null?x.w+' kg × ':'')+(x.r==null?'?':x.r+(x.s?' s':' reps'))+(x.t?' at '+tm(x.t*1000):'')+(i<a.length-1&&x.ra?', then rested '+fmt(x.ra)+(x.rs&&!f[i]?' (planned '+fmt(x.rs)+')':''):'')).join('; ');
+}
+function trainPrompt(k,json){
+ const d=peek(k)||blank(k),tp=planOf(k),plan=SES[tp].ex||[],z=weekly(k).rest,bw=S.set.bw,pl=supPlan(),td=k===TODAY&&!tDone(k);
+ // 按第一组记下的时刻排，就是练的顺序
+ const ks=Object.keys(d.sets).map((x,i)=>[x,(d.sets[x].find(y=>y.t)||{}).t||0,i]).sort((p,q)=>p[1]&&q[1]?p[1]-q[1]:p[2]-q[2]).map(x=>x[0]);
+ let lo=Infinity,hi=0;for(const x of ks)for(const y of d.sets[x])if(y.t){lo=Math.min(lo,y.t);hi=Math.max(hi,y.t)}
+ const ex=ks.map(x=>{const a=d.sets[x],e=EX[x],v=e?exEval(x,k,a):null;
+  return '- '+exName(x)+(e&&plan.includes(x)?' (planned '+e.sets+' × '+e.reps+', rest '+restTxt(e.rest)+')':e?' (from the other session, '+e.sets+' × '+e.reps+')':' (extra, not in the plan)')+': '+setLog(x,a)+(v?'. App score '+v.score+': '+v.fb:'')}).join('\n');
+ const sc=plan.length&&allSets(d)?tScore(k):null;
+ const fq=[];for(let i=13;i>=0;i--){const x=add(k,-i),y=peek(x),L=[];if(y){for(const e in y.sets){const n=nSets(y,e);if(n)L.push(exName(e)+' '+n)}if(y.cardio)L.push('cardio '+y.cardio+' min')}fq.push(WD[dow(x)]+' '+md(x)+' ('+SES[planOf(x)].n+(isShort(x)?', short':'')+'): '+(L.length?L.join(', '):'nothing logged'))}
+ const ml=x=>{const y=peek(x);return y&&y.meals.length?y.meals.map(m=>slotN(m.slot)+(m.t?' at '+m.t:'')+' "'+m.text.slice(0,60)+'"'+(m.slot!=='加餐'&&A(m).score!=null&&!A(m).pro?' (no protein spotted)':'')).join('; '):'nothing logged'};
+ let cm7=0;for(let i=0;i<7;i++){const x=add(k,-i);cm7+=cmEq(x,peek(x))}
+ const sk=Object.keys(S.days).filter(x=>x<=k&&S.days[x].skin).sort().pop(),ss=sk&&S.days[sk].skin,sp=['creat','prot'].map(x=>SUPK[x]).filter(Boolean);
+ return (json?'You are a strength coach and sports nutritionist. The user lifts for muscle and strength (a lean, fit build) and also wants less inflammation and clearer skin. Review this training session.':'Please review my training session. I lift for muscle and strength (a lean, fit build) and also want less inflammation and clearer skin.')
+  +' Look at the design (exercise choice and order, sets, reps, warm-ups), the rest between sets, how often each muscle group gets trained, and how food, supplements, sleep and stress fit around it. Use only the evidence points below and the logged numbers; do not make up studies or numbers, and say when the evidence is weak. Not a diagnosis.'
+  +"\nThe app's plan: full-body Strength A ("+SES.A.ex.map(exName).join(', ')+') and Strength B ('+SES.B.ex.map(exName).join(', ')+') alternate on 3 days a week, plus 2 cardio days and 2 rest days. Next weights use double progression (add about 5% once every set reaches the top of the range). Rest starts at 2 min for big lifts, 90 s for others and 60 s for core, plus a minute after a 2-rep drop. Warm-up sets (more than 10% lighter than that day\'s heaviest set of the exercise and done before it) are not counted or scored.'
+  +'\nSession: '+WDL[dow(k)]+' '+md(k)+(k===TODAY?' (today'+(td?', may still be in progress':'')+')':'')+', '+SES[tp].n+(isShort(k)?' (short-on-time version)':'')+(plan.length?'; planned order: '+plan.map(exName).join(', '):'')+(hi>lo?'; sets logged '+tm(lo*1000)+' to '+tm(hi*1000)+' ('+Math.round((hi-lo)/60)+' min)':'')+(d.cardio?'; cardio '+d.cardio+' min':'')
+  +'\nSets in the order done (weight × reps, clock time, real rest after the set):\n'+(ex||'none logged')
+  +(sc?"\nApp session score (the app's own rules: sets done 40, reps in range 30, full rests 15, progress 15): "+sc.score+'/100'+(sc.miss.length?'; '+(td?'not done yet':'skipped')+': '+sc.miss.join(', '):'')+(sc.ups.length?'; the app will raise: '+sc.ups.join(', '):''):'')
+  +'\nBefore training: '+tReady(k).bits.join(', ')
+  +'\nLast 14 days (working sets per exercise, cardio):\n'+fq.join('\n')
+  +'\nCardio in the last 7 days: '+cm7+' min (WHO: 150 a week)'
+  +'\nBody weight: '+(bw?bw+' kg, so 1.4–2.0 g/kg is '+Math.round(bw*1.4)+'–'+Math.round(bw*2)+' g of protein a day, about '+Math.round(bw*.25)+' g a meal':'not filled in')
+  +'\nFood on '+md(k)+' (times are when it was logged): '+ml(k)+'\nFood the day before: '+ml(add(k,-1))+(k<TODAY?'\nFood the day after: '+ml(add(k,1)):'')
+  +'\nSupplements: taken that day '+(supDayTxt(d)||'none logged')+'; daily list '+(pl.length?pl.map(x=>supName(x)+((S.set.supd||{})[x]?' '+doseTxt(S.set.supd[x]):'')).join(', '):'empty')+'; last 7 days '+(supLine(supStat(k,7),[],7)||'nothing logged')
+  +'\nSleep and stress: the night before '+(d.sleep!=null?d.sleep+' h':'not logged')+(d.sl?' (in bed '+tm(d.sl.b)+', up '+tm(d.sl.w)+')':'')+(z.nights?', average '+z.avg.toFixed(1)+' h over '+plu(z.nights,'night'):'')+(d.stress!=null?', stress '+d.stress+'/5':'')
+  +'\nSkin: latest check '+(ss?md(sk)+', new spots '+(ss.spots==null?'not filled in':ss.spots):'none')
+  +'\n'+(json?"The user's":'My')+' notes from the last 3 days:\n'+(recentNotes(k,3)||'none')
+  +'\nTraining supplements the app knows: '+sp.map(s=>s.n+', '+s.dose+', '+s.when.toLowerCase()).join('; ')+'; caffeine 3–6 mg/kg about an hour before training, no big doses in the 6 hours before bed.'
+  +'\nRules: quote the logged numbers; judge working sets, not warm-ups; keep to the current plan and suggest small changes unless the logs show a clear problem; protein from food descriptions is a rough estimate, so say so; suggest only supplements listed above; if the notes mention pain, an injury, dizziness or chest pain, say to stop that exercise and get it checked'+(json?', and set doctor to true':'')+'.'
+  +'\nEvidence points'+(json?' (id: short name, finding)':'')+':\n'+TREF.filter(x=>SRC[x]).map(x=>(json?x+': ':'')+SRC[x][0]+', '+SRC[x][3]).join('\n')
+  +(json?'':"\n\nAnswer in casual, everyday English. Keep it short: key points only, one sentence each, nothing said twice:\n1. How the session went\n2. What went well (at most 2)\n3. What to change next time, most important first (at most 3)\n4. Next session: weights, reps and rest\n5. What to eat next (skip it if food was fine)");
+}
+const TRVJ='\nOutput JSON only, nothing else: {"summary":"one sentence under 25 words: how the session went and the one thing that matters most","good":["what went well, with the logged numbers, under 15 words; at most 2"],"fix":[{"area":"design, sets, rest, frequency, food, supplements or recovery","issue":"what is off, with the logged numbers, under 15 words","do":"exactly what to do next time, under 15 words","refs":["ids from the evidence list"]}],"next":"next session for these lifts: weights, reps and rest, under 25 words","food":"what to eat in the next few hours or tomorrow, under 20 words; empty if food was fine","warn":["at most 1, only if it matters"],"doctor":true or false}\nfix: at most 3, most important first. Keep it short: the user reads this on a phone and wants the key points only. Say each point once and never repeat it in another field; leave a field empty ("" or []) when there is nothing new to add. Write in casual, everyday English.';
+// 这次点评看的是哪一版记录：组、饭、补剂、有氧、备注、睡眠和压力。改过就提示可以再问
+function trvSig(k){const d=peek(k);if(!d)return '';const s=JSON.stringify([d.sets,d.meals.map(m=>[m.id,m.text,m.slot]),d.sup,d.cardio,(d.notes&&d.notes.train)||'',d.sleep,d.stress]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
+async function aiTrain(k){
+ const a=aiNow(),bk='train:'+k;if(!a||!DATE_RE.test(k)||aiBusy(bk))return;
+ const j={kind:'train',bk,title:'Training review ('+md(k)+')',k,sig:trvSig(k)};
+ S.busy[bk]=1;render();
+ try{ccTrain(await aiJSON(trainPrompt(k,true)+TRVJ,null,j),j,a.n)}
+ catch(e){aiFail(e)}
+ finally{delete S.busy[bk];render()}
+}
+function ccTrain(v,j,by){
+ if(!v||typeof v!=='object'||!DATE_RE.test(j.k))throw{code:'bad_output'};
+ const AR=['design','sets','rest','frequency','food','supplements','recovery'],okR=x=>(Array.isArray(x)?x:[]).filter(y=>typeof y==='string'&&TREF.includes(y)&&SRC[y]).slice(0,3);
+ const fix=(Array.isArray(v.fix)?v.fix:[]).map(x=>x&&typeof x==='object'?{area:AR.includes(String(x.area||'').toLowerCase())?String(x.area).toLowerCase():'',issue:str(x.issue,200),do:str(x.do,200),refs:okR(x.refs)}:null).filter(x=>x&&(x.issue||x.do)).slice(0,3);
+ day(j.k).trv={by,t:(j.k===TODAY?'':md(TODAY)+' ')+hm(),summary:str(v.summary,300),good:arr(v.good,2),fix,next:str(v.next,240),food:str(v.food,200),warn:arr(v.warn,1),doctor:v.doctor===true,sig:typeof j.sig==='string'?j.sig:''};
+ save(j.k);return true;
+}
+// 训练页上的卡片：没问过是一句说明和按钮；问过是一句结论和最该改的一条，全文点开看；记录改过可以再问
+function trvHTML(dt){
+ const d=peek(dt),c=d&&d.trv&&typeof d.trv==='object'?d.trv:null,a=aiNow(),bk='train:'+dt,busy=aiBusy(bk),stale=!!c&&c.sig!==trvSig(dt);
+ const f0=c&&Array.isArray(c.fix)?c.fix.find(x=>x&&typeof x==='object'&&(x.do||x.issue)):null;
+ const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="trvai"${busy?' disabled':''}${c?' style="margin-top:8px"':''}>${busy?esc(aiBusyT(a,bk)):c?(stale?'Logs changed. Review again':'Review again'):esc('Ask '+a.n+' to review this session')}</button>`
+  :ART&&S.mode==='boot'?'':'<button type="button" class="btn ghost" data-act="trvask">Ask AI (copies the question)</button>';
+ if(!c)return btn?`<div class="ai trv"><p class="t">AI session review</p><p class="d">Your sets, rests and how often you train each muscle, with your food, supplements and sleep, checked against the sources in the app.</p>${btn}</div>`:'';
+ return `<div class="ai trv"><p class="t">${esc(byN(c.by||'AI')+"'s review")}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${f0?`<p class="d"><b>Change first:</b> ${esc(f0.do||f0.issue)}</p>`:''}<button type="button" class="lmore" data-act="trvread">Read the full review</button>${btn}</div>`;
+}
+function trvSheet(dt){
+ const d=peek(dt),c=d&&d.trv&&typeof d.trv==='object'?d.trv:null,L=x=>Array.isArray(x)?x.filter(y=>y):[];
+ const hd=tHd('Session review · '+(dt===TODAY?'today':WD[dow(dt)]+' '+md(dt)));if(!c)return hd+'<p>No review yet.</p>';
+ const AN={design:'Design',sets:'Sets and reps',rest:'Rest',frequency:'Frequency',food:'Food',supplements:'Supplements',recovery:'Recovery'},fx=L(c.fix).filter(x=>typeof x==='object'&&(x.do||x.issue));
+ return hd+`<p class="ltg">${esc(byN(c.by||'AI'))}${c.t?' · '+esc(c.t):''} · ${esc(SES[planOf(dt)].n)}</p>`
+  +(c.summary?`<p>${esc(c.summary)}</p>`:'')
+  +(fx.length?`<span class="lab">What to change</span><ul class="list">${fx.map(x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do||x.issue)}</p>${x.do&&x.issue?`<p class="d">${esc((AN[x.area]?AN[x.area]+': ':'')+x.issue)}</p>`:''}${R(L(x.refs).filter(r=>TREF.includes(r)))}</div></li>`).join('')}</ul>`:'')
+  +(c.next?`<span class="lab">Next session</span><p class="d">${esc(c.next)}</p>`:'')
+  +(c.food?`<span class="lab">Food</span><p class="d">${esc(c.food)}</p>`:'')
+  +(L(c.good).length?`<span class="lab">What went well</span><ul class="list">${L(c.good).map(x=>`<li class="it"><span class="dot"></span><p>${esc(x)}</p></li>`).join('')}</ul>`:'')
+  +L(c.warn).map(x=>`<p class="d" style="color:var(--bad);margin-top:8px">${esc(x)}</p>`).join('')
+  +(c.doctor?'<p class="t" style="margin-top:8px;color:var(--bad)">Get this checked by a doctor or physio before you train through it</p>':'')
+  +'<p class="d" style="margin-top:12px">AI can get things wrong and only sees what you logged. Scores and next weights come from the app\'s own rules.</p>';
+}
 /* ---------- 训练页的面板：记组、换课、有氧、一句话记录、加动作 ---------- */
 let NLT='';const LWHY={};
 const tHd=t=>`<div class="lhd"><h2 id="sh-t">${esc(t)}</h2><button type="button" class="lx" data-act="close" aria-label="Close">×</button></div>`;
 // 做这一组大概用了多久：按秒记的就是那么多秒，按个数记的一个算 3 秒，再加 5 秒填数字
 const setDur=x=>x.s?Math.min(300,x.r||30):Math.min(120,(x.r||8)*3)+5;
-const lrst=x=>{const sh=x.rs&&x.ra<x.rs*.8;return `<div class="lrst${sh?' short':''}">rested <b>${fmt(x.ra)}</b>${sh?' · planned '+fmt(x.rs):''}</div>`};
+const lrst=(x,w)=>{const sh=!w&&x.rs&&x.ra<x.rs*.8;return `<div class="lrst${sh?' short':''}">rested <b>${fmt(x.ra)}</b>${sh?' · planned '+fmt(x.rs):''}</div>`};
 function logSheet(k){
  const dt=S.selDay,d=peek(dt),e=EX[k],nm=exName(k),a=(d&&d.sets[k])||[],plan=SES[planOf(dt)].ex||[],tgt=e&&plan.includes(k)?e.sets:0,K=esc(k),isTd=dt===TODAY;
  const noW=(e&&e.bw)||isT(k),sec=isT(k)||(a.length?!!a[a.length-1].s:false),ls=lastSess(k,dt),rst=restStart(k,dt),rr=repRange(k);
@@ -2704,20 +2816,23 @@ function logSheet(k){
  const nv=!a.length&&e&&ls?exEval(k,ls.dt,ls.sets):null,hold=!!(nv&&nv.top&&isTd&&tReady(dt).hold),up=!!(nv&&nv.top&&nv.nw!=null&&!hold);
  const tag=(isTd?'':WD[dow(dt)]+' '+md(dt)+' · ')+(e?`${e.sets} sets × ${e.reps} · `+(mate?'in turns with '+lcN(mate)+', 60 s between':'rest '+restTxt(rst.r)):'Not in your plan')+(e&&e.alt?' · no equipment: '+e.alt:'');
  const tip=nv&&nv.top?(hold?'Hold day: same weight as last time':up?'Up '+kg(nv.nw-nv.W)+' kg: every set hit '+rr.hi+' last time':'Every set hit the top last time, so make it a bit harder'):'';
- let h=tHd(nm)+`<p class="ltg">${esc(tag)}${ls?'<br>Last time ('+md(ls.dt)+'): '+esc(setsText(ls.sets)):''}${tip?'<br>'+esc(tip):''}${!a.length&&rst.why&&!mate?'<br>'+esc(rst.why):''}</p>`;
+ let h=tHd(nm)+`<p class="ltg">${esc(tag)}${ls?'<br>Last time ('+md(ls.dt)+'): '+esc(setsTextW(k,ls.sets)):''}${tip?'<br>'+esc(tip):''}${!a.length&&rst.why&&!mate?'<br>'+esc(rst.why):''}</p>`;
  const wIn=(at,v,lab)=>noW?'':`<label class="lin"><input type="number" inputmode="decimal" step="any" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${isBW(k)?'BW':'kg'}" aria-label="${esc(lab)} weight in kg"><span>kg</span></label>`;
  const rIn=(at,v,lab,s)=>`<label class="lin"><input type="number" inputmode="numeric" step="1" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${s?'secs':'reps'}" aria-label="${esc(lab)} ${s?'seconds':'reps'}"><span>${s?'s':'reps'}</span></label>`;
- a.forEach((x,i)=>{const lab=nm+' set '+(i+1);
-  h+=`<div class="lset${noW?' one':''}"><span class="no">${i+1}</span>${wIn(`data-sk="${K}" data-si="${i}" data-f="w"`,x.w,lab)}${rIn(`data-sk="${K}" data-si="${i}" data-f="r"`,x.r,lab,x.s)}<button type="button" class="del" data-act="delset" data-v="${K}" data-i="${i}" aria-label="Delete ${esc(lab)}">✕</button></div>`;
-  if(i<a.length-1&&x.ra)h+=lrst(x)});
- const last=a[a.length-1],all=plan.length>0&&plan.every(q=>nSets(d,q)>=EX[q].sets),fin=tgt&&a.length>=tgt,mateL=mateOn&&a.length>0&&nSets(d,mate)<=a.length,nx=mateL?mate:fin?plan.find(q=>nSets(d,q)<EX[q].sets):null;
+ const wf=warmIx(k,a),wn=a.length-wf.filter(Boolean).length;let c=0;
+ a.forEach((x,i)=>{const W=wf[i],no=W?'W':String(++c),lab=nm+(W?' warm-up set':' set '+no);
+  h+=`<div class="lset${noW?' one':''}${W?' wu':''}"><button type="button" class="no" data-act="twarm" data-v="${K}" data-i="${i}" aria-label="${esc(lab)}: ${W?'warm-up, not counted. Tap to count it':'tap to mark it as a warm-up'}">${no}</button>${wIn(`data-sk="${K}" data-si="${i}" data-f="w"`,x.w,lab)}${rIn(`data-sk="${K}" data-si="${i}" data-f="r"`,x.r,lab,x.s)}<button type="button" class="del" data-act="delset" data-v="${K}" data-i="${i}" aria-label="Delete ${esc(lab)}">✕</button></div>`;
+  if(i<a.length-1&&x.ra)h+=lrst(x,W)});
+ if(wn<a.length)h+='<p class="lwu">W = warm-up: not counted or scored. Tap a number to switch it.</p>';
+ const last=a[a.length-1],all=plan.length>0&&plan.every(q=>nSets(d,q)>=EX[q].sets),fin=tgt&&wn>=tgt,mateL=mateOn&&wn>0&&nSets(d,mate)<=wn,nx=mateL?mate:fin?plan.find(q=>nSets(d,q)<EX[q].sets):null;
  // 计划的组做完了（或是过去的日子）：这个动作的分数、为什么、下次怎么办
- const v=e&&a.length&&(a.length>=e.sets||dt<TODAY)?exEval(k,dt,a):null;
+ const v=e&&wn&&(wn>=e.sets||dt<TODAY)?exEval(k,dt,a):null;
  if(v)h+=`<div class="lsc"><b>Score ${v.score}</b>${esc(v.fb)}<small>${esc(v.parts)}</small></div>`;
  if(all&&a.length&&isTd)h+='<p class="lfb"><b>Strength done for today.</b> Shower and wash your face soon.</p>';
  else if(isTd&&last&&last.t&&Date.now()/1000-last.t<900)h+=`<div class="ltmr" id="ltmr"><div class="t"><b id="ltt">Resting</b><span id="ltg"></span></div><div class="bar"><i id="ltb"></i></div><p>${esc(nx?'Next up: '+EX[nx].n:LWHY[k]||'Planned rest: '+restTxt(last.rs||restBase(k)))}</p></div>`;
- const p=S.pend[k]||{},prev=last||(ls?ls.sets[0]:null),n=a.length+1,lab=nm+' set '+n;
- const pw=p.w!=null?p.w:up?nv.nw:prev&&prev.w!=null?prev.w:!isBW(k)&&S.set.w[k]!=null?S.set.w[k]:null,pr=p.r!=null?p.r:up?Math.max(rr.lo,rr.hi-2):prev?prev.r:null,nr=last?(last.rs||restBase(k)):rst.r;
+ // 上次是从热身组开始的：第一组照上次的热身填，新重量留到正式组自己改
+ const p=S.pend[k]||{},prev=last||(ls?ls.sets[0]:null),n=wn+1,lab=nm+' set '+n,upF=up&&!(ls&&warmIx(k,ls.sets)[0]);
+ const pw=p.w!=null?p.w:upF?nv.nw:prev&&prev.w!=null?prev.w:!isBW(k)&&S.set.w[k]!=null?S.set.w[k]:null,pr=p.r!=null?p.r:upF?Math.max(rr.lo,rr.hi-2):prev?prev.r:null,nr=last?(last.rs||restBase(k)):rst.r;
  h+=`<div data-box><div class="lset new${noW?' one':''}"><span class="no">${n}</span>${wIn(`data-pk="${K}" data-pf="w"`,pw,lab)}${rIn(`data-pk="${K}" data-pf="r"`,pr,lab,sec)}<span></span></div>`;
  if(nx)h+=`<button type="button" class="btn" data-act="tlog" data-v="${esc(nx)}">Next up: ${esc(exName(nx))}</button>`;
  h+=`<button type="button" class="btn${fin||mateL?' ghost':''}" data-act="addset" data-v="${K}">${fin?'Log an extra set':'Log set '+n+(tgt&&n>=tgt?' · last set':isTd&&mateOn?' · then '+esc(lcN(mate)):isTd?' · then rest '+restTxt(nr):'')}</button></div>`;
@@ -3055,7 +3170,7 @@ function skinEntry(k){
   const btn=a=>{if(can){if(aiBusy('skin:'+k+':'+a))return `<button type="button" class="mini" disabled>${esc(aiBusyT(ai,'skin:'+k+':'+a))}</button>`;return `<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">${s.ai[a]?'Check again':esc('Check with '+ai.n)}</button>`}return ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">Ask AI</button>`};
   const ks=shotKeys(s);
   const pics=ks.map(a=>{const l=shotLab(s,a);return `<figure>${phImg(ph[a],md(k)+' '+angN(a)+(l?' '+l:''),' loading="lazy"')}<figcaption class="lab" style="margin:4px 0">${esc(angN(a))}${l?`<span class="fw">${esc(l)}</span>`:''}</figcaption>${btn(a)}<button type="button" class="mini" data-act="delshot" data-v="${k}" data-a="${a}">Delete photo</button></figure>`}).join('');
-  const res=ks.filter(a=>s.ai[a]&&typeof s.ai[a]==='object').map(a=>{const l=shotLab(s,a);return `<span class="lab">${esc(angN(a))}${l?' · '+esc(l):''} · ${esc(byN(s.ai[a].by)+"'s rough take, not a diagnosis")}</span>`+aiSkinHTML(s.ai[a])}).join('');
+  const res=ks.filter(a=>s.ai[a]&&typeof s.ai[a]==='object').map(a=>{const l=shotLab(s,a);return `<span class="lab">${esc(angN(a))}${l?' · '+esc(l):''} · ${esc(byN(s.ai[a].by)+"'s rough take, not a diagnosis")}</span>`+aiSkinHTML(s.ai[a],'sk:'+a+':'+(s.ai[a].t||0))}).join('');
   return `<div class="ex"><div class="row"><b>${md(k)}</b><span class="sp"></span><span class="d" style="margin:0">New spots ${esc(s.spots==null?'—':s.spots)} · irritation ${esc(s.irr==null?'—':irrN(s.irr).toLowerCase())}</span></div>${s.note?`<p class="d" style="margin-top:4px">${esc(s.note)}</p>`:''}${pics?`<div class="thumbs">${pics}</div>`:''}${res}<button type="button" class="mini" data-act="delskin" data-v="${k}" style="margin-top:10px">Delete this entry</button></div>`;
 }
 function logHTML(){
@@ -3393,7 +3508,7 @@ async function callJSON(input,opts){
 }
 const cutJSON=x=>{const s=String(x||''),i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<i)throw{code:'bad_output'};let v;try{v=JSON.parse(s.slice(i,j+1))}catch(e){throw{code:'bad_output'}}if(!v||typeof v!=='object')throw{code:'bad_output'};return v};
 /* ---------- Claude Code 代答：不用 API 额度。问题放进同步仓库 kyrj/ai/，电脑上的 Claude Code 答完写回同一个文件，下次同步取回来写进记录 ---------- */
-const AIK={week:ccWeek,meal:ccMeal,skin:ccSkin,care:ccCare,sup:ccSup,chk:ccChk};
+const AIK={week:ccWeek,meal:ccMeal,skin:ccSkin,care:ccCare,sup:ccSup,chk:ccChk,train:ccTrain};
 const CCID=/^q[a-z0-9]{8,30}$/,CCST=['new','sent','done','cancel'];
 let CCR,CCV=[];
 // 本机排着的问题：new 还没传，sent 等回答，done 已写进记录、等删仓库里的文件，cancel 取消了、等删文件
@@ -3492,7 +3607,7 @@ async function aiMeal(id,b){
  const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===id),a=aiNow(),bk='meal:'+TODAY+':'+id;if(!m||!a||aiBusy(bk))return;
  const j={kind:'meal',bk,title:'Meal: '+String(m.text||'').slice(0,70),k:TODAY,eid:id};
  S.busy[bk]=1;b.disabled=true;b.textContent=a.n+' is checking…';
- const prompt=mealPrompt(m,d,true)+'\n\nOutput JSON only, no other text: {"score":integer 0 to 100,"summary":"one-line verdict","good":["what this meal does well, up to 3"],"watch":["what to watch out for, up to 3"],"better":"how to make this same meal better: exactly what to swap, add or cut","next":{"slot":"next meal","ideas":[{"dish":"dish and how to cook it","why":"what it adds"}]},"refs":["ids from the evidence above"]}\nWrite in casual, everyday English, each item under 20 words. No medical diagnosis.';
+ const prompt=mealPrompt(m,d,true)+'\n\nOutput JSON only, no other text: {"score":integer 0 to 100,"summary":"one-line verdict under 15 words","good":["what this meal does well, at most 2"],"watch":["what to watch out for, at most 2"],"better":"the one swap, addition or cut that would help most","next":{"slot":"next meal","ideas":[{"dish":"dish and how to cook it","why":"what it adds"}]},"refs":["ids from the evidence above"]}\nAt most 1 idea for the next meal. Each item under 12 words. Write in casual, everyday English. No medical diagnosis.'+BRIEF;
  try{ccMeal(await aiJSON(prompt,null,j),j,a.n)}
  catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
@@ -3512,7 +3627,7 @@ async function aiSkin(k,ang){
   const rf=skinRefs(k,ang),ds=refShots(k,ang,rf),pidOf=x=>S.days[x.k].skin.ph[x.a],l=shotLab(d.skin,ang);
   const j={kind:'skin',bk,title:angN(ang)+' skin photo, '+md(k)+(l?' '+l:''),k,ang,pid:String(pid),cmp:ds.slice(0,-1).map(x=>x.k),img:ds.map(x=>String(pidOf(x)))};
   const images=[];if(!a.cc)for(const x of ds)images.push(await PH.blob(pidOf(x)));
-  const prompt=skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what is better and what is worse than before, under 50 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, up to 3"],"summary":"bottom line: how the skin is doing now and which logged factors are most likely linked, under 50 words","links":["possible links between a habit and skin changes, up to 2; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much","why":"why, based on the photos and logs","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 25 words"}],"doctor":true or false,"photo_quality":"one line on whether the lighting, focus and angle are OK"}\nUp to 4 advice items, most important first, do and why each under 25 words; everything else under 25 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.';
+  const prompt=skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what got better or worse since before, under 20 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, at most 2, under 12 words each"],"summary":"bottom line in one sentence under 25 words: how the skin is now and the logged factor most likely linked","links":["a possible link between a habit and skin changes, at most 1; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much, under 15 words","why":"why, based on the photos and logs, under 12 words","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 15 words"}],"doctor":true or false,"photo_quality":"under 10 words on the lighting, focus and angle"}\nAt most 2 advice items, most important first; at most 1 procedure, and only if clearly worth it; everything else under 15 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.'+BRIEF;
   if(ccSkin(await aiJSON(prompt,images,j),j,a.n))toast(a.n+' is done. '+(S.tab==='skin'&&sTab()==='photo'?'See the results under Latest photos':'See the results on the Skin tab, under Photos'));
  }catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
@@ -3529,7 +3644,7 @@ function mealPrompt(m,d,json){
  const a=A(m),others=d.meals.filter(x=>x.id!==m.id).map(x=>slotN(x.slot)+': '+x.text).join('; ')||'none';
  const ev=DIET.map(k=>(json?k+': ':'')+SRC[k][0]+', '+SRC[k][3]).join('\n');
  return 'You are a nutrition and skin health assistant. '+(json?'The user wants':'I want')+' fewer acne breakouts and lower whole-body inflammation, and '+(json?'they also do':'I also do')+' strength training. Only use the evidence points below'+(json?'':' to answer')+'. Do not make up studies or numbers'+(json?'':', and name each piece of evidence you use by its short name')+'.\nEvidence points'+(json?' (id: content)':'')+':\n'+ev+'\n\nThis meal ('+slotN(m.slot)+'): "'+m.text+'"\nCooking: '+((m.ms||[]).map(methN).join(', ')||'not filled in')+(m.lab?'\n'+labLine(m.lab,a.lab):'')+(m.pho?'\nFrom the photo (rough AI estimate): '+phoText(m.pho)+(m.pho.items.length?'; '+m.pho.items.map(i=>i.n+(i.g!=null?' '+i.g+' g':'')).join(', '):''):'')+'\nOther meals today: '+others+'\n'+(json?"The user's":'My')+' notes today: '+(d.notes.day||'none')+'\n'+(json?'Keyword check: ':"The app's keyword check: ")+(a.flags.map(x=>x.t).join('; ')||'none')
-  +(json?'':'\n\nPlease answer in casual, everyday English, in short points:\n1. Score this meal out of 100, with a one-line verdict\n2. What it does well, up to 3\n3. What to watch out for, up to 3\n4. How to make this same meal better: exactly what to swap, add or cut\n5. What to eat for '+slotN(nextMeal().slot).toLowerCase()+': two specific dishes and how to cook them, and what each adds\nNo medical diagnosis.');
+  +(json?'':'\n\nPlease answer in casual, everyday English. '+BRIEFC+'\n1. Score this meal out of 100, with a one-line verdict\n2. What it does well, at most 2\n3. What to watch out for, at most 2\n4. The one swap, addition or cut that would help most\n5. What to eat for '+slotN(nextMeal().slot).toLowerCase()+': one specific dish, how to cook it and what it adds\nNo medical diagnosis.');
 }
 // 同一角度、更早的照片：最早一张（基线）和上一张。先找同样拍法的（早上/晚上、洗脸前/后），没有才用别的
 function skinRefs(k,a){const all=allShots(angOf(a)),i=all.findIndex(x=>x.k===k&&x.a===a),prev=i<0?all.filter(x=>x.k<k):all.slice(0,i),s=peek(k)&&peek(k).skin,same=prev.filter(x=>sameCond(S.days[x.k].skin,x.a,s,a)),ds=same.length?same:prev;return{base:ds.length>1?ds[0]:null,prev:ds.length?ds[ds.length-1]:null,mixed:!same.length&&prev.length>0}}
@@ -3556,7 +3671,7 @@ function skinPrompt(k,ang,rf,json){
   +(ds.length>1?'\nThen compare with '+(rf.base?'the previous photo and the earliest one':'the previous photo')+': what is better, what is worse, and whether it is improving or getting worse overall (say so if the lighting or angle differs, and if you cannot tell, say that too).':'')
   +'\nThen put the photos and habit logs together: first a bottom line (how the skin is doing now and which logged factors are most likely linked), then advice for the next 1–2 weeks (skincare, food, training, sleep, supplements, anything goes; be specific about what to do and how much, most important first). A week of data is very little, so only say what might be linked, with no conclusions about cause and effect.'
   +'\nFor clinic treatments, pick 0–2 items from this list, word for word: '+PROCOPT.join('; ')+'. Rules: with lots of active inflamed spots (IGA 3 or higher), only pick "'+PROCOPT[0]+'"; only consider PDL or IPL for red marks that have lasted over 3 months; for brown marks, sunscreen and a cream come first for 8–12 weeks, and only consider peels or lasers if that has not helped; only consider microneedling, RF microneedling or fractional laser for pitted scars once the acne is under control, and be careful with fractional laser on darker skin.'
-  +(json?'':"\nIf you see nodules, cysts, a clear tendency to scar, or it's clearly worse than before, tell me straight out to see a dermatologist.\nIf something isn't clear, say so. Don't suggest prescription doses or fillers/injections. Please answer in casual, everyday English, in short points: 1. Each estimate 2. Compared with before 3. Bottom line 4. Logged factors that might be linked 5. Advice for the next 1–2 weeks, naming the evidence it's based on 6. Whether the photo's lighting, focus and angle are OK.");
+  +(json?'':"\nIf you see nodules, cysts, a clear tendency to scar, or it's clearly worse than before, tell me straight out to see a dermatologist.\nIf something isn't clear, say so. Don't suggest prescription doses or fillers/injections. Please answer in casual, everyday English. "+BRIEFC+" 1. Each estimate 2. Compared with before 3. Bottom line 4. A logged factor that might be linked 5. The 2 most important things to do in the next 1–2 weeks, naming the evidence 6. Whether the photo's lighting, focus and angle are OK.");
 }
 
 /* ---------- 护肤：每次护肤写一段原话，完整存下来；记下马上打分、点评用到的产品、给改进 ---------- */
@@ -3689,9 +3804,9 @@ function careEntryPrompt(k,id,json){
   +'\nScore 0–100, judging only the time of day this entry covers; steps that are not due yet should not lose points. Look at whether all the steps are there, whether the order is right, whether the products suit (could they irritate, do they clash with adapalene/BPO) and whether the technique is right. 90+ is great, 75–89 is good with small issues, 60–74 has clear things to fix, under 60 has quite a few problems.'
   +'\nCreams with "抑菌" (antibacterial) in the name are mostly disinfectant products (the pack says "卫消证字"), not medicines and not ordinary cosmetics, and some have been found with illegally added steroids. If one comes up, remind '+who+' to check the approval number on the pack and not to use it on the face long term.'
   +'\nIf the entry mentions stinging, peeling, a product change, breakouts or a missed step, respond to it. Do not suggest prescription doses.'
-  +(json?'':"\n\nPlease answer in casual, everyday English, each point under 30 words:\n1. A score for this routine (0–100) and a sentence or two on how it went\n2. Each product I used: what it does, whether it suits me, what to watch out for\n3. What I did well, 2 points at most\n4. What to change, 3 points at most: exactly what to do and why, naming the evidence it's based on\n5. Exactly what to do next time\n6. Whether I should see a dermatologist");
+  +(json?'':"\n\nPlease answer in casual, everyday English. "+BRIEFC+"\n1. A score for this routine (0–100) and one sentence on how it went\n2. Each product I used: what it does and whether it suits me\n3. What I did well, 1 point\n4. What to change, 2 points at most: exactly what to do and why, naming the evidence\n5. Whether I should see a dermatologist");
 }
-const CAREJ='\nOutput JSON only, nothing else: {"score":integer 0 to 100,"summary":"a sentence or two on how it went","steps":{"am":{"step id":true or false},"pm":{"step id":true or false}},"products":[{"name":"product or method used, in the user\'s own words","note":"what it does, whether it suits, what to watch out for","ok":true or false}],"good":["what went well, at most 2"],"fix":[{"do":"exactly what to change","why":"why","refs":["ids from the list above"]}],"next":"what to do next time, in one sentence","doctor":true or false}\nIn steps, only include steps the entry clearly mentions. Morning ids: wash = cleanser, serum = mark-fading serum, moist = moisturiser, spf = sunscreen. Night ids: wash = cleanser, rx = adapalene/BPO, moist = moisturiser. Use true if it was done, false if the entry clearly says it was not, and leave out anything not mentioned. products: at most 5; fix: at most 3; each item under 25 words. Write in casual, everyday English.';
+const CAREJ='\nOutput JSON only, nothing else: {"score":integer 0 to 100,"summary":"one sentence under 20 words on how it went","steps":{"am":{"step id":true or false},"pm":{"step id":true or false}},"products":[{"name":"product or method used, in the user\'s own words","note":"under 12 words: what it does and whether it suits","ok":true or false}],"good":["what went well, at most 1"],"fix":[{"do":"exactly what to change, under 15 words","why":"why, under 12 words","refs":["ids from the list above"]}],"next":"what to do next time, under 15 words; empty if fix already says it","doctor":true or false}\nIn steps, only include steps the entry clearly mentions. Morning ids: wash = cleanser, serum = mark-fading serum, moist = moisturiser, spf = sunscreen. Night ids: wash = cleanser, rx = adapalene/BPO, moist = moisturiser. Use true if it was done, false if the entry clearly says it was not, and leave out anything not mentioned. products: at most 5; fix: at most 2; each item under 15 words. Write in casual, everyday English.'+BRIEF;
 async function aiCareEntry(k,id,quiet){
  const a=aiNow(),bk='care:'+k+':'+id,e0=careGet(k,id);if(!a||!e0||aiBusy(bk))return;
  const j={kind:'care',bk,title:'Skincare: '+String(e0.text||'').slice(0,70),k,eid:id,txt:e0.text};
@@ -4104,7 +4219,7 @@ const SUPREF=['jung','guert','marsch','zincul','lim','ruik','vitdul','kreider','
 function supPrompt(k,json){
  const d=peek(k)||blank(k),tp=planOf(k),wk=weekly(k),f=wk.food,t=wk.train,z=wk.rest;
  const ml=[2,1,0].map(i=>{const x=add(k,-i),y=peek(x);return md(x)+(x===k?' (today)':'')+': '+(y&&y.meals.length?y.meals.map(m=>slotN(m.slot)+' "'+m.text.slice(0,40)+'"'+(m.slot!=='加餐'&&A(m).score!=null&&!A(m).pro?' (no protein spotted)':'')).join('; '):'nothing logged')}).join('\n');
- const tr=SES[tp].n+(Object.keys(d.sets).length?', logged so far: '+Object.keys(d.sets).map(x=>exName(x)+' '+setsText(d.sets[x])).join('; '):'')+(d.cardio?', cardio '+d.cardio+' min':'');
+ const tr=SES[tp].n+(Object.keys(d.sets).length?', logged so far: '+Object.keys(d.sets).map(x=>exName(x)+' '+setsTextW(x,d.sets[x])).join('; '):'')+(d.cardio?', cardio '+d.cardio+' min':'');
  const lines=liftLines(add(k,-6),k);
  const sk=Object.keys(S.days).filter(x=>x<=k&&S.days[x].skin).sort().pop(),ss=sk&&S.days[sk].skin,sa=ss&&Object.values(ss.ai||{}).find(a=>a&&a.iga!=null),r=rx(S.set,k),pl=supPlan();
  return (json?'You are a sports nutrition and skin health assistant. The user wants fewer breakouts and less inflammation overall, and also does strength training. Work out the best supplements for today: which ones, how much and when.':"Please suggest today's supplements based on my logs. I want fewer breakouts and less inflammation overall, and I also do strength training. Tell me the best supplements for today: which ones, how much and when.")
@@ -4121,7 +4236,7 @@ function supPrompt(k,json){
   +'\nAnything outside that list can only come from these'+(json?' (id: x: plus the name, e.g. x:'+CSUP[7][5]+')':'')+': '+CSUP.map(c=>c[5]).join(', ')
   +'\nRules: if food can cover it (protein, fish), say how to eat for it first, then whether a supplement is needed; give the dose and timing for each; stay under the upper limits (zinc 40 mg a day, vitamin D 4000 IU, or 2000 IU without a blood test); do not recommend vitamin A tablets, cod liver oil, high-dose B12 or acne products with unclear ingredients; caffeine only before training and at least 6 hours before bed; do not repeat anything already fully taken today; for anyone on medication or with a chronic condition, remind them to ask a doctor or pharmacist first.'
   +'\nEvidence points'+(json?' (id: short name, finding)':'')+':\n'+SUPREF.filter(x=>SRC[x]).map(x=>(json?x+': ':'')+SRC[x][0]+', '+SRC[x][3]).join('\n')
-  +(json?'':"\n\nPlease answer in casual, everyday English, each point under 30 words:\n1. A sentence or two overall\n2. What to take today: which ones, how much, when and why (based on my logs)\n3. What I don't need today or shouldn't take, and why\n4. How to cover it with food\n5. Anything to watch out for");
+  +(json?'':"\n\nPlease answer in casual, everyday English. "+BRIEFC+"\n1. One sentence overall\n2. What to take today: which ones, how much, when and why (based on my logs), at most 3\n3. What I don't need today or shouldn't take, and why, at most 2\n4. How to cover it with food\n5. Anything to watch out for");
 }
 // AI 回的英文单位 → 记录用的单位
 const SUK={cap:'粒',capsule:'粒',softgel:'粒',pill:'粒',tab:'片',tablet:'片',scoop:'勺',sachet:'包',packet:'包',stick:'包',vial:'支',mcg:'μg',ug:'μg',µg:'μg',iu:'IU',gram:'g',milligram:'mg',microgram:'μg'};
@@ -4129,7 +4244,7 @@ async function aiSup(){
  const k=TODAY,a=aiNow(),bk='sup:'+k;if(!a||aiBusy(bk))return;
  const j={kind:'sup',bk,title:'What to take today ('+md(k)+')',k};
  S.busy[bk]=1;render();
- try{ccSup(await aiJSON(supPrompt(k,true)+'\nOutput JSON only, nothing else: {"summary":"a sentence or two overall","today":[{"k":"an id from the list above, or x:name","n":dose as a number,"u":"unit: mg, μg, g, IU, ml, capsule, tablet, scoop, sachet or vial","when":"when to take it","why":"why, based on the logs","refs":["ids from the evidence list"]}],"skip":[{"k":"id","why":"why it is not needed or not advised today"}],"food":"how to cover it with food today, in one sentence","warn":["things to watch out for, at most 2"],"doctor":true or false}\ntoday: at most 4; skip: at most 3; each item under 25 words. Write in casual, everyday English.',null,j),j,a.n)}
+ try{ccSup(await aiJSON(supPrompt(k,true)+'\nOutput JSON only, nothing else: {"summary":"one sentence overall, under 20 words","today":[{"k":"an id from the list above, or x:name","n":dose as a number,"u":"unit: mg, μg, g, IU, ml, capsule, tablet, scoop, sachet or vial","when":"when to take it, under 6 words","why":"why, based on the logs, under 12 words","refs":["ids from the evidence list"]}],"skip":[{"k":"id","why":"why not today, under 10 words"}],"food":"how to cover it with food today, under 15 words","warn":["what to watch out for, at most 1"],"doctor":true or false}\ntoday: at most 3; skip: at most 2. Write in casual, everyday English.'+BRIEF,null,j),j,a.n)}
  catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
 }
@@ -4219,9 +4334,9 @@ function chkPrompt(k,id,json){
   +'\n'+(json?'What they want to try, in their own words':'What I want to try')+': "'+e.q+'"'
   +'\n'+chkCtx(k,id,dom,json)
   +'\nEvidence points ('+(json?'id: ':'')+'short name, grade, finding; grade A = guidelines, consensus statements or meta-analyses, B = trials, cohort studies or reviews, C = patient guides, expert advice or small studies):\n'+refs.map(x=>(json?x+': ':'')+SRC[x][0]+', '+SRC[x][1]+', '+SRC[x][3]).join('\n')
-  +(json?'':"\n\nPlease answer in casual, everyday English, each point under 40 words:\n1. Verdict: go for it / OK with a few changes / not right now / skip it / check with a doctor first, and the main reason\n2. How it fits with my current plan and the advice I've had before\n3. What speaks for it, and what could go wrong\n4. If I do it, exactly how: how much, how often, when, what to pause, and how long to try it before judging\n5. The evidence: which guidelines or studies back this up (only real ones you're sure about, with author, year and journal), and how strong the evidence is overall");
+  +(json?'':"\n\nPlease answer in casual, everyday English. "+BRIEFC+"\n1. Verdict: go for it / OK with a few changes / not right now / skip it / check with a doctor first, and the main reason\n2. How it fits with my current plan and the advice I've had before\n3. What speaks for it, and what could go wrong\n4. If I do it, exactly how: how much, how often, when, what to pause, and how long to try it before judging\n5. The evidence: which guidelines or studies back this up (only real ones you're sure about, with author, year and journal), and how strong the evidence is overall");
 }
-const CHKJ='\nOutput JSON only, nothing else: {"verdict":"go, tweak, wait, no or doctor","summary":"one or two sentences: can they do it, and the main reason","fit":"how it fits their current plan and the advice they have had before; name any clash","good":["what speaks for it, at most 3"],"risks":["what could go wrong or what to watch for, at most 3"],"how":"if they go ahead, now or later: exactly how much, how often, when, what to pause, and how long to try it before judging; empty if they should not do it at all","instead":"a better or safer option if there is one, otherwise empty","evidence":{"level":"strong, moderate, weak or none","note":"one sentence on how good the research is for this"},"refs":["ids from the evidence points above that back this up"],"sources":[{"name":"another source you are sure exists: author or organisation, year, journal","finding":"what it found, in one sentence"}]}\nverdict: go = fine as described; tweak = fine with the changes in how; wait = not right now (say when, e.g. once irritation settles); no = not worth it or likely to do harm; doctor = needs a doctor or pharmacist first. good and risks at most 3 each, refs at most 5, sources at most 3 (leave it empty rather than guess), each item under 30 words. Write in casual, everyday English.';
+const CHKJ='\nOutput JSON only, nothing else: {"verdict":"go, tweak, wait, no or doctor","summary":"one sentence under 25 words: can they do it, and the main reason","fit":"one sentence on how it fits their current plan and past advice, naming any clash; empty if it fits fine","good":["what speaks for it, at most 2"],"risks":["what could go wrong or what to watch for, at most 2"],"how":"if they go ahead, under 30 words: how much, how often, when, what to pause, and how long to try it before judging; empty if they should not do it at all","instead":"a better or safer option, under 15 words, if there is one; otherwise empty","evidence":{"level":"strong, moderate, weak or none","note":"under 15 words on how good the research is for this"},"refs":["ids from the evidence points above that back this up"],"sources":[{"name":"another source you are sure exists: author or organisation, year, journal","finding":"what it found, in one sentence"}]}\nverdict: go = fine as described; tweak = fine with the changes in how; wait = not right now (say when, e.g. once irritation settles); no = not worth it or likely to do harm; doctor = needs a doctor or pharmacist first. good and risks at most 2 each, refs at most 5, sources at most 2 (leave it empty rather than guess), each item under 20 words. Write in casual, everyday English.'+BRIEF;
 function chkVerdict(x){
  const s=String(x||'').toLowerCase().trim();if(CHKV[s])return s;
  return /doctor|\bgp\b|pharmac|dermatolog/.test(s)?'doctor':/wait|later|not (?:right )?now|hold off/.test(s)?'wait':/tweak|change|adjust|modif|caution/.test(s)?'tweak':/^(?:no\b|skip|avoid|don)/.test(s)?'no':/^(?:go|yes|ok|fine|safe)/.test(s)?'go':null;
@@ -4854,6 +4969,12 @@ const H={
  tnl:()=>{sheet(nlIn(S.selDay));const t=$('#nltext');if(t)t.focus()},
  taddx:()=>{sheet(addxSheet(S.selDay));const t=$('#xname');if(t)t.focus()},
  tinfo:(b,v)=>{const x=TINFO[v];if(x)sheet(tHd(x[0])+'<p>'+esc(x[1])+'</p>'+R(x[2]))},
+ twarm:(b,v)=>{const i=Number(b.dataset.i),dt=S.selDay,d=peek(dt),a=d&&d.sets[v];if(!a||!a[i])return;
+  const want=!warmIx(v,a)[i],x=a[i];delete x.wu;if(warmIx(v,a)[i]!==want)x.wu=want?1:0;
+  save(dt);render();paintLog();toast(want?'Marked as a warm-up: not counted or scored':'Counted as a working set')},
+ trvai:()=>aiTrain(S.selDay),
+ trvread:()=>sheet(trvSheet(S.selDay)),
+ trvask:()=>copyText(trainPrompt(S.selDay,false),'Question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in'),
  tai:()=>{if(!weekly(TODAY).ok)return toast('Log a few more days first, then ask about your week');if(aiNow()){location.hash='#today';H.aiweek()}else H.askweek()},
  swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');closeSheet(false);render()},
  tshort:()=>{const dt=S.selDay,o=S.set.sh||(S.set.sh={}),on=!o[dt];if(on)o[dt]=1;else delete o[dt];save('settings');closeSheet(false);render();toast(on?(planOf(dt)==='C'?'Short version: 20–25 min at a hard pace':'Short version: pairs in turns, about 30 min'):'Back to the full session')},
@@ -4871,11 +4992,11 @@ const H={
   arr.push(x);delete S.pend[v];
   if(w!=null&&S.set.w[v]!==w){S.set.w[v]=w;save('settings')}
   if(dt===TODAY){
-   const n=d.sets[v].length,nm=exName(v),rs=restAfter(v,dt,d.sets[v]),mate=pairOf(v,dt);
-   if(!was&&allDone()){stopTimer();toast('Strength done for today. Shower and wash your face soon')}
+   const n=nSets(d,v),nm=exName(v),rs=restAfter(v,dt,d.sets[v]),mate=pairOf(v,dt),warm=warmingUp(v,dt,x);
+   if(!was&&allDone()&&!warm){stopTimer();toast('Strength done for today. Shower and wash your face soon')}
    // 短版：搭档还没做到这一轮，就去做搭档那一组，中间歇 60 秒
-   else if(mate&&nSets(d,mate)<EX[mate].sets&&nSets(d,mate)<=n){x.rs=PAIRR;LWHY[v]='';startTimer(PAIRR,nm+' set '+n+'. Next up: '+EX[mate].n)}
-   else if(e&&plan.includes(v)&&n===e.sets){const nx=plan.find(k=>nSets(d,k)<EX[k].sets),r0=nx?restBase(nx):rs.r;x.rs=r0;LWHY[v]='';startTimer(r0,nm+' done'+(nx?'. Next up: '+EX[nx].n:''))}
+   else if(mate&&!warm&&nSets(d,mate)<EX[mate].sets&&nSets(d,mate)<=n){x.rs=PAIRR;LWHY[v]='';startTimer(PAIRR,nm+' set '+n+'. Next up: '+EX[mate].n)}
+   else if(e&&plan.includes(v)&&n===e.sets&&!warm){const nx=plan.find(k=>nSets(d,k)<EX[k].sets),r0=nx?restBase(nx):rs.r;x.rs=r0;LWHY[v]='';startTimer(r0,nm+' done'+(nx?'. Next up: '+EX[nx].n:''))}
    else{x.rs=rs.r;LWHY[v]=rs.why||'';startTimer(rs.r,nm+' set '+n+(w!=null||x.r!=null?': '+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?(sec?x.r+' s':plu(x.r,'rep')):''):'')+(rs.why?' · '+rs.why:''))}
   }
   save(dt);render();paintLog();
