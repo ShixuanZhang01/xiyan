@@ -709,7 +709,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-08a';
+const VER='2026-12-09a';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -3525,21 +3525,27 @@ async function delShot(k,a){
 // 以前存的分析署名可能是中文名
 const byN=n=>n==='豆包'?'Doubao':n||'Claude';
 const AIP={
+ cloudflare:{n:'Cloudflare AI',worker:true,model:'@cf/google/gemma-4-26b-a4b-it',key:'https://dash.cloudflare.com/',tip:'Recommended free option: Gemma 4 reads text and photos. Deploy your personal AI Worker once, then paste its URL and access key below. Stay on Workers Free: the daily allowance stops when used up. No automatic paid fallback. This is your Worker access key, not a Cloudflare account API token.'},
  anthropic:{n:'Claude',model:'claude-sonnet-5-5',key:'https://console.anthropic.com/settings/keys',geo:1,kx:'sk-ant-',tip:"Create a key in the Anthropic Console. It starts with sk-ant-api, and the full key is only shown once. The API is paid for separately in the Console: a Claude Pro subscription doesn't cover it. Anthropic only works in some countries and regions (Australia is fine, mainland China isn't)."},
  openai:{n:'GPT',base:'https://api.openai.com/v1',model:'gpt-5.4-mini',key:'https://platform.openai.com/api-keys',geo:1,kx:'sk-',tip:"Create a key on the OpenAI platform (it starts with sk-) and add credit with a card. ChatGPT Plus doesn't cover the API. OpenAI only works in some countries and regions (Australia is fine, mainland China isn't)."},
  ark:{n:'Doubao',base:'https://ark.cn-beijing.volces.com/api/v3',model:'doubao-seed-2-1-pro-260915',key:'https://console.volcengine.com/ark',tip:'Create an API key in the Volcano Engine Ark console (火山方舟), then switch this model on under Model activation (开通管理). An endpoint ID starting with ep- works too. Works in mainland China.'},
  deepseek:{n:'DeepSeek',base:'https://api.deepseek.com',model:'deepseek-flash',key:'https://platform.deepseek.com/api_keys',kx:'sk-',tip:'Create a key on the DeepSeek platform and top up first. Works in mainland China.'}
 };
 function aiCfg(){
- const c=LS.get('ai'),o={p:'',keys:{},models:{}};if(!c||typeof c!=='object')return o;
+ const c=LS.get('ai'),o={p:'',keys:{},models:{},endpoints:{}};if(!c||typeof c!=='object')return o;
  for(const k in AIP){if(c.keys&&typeof c.keys[k]==='string'&&c.keys[k])o.keys[k]=c.keys[k];if(c.models&&typeof c.models[k]==='string'&&c.models[k])o.models[k]=c.models[k]}
+ if(c.endpoints&&typeof c.endpoints.cloudflare==='string')o.endpoints.cloudflare=c.endpoints.cloudflare;
  if(AIP[c.p]||c.p==='cc')o.p=c.p;return o;
+}
+function aiWorkerURL(s){
+ try{const u=new URL(String(s||'').trim());if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))return '';if(u.username||u.password||u.search||u.hash||!['/','/analyze','/analyze/'].includes(u.pathname))return '';return u.origin}catch(e){return ''}
 }
 const aiPut=c=>{if(!LS.set('ai',c))toast("Couldn't save. Your phone's storage might be full")};
 // 粘贴的 key 先在本机查一遍：常见的错是复制了列表里被遮住的 key，或者把 Claude 订阅的登录 token 当成 API key
 function keyBad(p,k){
  if(/[.…*•·]/.test(k))return "That's a hidden key (it has dots or asterisks in the middle). The full key is only shown once, when you create it, so make a new one and copy it straight away";
  if(!/^[\x21-\x7e]+$/.test(k))return "The key has characters it shouldn't (maybe Chinese text, a space or a line break). Copy it again";
+ if(p==='cloudflare')return k.length<32||k.length>256?'Your Worker access key must have 32–256 characters. Use the same key you set as XIYAN_ACCESS_KEY in Cloudflare.':'';
  if(p==='anthropic'&&/^sk-ant-oat/.test(k))return "That's a Claude subscription token (from a Claude Code sign-in), not an API key. Create a separate API key in the Anthropic Console and add credit there";
  if(p==='anthropic'&&/^sk-ant-admin/.test(k))return "That's an Admin key, which can't call models. Use a normal API key that starts with sk-ant-api";
  const P=AIP[p];if(P&&P.kx&&!k.startsWith(P.kx))return P.n+' keys start with '+P.kx+'. Check you copied the key itself';
@@ -3549,7 +3555,7 @@ function aiNow(){
  if(ART)return S.sample?{p:'claude.ai',n:'Claude',img:S.img}:null;
  const c=aiCfg(),k=c.p&&c.keys[c.p];
  if(c.p==='cc')return ghCfg()?{p:'cc',n:'Claude Code',img:false,cc:true,model:'your Claude plan'}:null;
- return k?{p:c.p,n:AIP[c.p].n,img:true,key:k,model:c.models[c.p]||AIP[c.p].model}:null;
+ return k&&(!AIP[c.p].worker||aiWorkerURL(c.endpoints[c.p]))?{p:c.p,n:AIP[c.p].n,img:true,key:k,model:c.models[c.p]||AIP[c.p].model,endpoint:c.endpoints[c.p]||''}:null;
 }
 // 中文和英文名字之间加空格：「GPT 在看…」「豆包在看…」
 async function callJSON(input,opts){
@@ -3574,8 +3580,13 @@ function CCQ(){
 const ccPut=q=>LS.set('ccq',q);
 const ccWait=()=>CCQ().filter(j=>j.st==='new'||j.st==='sent');
 const ccq=bk=>ccWait().find(j=>j.bk===bk)||null;
-const aiBusy=bk=>!!(S.busy[bk]||ccq(bk));
-const aiBusyT=(a,bk)=>ccq(bk)?'Waiting for Claude Code…':(a?a.n:'AI')+' is checking…';
+const aiBusy=bk=>!!(S.busy[bk]||(aiNow()?.cc&&ccq(bk)));
+const aiBusyT=(a,bk)=>a?.cc&&ccq(bk)?'Waiting for your computer to process this…':(a?a.n:'AI')+' is checking…';
+function ccRetire(bk){
+ const q=CCQ();if(!q.some(j=>j.bk===bk&&(j.st==='new'||j.st==='sent')))return;
+ const next=q.filter(j=>!(j.bk===bk&&j.st==='new')).map(j=>j.bk===bk&&j.st==='sent'?Object.assign({},j,{st:'cancel'}):j);
+ if(!ccPut(next))throw{code:'queue_update'};AISIG='';ghSoon(800);
+}
 const ccWhen=t=>{const d=ymd(new Date(t));return (d===TODAY?'today ':md(d)+' ')+tm(t)};
 function ccDev(){let d=LS.get('ccdev');if(typeof d!=='string'||!/^[a-z0-9]{8}$/.test(d)){d=(Math.random().toString(36).slice(2)+'00000000').slice(0,8);LS.set('ccdev',d)}return d}
 function ccAdd(job,prompt){
@@ -3585,13 +3596,14 @@ function ccAdd(job,prompt){
  AISIG='';ghSoon(800);return true;
 }
 // 同步这一轮改过的状态写回去：同步途中新加的问题不丢，途中取消的保持取消
-function ccSave(w,rm){const by=new Map(w.map(j=>[j.id,j]));ccPut(CCQ().filter(j=>!rm.has(j.id)).map(j=>{const x=by.get(j.id);return !x?j:j.st==='cancel'&&x.st!=='done'?Object.assign({},x,{st:'cancel'}):x}))}
+function ccSave(w,rm){const by=new Map(w.map(j=>[j.id,j]));ccPut(CCQ().filter(j=>!rm.has(j.id)||(j.st==='cancel'&&by.get(j.id)?.st!=='cancel')).map(j=>{const x=by.get(j.id);return !x?j:j.st==='cancel'?Object.assign({},x,{st:'cancel'}):x}))}
 const CCHOW='Answer "prompt" the way it asks: put the JSON object it asks for in "answer", set "status" to "done", "by" to "Claude Code" and "answered" to the time. Files in "photos" are in this repo, in order (Photo 1, Photo 2 and so on). If you cannot answer, set "status" to "error" and put the reason in "error".';
 function ccText(j,ph){return JSON.stringify({app:'kyrj',type:'question for Claude Code',v:1,id:j.id,kind:j.kind,title:j.title||'',asked:new Date(j.at).toISOString(),dev:ccDev(),status:'waiting',photos:ph,howto:CCHOW,prompt:j.p||'',answer:null},null,1)+'\n'}
 // 取回来的回答写进记录（用和直接调用 AI 时同一套处理）
 function ccApply(list){
  let n=0,last='',err='';
  for(const [j,o] of list){
+   if(!CCQ().some(x=>x.id===j.id&&x.st==='sent'))continue;
   if(o.status==='error'){err="Claude Code couldn't answer: "+(j.title||'a question')+(typeof o.error==='string'&&o.error?'. '+o.error.slice(0,120):'');continue}
   let ok=null;try{ok=AIK[j.kind](o.answer,j,'Claude Code')!==false}catch(e){}
   if(ok){n++;last=j.title||''}
@@ -3604,9 +3616,11 @@ function ccToast(r){const m=r.err||(r.n>1?'Claude Code answered '+r.n+' question
 async function aiJSON(prompt,images,job){
  const a=aiNow();if(!a)throw{code:'no_ai'};
  if(a.cc){if(!job)throw{code:'cc_no'};if(!ccAdd(job,prompt))throw{code:'cc_fail'};throw{code:'queued'}}
+ if(job)ccRetire(job.bk);
  images=images||[];
  if(a.p==='claude.ai')return callJSON(prompt,images.length?{images,modelTier:'default'}:{modelTier:'default'});
  const urls=[];for(const b of images)urls.push(await toDataURL(b));
+ if(AIP[a.p].worker)return aiWorkerJSON(a,prompt,urls);
  const P=AIP[a.p],ac=new AbortController(),to=setTimeout(()=>ac.abort(),120000);
  const post=(u,h,b)=>fetch(u,{method:'POST',signal:ac.signal,headers:Object.assign({'content-type':'application/json'},h),body:JSON.stringify(b)});
  let r,j=null;
@@ -3629,6 +3643,19 @@ async function aiJSON(prompt,images,job){
  else{const mc=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;txt=Array.isArray(mc)?mc.map(x=>x&&x.text||'').join(''):String(mc||'')}
  return cutJSON(txt);
 }
+async function aiWorkerJSON(a,prompt,images){
+ const endpoint=aiWorkerURL(a.endpoint);if(!endpoint)throw{code:'worker_url',provider:a.p};
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),65000);
+ try{
+  const r=await fetch(endpoint+'/analyze',{method:'POST',signal:ac.signal,cache:'no-store',credentials:'omit',headers:{'content-type':'application/json',authorization:'Bearer '+a.key},body:JSON.stringify({prompt,images})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const e=j&&j.error;throw{code:e&&e.code||'http',status:r.status,msg:typeof e?.message==='string'?e.message:'',retryAfter:Number(e?.retry_after||r.headers.get('retry-after'))||0,provider:a.p}}
+  if(!j||!j.answer||typeof j.answer!=='object'||Array.isArray(j.answer))throw{code:'bad_output',provider:a.p};
+  if(S.aiE?.p===a.p)S.aiE=null;
+  return j.answer;
+ }catch(e){if(e?.provider)throw e;throw{code:e?.name==='AbortError'?'timeout':'network',provider:a.p}}
+ finally{clearTimeout(timer)}
+}
 function aiErr(e){const c=e&&e.code;if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){S.sample=null;toast("Claude analysis isn't available here");render()}else if(c==='rate_limited'||c==='resource_exhausted')toast('Claude is busy right now. Try again in a bit');else toast("The analysis didn't work. Try again later")}
 // 出错时说清楚原因。toast 说结论；「综合」页的 AI 设置里留着原因和服务商返回的原文（像 key 的长串换成 …）
 function aiFail(e){
@@ -3636,11 +3663,22 @@ function aiFail(e){
  if(c0==='queued'){toast('Sent to Claude Code. The answer shows up here once it has answered');return}
  if(c0==='cc_no'){toast("Claude Code can't do this one on the spot. Type it in instead");return}
  if(c0==='cc_fail'){toast("Couldn't queue it for Claude Code. Your phone's storage might be full");return}
- const a=aiNow();if(!a||a.p==='claude.ai'){aiErr(e);return}
+ const active=aiNow(),a=e?.provider&&AIP[e.provider]?{p:e.provider,n:AIP[e.provider].n}:active;if(!a||a.p==='claude.ai'){aiErr(e);return}
  if(a.cc){toast("That didn't work. Try again");return}
  const c=e&&e.code,st=e&&e.status||0,raw=String(e&&e.msg||''),m=raw.toLowerCase(),n=a.n,P=AIP[a.p];
  const geo=st===403&&/not allowed|unsupported_country|country|region|territory|not available in your/.test(m);
- const t=c==='timeout'?n+' took too long to answer. Try again later'
+ const t=c==='worker_url'?'Enter your AI Worker URL in Settings first'
+  :c==='queue_update'?"Couldn't update the old queued task. Try again before sending a new analysis"
+  :a.p==='cloudflare'&&st===401?'The Worker access key was not accepted. Use the key saved as XIYAN_ACCESS_KEY, not a Cloudflare account token'
+  :a.p==='cloudflare'&&['free_quota','daily_quota','quota_exceeded','quota_exhausted'].includes(c)?'Your free daily AI allowance is used up. Try after it resets at 00:00 UTC. No paid fallback was used'
+  :a.p==='cloudflare'&&st===429?'The free AI service is rate-limited'+(e.retryAfter?' — try again in '+Math.ceil(e.retryAfter)+' seconds':'. Try again later')+'. No paid fallback was used'
+  :a.p==='cloudflare'&&(c==='not_configured'||c==='server_not_configured')?'Your AI Worker needs its AI binding and access key configured first'
+  :a.p==='cloudflare'&&c==='origin_not_allowed'?'Your AI Worker does not allow this app address. Check its ALLOWED_ORIGINS setting'
+  :a.p==='cloudflare'&&c==='model_unavailable'?'This model is unavailable. Check the model configured in your AI Worker; no paid fallback was used'
+  :a.p==='cloudflare'&&c==='invalid_answer'?"The AI reply was not usable. Tap the analysis button to try again"
+  :a.p==='cloudflare'&&(c==='request_too_large'||st===413)?'This analysis is too large. Try fewer or smaller photos'
+  :a.p==='cloudflare'&&st===503?'The free AI service is temporarily unavailable. Try again shortly'
+  :c==='timeout'?n+' took too long to answer. The request stopped; tap the analysis button to retry'
   :c==='network'?"Can't reach "+n+'. Check your internet connection'+(P.geo?'. '+n+" doesn't work in some places, like mainland China. There you can switch to Doubao or DeepSeek":'')
   :geo?n+" turned the request down, most likely because it doesn't work where you are right now. You can switch to Doubao or DeepSeek"
   :st===401?n+" didn't accept this key. Check you copied all of it and it hasn't been deleted, or make a new one"
@@ -3885,14 +3923,14 @@ function ccCare(v,j,by){
 /* ---------- AI 设置卡片（「综合」页最下面） ---------- */
 let AISIG='',AIEO=null;
 // 只在设置变了的时候重画，免得正在粘贴 key 时输入框被清空
-function aiSig(){const c=aiCfg();return JSON.stringify([ART,!!S.sample,S.aiP,c.p,!!ghCfg(),CCQ().map(j=>j.id+j.st).join(),Object.keys(c.keys).map(k=>k+c.keys[k].slice(-4)),c.models,!!S.busy.aitest,S.aiE&&S.aiE.p+S.aiE.t+S.aiE.det])}
+function aiSig(){const c=aiCfg();return JSON.stringify([ART,!!S.sample,S.aiP,c.p,!!ghCfg(),CCQ().map(j=>j.id+j.st).join(),Object.keys(c.keys).map(k=>k+c.keys[k].slice(-4)),c.models,c.endpoints,!!S.busy.aitest,S.aiE&&S.aiE.p+S.aiE.t+S.aiE.det])}
 function aiCfgHTML(){
  if(ART)return `<p class="d">${S.sample?'Here the app uses Claude (built into claude.ai) to check your meals, skincare and photos. Nothing to set up.':'Claude analysis is not available here right now. Tap "Ask AI" to copy the question, then paste it into another AI app.'}</p><p class="d">The offline version (the one on your phone's home screen) can use Doubao, DeepSeek, GPT or Claude instead. Set that up on this page in the offline version.</p>`;
  const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p,P=AIP[p],k=P&&c.keys[p],now=aiNow(),busy=!!S.busy.aitest;
- const chips=[['','No key'],['cc','Claude Code'+(ghCfg()?' ✓':'')]].concat(Object.keys(AIP).map(x=>[x,AIP[x].n+(c.keys[x]?' ✓':'')])).map(x=>`<button type="button" class="chip" data-act="aiprov" data-v="${x[0]}" aria-pressed="${x[0]===p}">${esc(x[1])}</button>`).join('');
+ const chips=Object.keys(AIP).map(x=>[x,AIP[x].n+(x==='cloudflare'?' · free':'')+(c.keys[x]?' ✓':'')]).concat([['','No key'],['cc','Claude Code'+(ghCfg()?' ✓':'')]]).map(x=>`<button type="button" class="chip" data-act="aiprov" data-v="${x[0]}" aria-pressed="${x[0]===p}">${esc(x[1])}</button>`).join('');
  const body=p==='cc'?ccCfgHTML():!P?'<p class="d" style="margin-top:10px">It works without a key too: "Ask AI" copies a ready-made question (and you can share the photos), then you paste it into an app like ChatGPT, DeepSeek or Doubao. With a key, results show up right here in the app, and photos get analysed as soon as you add them.</p>'
-  :`<label class="lab" for="aikey">${esc(P.n)} API key</label><input type="password" id="aikey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${k?'Saved: ••••'+esc(k.slice(-4))+'. Paste a new one to replace it':'Paste your API key'}"><label class="lab" for="aimodel">Model</label><input type="text" id="aimodel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.models[p]||P.model)}"><p class="d" style="margin-top:8px">${esc(P.tip)} <a href="${esc(P.key)}" target="_blank" rel="noopener">Get a key</a></p><div class="two"><button class="btn" type="button" data-act="aisave"${busy?' disabled':''}>${busy?'Testing…':'Save and test'}</button><button class="btn ghost" type="button" data-act="aidel"${k&&!busy?'':' disabled'}>Delete key</button></div>${S.aiE&&S.aiE.p===p?`<p class="d" style="margin-top:8px;color:var(--bad)">Last try failed: ${esc(S.aiE.t)}${S.aiE.det?'<br>The provider said: '+esc(S.aiE.det):''}</p>`:''}`;
- return `<p class="d">Right now: ${now?'using '+esc(now.n)+' ('+esc(now.model)+')':'not set up, so "Ask AI" copies the question for another app'}</p><span class="lab">Provider</span><div class="chips">${chips}</div>${body}${p==='cc'?'<p class="d" style="margin-top:12px">With Claude Code, each question (with the logs it mentions, and skin photos for photo checks) goes to your private GitHub repo and then to Claude.</p>':`<p class="d" style="margin-top:12px">Your key stays in this device's browser and isn't included in backups, so your phone and computer each need their own. It's a good idea to set a spending limit on the key in the provider's dashboard. When AI checks something, your logs and photos are sent to the company you picked.</p>`}`;
+  :`${P.worker?`<label class="lab" for="aiendpoint">AI Worker URL</label><input type="url" id="aiendpoint" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://xiyan-ai.your-name.workers.dev" value="${esc(c.endpoints[p]||'')}">`:''}<label class="lab" for="aikey">${P.worker?'Worker access key':esc(P.n)+' API key'}</label><input type="password" id="aikey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${k?'Saved: ••••'+esc(k.slice(-4))+'. Paste a new one to replace it':P.worker?'Paste your Worker access key':'Paste your API key'}">${P.worker?'<p class="d" style="margin-top:8px">Model: Gemma 4 · text and photos</p>':`<label class="lab" for="aimodel">Model</label><input type="text" id="aimodel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.models[p]||P.model)}">`}<p class="d" style="margin-top:8px">${esc(P.tip)} <a href="${esc(P.worker?'tools/ai-api/README.md':P.key)}" target="_blank" rel="noopener">${P.worker?'Setup steps':'Get a key'}</a></p><div class="two"><button class="btn" type="button" data-act="aisave"${busy?' disabled':''}>${busy?'Testing…':'Save and test'}</button><button class="btn ghost" type="button" data-act="aidel"${k&&!busy?'':' disabled'}>Delete key</button></div>${S.aiE&&S.aiE.p===p?`<p class="d" style="margin-top:8px;color:var(--bad)" role="status">Last try failed: ${esc(S.aiE.t)}${S.aiE.det?'<br>Details: '+esc(S.aiE.det):''}</p>`:''}`;
+ return `<p class="d">Right now: ${now?'using '+esc(now.n)+' ('+esc(now.model)+')':'not set up, so "Ask AI" copies the question for another app'}</p><span class="lab">Provider</span><div class="chips">${chips}</div>${body}${p==='cc'?'<p class="d" style="margin-top:12px">With Claude Code, each question (with the logs it mentions, and skin photos for photo checks) goes to your private GitHub repo and then to Claude.</p>':P?.worker?'<p class="d" style="margin-top:12px">Your Worker access key stays on this device and is excluded from backups and sync. Selected logs and photos go to your Worker and Cloudflare for analysis. Standard inference is not used for model training. Keep content logging and caching off in your Worker.</p>':`<p class="d" style="margin-top:12px">Your key stays in this device's browser and isn't included in backups, so your phone and computer each need their own. It's a good idea to set a spending limit on the key in the provider's dashboard. When AI checks something, your logs and photos are sent to the company you picked.</p>`}${p!=='cc'&&ccWait().length?`<details style="margin-top:12px"><summary>Earlier Claude Code tasks</summary><p class="d">These do not block this provider. Asking again retires the old task for that analysis.</p>${ccListHTML()}</details>`:''}`;
 }
 function ccCfgHTML(){
  return `<p class="d" style="margin-top:10px">Uses your Claude plan, so you don't need API credit. Questions wait in your private sync repo on GitHub, Claude Code on your computer answers them, and the answers show up here after the next sync. Your computer needs to be on with the Claude app open.</p>${ghCfg()?'':'<p class="d" style="margin-top:8px;color:var(--bad)">Set up "Sync your phone and computer" below first. Until then, "Ask AI" just copies the question.</p>'}<p class="d" style="margin-top:8px">Filling in a meal or a nutrition label from a photo needs an instant answer, so those are off. Everything else works: meal checks, skincare scores, skin photos, what to take today, the weekly review and Check before you try.</p>${ccListHTML()}`;
@@ -5132,13 +5170,14 @@ const H={
   if(!key&&!c.keys[p]){toast('Paste your API key first');if(ki)ki.focus();return}
   const kk=key||c.keys[p],bad=kk.length<8||kk.length>400?'That key looks the wrong length. Check you copied all of it':keyBad(p,kk);
   if(bad){S.aiE={p,t:bad,det:''};AISIG='';render();toast(bad);return}
+  if(AIP[p].worker){const endpoint=aiWorkerURL($('#aiendpoint')?.value||'');if(!endpoint){const t='Enter a valid HTTPS AI Worker URL, without a query or password';S.aiE={p,t,det:''};AISIG='';render();toast(t);return}c.endpoints[p]=endpoint}
   if(key)c.keys[p]=key;
   if(model&&model!==AIP[p].model)c.models[p]=model.slice(0,100);else delete c.models[p];
   c.p=p;aiPut(c);S.aiP=null;if(ki)ki.value='';
   S.aiE=null;S.busy.aitest=1;render();
-  try{await aiJSON('Output JSON only, nothing else: {"ok":true}');toast(AIP[p].n+' is connected and ready to go')}catch(e){aiFail(e)}
+  try{const test=await aiJSON('Output JSON only, nothing else: {"ok":true}');if(test.ok!==true)throw{code:'bad_output',provider:p};toast(AIP[p].n+' is connected and ready to go')}catch(e){aiFail(e)}
   finally{delete S.busy.aitest;render()}},
- aidel:()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||!c.keys[p])return;delete c.keys[p];delete c.models[p];if(c.p===p)c.p='';aiPut(c);if(S.aiE&&S.aiE.p===p)S.aiE=null;render();toast('Deleted the '+AIP[p].n+' key')},
+ aidel:()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||!c.keys[p])return;delete c.keys[p];delete c.models[p];delete c.endpoints[p];if(c.p===p)c.p='';aiPut(c);if(S.aiE&&S.aiE.p===p)S.aiE=null;render();toast('Deleted the '+AIP[p].n+' key')},
  aiweek:()=>aiWeek(),
  tdom:(b,v)=>{S.tdom=v;render()},
  askweek:()=>{const w=weekly(TODAY);if(w.ok)copyText(weekPrompt(w,false),'Weekly review question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in')},

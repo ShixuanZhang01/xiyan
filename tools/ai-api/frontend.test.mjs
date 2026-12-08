@@ -1,0 +1,319 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const begin = html.indexOf('const AIP={');
+const end = html.indexOf('const str=', begin);
+assert.ok(begin >= 0 && end > begin, 'the real AI implementation must be present');
+const aiSource = html.slice(begin, end);
+const weekBegin = html.indexOf('async function aiWeek(){');
+const weekEnd = html.indexOf('\nfunction ccWeek(', weekBegin);
+assert.ok(weekBegin >= 0 && weekEnd > weekBegin, 'the weekly analysis entry point must be present');
+const weekSource = html.slice(weekBegin, weekEnd);
+
+const key = 'test-personal-worker-secret-1234567890';
+const defaultConfig = () => ({
+  p: 'cloudflare', keys: { cloudflare: key }, models: {},
+  endpoints: { cloudflare: 'https://xiyan-ai.example.workers.dev' },
+});
+const plain = value => JSON.parse(JSON.stringify(value));
+const response = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
+  status, headers: { 'content-type': 'application/json', ...headers },
+});
+const job = (id = 'qabcdefgh1', st = 'sent', bk = 'week') => ({
+  id, st, bk, kind: 'week', title: 'Weekly review', at: 100, img: ['photo-kept'],
+});
+
+function harness(options = {}) {
+  const storage = new Map();
+  const calls = [];
+  const toasts = [];
+  const applied = [];
+  const timers = new Map();
+  let timerId = 0;
+  let failWrites = false;
+  let renderCount = 0;
+  let syncCount = 0;
+  const set = (name, value) => storage.set('kyrj:' + name, JSON.stringify(value));
+  set('ai', options.config ?? defaultConfig());
+  set('ccq', options.queue ?? []);
+  const handlers = {};
+  for (const kind of ['Week', 'Meal', 'Skin', 'Care', 'Sup', 'Chk', 'Train']) {
+    handlers['cc' + kind] = (answer, j, by) => { applied.push({ answer, job: j, by }); return true; };
+  }
+  const context = vm.createContext({
+    URL, AbortController, console,
+    ART: false,
+    AISIG: '',
+    TODAY: '2026-12-09',
+    BRIEF: '',
+    S: { busy: {}, aiE: null, days: { kept: { text: 'existing log' } } },
+    GH: {},
+    LS: {
+      get(name) { const raw = storage.get('kyrj:' + name); return raw ? JSON.parse(raw) : null; },
+      set(name, value) { if (failWrites) return false; set(name, value); return true; },
+    },
+    localStorage: { getItem(name) { return storage.get(name) ?? null; } },
+    ghCfg: () => ({ repo: 'private/sync' }),
+    ghSoon: () => { syncCount++; },
+    toast: text => toasts.push(text),
+    render: () => { renderCount++; },
+    toDataURL: async image => image.dataURL,
+    setTimeout(fn, ms) { const id = ++timerId; timers.set(id, { fn, ms }); return id; },
+    clearTimeout(id) { timers.delete(id); },
+    weekly: () => ({ ok: true, s: '2026-12-03', e: '2026-12-09' }),
+    md: value => value,
+    wSig: () => 'unchanged-input',
+    weekPrompt: () => 'Summarise the recorded week using the provided evidence.',
+    ...handlers,
+    fetch: async (url, init) => {
+      calls.push({ url, init });
+      return options.fetch ? options.fetch(url, init, context) : response({ answer: { summary: 'A useful review' } });
+    },
+  });
+  vm.runInContext(aiSource + '\n' + weekSource + `
+    globalThis.api = { AIP, aiCfg, aiWorkerURL, keyBad, aiNow, aiJSON, aiWorkerJSON,
+      aiFail, aiBusy, aiBusyT, CCQ, ccWait, ccRetire, ccSave, ccApply, aiWeek };
+  `, context, { filename: 'index-ai-functions.js' });
+  return {
+    api: context.api, context, storage, calls, toasts, applied, timers, set,
+    failWrites(value = true) { failWrites = value; },
+    get renders() { return renderCount; },
+    get syncs() { return syncCount; },
+  };
+}
+
+test('every executable inline script parses as JavaScript', () => {
+  let count = 0;
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const [, attrs, script] = match;
+    if (/\bsrc\s*=/.test(attrs) || /type\s*=\s*["'](?:application\/ld\+json|application\/json)["']/.test(attrs)) continue;
+    new vm.Script(script, { filename: `index-inline-${++count}.js` });
+  }
+  assert.ok(count > 0);
+});
+
+test('Worker URL accepts HTTPS origins and local development, with one fixed analysis path', () => {
+  const h = harness();
+  const accepted = new Map([
+    ['https://ai.example.workers.dev/', 'https://ai.example.workers.dev'],
+    [' https://ai.example.workers.dev/analyze/ ', 'https://ai.example.workers.dev'],
+    ['http://localhost:8787/analyze', 'http://localhost:8787'],
+    ['http://127.0.0.1:8787/', 'http://127.0.0.1:8787'],
+    ['http://[::1]:8787/', 'http://[::1]:8787'],
+  ]);
+  for (const [url, expected] of accepted) assert.equal(h.api.aiWorkerURL(url), expected, url);
+  for (const url of ['', 'not a URL', 'http://remote.example/', 'javascript:alert(1)',
+    'https://user:password@ai.example/', 'https://ai.example/?token=secret',
+    'https://ai.example/#secret', 'https://ai.example/other', 'https://ai.example/analyze/other']) {
+    assert.equal(h.api.aiWorkerURL(url), '', url);
+  }
+});
+
+test('an invalid configured Worker origin disables analysis before any network request', async () => {
+  const config = defaultConfig();
+  config.endpoints.cloudflare = 'http://untrusted.example/';
+  const h = harness({ config });
+  assert.equal(h.api.aiNow(), null);
+  await assert.rejects(h.api.aiJSON('Review this', [], job()), error => error.code === 'no_ai');
+  assert.equal(h.calls.length, 0);
+  assert.match(h.api.keyBad('cloudflare', 'short'), /32/);
+});
+
+test('text analysis sends the personal key to POST /analyze and returns the answer directly', async () => {
+  const h = harness();
+  h.context.S.aiE = { p: 'cloudflare', t: 'previous failure' };
+  const answer = await h.api.aiJSON('Review this week', null, job());
+  assert.deepEqual(plain(answer), { summary: 'A useful review' });
+  assert.equal(h.calls.length, 1);
+  const { url, init } = h.calls[0];
+  assert.equal(url, 'https://xiyan-ai.example.workers.dev/analyze');
+  assert.equal(init.method, 'POST');
+  assert.equal(init.headers.authorization, 'Bearer ' + key);
+  assert.equal(init.credentials, 'omit');
+  assert.equal(init.cache, 'no-store');
+  assert.deepEqual(JSON.parse(init.body), { prompt: 'Review this week', images: [] });
+  assert.deepEqual(plain(h.api.CCQ()), []);
+  assert.equal(h.syncs, 0, 'direct inference does not require GitHub sync');
+  assert.equal(h.context.S.aiE, null);
+  assert.equal(h.timers.size, 0);
+});
+
+test('photo analysis passes private image data inline, without public image hosting', async () => {
+  const h = harness();
+  const images = ['data:image/jpeg;base64,AA==', 'data:image/png;base64,AQ=='];
+  await h.api.aiJSON('Describe the visible changes', images.map(dataURL => ({ dataURL })), job());
+  assert.deepEqual(JSON.parse(h.calls[0].init.body), { prompt: 'Describe the visible changes', images });
+  assert.equal(h.calls.length, 1);
+  assert.deepEqual(plain(h.api.CCQ()), []);
+});
+
+for (const item of [
+  { status: 401, code: 'unauthorized', message: 'Invalid key', expected: /Worker access key/ },
+  { status: 429, code: 'rate_limited', message: 'Rate limit', retry: 37, expected: /37 seconds/ },
+  { status: 429, code: 'quota_exhausted', message: 'The free daily AI allowance is used up.', retry: 3600, expected: /00:00 UTC/ },
+  { status: 413, code: 'request_too_large', message: 'Too large', expected: /fewer or smaller photos/ },
+  { status: 503, code: 'not_configured', message: 'Configure binding', expected: /AI binding and access key/ },
+  { status: 504, code: 'timeout', message: 'Upstream timed out', expected: /request stopped/ },
+]) {
+  test(`Worker ${item.code} is visible, actionable, and never suggests payment`, async () => {
+    const h = harness({ fetch: () => response({ error: { code: item.code, message: item.message, retry_after: item.retry } }, item.status) });
+    let failure;
+    await assert.rejects(h.api.aiJSON('Review', [], job()), error => { failure = error; return error.provider === 'cloudflare' && error.status === item.status; });
+    h.api.aiFail(failure);
+    assert.match(h.toasts.at(-1), item.expected);
+    assert.doesNotMatch(h.toasts.at(-1), /top up|recharge|balance is too low/i);
+    assert.equal(h.context.S.aiE.p, 'cloudflare');
+    assert.equal(h.timers.size, 0);
+    assert.equal(h.calls.length, 1, 'errors must not trigger an unbounded retry');
+  });
+}
+
+test('a Retry-After response header is used when the error body has no retry delay', async () => {
+  const h = harness({ fetch: () => response({ error: { code: 'rate_limited' } }, 429, { 'retry-after': '12' }) });
+  let failure;
+  await assert.rejects(h.api.aiJSON('Review', [], job()), error => { failure = error; return error.retryAfter === 12; });
+  h.api.aiFail(failure);
+  assert.match(h.toasts.at(-1), /12 seconds/);
+});
+
+for (const bad of [null, { answer: [] }, { answer: 'not an object' }, { summary: 'missing answer envelope' }]) {
+  test(`an invalid successful answer envelope is rejected (${JSON.stringify(bad)})`, async () => {
+    const h = harness({ fetch: () => response(bad) });
+    let failure;
+    await assert.rejects(h.api.aiJSON('Review', [], job()), error => { failure = error; return error.code === 'bad_output' && error.provider === 'cloudflare'; });
+    h.api.aiFail(failure);
+    assert.match(h.toasts.at(-1), /wrong format/);
+    assert.equal(h.timers.size, 0);
+  });
+}
+
+test('malformed JSON from the endpoint produces a format error, not a saved result', async () => {
+  const h = harness({ fetch: () => new Response('<html>unexpected proxy response</html>', { status: 200 }) });
+  let failure;
+  await assert.rejects(h.api.aiJSON('Review', [], job()), error => { failure = error; return error.code === 'bad_output'; });
+  h.api.aiFail(failure);
+  assert.match(h.toasts.at(-1), /wrong format/);
+  assert.equal(h.applied.length, 0);
+});
+
+test('browser timeout aborts the request, clears its timer and permits retry', async () => {
+  const h = harness({ fetch: (_url, init) => new Promise((_resolve, reject) => {
+    init.signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })), { once: true });
+  }) });
+  const pending = h.api.aiJSON('Review', [], job());
+  assert.equal(h.calls.length, 1);
+  assert.equal([...h.timers.values()][0].ms, 65000);
+  [...h.timers.values()][0].fn();
+  let failure;
+  await assert.rejects(pending, error => { failure = error; return error.code === 'timeout' && error.provider === 'cloudflare'; });
+  assert.equal(h.calls[0].init.signal.aborted, true);
+  assert.equal(h.timers.size, 0);
+  h.api.aiFail(failure);
+  assert.match(h.toasts.at(-1), /tap the analysis button to retry/);
+  assert.equal(h.api.aiBusy('week'), false);
+});
+
+test('network failure is attached to the provider that started the request', async () => {
+  const h = harness({ fetch: (_url, _init, context) => {
+    context.LS.set('ai', { p: 'openai', keys: { openai: 'sk-other-provider-key' }, models: {} });
+    throw new TypeError('network disconnected');
+  } });
+  let failure;
+  await assert.rejects(h.api.aiJSON('Review', [], job()), error => { failure = error; return error.code === 'network' && error.provider === 'cloudflare'; });
+  assert.equal(h.api.aiNow().p, 'openai');
+  h.api.aiFail(failure);
+  assert.equal(h.context.S.aiE.p, 'cloudflare');
+  assert.match(h.toasts.at(-1), /Cloudflare AI/);
+  assert.doesNotMatch(h.toasts.at(-1), /GPT/);
+});
+
+test('queued work is busy only while Claude Code is the active provider', () => {
+  const h = harness({ queue: [job()] });
+  assert.equal(h.api.aiBusy('week'), false);
+  assert.equal(h.api.aiBusyT(h.api.aiNow(), 'week'), 'Cloudflare AI is checking…');
+  h.set('ai', { p: 'cc', keys: {}, models: {} });
+  assert.equal(h.api.aiBusy('week'), true);
+  assert.match(h.api.aiBusyT(h.api.aiNow(), 'week'), /Waiting for your computer/);
+  assert.equal(h.api.aiBusy('train:2026-12-09'), false);
+  h.context.S.busy['train:2026-12-09'] = 1;
+  assert.equal(h.api.aiBusy('train:2026-12-09'), true, 'in-flight direct work remains protected');
+});
+
+test('direct retry retires the same queued question and preserves other tasks and logged data', async () => {
+  const h = harness({ queue: [job('qabcdefgh1', 'new'), job('qabcdefgh2', 'sent'), job('qabcdefgh3', 'sent', 'train:2026-12-09')] });
+  const before = plain(h.context.S.days);
+  await h.api.aiJSON('Review', [], job());
+  const remaining = plain(h.api.CCQ());
+  assert.equal(remaining.some(j => j.id === 'qabcdefgh1'), false);
+  assert.equal(remaining.find(j => j.id === 'qabcdefgh2').st, 'cancel');
+  assert.equal(remaining.find(j => j.id === 'qabcdefgh3').st, 'sent');
+  assert.deepEqual(remaining.find(j => j.id === 'qabcdefgh2').img, ['photo-kept']);
+  assert.deepEqual(plain(h.context.S.days), before);
+  assert.equal(h.syncs, 1);
+  assert.equal(h.calls.length, 1);
+});
+
+test('failure to persist queue retirement prevents the new inference request', async () => {
+  const h = harness({ queue: [job()] });
+  h.failWrites();
+  let failure;
+  await assert.rejects(h.api.aiJSON('Review', [], job()), error => { failure = error; return error.code === 'queue_update'; });
+  h.api.aiFail(failure);
+  assert.equal(h.calls.length, 0);
+  assert.equal(h.api.CCQ()[0].st, 'sent');
+  assert.match(h.toasts.at(-1), /old queued task/);
+});
+
+test('a late Claude result cannot overwrite a cancelled or replaced analysis', () => {
+  const stale = job();
+  const h = harness({ queue: [{ ...stale, st: 'cancel' }] });
+  const result = h.api.ccApply([[stale, { status: 'done', answer: { summary: 'late old answer' } }]]);
+  assert.equal(result.n, 0);
+  assert.equal(h.applied.length, 0);
+  h.set('ccq', []);
+  h.api.ccApply([[stale, { status: 'done', answer: { summary: 'deleted task' } }]]);
+  assert.equal(h.applied.length, 0);
+});
+
+test('a still-pending Claude result continues to use the existing result handler', () => {
+  const pending = job();
+  const h = harness({ queue: [pending] });
+  const result = h.api.ccApply([[pending, { status: 'done', answer: { summary: 'valid queued answer' } }]]);
+  assert.equal(result.n, 1);
+  assert.equal(h.applied.length, 1);
+  assert.equal(h.applied[0].by, 'Claude Code');
+});
+
+test('local cancellation wins a sync race but a later successful cleanup can remove it', () => {
+  const pending = job();
+  const h = harness({ queue: [{ ...pending, st: 'cancel' }] });
+  h.api.ccSave([{ ...pending, st: 'done' }], new Set());
+  assert.equal(h.api.CCQ()[0].st, 'cancel', 'a pre-cancel sync snapshot cannot revive a finished job');
+  h.api.ccSave([pending], new Set([pending.id]));
+  assert.equal(h.api.CCQ()[0].st, 'cancel', 'a pre-cancel cleanup cannot erase the cancellation prematurely');
+  h.api.ccSave([{ ...pending, st: 'cancel' }], new Set([pending.id]));
+  assert.deepEqual(plain(h.api.CCQ()), [], 'a sync that actually observed cancellation completes its cleanup');
+});
+
+test('weekly analysis releases its busy state after failure and can be retried successfully', async () => {
+  let fail = true;
+  const h = harness({ fetch: () => fail
+    ? response({ error: { code: 'rate_limited', retry_after: 3 } }, 429)
+    : response({ answer: { summary: 'Review recovered' } }) });
+  await h.api.aiWeek();
+  assert.equal(h.context.S.busy.week, undefined);
+  assert.equal(h.api.aiBusy('week'), false);
+  assert.equal(h.applied.length, 0);
+  assert.match(h.toasts.at(-1), /3 seconds/);
+  fail = false;
+  await h.api.aiWeek();
+  assert.equal(h.context.S.busy.week, undefined);
+  assert.equal(h.applied.length, 1);
+  assert.equal(h.applied[0].answer.summary, 'Review recovered');
+  assert.equal(h.applied[0].by, 'Cloudflare AI');
+  assert.equal(h.calls.length, 2);
+  assert.ok(h.renders >= 4, 'both attempts render the start and final state');
+});

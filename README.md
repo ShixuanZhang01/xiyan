@@ -21,6 +21,14 @@
 
 建议只作参考，不能代替医生诊断。
 
+## 免费 AI 分析
+
+推荐先用 Cloudflare Workers AI 的 Gemma 4，同时支持文字记录和照片。部署一次个人 Worker 后，在 App「设置 → AI analysis → Cloudflare AI · free」填入 Worker 网址和自己设置的访问密钥，再点「Save and test」。具体步骤见 [AI 接入说明](tools/ai-api/README.md)。
+
+使用 Workers Free 计划时，每天有 10,000 neurons 免费额度；用完后请求停止，不会自动换到付费模型。实际可分析次数取决于记录、照片和答案长度。这个接入不需要电脑常驻，也不经过 Claude Code 的 GitHub 任务队列。分析失败时会说明原因，原按钮可重新尝试。
+
+Cloudflare 账户管理 token 不放进 App。App 只保存个人 Worker 的访问密钥，密钥不随记录备份或同步；所选记录和照片会发送到个人 Worker 与 Cloudflare 完成分析。代码不记录这些内容，标准无状态推理不用于训练模型。见 [官方额度](https://developers.cloudflare.com/workers-ai/platform/pricing/) 与 [数据政策](https://developers.cloudflare.com/workers-ai/platform/data-usage/)。
+
 ## 文件
 
 - `index.html`：整个 app
