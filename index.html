@@ -709,7 +709,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-07f';
+const VER='2026-12-08a';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -800,7 +800,7 @@ whofat:['WHO 2023 fats','A','World Health Organization','Saturated fat under 10%
 iarc:['Bouvard 2015','A','Lancet Oncol · International Agency for Research on Cancer (IARC) evaluation','Processed meat (cured, smoked, fermented and so on) is a Group 1 carcinogen and red meat is Group 2A. Each extra 50 g of processed meat a day raises bowel cancer risk by about 18%.','https://doi.org/10.1016/S1470-2045(15)00444-1']
 };
 // AI 的回答要短：只要重点，一个意思只说一次，没新东西的栏留空（用户 2026-12-07 的要求）
-const BRIEF=' Keep it short: the user reads this on a phone and wants the key points only. Say each point once and never repeat it in another field; leave a field empty ("" or []) when there is nothing new to add.';
+const BRIEF=' Keep it short: the user reads this on a phone and wants the key points at a glance, not an essay. The app first shows only the summary and the first two things to do, so those alone must carry the message. Say each point once and never repeat it in another field; leave a field empty ("" or []) when there is nothing new to add.';
 const BRIEFC='Keep it short: key points only, one sentence each, nothing said twice.';
 const R=ids=>(ids||[]).filter(i=>SRC[i]).map(i=>`<button type="button" class="ref" data-act="ref" data-v="${i}"><b>${SRC[i][1]}</b>${esc(SRC[i][0])}</button>`).join('');
 const DIET=['smith','kwon','meix','juhl','ukb','penso','medmeta','jung','guert','whey','aaddiet','schw','lane','uri','age','shukla','dga','cn','morton','ns23','nsmort','nscvd','fsa16','gb28050','gb7718','nova','hall19','whosug','whonss','whofat','iarc'];
@@ -1644,7 +1644,7 @@ async function boot(){
  nMerge(LS.get('night'));
  if(!document.hidden)nVisible(Date.now(),true);
  render();
- const fin=()=>{render();if(!document.hidden)nVisible(VIS||Date.now())};
+ const fin=()=>{render();if(!document.hidden)nVisible(VIS||Date.now());setTimeout(mealNudge,1500)};
  if(!ART){await bootLocal();fin();ghSoon(1500);return}
  const C=window.claude;
  if(!C||typeof C.use!=='function'){S.mode='local';setSync('This device only');fin();return}
@@ -1801,7 +1801,8 @@ function weekStats(){
  for(let i=0;i<7;i++){const d=peek(add(m,i));if(!d)continue;for(const x of d.meals){const a=A(x);if(a.score==null)continue;if(a.fish)fish++;if(a.drink||a.sweet)sug++;if(a.fried||a.upf)fry++;if(x.slot!=='加餐'){n++;if(a.veg)vegM++}labAdd(lb,a,x)}}
  return{fish,sug,fry,vegM,n,lb};
 }
-function guessSlot(){const h=new Date().getHours();return h<10?'早餐':h<15?'午餐':h<17?'加餐':h<21?'晚餐':'加餐'}
+// 按时间猜餐次：这一餐今天还没记就算正餐（下午四点吃的午饭也算午餐），记过了就算加餐
+function guessSlot(){const t=new Date(),m=t.getHours()*60+t.getMinutes(),d=peek(TODAY),k=m<300?null:m<660?'早餐':m<1020?'午餐':m<1380?'晚餐':null;return k&&!(d&&d.meals.some(x=>x.slot===k))?k:'加餐'}
 function nextMeal(){
  const d=peek(TODAY),meals=d?d.meals:[],h=new Date().getHours();
  const last=meals[meals.length-1];
@@ -2066,7 +2067,7 @@ async function aiWeek(){
  const w=weekly(TODAY),a=aiNow();if(!w.ok||!a||aiBusy('week'))return;
  const j={kind:'week',bk:'week',title:'Weekly review, '+md(w.s)+'–'+md(w.e),e:w.e,sig:wSig(w)};
  S.busy.week=1;render();
- try{ccWeek(await aiJSON(weekPrompt(w,true)+'\n\nOutput JSON only, no other text: {"summary":"bottom line in one sentence under 25 words, habits and skin together","skin":"how the skin has been lately, one sentence under 20 words, from the photo analysis or the new spot counts","actions":[{"do":"exactly what to do next week and how much, under 15 words","why":"why, under 12 words","refs":["pick from the ids above"]}],"links":["a possible link between a habit or note and the skin, under 15 words; at most 1, and only say might: a week of data is very little"],"doctor":true or false}\nAt most 2 actions, most important first. Write in casual, everyday English. No medical diagnosis.'+BRIEF,null,j),j,a.n)}
+ try{ccWeek(await aiJSON(weekPrompt(w,true)+'\n\nOutput JSON only, no other text: {"summary":"bottom line in one sentence under 15 words, habits and skin together","skin":"how the skin has been lately, one sentence under 15 words, from the photo analysis or the new spot counts","actions":[{"do":"exactly what to do next week and how much, under 12 words","why":"why, under 10 words","refs":["pick from the ids above"]}],"links":["a possible link between a habit or note and the skin, under 12 words; at most 1, and only say might: a week of data is very little"],"doctor":true or false}\nAt most 2 actions, most important first. Write in casual, everyday English. No medical diagnosis.'+BRIEF,null,j),j,a.n)}
  catch(e){aiFail(e)}
  finally{delete S.busy.week;render()}
 }
@@ -2140,7 +2141,8 @@ function weekParts(full,G){
  const why1=!top?'':top.dom==='r'?'Fill in your logs first, so the scores and tips are accurate.':(top.g>=Math.max(...tips.map(x=>x.g))-1e-9?'Of the things worth changing, this one is furthest from the target':'It has a bigger effect on acne and inflammation, with stronger evidence, so it comes first')+(lv1?' (evidence grade '+lv1+').':'.');
  const nx=top?`<div class="nx"><span class="k">Next step</span><p class="t">${esc(top.title)}</p><p class="d"><span class="k">Now</span>${esc(top.now)}.</p><p class="d"><span class="k">Next 7 days</span>${esc(top.do)}</p>${top.chk?`<p class="d"><span class="k">Check in a week</span>${esc(top.chk)}</p>`:''}<details class="mr" data-co="w:why"${S.copen.has('w:why')?' open':''}><summary>Why this first, and the evidence</summary><p class="d">${esc(why1)}</p>${top.why?`<p class="d">${esc(top.why)}</p>`:''}${R(top.refs)}<p class="d" style="margin-top:8px">A, B and C show how strong the evidence is: A is strong (guidelines, systematic reviews), B is medium (single trials, observational studies), C is weak (expert opinion). Tap a tag to see the source.</p></details></div>`:`<div class="nx"><p class="t">Everything's on target. Keep it up</p></div>`;
  const rv=S.set.wrev&&S.set.wrev.e===w.e&&Array.isArray(S.set.wrev.actions)?S.set.wrev:null;
- const rvHTML=rv?`<div class="ai"><p class="t">${esc(byN(rv.by)+"'s weekly review")}</p>${rv.summary?`<p class="d">${esc(rv.summary)}</p>`:''}${rv.skin?`<p class="d"><b>Skin: </b>${esc(rv.skin)}</p>`:''}<ul class="list">${rv.actions.map(a=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(a.do)}</p>${a.why?`<p class="d">${esc(a.why)}</p>`:''}${R(a.refs)}</div></li>`).join('')}</ul>${(Array.isArray(rv.links)?rv.links:[]).map(x=>`<p class="d">Possible link: ${esc(x)}</p>`).join('')}${rv.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:''}</div>`:'';
+ const rvA=rv?rv.actions.filter(a=>a&&typeof a==='object'&&a.do):[];
+ const rvHTML=rv?aiFirst(byN(rv.by)+"'s weekly review",rv.summary,rvA.map(a=>a.do),rv.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:'',`${rv.skin?`<p class="d"><b>Skin: </b>${esc(rv.skin)}</p>`:''}${aiWhy(rvA)}${(Array.isArray(rv.links)?rv.links:[]).map(x=>`<p class="d">Possible link: ${esc(x)}</p>`).join('')}`,'w:rev'):'';
  // 分析之后又记了新数据或有了新的照片分析：可以再分析一次
  const ai=aiNow(),stale=!!rv&&(rv.sig!==wSig(w)||skinAIT(TODAY,14)>(rv.t||0));
  const aiBtn=aiBusy('week')&&ai?'<button type="button" class="mini" disabled>'+esc(aiBusyT(ai,'week'))+'</button>':rv&&!stale?'':ai?'<button type="button" class="mini" data-act="aiweek">'+esc(stale?'New data, check again':'Check my week with '+ai.n)+'</button>':ART&&S.mode==='boot'?'':'<button type="button" class="mini" data-act="askweek">Ask AI about my week</button>';
@@ -2385,22 +2387,36 @@ function mealHTML(m,demo){
  const flags=a.flags.map(x=>`<li class="it ${x.k}"><span class="dot"></span><div><p>${esc(x.t)}</p>${R(x.r)}</div></li>`).join('')||`<li class="it n"><span class="dot"></span><p>Couldn't pick out any foods. Try wording it differently, or tap "${aiNow()?esc('Check with '+aiNow().n):'Ask AI'}".</p></li>`;
  const tips=a.tips.length?`<span class="lab">How to make this kind of meal better</span>${a.tips.map(x=>`<p class="d">${esc(x)}</p>`).join('')}${R(a.lab&&a.lab.ok?['ns23','fsa16','nova']:['smith','dga','cn'])}`:'';
  const tools=demo?'':`<div class="row" style="margin-top:12px">${m.ai?'':aiNow()?(aiBusy('meal:'+TODAY+':'+m.id)?`<button type="button" class="mini" disabled>${esc(aiBusyT(aiNow(),'meal:'+TODAY+':'+m.id))}</button>`:`<button type="button" class="mini" data-act="aimeal" data-v="${esc(m.id)}">${esc('Check with '+aiNow().n)}</button>`):ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askai" data-v="${esc(m.id)}">Ask AI</button>`}<span class="sp"></span><button type="button" class="mini" data-act="delmeal" data-v="${esc(m.id)}">Delete</button></div>`;
- return `<details class="meal"${demo||S.open===m.id?' open':''}><summary><span class="badge ${cls}">${sc==null?'?':sc}</span><span class="mt"><span class="slot">${esc(slotN(m.slot))} ${esc(m.t||'')}${a.lab&&a.lab.ok?' · Nutri-Score '+gtxt(a.lab):''}${m.pho?' · from photo':''}</span><span class="tx">${esc(m.text)}</span></span></summary>${labHTML(m,a)}${m.pho?phoHTML(m.pho):''}<ul class="list">${flags}</ul>${tips}${m.ai?aiMealHTML(m.ai):''}${tools}</details>`;
+ return `<details class="meal"${demo||S.open===m.id?' open':''}><summary><span class="badge ${cls}">${sc==null?'?':sc}</span><span class="mt"><span class="slot">${esc(slotN(m.slot))} ${esc(m.t||'')}${a.lab&&a.lab.ok?' · Nutri-Score '+gtxt(a.lab):''}${m.pho?' · from photo':''}</span><span class="tx">${esc(m.text)}</span></span></summary>${labHTML(m,a)}${m.pho?phoHTML(m.pho):''}<ul class="list">${flags}</ul>${tips}${m.ai?aiMealHTML(m.ai,'ml:'+m.id):''}${tools}</details>`;
 }
-function aiMealHTML(a){
- const li=(arr,k)=>arr.map(x=>`<li class="it ${k}"><span class="dot"></span><p>${esc(x)}</p></li>`).join('');
- return `<div class="ai"><p class="t">${esc(byN(a.by)+"'s take")}${a.score!=null?' · '+esc(a.score)+'/100':''}</p>${a.summary?`<p class="d">${esc(a.summary)}</p>`:''}<ul class="list">${li(a.watch,'w')}${li(a.good,'')}</ul>${a.better?`<p class="d"><b>A better version of this meal: </b>${esc(a.better)}</p>`:''}${a.next&&a.next.ideas.length?`<p class="d"><b>${esc(a.next.slot?slotN(a.next.slot):'Next meal')}: </b>${a.next.ideas.map(i=>esc(i.dish)+(i.why?' ('+esc(i.why)+')':'')).join('; ')}</p>`:''}${R(a.refs)}</div>`;
+function aiMealHTML(a,key){
+ const L=x=>Array.isArray(x)?x:[],li=(x,k)=>L(x).map(y=>`<li class="it ${k}"><span class="dot"></span><p>${esc(y)}</p></li>`).join('');
+ const ids=L(a.next&&a.next.ideas).filter(i=>i&&i.dish),nx=ids[0]||null,ns=a.next&&a.next.slot?slotN(a.next.slot):'Next meal',ls=li(a.watch,'w')+li(a.good,'');
+ const more=`${ls?`<ul class="list">${ls}</ul>`:''}${nx&&nx.why?`<p class="d"><b>${esc(ns)}: </b>${esc(nx.why)}</p>`:''}${ids.slice(1).map(i=>`<p class="d">Or: ${esc(i.dish)}</p>`).join('')}${R(L(a.refs))}`;
+ return aiFirst(byN(a.by||'AI')+"'s take"+(a.score!=null?' · '+a.score+'/100':''),a.summary,[a.better,nx?ns+': '+nx.dish:''],'',more,key);
 }
 // 以前的分析存的是中文档位
 const SKV={少:'few',中:'some',多:'lots',无:'none',轻:'mild',明显:'obvious',变好:'better',差不多:'same',变差:'worse',无法判断:'unclear'},skv=x=>SKV[x]||x;
+// AI 回答第一眼：一句结论，最多两条要做的事，每条一句；理由、来源和其余内容收在 Details 里
+function aiFirst(t,sum,acts,alert,more,key){
+ const L=(Array.isArray(acts)?acts:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,2);
+ return `<div class="ai">${t?`<p class="t">${esc(t)}</p>`:''}${sum?`<p class="d">${esc(sum)}</p>`:''}${L.length?`<ul class="list">${L.map(x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x)}</p></div></li>`).join('')}</ul>`:''}${alert||''}${more?`<details class="mr"${key?` data-co="${esc(key)}"${S.copen.has(key)?' open':''}`:''}><summary>Details</summary>${more}</details>`:''}</div>`;
+}
+// Details 里每条建议的理由和来源，顺序和上面的建议一样；第三条起（以前的回答）连建议本身一起放这里
+function aiWhy(xs){
+ const h=(Array.isArray(xs)?xs:[]).map((x,i)=>{const t=i>=2&&x.do?`<p class="t">${esc(x.do)}</p>`:'',w=x.why?`<p class="d">${esc(x.why)}</p>`:'',f=Array.isArray(x.refs)?R(x.refs):'';return t||w||f?`<li class="it n"><span class="dot"></span><div>${t}${w}${f}</div></li>`:''}).join('');
+ return h?`<span class="lab">Why</span><ul class="list">${h}</ul>`:'';
+}
 function aiSkinHTML(a,key){
  const v=x=>x==null||x===''?'—':esc(skv(x)),L=x=>Array.isArray(x)?x:[];
  const li=(x,k)=>L(x).map(y=>`<li class="it ${k}"><span class="dot"></span><p>${esc(y)}</p></li>`).join('');
  const pr=L(a.procedures).map(p=>{const i=procIdx(p&&p.name);return i<0?'':`<li class="it"><span class="dot"></span><div><p class="t">${esc(PROCOPT[i])}</p>${p.why?`<p class="d">${esc(p.why)}</p>`:''}${R(PROCREF[i])}</div></li>`}).join('');
  const cmp=L(a.cmp).filter(x=>typeof x==='string'&&DATE_RE.test(x));
- const adv=L(a.advice).filter(x=>x&&typeof x==='object'&&x.do).map(x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(x.do)}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}</div></li>`).join('');
- const more=`<p class="d">Blackheads/whiteheads ${v(a.comedones)} · red marks ${v(a.pie)} · dark marks ${v(a.pih)} · scars ${v(a.scars)} · irritation ${v(a.irritation)}</p>${a.vs?`<p class="d"><b>Compared with before: </b>${esc(a.vs)}${cmp.length?' (vs photos from '+cmp.map(md).join(', ')+')':''}</p>`:''}${L(a.notes).map(x=>`<p class="d">${esc(x)}</p>`).join('')}${L(a.links).length?`<span class="lab">Might be linked to your recent logs</span><ul class="list">${li(a.links,'n')}</ul>`:''}${L(a.next).length?`<span class="lab">Next steps</span><ul class="list">${li(a.next,'w')}</ul>`:''}${L(a.tips).length?`<span class="lab">How to improve</span><ul class="list">${li(a.tips,'')}</ul>`:''}${pr?`<span class="lab">Clinic treatments to ask about</span><ul class="list">${pr}</ul>`:''}${a.photo_quality?`<p class="d" style="margin-top:6px">Photo: ${esc(a.photo_quality)}</p>`:''}`;
- return `<div class="ai">${a.summary?`<p class="t">Bottom line: ${esc(a.summary)}</p>`:''}<p class="d">IGA ${v(a.iga)} · inflamed spots ${v(a.inflam)} · vs before ${v(a.change)}</p>${adv?`<span class="lab">Advice</span><ul class="list">${adv}</ul>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:''}<details class="mr"${key?` data-co="${esc(key)}"${S.copen.has(key)?' open':''}`:''}><summary>Details</summary>${more}</details></div>`;
+ // 以前的回答没有 advice、只有 next：那就拿 next 当要做的事
+ const adv=L(a.advice).filter(x=>x&&typeof x==='object'&&x.do),acts=adv.length?adv.map(x=>x.do):L(a.next);
+ const more=`<p class="d">Inflamed spots ${v(a.inflam)} · blackheads/whiteheads ${v(a.comedones)} · red marks ${v(a.pie)} · dark marks ${v(a.pih)} · scars ${v(a.scars)} · irritation ${v(a.irritation)}</p>${a.vs?`<p class="d"><b>Compared with before: </b>${esc(a.vs)}${cmp.length?' (vs photos from '+cmp.map(md).join(', ')+')':''}</p>`:''}${L(a.notes).map(x=>`<p class="d">${esc(x)}</p>`).join('')}${aiWhy(adv)}${L(a.links).length?`<span class="lab">Might be linked to your recent logs</span><ul class="list">${li(a.links,'n')}</ul>`:''}${adv.length&&L(a.next).length?`<span class="lab">Next steps</span><ul class="list">${li(a.next,'w')}</ul>`:''}${L(a.tips).length?`<span class="lab">How to improve</span><ul class="list">${li(a.tips,'')}</ul>`:''}${pr?`<span class="lab">Clinic treatments to ask about</span><ul class="list">${pr}</ul>`:''}${a.photo_quality?`<p class="d" style="margin-top:6px">Photo: ${esc(a.photo_quality)}</p>`:''}`;
+ const sc='IGA '+(a.iga==null||a.iga===''?'—':a.iga)+' of 4 · vs before '+(a.change?skv(a.change):'—');
+ return aiFirst(a.summary||'',sc,acts,a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:'',more,key);
 }
 
 /* ---------- 文字补充 ---------- */
@@ -2461,9 +2477,47 @@ function rSet(){
  rGh();
  const bk=bakHTML(),bc=$('#bak');bc.hidden=!bk;bc.innerHTML=bk;
 }
-function recentMeals(){
+/* ---------- 饭点弹窗：到了饭点这一餐还没记，就问一句；吃了直接在弹窗里记，餐次自动填 ---------- */
+const MEALW={早餐:[480,660],午餐:[720,1020],晚餐:[1080,1380]},MQSNZ=90*60000;// 分钟：8–11 点、12–17 点、18–23 点；没回答就 90 分钟后再问
+let MQ=null;
+function mqState(){if(!MQ||MQ.d!==TODAY){const s=LS.get('mealask');MQ=s&&s.d===TODAY?s:{d:TODAY}}return MQ}
+function mqSet(k,v){const s=mqState();s[k]=v;LS.set('mealask',s)}
+function mealDue(now){
+ const t=now||new Date(),m=t.getHours()*60+t.getMinutes(),d=peek(TODAY),s=mqState();
+ for(const k in MEALW){const w=MEALW[k];if(m<w[0]||m>=w[1])continue;
+  const q=s[k];if(d&&d.meals.some(x=>x.slot===k)||q&&(q.skip||q.until>t.getTime()))return null;
+  return k}
+ return null;
+}
+// 打开 app、切回来、开着的时候每分钟看一次；正在打字、开着别的弹窗、计时、睡觉时不打扰
+function mealNudge(now){
+ if(document.hidden||S.mode==='boot'||ghBusyUI()||TM||$('#night').classList.contains('on'))return;
+ const n=S.set.night,t=now instanceof Date?now:new Date();if(n&&n.st==='bed')return;
+ const k=mealDue(t);if(!k)return;
+ mqSet(k,{until:t.getTime()+MQSNZ});// 直接关掉也算「还没吃」
+ sheet(mqHTML(k));
+}
+function mqHTML(k){
+ const x=aiNow(),n=nextMeal(),idea=n.slot===k&&n.ideas[0]?n.ideas[0].n:'';let rec=recentMeals(k);if(!rec.length)rec=recentMeals();rec=rec.slice(0,4);
+ return tHd(slotN(k)+' time')+`<p class="d" style="margin-top:0">Eaten yet? Log it here${x&&!x.cc?' and '+esc(x.n)+' will rate it':''}.</p>`
+  +(idea?`<p class="d">Idea: ${esc(idea)}</p>`:'')
+  +`<textarea id="mq" maxlength="300" aria-label="What you ate" placeholder="e.g. steak, boiled lettuce, rice" style="margin-top:12px"></textarea>`
+  +(rec.length?`<span class="lab">Eaten lately (tap to fill in)</span><div class="chips">${rec.map(t=>`<button type="button" class="chip" data-act="mqfill" data-v="${esc(t)}">${esc(t.length>14?t.slice(0,14)+'…':t)}</button>`).join('')}</div>`:'')
+  +`<button class="btn" type="button" data-act="mqlog" data-v="${k}">Log and rate</button>`
+  +(x&&x.img?`<label class="btn ghost" for="mealphoto" data-act="mqpho" data-v="${k}">Snap it instead</label>`:'')
+  +`<div class="two"><button class="btn ghost" type="button" data-act="mqlater" data-v="${k}">Not yet</button><button class="btn ghost" type="button" data-act="mqskip" data-v="${k}">Skipped it</button></div>`;
+}
+// 弹窗里记完：跳到饮食页，滚到刚记的那一餐，分数和 AI 点评都在那里
+function mqFood(log){setFTab('meals');if(S.tab!=='food')location.hash='#food';else render();if(log)setTimeout(()=>{const c=document.querySelector('#meals details.meal[open]');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},150)}
+// 记完一餐：先报本地分数；有能马上回答的 AI 就直接让它看（Claude Code 模式要排队，不自动发）
+function mealSaved(m,L){
+ const a=A(m),x=aiNow(),go=!!(x&&!x.cc),ck=go?' · '+x.n+' is checking':'';
+ toast(a.score==null?(L?"Saved. The nutrition panel isn't complete, so there's no score"+ck:go?'Saved. '+x.n+' is checking it':"Saved, but I couldn't spot any foods"):'Saved: '+a.score+'/100'+(a.lab&&a.lab.ok?' · Nutri-Score '+gtxt(a.lab):'')+ck);
+ if(go)aiMeal(m.id);
+}
+function recentMeals(slot){
  const seen=new Set(),out=[];
- for(const k of Object.keys(S.days).sort().reverse().slice(0,14))for(const m of S.days[k].meals.slice().reverse()){const t=m.text.trim();if(t&&!seen.has(t)){seen.add(t);out.push(t)}}
+ for(const k of Object.keys(S.days).sort().reverse().slice(0,14))for(const m of S.days[k].meals.slice().reverse()){const t=m.text.trim();if(t&&!seen.has(t)&&(!slot||m.slot===slot)){seen.add(t);out.push(t)}}
  return out.slice(0,6);
 }
 function nextHTML(){
@@ -2761,7 +2815,7 @@ function trainPrompt(k,json){
   +'\nEvidence points'+(json?' (id: short name, finding)':'')+':\n'+TREF.filter(x=>SRC[x]).map(x=>(json?x+': ':'')+SRC[x][0]+', '+SRC[x][3]).join('\n')
   +(json?'':"\n\nAnswer in casual, everyday English. Keep it short: key points only, one sentence each, nothing said twice:\n1. How the session went\n2. What went well (at most 2)\n3. What to change next time, most important first (at most 3)\n4. Next session: weights, reps and rest\n5. What to eat next (skip it if food was fine)");
 }
-const TRVJ='\nOutput JSON only, nothing else: {"summary":"one sentence under 25 words: how the session went and the one thing that matters most","good":["what went well, with the logged numbers, under 15 words; at most 2"],"fix":[{"area":"design, sets, rest, frequency, food, supplements or recovery","issue":"what is off, with the logged numbers, under 15 words","do":"exactly what to do next time, under 15 words","refs":["ids from the evidence list"]}],"next":"next session for these lifts: weights, reps and rest, under 25 words","food":"what to eat in the next few hours or tomorrow, under 20 words; empty if food was fine","warn":["at most 1, only if it matters"],"doctor":true or false}\nfix: at most 3, most important first. Keep it short: the user reads this on a phone and wants the key points only. Say each point once and never repeat it in another field; leave a field empty ("" or []) when there is nothing new to add. Write in casual, everyday English.';
+const TRVJ='\nOutput JSON only, nothing else: {"summary":"one sentence under 15 words: how the session went and the one thing that matters most","good":["what went well, with the logged numbers, under 12 words; at most 1"],"fix":[{"area":"design, sets, rest, frequency, food, supplements or recovery","issue":"what is off, with the logged numbers, under 12 words","do":"exactly what to do next time, under 12 words","refs":["ids from the evidence list"]}],"next":"next session for these lifts: weights, reps and rest, under 20 words","food":"what to eat in the next few hours or tomorrow, under 15 words; empty if food was fine","warn":["at most 1, only if it matters"],"doctor":true or false}\nfix: at most 2, most important first. Write in casual, everyday English.'+BRIEF;
 // 这次点评看的是哪一版记录：组、饭、补剂、有氧、备注、睡眠和压力。改过就提示可以再问
 function trvSig(k){const d=peek(k);if(!d)return '';const s=JSON.stringify([d.sets,d.meals.map(m=>[m.id,m.text,m.slot]),d.sup,d.cardio,(d.notes&&d.notes.train)||'',d.sleep,d.stress]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 async function aiTrain(k){
@@ -2779,14 +2833,14 @@ function ccTrain(v,j,by){
  day(j.k).trv={by,t:(j.k===TODAY?'':md(TODAY)+' ')+hm(),summary:str(v.summary,300),good:arr(v.good,2),fix,next:str(v.next,240),food:str(v.food,200),warn:arr(v.warn,1),doctor:v.doctor===true,sig:typeof j.sig==='string'?j.sig:''};
  save(j.k);return true;
 }
-// 训练页上的卡片：没问过是一句说明和按钮；问过是一句结论和最该改的一条，全文点开看；记录改过可以再问
+// 训练页上的卡片：没问过是一句说明和按钮；问过是一句结论和最该改的两条，全文点开看；记录改过可以再问
 function trvHTML(dt){
  const d=peek(dt),c=d&&d.trv&&typeof d.trv==='object'?d.trv:null,a=aiNow(),bk='train:'+dt,busy=aiBusy(bk),stale=!!c&&c.sig!==trvSig(dt);
- const f0=c&&Array.isArray(c.fix)?c.fix.find(x=>x&&typeof x==='object'&&(x.do||x.issue)):null;
+ const f2=c&&Array.isArray(c.fix)?c.fix.filter(x=>x&&typeof x==='object'&&(x.do||x.issue)).slice(0,2):[];
  const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="trvai"${busy?' disabled':''}${c?' style="margin-top:8px"':''}>${busy?esc(aiBusyT(a,bk)):c?(stale?'Logs changed. Review again':'Review again'):esc('Ask '+a.n+' to review this session')}</button>`
   :ART&&S.mode==='boot'?'':'<button type="button" class="btn ghost" data-act="trvask">Ask AI (copies the question)</button>';
  if(!c)return btn?`<div class="ai trv"><p class="t">AI session review</p><p class="d">Your sets, rests and how often you train each muscle, with your food, supplements and sleep, checked against the sources in the app.</p>${btn}</div>`:'';
- return `<div class="ai trv"><p class="t">${esc(byN(c.by||'AI')+"'s review")}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${f0?`<p class="d"><b>Change first:</b> ${esc(f0.do||f0.issue)}</p>`:''}<button type="button" class="lmore" data-act="trvread">Read the full review</button>${btn}</div>`;
+ return `<div class="ai trv"><p class="t">${esc(byN(c.by||'AI')+"'s review")}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${f2.length?`<ul class="list">${f2.map(x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do||x.issue)}</p></div></li>`).join('')}</ul>`:''}<button type="button" class="lmore" data-act="trvread">Read the full review</button>${btn}</div>`;
 }
 function trvSheet(dt){
  const d=peek(dt),c=d&&d.trv&&typeof d.trv==='object'?d.trv:null,L=x=>Array.isArray(x)?x.filter(y=>y):[];
@@ -3606,8 +3660,8 @@ const arr=(x,n)=>Array.isArray(x)?x.map(y=>str(y,200)).filter(Boolean).slice(0,n
 async function aiMeal(id,b){
  const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===id),a=aiNow(),bk='meal:'+TODAY+':'+id;if(!m||!a||aiBusy(bk))return;
  const j={kind:'meal',bk,title:'Meal: '+String(m.text||'').slice(0,70),k:TODAY,eid:id};
- S.busy[bk]=1;b.disabled=true;b.textContent=a.n+' is checking…';
- const prompt=mealPrompt(m,d,true)+'\n\nOutput JSON only, no other text: {"score":integer 0 to 100,"summary":"one-line verdict under 15 words","good":["what this meal does well, at most 2"],"watch":["what to watch out for, at most 2"],"better":"the one swap, addition or cut that would help most","next":{"slot":"next meal","ideas":[{"dish":"dish and how to cook it","why":"what it adds"}]},"refs":["ids from the evidence above"]}\nAt most 1 idea for the next meal. Each item under 12 words. Write in casual, everyday English. No medical diagnosis.'+BRIEF;
+ S.busy[bk]=1;if(b){b.disabled=true;b.textContent=a.n+' is checking…'}else render();
+ const prompt=mealPrompt(m,d,true)+'\n\nOutput JSON only, no other text: {"score":integer 0 to 100,"summary":"one-line verdict under 15 words","good":["what this meal does well, at most 1"],"watch":["what to watch out for, at most 1"],"better":"the one swap, addition or cut that would help most","next":{"slot":"next meal","ideas":[{"dish":"dish and how to cook it","why":"what it adds"}]},"refs":["ids from the evidence above"]}\nAt most 1 idea for the next meal. Each item under 10 words. Write in casual, everyday English. No medical diagnosis.'+BRIEF;
  try{ccMeal(await aiJSON(prompt,null,j),j,a.n)}
  catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
@@ -3627,7 +3681,7 @@ async function aiSkin(k,ang){
   const rf=skinRefs(k,ang),ds=refShots(k,ang,rf),pidOf=x=>S.days[x.k].skin.ph[x.a],l=shotLab(d.skin,ang);
   const j={kind:'skin',bk,title:angN(ang)+' skin photo, '+md(k)+(l?' '+l:''),k,ang,pid:String(pid),cmp:ds.slice(0,-1).map(x=>x.k),img:ds.map(x=>String(pidOf(x)))};
   const images=[];if(!a.cc)for(const x of ds)images.push(await PH.blob(pidOf(x)));
-  const prompt=skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what got better or worse since before, under 20 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, at most 2, under 12 words each"],"summary":"bottom line in one sentence under 25 words: how the skin is now and the logged factor most likely linked","links":["a possible link between a habit and skin changes, at most 1; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much, under 15 words","why":"why, based on the photos and logs, under 12 words","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 15 words"}],"doctor":true or false,"photo_quality":"under 10 words on the lighting, focus and angle"}\nAt most 2 advice items, most important first; at most 1 procedure, and only if clearly worth it; everything else under 15 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.'+BRIEF;
+  const prompt=skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what got better or worse since before, under 15 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, at most 2, under 10 words each"],"summary":"bottom line in one sentence under 15 words: how the skin is now and the logged factor most likely linked","links":["a possible link between a habit and skin changes, at most 1; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much, under 12 words","why":"why, based on the photos and logs, under 10 words","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 12 words"}],"doctor":true or false,"photo_quality":"under 10 words on the lighting, focus and angle"}\nAt most 2 advice items, most important first; at most 1 procedure, and only if clearly worth it; everything else under 12 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.'+BRIEF;
   if(ccSkin(await aiJSON(prompt,images,j),j,a.n))toast(a.n+' is done. '+(S.tab==='skin'&&sTab()==='photo'?'See the results under Latest photos':'See the results on the Skin tab, under Photos'));
  }catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
@@ -3706,12 +3760,13 @@ function careRuleHTML(z){
  const tp=x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do)}</p><p class="d">${esc(x.why)}</p>${R(x.refs)}</div></li>`;
  return `<div class="ai"><p class="t">Quick score from your routine${z.score!=null?' · '+z.score+'/100':''}</p><p class="d">${z.done.length?'Done: '+esc(z.done.join(', '))+'. ':"Couldn't spot any steps from your routine. "}This only counts the steps you wrote down. AI can tell you whether your products suit you.</p>${z.tips.length?`<span class="lab">Watch out</span><ul class="list">${z.tips.map(tp).join('')}</ul>`:''}${z.miss.length?`<span class="lab">Missing steps</span><ul class="list">${z.miss.map(li).join('')}</ul>`:''}</div>`;
 }
-function careAIHTML(a){
+function careAIHTML(a,key){
  const L=x=>Array.isArray(x)?x:[];
  const pr=L(a.prod).map(p=>`<li class="it ${p.ok===false?'b':p.ok===true?'':'n'}"><span class="dot"></span><div><p class="t">${esc(p.name)}</p>${p.note?`<p class="d">${esc(p.note)}</p>`:''}</div></li>`).join('');
- const fx=L(a.fix).map(x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do)}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}</div></li>`).join('');
+ const fx=L(a.fix).filter(x=>x&&typeof x==='object'&&x.do),acts=fx.map(x=>x.do),nx=!!a.next&&acts.length<2;if(nx)acts.push(a.next);
  const gd=L(a.good).map(x=>`<li class="it"><span class="dot"></span><p>${esc(x)}</p></li>`).join('');
- return `<div class="ai"><p class="t">${esc(byN(a.by||'AI')+"'s take")}${a.score!=null?' · '+esc(a.score)+'/100':''}${a.t?' · '+esc(a.t):''}</p>${a.summary?`<p class="d">${esc(a.summary)}</p>`:''}${pr?`<span class="lab">Products you used</span><ul class="list">${pr}</ul>`:''}${fx?`<span class="lab">What to change</span><ul class="list">${fx}</ul>`:''}${gd?`<span class="lab">What went well</span><ul class="list">${gd}</ul>`:''}${a.next?`<p class="d" style="margin-top:8px"><b>Next time:</b> ${esc(a.next)}</p>`:''}${a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:''}</div>`;
+ const more=`${pr?`<span class="lab">Products you used</span><ul class="list">${pr}</ul>`:''}${aiWhy(fx)}${gd?`<span class="lab">What went well</span><ul class="list">${gd}</ul>`:''}${a.next&&!nx?`<p class="d" style="margin-top:8px"><b>Next time:</b> ${esc(a.next)}</p>`:''}`;
+ return aiFirst(byN(a.by||'AI')+"'s take"+(a.score!=null?' · '+a.score+'/100':'')+(a.t?' · '+a.t:''),a.summary,acts,a.doctor?`<p class="t" style="margin-top:8px;color:var(--bad)">Worth seeing a dermatologist</p>${R(['nice'])}`:'',more,key);
 }
 const careScore=(k,e)=>e.ai&&typeof e.ai==='object'&&e.ai.score!=null?e.ai.score:careRule(k,e).score;
 // 一条护肤记录：原话、分数、点评；今天和以前的都能重新打分、改、删
@@ -3719,7 +3774,7 @@ function careEntryHTML(k,e){
  const a=e.ai&&typeof e.ai==='object'?e.ai:null,now=aiNow(),busy=aiBusy('care:'+k+':'+e.id),z=a?null:careRule(k,e);
  const sc=a?a.score:busy?null:z.score,cls=sc==null?'n':sc>=80?'':sc>=60?'w':'b',v=esc(k+':'+e.id);
  const r=k===TODAY?rx(S.set,k):null,irr=r&&e.irr&&r.on&&!r.irr?'<button type="button" class="mini" data-act="irr" style="margin-top:10px">Stinging or peeling? Just moisturise tonight and tomorrow</button>':'';
- const fb=busy?`<p class="d" style="margin-top:8px">${esc(ccq('care:'+k+':'+e.id)?'Waiting for Claude Code…':(now?now.n:'AI')+' is scoring…')}</p>`:a?careAIHTML(a):careRuleHTML(z);
+ const fb=busy?`<p class="d" style="margin-top:8px">${esc(ccq('care:'+k+':'+e.id)?'Waiting for Claude Code…':(now?now.n:'AI')+' is scoring…')}</p>`:a?careAIHTML(a,'ca:'+k+':'+e.id):careRuleHTML(z);
  const ai=now?`<button type="button" class="mini" data-act="aicare" data-v="${v}"${busy?' disabled':''}>${a?'Score again':esc('Score with '+now.n)}</button>`:ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askcare" data-v="${v}">Ask AI</button>`;
  return `<details class="meal" data-co="${v}"${S.copen.has(k+':'+e.id)?' open':''}><summary><span class="badge ${cls}">${sc==null?(busy?'…':'?'):sc}</span><span class="mt"><span class="slot">${esc((CPER[e.p]||'')+' '+(e.t||''))}</span><span class="tx">${esc(e.text)}</span></span></summary><p class="ctx">${esc(e.text)}</p>${fb}${irr}<div class="row" style="margin-top:12px">${ai}<button type="button" class="mini" data-act="careedit" data-v="${v}">Edit</button><span class="sp"></span><button type="button" class="mini" data-act="caredel" data-v="${v}">Delete</button></div></details>`;
 }
@@ -3806,7 +3861,7 @@ function careEntryPrompt(k,id,json){
   +'\nIf the entry mentions stinging, peeling, a product change, breakouts or a missed step, respond to it. Do not suggest prescription doses.'
   +(json?'':"\n\nPlease answer in casual, everyday English. "+BRIEFC+"\n1. A score for this routine (0–100) and one sentence on how it went\n2. Each product I used: what it does and whether it suits me\n3. What I did well, 1 point\n4. What to change, 2 points at most: exactly what to do and why, naming the evidence\n5. Whether I should see a dermatologist");
 }
-const CAREJ='\nOutput JSON only, nothing else: {"score":integer 0 to 100,"summary":"one sentence under 20 words on how it went","steps":{"am":{"step id":true or false},"pm":{"step id":true or false}},"products":[{"name":"product or method used, in the user\'s own words","note":"under 12 words: what it does and whether it suits","ok":true or false}],"good":["what went well, at most 1"],"fix":[{"do":"exactly what to change, under 15 words","why":"why, under 12 words","refs":["ids from the list above"]}],"next":"what to do next time, under 15 words; empty if fix already says it","doctor":true or false}\nIn steps, only include steps the entry clearly mentions. Morning ids: wash = cleanser, serum = mark-fading serum, moist = moisturiser, spf = sunscreen. Night ids: wash = cleanser, rx = adapalene/BPO, moist = moisturiser. Use true if it was done, false if the entry clearly says it was not, and leave out anything not mentioned. products: at most 5; fix: at most 2; each item under 15 words. Write in casual, everyday English.'+BRIEF;
+const CAREJ='\nOutput JSON only, nothing else: {"score":integer 0 to 100,"summary":"one sentence under 15 words on how it went","steps":{"am":{"step id":true or false},"pm":{"step id":true or false}},"products":[{"name":"product or method used, in the user\'s own words","note":"under 10 words: what it does and whether it suits","ok":true or false}],"good":["what went well, at most 1"],"fix":[{"do":"exactly what to change, under 12 words","why":"why, under 10 words","refs":["ids from the list above"]}],"next":"what to do next time, under 12 words; empty if fix already says it","doctor":true or false}\nIn steps, only include steps the entry clearly mentions. Morning ids: wash = cleanser, serum = mark-fading serum, moist = moisturiser, spf = sunscreen. Night ids: wash = cleanser, rx = adapalene/BPO, moist = moisturiser. Use true if it was done, false if the entry clearly says it was not, and leave out anything not mentioned. products: at most 5; fix: at most 2; each item under 12 words. Write in casual, everyday English.'+BRIEF;
 async function aiCareEntry(k,id,quiet){
  const a=aiNow(),bk='care:'+k+':'+id,e0=careGet(k,id);if(!a||!e0||aiBusy(bk))return;
  const j={kind:'care',bk,title:'Skincare: '+String(e0.text||'').slice(0,70),k,eid:id,txt:e0.text};
@@ -4244,7 +4299,7 @@ async function aiSup(){
  const k=TODAY,a=aiNow(),bk='sup:'+k;if(!a||aiBusy(bk))return;
  const j={kind:'sup',bk,title:'What to take today ('+md(k)+')',k};
  S.busy[bk]=1;render();
- try{ccSup(await aiJSON(supPrompt(k,true)+'\nOutput JSON only, nothing else: {"summary":"one sentence overall, under 20 words","today":[{"k":"an id from the list above, or x:name","n":dose as a number,"u":"unit: mg, μg, g, IU, ml, capsule, tablet, scoop, sachet or vial","when":"when to take it, under 6 words","why":"why, based on the logs, under 12 words","refs":["ids from the evidence list"]}],"skip":[{"k":"id","why":"why not today, under 10 words"}],"food":"how to cover it with food today, under 15 words","warn":["what to watch out for, at most 1"],"doctor":true or false}\ntoday: at most 3; skip: at most 2. Write in casual, everyday English.'+BRIEF,null,j),j,a.n)}
+ try{ccSup(await aiJSON(supPrompt(k,true)+'\nOutput JSON only, nothing else: {"summary":"one sentence overall, under 15 words","today":[{"k":"an id from the list above, or x:name","n":dose as a number,"u":"unit: mg, μg, g, IU, ml, capsule, tablet, scoop, sachet or vial","when":"when to take it, under 6 words","why":"why, based on the logs, under 10 words","refs":["ids from the evidence list"]}],"skip":[{"k":"id","why":"why not today, under 10 words"}],"food":"how to cover it with food today, under 12 words","warn":["what to watch out for, at most 1"],"doctor":true or false}\ntoday: at most 3; skip: at most 2. Write in casual, everyday English.'+BRIEF,null,j),j,a.n)}
  catch(e){aiFail(e)}
  finally{delete S.busy[bk];render()}
 }
@@ -4262,8 +4317,10 @@ function ccSup(v,j,by){
 }
 function saiHTML(){
  const d=peek(TODAY),c=d&&d.sai&&typeof d.sai==='object'?d.sai:null,a=aiNow(),busy=aiBusy('sup:'+TODAY),L=x=>Array.isArray(x)?x:[],tk=(d&&d.sup)||{};
- const li=x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}${x.n!=null?' '+esc(x.n+' '+x.u):''}${x.when?' · '+esc(x.when):''}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}<div style="margin-top:8px">${tk[x.k]?`<span class="d">Logged today${doseTxt(tk[x.k])?' '+esc(doseTxt(tk[x.k])):''}. To change it, tap it in the list below</span>`:`<button type="button" class="mini" data-act="saitake" data-v="${esc(x.k)}" data-n="${x.n==null?'':x.n}" data-u="${esc(x.u||'')}">Took it, log it</button>`}</div></div></li>`;
- const res=c?`<div class="ai"><p class="t">${esc(byN(c.by||'AI')+"'s suggestions")}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${L(c.today).length?`<span class="lab">Take today</span><ul class="list">${L(c.today).map(li).join('')}</ul>`:''}${L(c.skip).length?`<span class="lab">Not needed today</span><ul class="list">${L(c.skip).map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}</div></li>`).join('')}</ul>`:''}${c.food?`<p class="d" style="margin-top:8px"><b>From food:</b> ${esc(c.food)}</p>`:''}${L(c.warn).map(x=>`<p class="d" style="color:var(--bad)">${esc(x)}</p>`).join('')}${c.doctor?'<p class="t" style="margin-top:8px;color:var(--bad)">Check with a doctor or pharmacist first</p>':''}</div>`:'';
+ const li=x=>`<li class="it"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}${x.n!=null?' '+esc(x.n+' '+x.u):''}${x.when?' · '+esc(x.when):''}</p><div style="margin-top:8px">${tk[x.k]?`<span class="d">Logged today${doseTxt(tk[x.k])?' '+esc(doseTxt(tk[x.k])):''}. To change it, tap it in the list below</span>`:`<button type="button" class="mini" data-act="saitake" data-v="${esc(x.k)}" data-n="${x.n==null?'':x.n}" data-u="${esc(x.u||'')}">Took it, log it</button>`}</div></div></li>`;
+ const why=c?L(c.today).filter(x=>x.why||L(x.refs).length).map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}${R(L(x.refs))}</div></li>`).join(''):'';
+ const more=c?`${why?`<span class="lab">Why</span><ul class="list">${why}</ul>`:''}${L(c.skip).length?`<span class="lab">Not needed today</span><ul class="list">${L(c.skip).map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${esc(supName(x.k))}</p>${x.why?`<p class="d">${esc(x.why)}</p>`:''}</div></li>`).join('')}</ul>`:''}${c.food?`<p class="d" style="margin-top:8px"><b>From food:</b> ${esc(c.food)}</p>`:''}`:'';
+ const res=c?`<div class="ai"><p class="t">${esc(byN(c.by||'AI')+"'s suggestions")}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${L(c.today).length?`<span class="lab">Take today</span><ul class="list">${L(c.today).map(li).join('')}</ul>`:''}${L(c.warn).map(x=>`<p class="d" style="color:var(--bad)">${esc(x)}</p>`).join('')}${c.doctor?'<p class="t" style="margin-top:8px;color:var(--bad)">Check with a doctor or pharmacist first</p>':''}${more?`<details class="mr" data-co="sai:${TODAY}"${S.copen.has('sai:'+TODAY)?' open':''}><summary>Details</summary>${more}</details>`:''}</div>`:'';
  const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="aisup"${busy?' disabled':''}${c?' style="margin-top:10px"':''}>${busy?esc(aiBusyT(a,'sup:'+TODAY)):c?'Logs changed? Check again':esc('Ask '+a.n+' what to take today')}</button>`
   :ART&&S.mode==='boot'?'':`<button type="button" class="btn ghost" data-act="asksup">Ask AI (copies the question)</button>${ART?'':'<p class="d" style="margin-top:8px">Set up AI at the bottom of the Overview tab and the results will show up right here.</p>'}`;
  return `${c?'':'<p class="d">Looks at what you ate in the last 3 days, today\'s training, sleep, skin and what you\'ve already taken, checks it against the evidence, and says which supplements to take today, how much and when.</p>'}${res}${btn}`;
@@ -4336,7 +4393,7 @@ function chkPrompt(k,id,json){
   +'\nEvidence points ('+(json?'id: ':'')+'short name, grade, finding; grade A = guidelines, consensus statements or meta-analyses, B = trials, cohort studies or reviews, C = patient guides, expert advice or small studies):\n'+refs.map(x=>(json?x+': ':'')+SRC[x][0]+', '+SRC[x][1]+', '+SRC[x][3]).join('\n')
   +(json?'':"\n\nPlease answer in casual, everyday English. "+BRIEFC+"\n1. Verdict: go for it / OK with a few changes / not right now / skip it / check with a doctor first, and the main reason\n2. How it fits with my current plan and the advice I've had before\n3. What speaks for it, and what could go wrong\n4. If I do it, exactly how: how much, how often, when, what to pause, and how long to try it before judging\n5. The evidence: which guidelines or studies back this up (only real ones you're sure about, with author, year and journal), and how strong the evidence is overall");
 }
-const CHKJ='\nOutput JSON only, nothing else: {"verdict":"go, tweak, wait, no or doctor","summary":"one sentence under 25 words: can they do it, and the main reason","fit":"one sentence on how it fits their current plan and past advice, naming any clash; empty if it fits fine","good":["what speaks for it, at most 2"],"risks":["what could go wrong or what to watch for, at most 2"],"how":"if they go ahead, under 30 words: how much, how often, when, what to pause, and how long to try it before judging; empty if they should not do it at all","instead":"a better or safer option, under 15 words, if there is one; otherwise empty","evidence":{"level":"strong, moderate, weak or none","note":"under 15 words on how good the research is for this"},"refs":["ids from the evidence points above that back this up"],"sources":[{"name":"another source you are sure exists: author or organisation, year, journal","finding":"what it found, in one sentence"}]}\nverdict: go = fine as described; tweak = fine with the changes in how; wait = not right now (say when, e.g. once irritation settles); no = not worth it or likely to do harm; doctor = needs a doctor or pharmacist first. good and risks at most 2 each, refs at most 5, sources at most 2 (leave it empty rather than guess), each item under 20 words. Write in casual, everyday English.'+BRIEF;
+const CHKJ='\nOutput JSON only, nothing else: {"verdict":"go, tweak, wait, no or doctor","summary":"one sentence under 15 words: can they do it, and the main reason","fit":"one sentence on how it fits their current plan and past advice, naming any clash; empty if it fits fine","good":["what speaks for it, at most 2"],"risks":["what could go wrong or what to watch for, at most 2"],"how":"if they go ahead, under 20 words: how much, how often, when, what to pause, and how long to try it before judging; empty if they should not do it at all","instead":"a better or safer option, under 12 words, if there is one; otherwise empty","evidence":{"level":"strong, moderate, weak or none","note":"under 15 words on how good the research is for this"},"refs":["ids from the evidence points above that back this up"],"sources":[{"name":"another source you are sure exists: author or organisation, year, journal","finding":"what it found, in one sentence"}]}\nverdict: go = fine as described; tweak = fine with the changes in how; wait = not right now (say when, e.g. once irritation settles); no = not worth it or likely to do harm; doctor = needs a doctor or pharmacist first. good and risks at most 2 each, refs at most 5, sources at most 2 (leave it empty rather than guess), each item under 12 words. Write in casual, everyday English.'+BRIEF;
 function chkVerdict(x){
  const s=String(x||'').toLowerCase().trim();if(CHKV[s])return s;
  return /doctor|\bgp\b|pharmac|dermatolog/.test(s)?'doctor':/wait|later|not (?:right )?now|hold off/.test(s)?'wait':/tweak|change|adjust|modif|caution/.test(s)?'tweak':/^(?:no\b|skip|avoid|don)/.test(s)?'no':/^(?:go|yes|ok|fine|safe)/.test(s)?'go':null;
@@ -4356,22 +4413,20 @@ async function aiChk(k,id){
  finally{delete S.busy[bk];render()}
 }
 function ccChk(v,j,by){const e=chkGet(j.k,j.eid);if(!e||e.q!==j.q)return false;e.ai=chkNorm(v,by);save(j.k);return true}
-function chkAIHTML(a){
+function chkAIHTML(a,key){
  const V=CHKV[a.v],L=x=>Array.isArray(x)?x:[],li=(c,x)=>`<li class="it${c}"><span class="dot"></span><p>${esc(x)}</p></li>`;
  const src=L(a.src).map(s=>`<li class="it n"><span class="dot"></span><div><p class="t">${esc(s.n)}</p>${s.f?`<p class="d">${esc(s.f)}</p>`:''}<p class="d"><a href="${esc(pm(s.n))}" target="_blank" rel="noopener">Look it up on PubMed</a></p></div></li>`).join('');
- return `<div class="ai"><p class="t">${esc(byN(a.by||'AI')+"'s verdict: "+(V?V[1]:'not sure'))}</p>${a.sum?`<p class="d">${esc(a.sum)}</p>`:''}`
+ const more=''
   +(a.fit?`<span class="lab">How it fits your plan</span><p class="d">${esc(a.fit)}</p>`:'')
   +(L(a.good).length?`<span class="lab">What speaks for it</span><ul class="list">${a.good.map(x=>li('',x)).join('')}</ul>`:'')
   +(L(a.risk).length?`<span class="lab">Watch out for</span><ul class="list">${a.risk.map(x=>li(' w',x)).join('')}</ul>`:'')
-  +(a.how?`<span class="lab">How to do it safely</span><p class="d">${esc(a.how)}</p>`:'')
-  +(a.alt?`<span class="lab">A better option</span><p class="d">${esc(a.alt)}</p>`:'')
   +`<span class="lab">Evidence${a.lvl?': '+CHKE[a.lvl]:''}</span>${a.evn?`<p class="d">${esc(a.evn)}</p>`:''}${R(a.refs)}`
-  +(src?`<ul class="list" style="margin-top:8px">${src}</ul><p class="d" style="margin-top:6px">The sources with a grade (A, B, C) are in the app's checked library. The others were named by AI and haven't been checked, so look them up before you rely on them.</p>`:(L(a.refs).length?'':`<p class="d" style="margin-top:6px">No sources given for this one, so treat it as a rough opinion.</p>`))
-  +`</div>`;
+  +(src?`<ul class="list" style="margin-top:8px">${src}</ul><p class="d" style="margin-top:6px">The sources with a grade (A, B, C) are in the app's checked library. The others were named by AI and haven't been checked, so look them up before you rely on them.</p>`:(L(a.refs).length?'':`<p class="d" style="margin-top:6px">No sources given for this one, so treat it as a rough opinion.</p>`));
+ return aiFirst(byN(a.by||'AI')+"'s verdict: "+(V?V[1]:'not sure'),a.sum,[a.how,a.alt],'',more,key);
 }
 function chkEntryHTML(k,e){
  const a=e.ai&&typeof e.ai==='object'?e.ai:null,now=aiNow(),co='chk:'+k+':'+e.id,busy=aiBusy(co),V=a&&CHKV[a.v],v=esc(k+':'+e.id);
- const fb=busy?`<p class="d" style="margin-top:8px">${esc(aiBusyT(now,co))}</p>`:a?chkAIHTML(a):'<p class="d" style="margin-top:8px">Not checked yet.</p>';
+ const fb=busy?`<p class="d" style="margin-top:8px">${esc(aiBusyT(now,co))}</p>`:a?chkAIHTML(a,'ck:'+k+':'+e.id):'<p class="d" style="margin-top:8px">Not checked yet.</p>';
  const btn=now?`<button type="button" class="mini" data-act="aichk" data-v="${v}"${busy?' disabled':''}>${a?'Check again':esc('Check with '+now.n)}</button>`:ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askchk" data-v="${v}">Ask AI</button>`;
  return `<details class="meal" data-co="${esc(co)}"${S.copen.has(co)?' open':''}><summary><span class="badge ${busy?'n':V?V[2]:'n'}">${busy?'…':V?V[0]:'?'}</span><span class="mt"><span class="slot">${esc((k===TODAY?'Today':md(k))+(e.t?' '+e.t:''))}</span><span class="tx">${esc(e.q)}</span></span></summary><p class="ctx">${esc(e.q)}</p>${fb}<div class="row" style="margin-top:12px">${btn}<span class="sp"></span><button type="button" class="mini" data-act="chkdel" data-v="${v}">Delete</button></div></details>`;
 }
@@ -4890,7 +4945,7 @@ const H={
   d.meals.push(m);S.open=m.id;$('#meal').value='';S.ms=[];S.slot=null;S.pho=null;
   if(L){S.lab=labBlank();labFill();$('#labpaste').value='';$('#labbox').open=false}
   save(TODAY);render();
-  const a=A(m);toast(a.score==null?(L?"Saved. The nutrition panel isn't complete, so there's no score":"Saved, but I couldn't spot any foods"):'Saved: '+a.score+'/100'+(a.lab&&a.lab.ok?' · Nutri-Score '+gtxt(a.lab):''))},
+  mealSaved(m,L)},
  labparse:()=>{const s=$('#labpaste').value;if(!s.trim()){toast('Paste the text from the pack first');$('#labpaste').focus();return}const r=labParse(s);if(!r){toast("Couldn't find a nutrition panel or ingredients list. You can fill it in yourself");return}labApply(r);toast('Found '+plu(r.cnt,'value')+(r.ing?' and the ingredients':'')+'. Give it a quick check'+(S.lab.amt?'':', then add how much you had'))},
  labb:(b,v)=>{S.lab.b=v==='ml'?'ml':'g';if(S.lab.b==='ml'&&S.lab.cat==='f')S.lab.cat='d';rLab()},
  labcat:(b,v)=>{if(v==='f'||v==='d'||v==='o')S.lab.cat=v;rLab()},
@@ -4900,6 +4955,13 @@ const H={
  phoclear:()=>{S.pho=null;rMealPho()},
  delmeal:(b,v)=>{const d=peek(TODAY);if(!d)return;const i=d.meals.findIndex(m=>m.id===v);if(i<0)return;const m=d.meals.splice(i,1)[0];save(TODAY);render();toast('Meal deleted',()=>{d.meals.splice(i,0,m);save(TODAY);render()})},
  aimeal:(b,v)=>aiMeal(v,b),
+ mqfill:(b,v)=>{const t=$('#mq');if(t)t.value=v},
+ mqlog:(b,v)=>{if(!MEALW[v])return;const el=$('#mq'),t=el?el.value.trim():'';if(!t){toast('Write down what you ate first');if(el)el.focus();return}
+  const d=day(TODAY),m={id:Date.now().toString(36),slot:v,text:t.slice(0,300),ms:[],t:hm()};
+  d.meals.push(m);S.open=m.id;save(TODAY);closeSheet(false);mqFood(true);mealSaved(m)},
+ mqlater:(b,v)=>{if(MEALW[v])mqSet(v,{until:Date.now()+MQSNZ});closeSheet(false);render()},
+ mqskip:(b,v)=>{if(MEALW[v])mqSet(v,{skip:1});closeSheet(false);render();toast("OK, I won't ask about "+slotN(v).toLowerCase()+' again today')},
+ mqpho:(b,v)=>{if(MEALW[v])S.slot=v;closeSheet(false);mqFood(false)},
  supon:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;S.set.sup[v]=!S.set.sup[v];if(!S.set.sup[v])delete S.set.sup[v];if(SUPK[v])S.supAll=true;save('settings');render()},
  supck:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;const d=day(TODAY);if(d.sup[v])delete d.sup[v];else{const q=supDef(v);d.sup[v]=q?{n:q.n,u:q.u}:true}save(TODAY);render()},
  supdose:(b,v)=>{const n=Number(b.dataset.n),u=b.dataset.u;if((!SUPK[v]&&!XKEY.test(v))||!(n>0)||!SUNIT.includes(u))return;const d=day(TODAY),o=d.sup[v];
@@ -5131,13 +5193,14 @@ document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
  if(document.hidden){nHidden(t0);flushAll();ghHidden();return}
  const t=ymd(new Date());if(t!==TODAY){TODAY=t;S.selDay=t}
- nVisible(t0);render();pull();ghWake();
+ nVisible(t0);render();pull();ghWake();setTimeout(mealNudge,1500);
 });
 addEventListener('focus',()=>{pull();ghWake()});
 setInterval(()=>pull(),120000);
 setInterval(()=>{if(!document.hidden)ghSoon(0)},300000);
 addEventListener('online',()=>ghSoon(1000));
 setInterval(ntick,1000);
+setInterval(mealNudge,60000);
 // 新版本：切回 app 时去网站看一眼 sw.js（冷启动时浏览器自己会看）。新版接管页面后，
 // 刚打开或刚切回来、没在打字、没有做到一半的操作，就直接刷新成新版；否则顶部出现「New version ready · Update」，
 // 点它或者下次切回 app 时再刷新。发布时 VER 和 sw.js 的 V 一起换。
