@@ -3543,9 +3543,9 @@ function aiWorkerURL(s){
 const aiPut=c=>{if(!LS.set('ai',c))toast("Couldn't save. Your phone's storage might be full")};
 // 粘贴的 key 先在本机查一遍：常见的错是复制了列表里被遮住的 key，或者把 Claude 订阅的登录 token 当成 API key
 function keyBad(p,k){
- if(p==='cloudflare')return k.length<32?'Your Worker access key must have at least 32 characters. Use the same key you set as XIYAN_ACCESS_KEY in Cloudflare.':'';
  if(/[.…*•·]/.test(k))return "That's a hidden key (it has dots or asterisks in the middle). The full key is only shown once, when you create it, so make a new one and copy it straight away";
  if(!/^[\x21-\x7e]+$/.test(k))return "The key has characters it shouldn't (maybe Chinese text, a space or a line break). Copy it again";
+ if(p==='cloudflare')return k.length<32||k.length>256?'Your Worker access key must have 32–256 characters. Use the same key you set as XIYAN_ACCESS_KEY in Cloudflare.':'';
  if(p==='anthropic'&&/^sk-ant-oat/.test(k))return "That's a Claude subscription token (from a Claude Code sign-in), not an API key. Create a separate API key in the Anthropic Console and add credit there";
  if(p==='anthropic'&&/^sk-ant-admin/.test(k))return "That's an Admin key, which can't call models. Use a normal API key that starts with sk-ant-api";
  const P=AIP[p];if(P&&P.kx&&!k.startsWith(P.kx))return P.n+' keys start with '+P.kx+'. Check you copied the key itself';
