@@ -61,6 +61,19 @@ test('photos retain their order and model can only be configured on the Worker',
   assert.equal(calls.length, 1);
 });
 
+test('the App connection test reaches the model without asking for lifestyle records', async () => {
+  const { env, calls } = fixture(async (_model, input) => {
+    const content = input.messages[0].content.startsWith('This is a connection test.')
+      ? '{"ok":true}'
+      : '{"error":"insufficient_evidence"}';
+    return { choices: [{ message: { content } }] };
+  });
+  const response = await worker.fetch(request({ prompt: 'Output JSON only, nothing else: {"ok":true}' }), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).answer, { ok: true });
+  assert.equal(calls.length, 1);
+});
+
 test('unapproved browser origins fail before authentication or inference', async () => {
   const { env, calls } = fixture();
   for (const origin of ['https://shixuanzhang01.github.io.evil.test', 'null', 'http://localhost:8080']) {
