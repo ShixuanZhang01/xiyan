@@ -1,9 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "xiyan-ai",
+  "name": "xiyan",
   "main": "worker.mjs",
   "compatibility_date": "2026-12-09",
   "workers_dev": true,
+  "preview_urls": false,
   "ai": { "binding": "AI", "remote": true },
   "vars": { "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it" },
   "observability": { "enabled": false }

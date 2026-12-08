@@ -15,7 +15,7 @@
 
 ## 用 Cloudflare 控制台部署
 
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/)，进入 Workers & Pages，创建名为 `xiyan-ai` 的 Worker，保持 Workers Free。
+1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/)，进入 Workers & Pages，使用现有的 `xiyan` Worker，保持 Workers Free。新账号也可创建同名 Worker。
 2. 打开 Worker 代码编辑器，将本目录的 **worker.mjs 全部内容**粘贴为入口模块，保存并部署。初次部署尚未配置密钥，会拒绝分析请求。
 3. 在 Worker 的 Bindings 中添加 **Workers AI** binding，变量名必须为 `AI`。这里用账户内绑定，不需要创建或粘贴 Cloudflare 管理 token。
 4. 在 Settings → Variables and Secrets 中添加 **Secret**：名称为 `XIYAN_ACCESS_KEY`，值是你自己生成的至少 32 位随机密钥。不要把值发给助手或写入仓库。下方命令会将 32 字节随机密钥复制到剪贴板，不打印到终端：
@@ -26,7 +26,9 @@
 
 5. 可选添加普通变量 `AI_MODEL`，值为 `@cf/google/gemma-4-26b-a4b-it`。不填也使用同一默认模型。
 6. 在 Worker 日志／Observability 设置中关闭日志和 tracing。确认没有添加 AI Gateway 内容日志或缓存，重新部署使设置生效。
-7. 复制 Worker 地址，例如 `https://xiyan-ai.your-subdomain.workers.dev`。在 App 的 Cloudflare AI 设置填入这个地址和步骤 4 的访问密钥，再用无个人信息的连接测试验证。
+7. 复制 Worker 地址，例如 `https://xiyan.your-subdomain.workers.dev`。在 App 的 Cloudflare AI 设置填入这个地址和步骤 4 的访问密钥，再用无个人信息的连接测试验证。
+
+如果通过 GitHub 构建部署：仓库根目录保持 `/`，部署命令填写 `npx wrangler deploy --config tools/ai-api/wrangler.jsonc --name xiyan`。先确认构建分支包含本目录的代码；合并接入 PR 后使用 `main`。不要用仓库根目录的自动静态站点配置来部署 AI 后端。
 
 默认允许 App 所在的 `https://shixuanzhang01.github.io`，不包含路径 `/xiyan/`。如需本地预览，额外添加普通变量 `ALLOWED_ORIGINS`，例如 `http://localhost:8080`；多个来源以逗号分隔。必须包含准确协议、域名和端口，不能填写 `*`。默认不允许 localhost。
 
