@@ -147,20 +147,6 @@ textarea{min-height:84px;resize:vertical;display:block}
 .it.w .dot{background:var(--warn)}
 .it.b .dot{background:var(--bad)}
 .it.n .dot{background:var(--mut)}
-.plate{display:grid;grid-template-columns:minmax(140px,190px) minmax(0,1fr);gap:18px;align-items:center}
-.pl{position:relative;aspect-ratio:1/1}
-.pl svg{position:absolute;inset:0;width:100%;height:100%}
-.pl .sc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.pl .sc b{font:800 40px/1 "Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.02em}
-.pl .sc span{font-size:13px;color:var(--mut);margin-top:2px}
-.leg{display:grid;gap:10px}
-.lg{display:grid;grid-template-columns:12px minmax(0,1fr) auto;column-gap:8px;align-items:center}
-.lg i{width:12px;height:12px;border-radius:3px}
-.lg .v{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lg .v small{font-size:13px;color:var(--mut);font-weight:700}
-.lg .s{grid-column:2/-1;color:var(--mut);font-size:13px}
-@media (max-width:400px){.plate{grid-template-columns:clamp(104px,36vw,140px) minmax(0,1fr);gap:14px}.pl .sc b{font-size:28px}.pl .sc span{font-size:11px;margin-top:1px}.leg{gap:8px}.lg .v{font-size:17px}}
-@media (max-width:339px){.plate{grid-template-columns:minmax(0,1fr)}.pl{width:min(200px,100%);margin:0 auto}}
 .ws{font:800 clamp(52px,15vw,68px)/1 "Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
 .ws small{font-size:16px;font-weight:700;color:var(--mut);letter-spacing:0;margin:0 8px 0 4px}
 .dlt{display:inline-block;vertical-align:middle;font-size:13px;font-weight:800;letter-spacing:0;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--mut);white-space:nowrap}
@@ -572,13 +558,29 @@ textarea.note{min-height:64px}
 .menu-row{border-top:1px solid var(--line);padding:9px 0}
 .menu-row:first-child{border:0}
 .menu-photo-state{font-size:13px;color:var(--mut)}
-.checkin-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,37%);align-items:center;gap:14px}
-.checkin-intro h2{font-size:clamp(20px,5.4vw,27px);letter-spacing:-.025em;margin:0}
-.checkin-intro time{display:block;margin-top:3px;color:var(--mut);font-size:13px}
-.checkin-intro img{display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:112px;object-fit:cover;border-radius:13px;background:var(--soft)}
+.today-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,42%);gap:16px;align-items:center;background:var(--soft);padding:18px}
+.today-hero h2{font-size:clamp(32px,8vw,46px);line-height:1.05;letter-spacing:-.045em;margin:4px 0 14px}
+.today-hero time{color:var(--mut);font-size:13px}
+.today-hero img{display:block;width:100%;aspect-ratio:1.15;max-height:155px;object-fit:cover;border-radius:13px}
+.today-hero .btn{margin:0;width:auto;max-width:100%;min-height:44px;padding:8px 14px;white-space:normal}
+.today-log{padding:0 14px}
+.today-log>details{border-top:1px solid var(--line)}
+.today-entry{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:60px;padding:9px 0;border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;list-style:none;font-weight:700}
+.today-entry::-webkit-details-marker{display:none}
+.today-entry::marker{content:""}
+.today-entry .today-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--soft);font-size:19px}
+.today-entry .today-arrow{color:var(--emi);font-size:20px;line-height:1}
+.today-entry small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.today-entry small:empty{display:none}
+.today-log details[open]>.today-entry .today-arrow{transform:rotate(90deg)}
+.today-entry-body{padding:0 0 13px}
+.today-more{margin:0 2px;padding:5px 12px;color:var(--mut);font-size:14px}
+.today-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.today-more>summary::after{content:'+';margin-inline-start:8px;color:var(--emi)}
+.today-more[open]>summary::after{content:'−'}
 .heading-icon{margin-inline-end:5px;font-size:18px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .checkin-intro img{filter:brightness(.82) saturate(.9)}}
-:root[data-theme=dark] .checkin-intro img{filter:brightness(.82) saturate(.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .today-hero img{filter:brightness(.82) saturate(.9)}}
+:root[data-theme=dark] .today-hero img{filter:brightness(.82) saturate(.9)}
 .evidence-note{display:inline-grid;place-items:center;border:0;background:none;color:var(--emi);min-width:30px;min-height:28px;padding:3px 5px;vertical-align:middle;cursor:pointer}
 .evidence-note span{display:grid;place-items:center;width:17px;height:17px;border:1.4px solid currentColor;border-radius:50%;font-size:12px;font-weight:800;line-height:1}
 .evidence-entry+.evidence-entry{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
@@ -595,42 +597,41 @@ textarea.note{min-height:64px}
 <header class="top"><div class="wrap"><h1 lang="zh-CN">熄炎</h1><span class="vh" id="sync" role="status">Connecting…</span><button type="button" class="updp" id="updp" data-act="upd" hidden>New version ready · Update</button><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.0 L10.3 2.2 L13.7 2.2 L14.1 5.0 L15.4 5.6 L17.7 3.8 L20.2 6.3 L18.4 8.6 L19.0 9.9 L21.8 10.3 L21.8 13.7 L19.0 14.1 L18.4 15.4 L20.2 17.7 L17.7 20.2 L15.4 18.4 L14.1 19.0 L13.7 21.8 L10.3 21.8 L9.9 19.0 L8.6 18.4 L6.3 20.2 L3.8 17.7 L5.6 15.4 L5.0 14.1 L2.2 13.7 L2.2 10.3 L5.0 9.9 L5.6 8.6 L3.8 6.3 L6.3 3.8 L8.6 5.6Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></div></header>
 <main><div class="wrap">
 
-<section class="view on" id="v-today">
- <div class="card" id="chkin">
-  <div class="checkin-intro">
-   <div><h2 class="ih">Check-in<button type="button" class="ib" data-act="info" data-v="chkin" aria-expanded="false" aria-label="About the check-in"></button></h2><time id="checkin-date"></time></div>
-   <img src="assets/daily-routine.webp" width="432" height="288" alt="" decoding="async">
-  </div>
-  <div class="more" data-i="chkin" hidden><p class="sub">Your check-in saves when you tap. See changes over time in Insights.</p></div>
-  <span class="lab">New spots today</span><div class="chips" id="qspots"></div>
-  <details class="mr log-options"><summary>Irritation or stress</summary><span class="lab">Irritation</span><div class="chips" id="qirr"></div>
-  <span class="lab">Stress (1 low, 5 high)</span><div class="chips" id="stress"></div></details>
-  <p class="d" id="qinfo" style="margin:12px 0 0"></p>
-  <button type="button" class="mini" data-act="gotab" data-v="ins">See weekly insights</button>
+<section class="view on" id="v-today" aria-labelledby="today-title">
+ <div class="card today-hero">
+  <div><time id="today-date"></time><h2 id="today-title">Today</h2><button class="btn" type="button" data-act="todaymeal">Log a meal</button></div>
+  <img src="assets/daily-routine.webp" width="432" height="288" alt="" decoding="async">
  </div>
- <details class="card" id="today-progress"><summary>Today’s progress</summary>
-  <div class="plate"><div class="pl" id="plate" role="img" aria-label="Today's habit plate"></div><div class="leg" id="legend"></div></div>
-  <span class="lab">Still to do today</span>
-  <div id="next"></div>
+ <div class="card today-log">
+  <button class="today-entry" type="button" data-act="todaywork"><span class="today-icon" aria-hidden="true">🏋️</span><span>Log a workout<small id="today-training-state"></small></span><span class="today-arrow" aria-hidden="true">›</span></button>
+  <details id="today-skin" data-co="today:skin" data-lz="1">
+   <summary class="today-entry"><span class="today-icon" aria-hidden="true">💧</span><span>Skin check<small id="today-skin-state"></small></span><span class="today-arrow" aria-hidden="true">›</span></summary>
+   <div class="today-entry-body">
+    <span class="lab">New spots today</span><div class="chips" id="qspots"></div>
+    <details class="mr log-options"><summary>Irritation or stress</summary><span class="lab">Irritation</span><div class="chips" id="qirr"></div>
+    <span class="lab">Stress (1 low, 5 high)</span><div class="chips" id="stress"></div></details>
+    <button type="button" class="mini" data-act="goskin">Skin photos</button>
+   </div>
+  </details>
+  <details id="today-sleep" data-co="today:sleep" data-lz="1">
+   <summary class="today-entry"><span class="today-icon" aria-hidden="true">🌙</span><span>Sleep<small id="today-sleep-state"></small></span><span class="today-arrow" aria-hidden="true">›</span></summary>
+   <div class="today-entry-body">
+    <div id="lastn"></div><div id="tonite"></div>
+    <details class="mr log-options" id="today-sleep-history" data-co="today:sleep-history" data-lz="1"><summary>Sleep history</summary><div id="sl7"></div></details>
+   </div>
+  </details>
+ </div>
+ <details class="today-more" id="today-more">
+  <summary>Notes and earlier entries</summary>
+  <label class="lab" for="dnote">Today’s note</label>
+  <textarea id="dnote" class="note" data-note="day" maxlength="500" placeholder="Add a note…"></textarea>
+  <details class="mr log-options" id="latec">
+   <summary>Log an earlier day</summary>
+   <div class="chips" id="lday" role="group" aria-label="Which day"></div>
+   <textarea id="latetext" class="note" maxlength="300" aria-label="What you forgot to log" placeholder="e.g. had protein powder with milk" style="margin-top:10px"></textarea>
+   <button class="btn" type="button" data-act="late">Read and log</button>
+  </details>
  </details>
- <div class="card" id="slc">
-  <h2><span class="heading-icon" aria-hidden="true">🌙</span>Sleep</h2>
-  <div id="tonite"></div>
-  <div id="lastn"></div>
-  <details class="mr log-options"><summary>Sleep history</summary><div id="sl7"></div></details>
- </div>
- <div class="card" id="supc"></div>
- <div class="card">
-  <h2>Anything else today</h2>
-  <textarea id="dnote" class="note" data-note="day" maxlength="500" aria-label="Anything else today" placeholder="Optional, saves by itself. e.g. exam week, hotpot, up late"></textarea>
- </div>
- <details class="card" id="latec">
-  <summary>Log an earlier day</summary>
-  <div class="chips" id="lday" role="group" aria-label="Which day"></div>
-  <textarea id="latetext" class="note" maxlength="300" aria-label="What you forgot to log" placeholder="e.g. took creatine 5 g before bed, had protein powder with milk" style="margin-top:10px"></textarea>
-  <button class="btn" type="button" data-act="late">Read and log</button>
- </details>
- <details class="card" id="inst" hidden></details>
 </section>
 
 <section class="view" id="v-food">
@@ -794,6 +795,7 @@ textarea.note{min-height:64px}
  <details class="card" id="fold-ai"><summary>AI analysis<span class="pv" id="aisum"></span></summary><div id="aicfg"></div></details>
  <details class="card" id="fold-gh" hidden><summary>Sync your phone and computer<span class="pv" id="ghsum"></span></summary><div id="ghc"></div></details>
  <div class="card" id="bak"></div>
+ <details class="card" id="inst" hidden></details>
  <p class="foot">Not medical advice. If you get nodules or cysts, start scarring, or see no improvement after 12 weeks of proper treatment, see a dermatologist.<br><span id="footx">To use it like a phone app: open this page in your phone's browser, sign in to Claude, tap "Add to Home Screen", and open it from that icon from then on.</span></p>
 </section>
 
@@ -835,7 +837,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-09k';
+const VER='2026-12-09l';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1912,23 +1914,6 @@ function rx(st,dt){
  if(w<=4)return{set:true,w,on:n%2===0,why:'Week '+w+': every other night'};
  return{set:true,w,on:true,why:'Week '+w+': every night'};
 }
-function score(dt){
- const d=peek(dt);
- let food=0,fs='Nothing logged yet';
- if(d&&d.meals.length){const sc=d.meals.map(m=>A(m).score).filter(x=>x!=null);if(sc.length){const av=sc.reduce((a,b)=>a+b,0)/sc.length;food=Math.round(av/4);fs=plu(d.meals.length,'meal')+' · avg '+Math.round(av)}else fs=plu(d.meals.length,'meal')+', no foods recognised'}
- const tp=planOf(dt);let tr=0,ts='';
- if(tp==='R'){tr=25;ts='Rest day'}
- else if(tp==='C'){const m=(d&&d.cardio)||0,q=cmEq(dt,d);tr=Math.round(25*Math.min(1,q/40));ts=m?'Cardio '+m+' min'+(q>m?' at a hard pace, counts double':''):'No cardio yet'}
- else{const s=setsDone(d,tp);tr=Math.round(25*s.done/s.total);ts=SES[tp].n+' '+s.done+'/'+s.total+' sets'}
- const r=rx(S.set,dt);const items=AM.length+(r.on?3:2);let dn=0;
- if(d){dn+=AM.filter(x=>d.am[x.k]).length;dn+=PM.filter(x=>(x.k!=='rx'||r.on)&&d.pm[x.k]).length}
- const sk=Math.round(25*dn/items);const ss=dn+'/'+items+' steps';
- let rs=0,rss='Not filled in';
- if(d&&d.sleep!=null)rs+=d.sleep>=7&&d.sleep<=9?15:d.sleep>9?10:d.sleep>=6?9:3;
- if(d&&d.stress!=null)rs+=[10,10,6,3,0][d.stress-1]||0;
- if(d&&(d.sleep!=null||d.stress!=null))rss=[d.sleep!=null?'Slept '+d.sleep+' h':'',d.stress!=null?'Stress '+d.stress:''].filter(Boolean).join(' · ');
- return{food,tr,sk,rs,total:food+tr+sk+rs,fs,ts,ss,rss};
-}
 function weekStats(){
  const m=mon(TODAY);let fish=0,sug=0,fry=0,vegM=0,n=0;const lb=labZ();
  for(let i=0;i<7;i++){const d=peek(add(m,i));if(!d)continue;for(const x of d.meals){const a=A(x);if(a.score==null)continue;if(a.fish)fish++;if(a.drink||a.sweet)sug++;if(a.fried||a.upf)fry++;if(x.slot!=='加餐'){n++;if(a.veg)vegM++}labAdd(lb,a,x)}}
@@ -1956,31 +1941,6 @@ function nextMeal(){
  return{slot,need,ideas:[home,quick].filter(Boolean).map(r=>r.x)};
 }
 function lastSkin(){return Object.keys(S.days).filter(k=>{const s=S.days[k].skin;return s&&Object.keys(s.ph).length}).sort().pop()||null}
-function actions(){
- const out=[],d=peek(TODAY),r=rx(S.set,TODAY),tp=planOf(TODAY);
- const ng=S.set.night,hr=new Date().getHours();
- if(ng.st==='plan')out.push(['','Bed at '+tm(ng.plan),'I\'ll check in with you then. Adults need at least 7 hours a night.',['watson']]);
- else if(ng.st==='bed')out.push(['','Tap "I\'m up" when you wake up','Your wake time is when you first open this page.',['watson']]);
- else if(!d||d.sleep==null){if(hr>=5)out.push(['n','Last night\'s sleep isn\'t logged','Add it under Sleep below. Tonight, tap "Going to bed" before you sleep and it\'ll log your bedtime and wake time for you.',['irwin']])}
- else if(d.sleep<7)out.push(['w','Go to bed 30–60 min earlier tonight','You got '+d.sleep+' h last night. Adults need at least 7.',['watson','irwin']]);
- const n=nextMeal();
- out.push(['',slotN(n.slot)+': '+(n.ideas[0]?n.ideas[0].n:'half a plate of veg, a palm of protein, a fist of carbs'),n.need[0][1],n.need[0][2]]);
- if(tp==='A'||tp==='B'){const s=setsDone(d,tp);if(s.done<s.total)out.push(['','Today: '+SES[tp].n,s.done?plu(s.total-s.done,'set')+' to go':isShort(TODAY)?'Short version, about 30 min.':'5 exercises, about 50 min.',['acsm','who']])}
- else if(tp==='C'){const sh=isShort(TODAY);if(!d||(d.cardio||0)<(sh?20:30))out.push(['','Cardio today: '+(sh?'20–25':'40–50')+' min',sh?'Hard pace: you can only say a few words at a time.':'Moderate pace: you can talk but not sing.',['who','cdc']])}
- else out.push(['','Rest day','A 20–30 min walk is plenty. Back at it tomorrow.',['who']]);
- if(!r.set)out.push(['n','Set your adapalene/BPO start date','Add it on the Skin tab and the app works out which nights to use it.',['aad24']]);
- else out.push(['',r.on?'Adapalene/BPO tonight':'Just moisturise tonight, no treatment',r.why,r.on?['aad24','eu']:['expert']]);
- const due=supPlan().filter(k=>!(d&&d.sup&&d.sup[k]));
- if(due.length)out.push(['','Supplements still to take',due.map(k=>(SUPK[k]?SUPK[k].when+': ':'')+supName(k)+((S.set.supd||{})[k]?' '+doseTxt(S.set.supd[k]):'')).join('; '),[]]);
- if(d&&d.stress>=4)out.push(['w','High stress: put sleep first tonight and move a bit during the day','Acne gets worse with exam stress, and regular exercise lowers CRP (an inflammation marker).',['chiu','fedewa']]);
- const ls=lastSkin();
- if(!ls)out.push(['n','Take a baseline photo','Every later photo gets compared with it. Take it on the Skin tab, under Photos.',['expert']]);
- else if(gap(ls,TODAY)>=7)out.push(['n',gap(ls,TODAY)+' days since your last photo','Take one from the same angle and compare.',['expert']]);
- if(S.mode==='idb'&&!ghFresh()){const b=S.set.bak,nd=Object.keys(S.days).filter(k=>hasData(S.days[k])).length;
-  if(nd>=2&&(!b||Date.now()-b>7*864e5))out.push(['w',b?'Time for a backup':'Back up your data',(b?'Your last backup was '+gap(ymd(new Date(b)),TODAY)+' days ago. ':'Your data only lives in this device\'s browser. Deleting the home screen icon or clearing browser data wipes it too. ')+'Tap "Export backup" in Settings (the gear at the top).',[]])}
- return out;
-}
-
 /* ---------- 综合评估：最近 7 天（含今天），每记一条马上重算 ---------- */
 // 计分参照美国心脏协会 Life's Essential 8（LE8）：每项 0–100 分，总分取各项平均、不加权；睡眠和运动直接用 LE8 的计分表
 // 今天还没过完：今天做了的算进去，没做的不扣分（护肤只算今天已经记了的早上或晚上）
@@ -2291,7 +2251,7 @@ const HOW=[
  ['Skincare',"Each step in your routine is weighted, and the score is how much of it you did: morning sunscreen and night treatment count 3 each, cleanser and moisturiser 2 each, mark-fading serum 1. Nights with no treatment planned, or paused because of irritation, don't count for treatment. Treatment and sunscreen are also tracked on their own, and 80% counts as done. Anything not logged counts as not done.",['aad24','apig','pqa']],
  ['Food',"Scored like the HEI (Healthy Eating Index): 6 parts, then averaged. Veg and protein: the share of main meals that have them. Refined carbs: the fewer the better. Fish: full marks at twice a week. Added sugar, and fried or ultra-processed food: full marks at once a week or less, 0 if it's every day, scaled in between. Foods are picked up from the words you type, with no gram amounts, so it's a rough estimate. Packaged food with the nutrition panel filled in is scored on its rating and how much you ate, and sugar and ultra-processing from the label and ingredients count toward the added sugar and fried/ultra-processed parts. Milk has mixed evidence and alcohol is usually rare, so both only get reminders and aren't scored. Needs at least 5 meals over 3 days.",['hei','cn','dga','smith','penso']],
  ['Not scored',"Stress is a state, and breakouts and photos are results. They're tracked separately so you can see whether they line up with your habits (under Stats).",['chiu']],
- ['Today',"The plate on the Today tab only counts what you've done today; the score up top looks at the last 7 days. Neither is a blood test for inflammation (like hs-CRP). Today isn't over yet, so what you've done counts and what you haven't doesn't cost you points. For example, night skincare only counts once you log it. Exercise and skincare that aren't logged count as not done, so the past 7 days need at least 3 days with logs.",[]]
+ ['Today',"Today’s completed logs count toward the weekly score. There’s no penalty for something you haven’t done yet today. For earlier days, an exercise or skincare step without a log is treated as incomplete. The score needs at least three days of logs.",[]]
 ];
 // 折线图：最近 28 天，每个点是截至那天的 7 天得分（0–100）
 function lineSVG(ser,lab){
@@ -2403,19 +2363,6 @@ function statHTML(G=aggMemo()){
 }
 
 /* ---------- 画图和片段 ---------- */
-function arc(r0,r1,a0,a1){
- const P=(r,a)=>(100+r*Math.cos(a*Math.PI/180)).toFixed(2)+' '+(100+r*Math.sin(a*Math.PI/180)).toFixed(2);
- return 'M'+P(r0,a0)+'L'+P(r1,a0)+'A'+r1+' '+r1+' 0 0 1 '+P(r1,a1)+'L'+P(r0,a1)+'A'+r0+' '+r0+' 0 0 0 '+P(r0,a0)+'Z';
-}
-function plateSVG(parts){
- let s='<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
- parts.forEach((p,i)=>{const a0=-90+i*90+3,a1=-90+(i+1)*90-3,ri=44,R0=92;
-  s+='<path d="'+arc(ri,R0,a0,a1)+'" fill="var(--soft)"/>';
-  const r=ri+(R0-ri)*Math.max(0,Math.min(1,p.v/25));
-  if(p.v>0)s+='<path d="'+arc(ri,r,a0,a1)+'" fill="'+p.c+'"/>';
- });
- return s+'</svg>';
-}
 const chipRow=(act,opts,cur,lab)=>opts.map(o=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(o)}" aria-pressed="${o===cur}">${esc(lab?lab(o):o)}</button>`).join('');
 const whyList=L=>L.map(x=>`<li class="it"><span class="dot"></span><p>${esc(x[0])}${R(x[1])}</p></li>`).join('');
 function mealHTML(m,demo){
@@ -2478,28 +2425,21 @@ function recentNotes(k,n){
 
 /* ---------- 各页渲染 ---------- */
 function rToday(){
- const date=$('#checkin-date');date.dateTime=TODAY;date.textContent=WD[dow(TODAY)]+' · '+md(TODAY);
- const s=score(TODAY);
- const P=[['Food','var(--em)',s.food,s.fs],['Training','var(--ink)',s.tr,s.ts],['Skincare','var(--pkw)',s.sk,s.ss],['Rest','var(--tint)',s.rs,s.rss]];
- const pl=$('#plate');
- pl.innerHTML=plateSVG(P.map(p=>({v:p[2],c:p[1]})))+`<div class="sc"><b>${s.total}</b><span>of 100</span></div>`;
- pl.setAttribute('aria-label',"Today's progress "+s.total+': '+P.map(p=>p[0]+' '+p[2]+'/25').join(', '));
- $('#legend').innerHTML=P.map(p=>`<div class="lg"><i style="background:${p[1]}"></i><span class="t">${p[0]}</span><span class="v">${p[2]}<small>/25</small></span><span class="s">${esc(p[3])}</span></div>`).join('');
- const ac=actions(),liA=a=>`<li class="it ${a[0]}"><span class="dot"></span><div><p class="t">${esc(a[1])}</p><p class="d">${esc(a[2])}</p>${R(a[3])}</div></li>`;
- $('#next').innerHTML=`<ul class="list">${ac.slice(0,3).map(liA).join('')}</ul>${ac.length>3?`<details class="mr" data-co="t:next"${S.copen.has('t:next')?' open':''}><summary>${ac.length-3} more</summary><ul class="list">${ac.slice(3).map(liA).join('')}</ul></details>`:''}`;
- const d=peek(TODAY);
- $('#tonite').innerHTML=tonightHTML();
- $('#lastn').innerHTML=lastHTML();
- $('#sl7').innerHTML=sl7HTML();
+ const date=$('#today-date');date.dateTime=TODAY;date.textContent=WD[dow(TODAY)]+' · '+md(TODAY);
+ const d=peek(TODAY),sk=d?.skin,night=S.set.night;
+ $('#today-training-state').textContent=allSets(d)||d?.cardio?'Logged today':'';
+ $('#today-skin-state').textContent=sk?.spots!=null||sk?.irr!=null||d?.stress!=null?'Checked in':'';
+ $('#today-sleep-state').textContent=night.st==='plan'?'Bedtime countdown':night.st==='bed'?'Sleep in progress':d?.sleep!=null?durS(d.sleep*HR)+' last night':'';
+ if($('#today-skin').open){
+  $('#stress').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-act="stress" data-v="${n}" aria-pressed="${d?.stress===n}">${n}</button>`).join('');
+  $('#qspots').innerHTML=chipRow('qspots',SPOTS,sk?.spots);
+  $('#qirr').innerHTML=chipRow('qirr',IRR,sk?.irr,irrN);
+ }
+ if($('#today-sleep').open){
+  $('#tonite').innerHTML=tonightHTML();$('#lastn').innerHTML=lastHTML();
+  if($('#today-sleep-history').open)$('#sl7').innerHTML=sl7HTML();
+ }
  noteBox('#dnote',TODAY,d&&d.notes.day);lateChips();
- $('#stress').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-act="stress" data-v="${n}" aria-pressed="${!!d&&d.stress===n}">${n}</button>`).join('');
- const sk=d&&d.skin;
- $('#qspots').innerHTML=chipRow('qspots',SPOTS,sk?sk.spots:null);
- $('#qirr').innerHTML=chipRow('qirr',IRR,sk?sk.irr:null,irrN);
- const nph=sk&&sk.ph?Object.keys(sk.ph).length:0;
- $('#qinfo').innerHTML=(sk&&(sk.spots!=null||sk.irr!=null)?'Saved'+(sk.t?' at '+esc(sk.t):'')+'. ':'')+(nph?plu(nph,'photo')+' today. ':'Photos once or twice a week: ')+'<button type="button" class="lnk" data-act="goskin">'+(nph?'See photos':'take skin photos')+'</button>';
- $('#supc').innerHTML=supSumHTML();
- const ic=$('#inst'),showI=!ART&&!installed();ic.hidden=!showI;if(showI&&!ic.firstElementChild)ic.innerHTML='<summary>Install on your phone</summary>'+instHTML();
 }
 // 设置页：AI、同步、备份
 function rSet(){
@@ -2508,6 +2448,7 @@ function rSet(){
  if(S.aiE&&S.aiE!==AIEO){AIEO=S.aiE;$('#fold-ai').open=true}
  rGh();
  const bk=bakHTML(),bc=$('#bak');bc.hidden=!bk;bc.innerHTML=bk;
+ const ic=$('#inst'),showI=!ART&&!installed();ic.hidden=!showI;if(showI&&!ic.firstElementChild)ic.innerHTML='<summary>Install on your phone</summary>'+instHTML();
 }
 /* ---------- 饭点弹窗：到了饭点这一餐还没记，就问一句；吃了直接在弹窗里记，餐次自动填 ---------- */
 const MEALW={早餐:[480,660],午餐:[720,1020],晚餐:[1080,1380]},MQSNZ=90*60000;// 分钟：8–11 点、12–17 点、18–23 点；没回答就 90 分钟后再问
@@ -2529,7 +2470,11 @@ function mealNudge(now){
  mqSet(k,{until:t.getTime()+MQSNZ});// 直接关掉也算「还没吃」
  sheet(mqHTML(k));
 }
-function mqHTML(k){
+function mqHTML(k,quick=false){
+ if(quick)return tHd('Log a meal')+`<label class="lab" for="mqslot">Meal</label><select id="mqslot">${SLOTS.map(s=>`<option value="${s}"${s===k?' selected':''}>${slotN(s)}</option>`).join('')}</select>
+  <label class="lab" for="mq">What did you eat?</label><textarea id="mq" maxlength="300" placeholder="e.g. chicken rice and greens"></textarea>
+  <button class="btn" type="button" data-act="mqlog" data-v="${k}">Save meal</button>
+  ${aiNow()?.img?`<label class="btn ghost" for="mealphoto" data-act="mqpho" data-v="${k}">Take a meal photo</label>`:''}`;
  const x=aiNow(),n=nextMeal(),idea=n.slot===k&&n.ideas[0]?n.ideas[0].n:'';let rec=recentMeals(k);if(!rec.length)rec=recentMeals();rec=rec.slice(0,4);
  return tHd(slotN(k)+' time')+`<p class="d" style="margin-top:0">Eaten yet? Log it here${x&&!x.cc?' and '+esc(x.n)+' will rate it':''}.</p>`
   +(idea?`<p class="d">Idea: ${esc(idea)}</p>`:'')
@@ -4824,13 +4769,6 @@ function saiHTML(){
   :ART&&S.mode==='boot'?'':`<button type="button" class="btn ghost" data-act="asksup">Ask AI (copies the question)</button>${ART?'':'<p class="d" style="margin-top:8px">Set up AI at the bottom of the Overview tab and the results will show up right here.</p>'}`;
  return `${c?'':'<p class="d">Looks at what you ate in the last 3 days, today\'s training, sleep, skin and what you\'ve already taken, checks it against the evidence, and says which supplements to take today, how much and when.</p>'}${res}${btn}`;
 }
-// 「综合」页的补剂卡片：今天吃了没有、最近 7 天、AI 今天的建议
-function supSumHTML(){
- const d=peek(TODAY),tk=(d&&d.sup)||{},pl=supPlan(),ks=[...new Set(pl.concat(Object.keys(tk)))],wk=supLine(supStat(TODAY,7),pl,7),c=d&&d.sai&&typeof d.sai==='object'?d.sai:null;
- const today=ks.length?`<ul class="list">${ks.map(k=>{const v=tk[k];return `<li class="it${v?'':' n'}"><span class="dot"></span><p>${esc(supName(k))}${v?(doseTxt(v)?' '+esc(doseTxt(v)):' taken'):': not yet'}</p></li>`}).join('')}</ul>`:'<p class="d">Nothing logged today. Under Food, then Supplements, you can log what you took and how much in one line.</p>';
- return `<h2>Supplements</h2><span class="lab" style="margin-top:0">Today</span>${today}${wk?`<span class="lab">Last 7 days (including today)</span><p class="d">${esc(wk)}</p>`:''}${c&&c.summary?`<span class="lab">${esc(byN(c.by||'AI')+"'s suggestion for today")}</span><p class="d">${esc(c.summary)}</p>`:''}<button class="btn ghost" type="button" data-act="gosup">Log supplements and see what to take today</button>`;
-}
-
 /* ---------- 先验证再做：还没做的打算（护肤、饮食、补剂、训练）先问 AI 可不可行，要有文献依据 ---------- */
 // 结论：go 可以 / tweak 改一下再做 / wait 先别 / no 别做 / doctor 先问医生。[徽章, 一句话, 颜色]
 const CHKV={go:['Go','Go for it',''],tweak:['Tweak','OK with a few changes','w'],wait:['Wait','Not right now','w'],no:['Skip','Better to skip it','b'],doctor:['Doctor','Check with a doctor first','b']};
@@ -5072,7 +5010,6 @@ const GHREADME='This repo holds the logs from the offline version of the 熄炎 
 const GH={run:null,show:false,again:'',t:null,at:0,first:0,last:0,lat:0,err:'',hard:false,info:null,base:null,dl:new Map(),noph:new Set(),badph:new Set()};
 const ghCfg=()=>{const c=LS.get('gh');return c&&typeof c.repo==='string'&&GHREPO.test(c.repo)&&typeof c.tok==='string'&&c.tok?c:null};
 const ghMeta=()=>{const c=ghCfg(),m=LS.get('ghc');return c&&m&&m.repo===c.repo?m:null};
-const ghFresh=()=>{const m=ghMeta();return !!(m&&m.at&&Date.now()-m.at<7*864e5)};
 // 「用户名/仓库名」，也接受直接粘贴的仓库网址
 function ghRepoIn(s){
  s=String(s||'').trim();
@@ -5415,6 +5352,8 @@ function bakHTML(){
 
 /* ---------- 事件 ---------- */
 const H={
+ todaymeal:()=>sheet(mqHTML(guessSlot(),true)),
+ todaywork:()=>{S.selDay=TODAY;H.tnl()},
  upd:()=>updGo(),
  ref:(b,v)=>openRef(v),
  reviewref:(b,v)=>{const rv=S.set.wrev,a=v==='concern'?rv?.concern:rv?.actions?.[Number(v)];if(a)openRef((a.refs||[]).join(','),reviewRefPapers(a,rv))},
@@ -5468,12 +5407,12 @@ const H={
  delmeal:(b,v)=>{const d=peek(TODAY);if(!d)return;const i=d.meals.findIndex(m=>m.id===v);if(i<0)return;const m=d.meals.splice(i,1)[0];save(TODAY);render();toast('Meal deleted',()=>{d.meals.splice(i,0,m);save(TODAY);render()})},
  aimeal:(b,v)=>aiMeal(v,b),
  mqfill:(b,v)=>{const t=$('#mq');if(t)t.value=v},
- mqlog:(b,v)=>{if(!MEALW[v])return;const el=$('#mq'),t=el?el.value.trim():'';if(!t){toast('Write down what you ate first');if(el)el.focus();return}
+ mqlog:(b,v)=>{v=$('#mqslot')?.value||v;if(!SLOTS.includes(v))return;const el=$('#mq'),t=el?el.value.trim():'';if(!t){toast('Write down what you ate first');if(el)el.focus();return}
   const d=day(TODAY),m={id:Date.now().toString(36),slot:v,text:t.slice(0,300),ms:[],t:hm()};
   d.meals.push(m);S.open=m.id;save(TODAY);closeSheet(false);mqFood(true);mealSaved(m)},
  mqlater:(b,v)=>{if(MEALW[v])mqSet(v,{until:Date.now()+MQSNZ});closeSheet(false);render()},
  mqskip:(b,v)=>{if(MEALW[v])mqSet(v,{skip:1});closeSheet(false);render();toast("OK, I won't ask about "+slotN(v).toLowerCase()+' again today')},
- mqpho:(b,v)=>{if(MEALW[v])S.slot=v;closeSheet(false);mqFood(false)},
+ mqpho:(b,v)=>{v=$('#mqslot')?.value||v;if(SLOTS.includes(v))S.slot=v;closeSheet(false);mqFood(false)},
  supon:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;S.set.sup[v]=!S.set.sup[v];if(!S.set.sup[v])delete S.set.sup[v];if(SUPK[v])S.supAll=true;save('settings');render()},
  supck:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;const d=day(TODAY);if(d.sup[v])delete d.sup[v];else{const q=supDef(v);d.sup[v]=q?{n:q.n,u:q.u}:true}save(TODAY);render()},
  supdose:(b,v)=>{const n=Number(b.dataset.n),u=b.dataset.u;if((!SUPK[v]&&!XKEY.test(v))||!(n>0)||!SUNIT.includes(u))return;const d=day(TODAY),o=d.sup[v];
@@ -5517,7 +5456,7 @@ const H={
   const dn=z.o===2?md(z.k):ldayN(z.o);
   toast(got.length?'Added to '+dn+': '+got.join(', '):'Saved as a note for '+dn,()=>{const dd=day(z.k);dd.sup=old.s;dd.meals=old.m;if(old.n)dd.notes.day=old.n;else delete dd.notes.day;S.set.supd=old.q;save(z.k);save('settings');render();const e2=$('#latetext');if(e2&&!e2.value)e2.value=z.t})},
  lslot:(b,v)=>{if(!LT||!LT.meal||!SLOTS.includes(v))return;LT.off=[...document.querySelectorAll('#sheet [data-lt]')].filter(c=>!c.checked).map(c=>c.dataset.lt);LT.meal.slot=v;openSheet(lateSheet(LT))},
- golate:()=>{location.hash='#today';setTimeout(()=>{const c=$('#latec');if(c){c.open=true;c.scrollIntoView({block:'start'})}const t=$('#latetext');if(t)try{t.focus({preventScroll:true})}catch(_){}},80)},
+ golate:()=>{location.hash='#today';setTimeout(()=>{$('#today-more').open=true;const c=$('#latec');c.open=true;c.scrollIntoView({block:'start'});$('#latetext').focus({preventScroll:true})},80)},
  aisup:()=>aiSup(),
  asksup:()=>copyText(supPrompt(TODAY,false),'Question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in'),
  saitake:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;const d=day(TODAY);if(d.sup[v])return;
