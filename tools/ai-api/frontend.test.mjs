@@ -475,8 +475,8 @@ test('workout shortcuts can log a selected day and only preview future sessions'
 });
 
 const foodSource = html.slice(html.indexOf('const AFCD_MEAL='), html.indexOf('let FTAB=null;'));
-function foodHarness() {
-  const context = vm.createContext({ SRC: {}, METHODS: [], methN: x => x });
+function foodHarness(globals = {}) {
+  const context = vm.createContext({ SRC: {}, METHODS: [], methN: x => x, ...globals });
   vm.runInContext(foodSource, context);
   return context;
 }
@@ -516,6 +516,54 @@ test('menu translation preserves source readings and ranking factors in training
   assert.equal(menu.partial,true);
   assert.equal(f.menuPicks(menu.items,f.menuContext('auto','R',false,false))[0].item.original,'Garden salmon');
   assert.equal(f.menuPicks(menu.items,f.menuContext('auto','B',false,true))[0].item.original,'Chicken rice');
+});
+
+test('café drinks and vague dessert names cannot earn a meal score', () => {
+  const f = foodHarness();
+  const overstated = {kind:'main',plant:true,protein:true,fibre:true,discretionary:false,carb:true};
+  const menu = f.normMenu({items:[
+    {original:'Choconanas', zh:'巧克力香蕉', section:'Smoothies', category:'main', profile:overstated},
+    {original:'Blueberry bliss', zh:'蓝莓特饮', category:'main', profile:overstated},
+    {original:'Long black', zh:'黑咖啡', price:'5', category:'main', profile:overstated},
+  ]});
+  assert.deepEqual(plain(menu.items.map(x=>x.profile)), [null,null,null]);
+  const picks = f.menuPicks(menu.items,f.menuContext('auto','B',false,true));
+  assert.equal(picks.length,1);
+  assert.equal(picks[0].item.original,'Long black');
+  assert.equal(picks[0].z,null);
+  assert.deepEqual(plain(f.menuPicks(menu.items.slice(0,2),f.menuContext('auto','R',false,false))),[]);
+});
+
+test('scan shows English picks first and reveals Chinese only on request', async () => {
+  const controls = {}, results = {}, submit = {};
+  let calls = 0;
+  const aiResult = {items:[
+    {original:'Chicken rice', zh:'鸡肉饭', detail:'配西兰花', price:'$21', category:'main',
+      profile:{kind:'main',plant:true,protein:true,fibre:false,discretionary:null,carb:true}},
+    {original:'番茄炖扁豆', en:'Tomato and lentil stew', zh:'番茄炖扁豆', category:'main',
+      profile:{kind:'main',plant:true,protein:true,fibre:true,discretionary:null,carb:true}},
+  ]};
+  const f = foodHarness({
+    aiNow:()=>({img:true}), aiJSON:async()=>{calls++;return aiResult},
+    $:id=>({'#menu-controls':controls,'#menu-results':results,'#menutextgo':submit})[id],
+    TODAY:'2026-12-09', peek:()=>({}), planOf:()=>'B', isShort:()=>false, allSets:()=>1,
+    esc:String, R:refs=>`<button aria-label="Evidence: ${refs.join(',')}">!</button>`,
+  });
+  const menuText = 'Chicken rice $21\n番茄炖扁豆';
+  await f.menuRead([],menuText);
+  assert.match(controls.innerHTML,/Take or choose a menu photo/);
+  assert.match(results.innerHTML,/Top picks[\s\S]*Tomato and lentil stew[\s\S]*Chicken rice[\s\S]*\$21/);
+  assert.match(results.innerHTML,/aria-expanded="false"[^>]*>Show Chinese translation/);
+  assert.match(results.innerHTML,/id="menu-translation"[^>]* hidden/);
+  assert.doesNotMatch(results.innerHTML,/\p{Script=Han}/u);
+
+  vm.runInContext('menuDraft.showTranslation=true;rMenu()',f);
+  const [picks,translation] = results.innerHTML.split('id="menu-translation"');
+  assert.doesNotMatch(picks,/\p{Script=Han}/u);
+  assert.match(translation,/Chinese translation[\s\S]*lang="zh-CN">鸡肉饭[\s\S]*Chicken rice · \$21[\s\S]*配西兰花/);
+  assert.equal(calls,1);
+  await f.menuRead([],menuText);
+  assert.match(results.innerHTML,/aria-expanded="false"[^>]*>Show Chinese translation/);
 });
 
 test('one evidence button opens the group of valid source identifiers', () => {
