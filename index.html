@@ -809,7 +809,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-09g';
+const VER='2026-12-09h';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2400,15 +2400,15 @@ function mealHTML(m,demo){
 function aiMealHTML(a,key){
  const L=x=>Array.isArray(x)?x:[],li=(x,k)=>L(x).map(y=>`<li class="it ${k}"><span class="dot"></span><p>${esc(y)}</p></li>`).join('');
  const ids=L(a.next&&a.next.ideas).filter(i=>i&&i.dish),nx=ids[0]||null,ns=a.next&&a.next.slot?slotN(a.next.slot):'Next meal',ls=li(a.watch,'w')+li(a.good,'');
- const more=`${ls?`<ul class="list">${ls}</ul>`:''}${nx&&nx.why?`<p class="d"><b>${esc(ns)}: </b>${esc(nx.why)}</p>`:''}${ids.slice(1).map(i=>`<p class="d">Or: ${esc(i.dish)}</p>`).join('')}${R(L(a.refs))}`;
- return aiFirst(byN(a.by||'AI')+"'s take",a.summary,[a.better,nx?ns+': '+nx.dish:''],'',more,key);
+ const more=`${ls?`<ul class="list">${ls}</ul>`:''}${nx&&nx.why?`<p class="d"><b>${esc(ns)}: </b>${esc(nx.why)}</p>`:''}${ids.slice(1).map(i=>`<p class="d">Or: ${esc(i.dish)}</p>`).join('')}`;
+ return aiFirst(byN(a.by||'AI')+"'s take",a.summary,[a.better,nx?ns+': '+nx.dish:''],'',more,key,R(L(a.refs)));
 }
 // 以前的分析存的是中文档位
 const SKV={少:'few',中:'some',多:'lots',无:'none',轻:'mild',明显:'obvious',变好:'better',差不多:'same',变差:'worse',无法判断:'unclear'},skv=x=>SKV[x]||x;
 // AI 回答第一眼：一句结论，最多两条要做的事，每条一句；理由、来源和其余内容收在 Details 里
-function aiFirst(t,sum,acts,alert,more,key){
+function aiFirst(t,sum,acts,alert,more,key,refs=''){
  const L=(Array.isArray(acts)?acts:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,2);
- return `<div class="ai">${sum||t?`<p class="ai-lead"><strong>${esc(sum||t)}</strong></p>`:''}${sum&&t?`<p class="ai-meta">${esc(t)}</p>`:''}${L.length?`<ul class="list">${L.map(x=>`<li class="it w"><span class="dot"></span><p><strong>${esc(x)}</strong></p></li>`).join('')}</ul>`:''}${alert||''}${more?`<details class="mr"${key?` data-co="${esc(key)}"${S.copen.has(key)?' open':''}`:''}><summary>Details</summary>${more}</details>`:''}</div>`;
+ return `<div class="ai">${sum||t?`<p class="ai-lead"><strong>${esc(sum||t)}</strong>${refs}</p>`:''}${sum&&t?`<p class="ai-meta">${esc(t)}</p>`:''}${L.length?`<ul class="list">${L.map(x=>`<li class="it w"><span class="dot"></span><p><strong>${esc(x)}</strong></p></li>`).join('')}</ul>`:''}${alert||''}${more?`<details class="mr"${key?` data-co="${esc(key)}"${S.copen.has(key)?' open':''}`:''}><summary>Details</summary>${more}</details>`:''}</div>`;
 }
 // Details 里每条建议的理由和来源，顺序和上面的建议一样；第三条起（以前的回答）连建议本身一起放这里
 function aiWhy(xs){
@@ -3385,7 +3385,7 @@ function rSkin(){
  if(!r.set){big='Your evening routine';sub='Add a treatment start date if you use one.';btn='<button class="mini" type="button" data-act="fjump" data-v="rx-setup">Set start date</button>'}
  else if(r.irr){big='Tonight · treatment paused';sub=r.why+'.';btn='<button class="mini" type="button" data-act="irroff">Irritation has settled</button>'}
  else{big=r.on?'Tonight · adapalene/BPO planned':'Tonight · no treatment planned';sub=r.why+'.';btn='<button class="mini" type="button" data-act="irr">Stinging or peeling</button>'}
- $('#tonight').innerHTML=`<p class="big">${esc(big)}${r.set?R(['aad24','eu']):''}</p>${btn}${r.set?`<details class="mr log-options"><summary>Routine details</summary><p class="d">${esc(sub)}</p>${r.w>=12?'<p class="d">If you’re unsure about progress, review your photos and discuss the routine with your dermatologist.</p>':''}</details>`:`<p class="d">${esc(sub)}</p>`}`;
+ $('#tonight').innerHTML=`<p class="big">${esc(big)}${r.set?R(['aad24','eu']):''}</p>${btn}${r.set?`<details class="mr log-options"><summary>Routine details</summary><p class="d">${esc(sub)}</p>${r.w>=12?'<p class="d">If you’re unsure about progress, review your photos and discuss the routine with your dermatologist.</p>':''}</details>`:''}`;
  careForm();
  $('#carelog').innerHTML=careTodayHTML();
  if($('#fold-care').open)$('#carepast').innerHTML=carePastHTML();
@@ -3582,7 +3582,8 @@ function openRef(ids,papers=[]){
  if(!refs.length&&!papers.length)return;
  const local=refs.map(s=>`<section class="evidence-entry"><h3>${esc(s[0])}</h3><p class="lab">${esc(s[2])}</p><p class="d">${esc(s[3])}</p>${s[4]?`<a href="${esc(s[4])}" target="_blank" rel="noopener noreferrer">Open source</a>`:''}</section>`).join('');
  const live=papers.filter(p=>/^[1-9]\d{0,8}$/.test(p?.pmid)).map(p=>`<section class="evidence-entry"><h3>${esc(p.title)}</h3><p class="d">${esc(p.year)}</p><a href="https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/" target="_blank" rel="noopener noreferrer">Open abstract</a></section>`).join('');
- sheet(`<h2 id="sh-t">What this is based on</h2>${local}${live}<button class="btn ghost" type="button" data-act="close">Close</button>`);
+ sheet(`<h2 id="sh-t" tabindex="-1">What this is based on</h2>${local}${live}<button class="btn ghost" type="button" data-act="close">Close</button>`);
+ $('#pane').scrollTop=0;$('#sh-t').focus({preventScroll:true});
 }
 const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
 function startTimer(sec,label){
@@ -4198,7 +4199,7 @@ function careForm(){
  }else{
   if(el.dataset.ed){delete el.dataset.ed;el.dataset.k=''}
   el.setAttribute('data-note','care');
-  lab.textContent='Write down your skincare';btn.textContent='Save and score';$('#cnedit').innerHTML='';
+  lab.textContent='What did you use?';btn.textContent='Save routine';$('#cnedit').innerHTML='';
   const d=peek(TODAY);noteBox('#cnote',TODAY,d&&d.notes.care);
  }
  $('#cnhint').textContent='Type it, or tap the mic on your keyboard and talk. Your words are saved exactly as written, and you can look back at them under "Earlier skincare logs". '+(now?'Once saved, '+now.n+' scores it straight away, goes through each product you used and says what to change.':ART&&S.mode==='boot'?'':'Once saved, you get a quick score from your routine and a list of missed steps. For feedback on each product, '+(ART?'tap "Ask AI" under the entry.':'set up AI in Settings (the gear at the top) (Doubao, DeepSeek, GPT or Claude), and every entry gets reviewed automatically.'));
