@@ -429,5 +429,29 @@ test('literature misses fall back per topic, and a review saves only applicable 
   assert.equal(ctx.ccWeek({ ...answer, actions: answer.actions.slice(1) }, j, 'AI'), null);
   assert.equal(ctx.ccWeek(answer, j, 'AI'), true);
   assert.deepEqual(plain(ctx.S.set.wrev.actions.map(a => a.refs)), [['pm12345678'], ['nice'], ['cn']]);
+  assert.equal(ctx.S.set.wrev.concern, null);
   assert.deepEqual(saves, ['settings']);
+  const concern = { level: 'risk', area: 'skincare', title: 'Recurring irritation', fact: 'You logged irritation on three days.', refs: ['pm12345678'] };
+  assert.equal(ctx.ccWeek({ ...answer, concern }, j, 'AI'), true);
+  assert.equal(ctx.S.set.wrev.concern.level, 'watch', 'a paper from another area cannot support the red risk label');
+  assert.equal(ctx.ccWeek({ ...answer, concern: { ...concern, refs: ['nice'] } }, j, 'AI'), true);
+  assert.equal(ctx.S.set.wrev.concern.level, 'risk');
+});
+
+test('the weekly skin chart distinguishes zero new spots from a missing count', () => {
+  const start = html.indexOf('const insightDate=');
+  const end = html.indexOf('function insightData(', start);
+  const days = ['2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09'];
+  const ctx = vm.createContext({
+    WD: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    dow: k => (new Date(k).getUTCDay() + 6) % 7, md: v => v, esc: v => v, plu: n => n + ' checks',
+    peek: k => k === days[0] ? { skin: { spots: '0' } } : undefined,
+  });
+  vm.runInContext(html.slice(start, end), ctx);
+  const w = { s: days[0], e: days[6], days, logged: 1, ok: false, total: null, parts: [['Food', null]] };
+  const markup = ctx.insightOverview({ w, p: { ok: false }, recent: { spotDays: 1, spots: 0 }, previous: { spotDays: 0 } },
+    k => ({ sp: k === days[0] ? 0 : null }));
+  assert.match(markup, /2026-12-03 · 0 new spots/);
+  assert.match(markup, /class="missing" aria-label="2026-12-04 · no count logged"/);
+  assert.equal(markup.match(/class="missing"/g).length, 6);
 });
