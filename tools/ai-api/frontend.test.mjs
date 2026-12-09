@@ -534,6 +534,61 @@ test('café drinks and vague dessert names cannot earn a meal score', () => {
   assert.deepEqual(plain(f.menuPicks(menu.items.slice(0,2),f.menuContext('auto','R',false,false))),[]);
 });
 
+test('Watson’s mains can be picked from printed ingredients even without AI score fields', () => {
+  const f = foodHarness();
+  const menu = f.normMenu({partial:true,items:[
+    {original:'Chicken wings',section:'Snacks & Shares',category:'main',description:'carrots, celery, ranch'},
+    {original:'Baked eggplant',section:'Mains',category:'unknown',price:'27',description:'white bean puree, pistachio, pomegranate, kipflers'},
+    {original:'Crispy skin salmon',section:'Mains',price:'38',description:'lentils, dill yoghurt, baby spinach, crispy kipflers'},
+    {original:'Grilled chicken skewers',section:'Mains',price:'30',description:'flat bread, tzatziki, sumac onions, house salad'},
+    {original:'Battered barramundi & chips',section:'Mains',price:'38',description:'mushy peas, tartare, lemon'},
+    {original:'Battered barramundi & chips',section:'Kids',price:'16',description:'ketchup'},
+  ]});
+  const context = f.menuContext('auto','R',false,false);
+  const picks = f.menuPicks(menu.items,context);
+  assert.deepEqual(plain(picks.map(x=>x.item.original)),['Crispy skin salmon','Baked eggplant']);
+  assert.deepEqual([picks[0].z.min,picks[0].z.max],[8,10]);
+  assert.equal(menu.items[0].profile,null);
+  assert.equal(menu.items[4].profile.discretionary,true);
+  assert.equal(menu.items[5].profile,null);
+
+  const namesOnly = f.normMenu({items:[{original:'Crispy skin salmon',section:'Mains'}]});
+  const limited = f.menuPicks(namesOnly.items,context);
+  assert.equal(limited.length,1);
+  assert.equal(limited[0].z,null);
+  assert.match(limited[0].why,/Fish listed/);
+});
+
+test('a long screenshot keeps its readable parts and rechecks mains once when needed', async () => {
+  const controls = {}, results = {}, submit = {};
+  const requests = [], crops = [];
+  const main = {original:'Crispy skin salmon',zh:'脆皮三文鱼',price:'38',section:'Mains',description:'lentils, baby spinach, crispy kipflers'};
+  const first = {partial:true,items:[{original:'Guacamole & Salsa',zh:'牛油果酱配莎莎酱',price:'15',section:'Snacks & Shares'}]};
+  const f = foodHarness({
+    aiNow:()=>({img:true}),
+    readPhoto:(file,read)=>read({naturalWidth:1280,naturalHeight:2781}),
+    photoJPEG:async(img,side,quality,region)=>{crops.push(region);return region},
+    aiJSON:async(prompt,images)=>{
+      requests.push({prompt,images});
+      if(requests.length===1)return first;
+      assert.match(controls.innerHTML,/Looking more closely/);
+      return {items:[main]};
+    },
+    $:id=>({'#menu-controls':controls,'#menu-results':results,'#menutextgo':submit})[id],
+    TODAY:'2026-12-09', peek:()=>({}), planOf:()=>'R', isShort:()=>false, allSets:()=>0,
+    esc:String, R:()=>'',
+  });
+  await f.menuRead([{}]);
+  assert.deepEqual(plain(crops),[[0,0,1280,1669],[0,1112,1280,1669]]);
+  assert.equal(requests.length,2);
+  assert.match(requests[0].prompt,/read mains first/i);
+  assert.match(requests[1].prompt,/up to 8 readable meal-sized mains/i);
+  assert.match(results.innerHTML,/Top picks[\s\S]*Crispy skin salmon[\s\S]*Estimated meal balance 8–10\/10/);
+  assert.doesNotMatch(results.innerHTML,/脆皮三文鱼/);
+  vm.runInContext('menuDraft.showTranslation=true;rMenu()',f);
+  assert.match(results.innerHTML,/Chinese translation[\s\S]*牛油果酱配莎莎酱[\s\S]*脆皮三文鱼/);
+});
+
 test('scan shows English picks first and reveals Chinese only on request', async () => {
   const controls = {}, results = {}, submit = {};
   let calls = 0;
