@@ -481,12 +481,16 @@ textarea.note{min-height:64px}
 .ins-ring-core strong{font-size:32px;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .ins-ring-core small,.ins-score .d{color:var(--mut);font-size:13px}
 .ins-score .d{margin:1px 0 0}
-.ins-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.ins-metric{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 8px}
-.ins-metric span,.ins-metric b{display:block;line-height:1.25}
-.ins-metric span{font-size:12px;color:var(--mut)}
-.ins-metric .ins-sticker{font-size:19px;width:max-content;line-height:1.4;background:var(--soft);padding:0 4px;border-radius:6px;margin-bottom:4px}
-.ins-metric b{font-size:18px;margin-top:2px;font-variant-numeric:tabular-nums}
+.ins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ins-metric{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer}
+.ins-metric .ins-tile-head{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:700;line-height:1.2}
+.ins-tile-head small{margin-left:auto;font-size:12px;color:var(--mut)}
+.ins-metric .ins-sticker{font-size:17px;background:var(--soft);padding:2px 3px;border-radius:5px}
+.ins-metric b{display:block;font-size:16px;line-height:1.25;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.ins-tile-bars{display:flex;align-items:end;gap:4px;height:18px;margin-top:6px}
+.ins-tile-bars i{flex:1;height:var(--tile-height);min-height:2px;max-width:10px;border-radius:4px;background:var(--tint)}
+.ins-tile-bars i.missing{background:var(--line)}
+.ins-metric[data-v="care"] .ins-tile-bars i:not(.missing){background:var(--pkw)}
 .ins-outcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,126px);gap:8px 12px;align-items:end;padding:10px;margin-top:12px;border-radius:12px;background:var(--card)}
 .ins-outcome h3{font-size:14px;margin:0 0 3px}
 .ins-outcome strong{font-size:13px;font-variant-numeric:tabular-nums}
@@ -519,7 +523,19 @@ textarea.note{min-height:64px}
 #ins-find #stats,#ins-data,#ins-chart,#ins-notes #notes{margin-top:12px}
 #ins-data th:first-child,#ins-data td:first-child{text-align:left}
 #ins-data td,#ins-data th{vertical-align:top;white-space:normal}
-@media(max-width:350px){.ins-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.work-opts{display:grid;gap:9px;margin-top:10px}
+.work-tile{display:grid;width:100%;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:72px;padding:10px 12px;text-align:left;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:var(--ink);cursor:pointer}
+.work-tile.active-plan{border-inline-start:4px solid var(--emi)}
+.work-tile .work-emoji{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--card);font-size:22px}
+.work-tile b,.work-tile small{display:block;line-height:1.3}
+.work-tile b{font-size:17px}
+.work-tile small,.work-day-name{font-size:13px;color:var(--mut)}
+.work-tile .work-go{display:flex;align-items:center;gap:4px;color:var(--emi);font-size:13px;font-weight:750}
+.work-day-name{margin:7px 0 0}
+.work-start .tfoot{margin:8px 0 0}
+#fold-work-details,#ins-stat [id^="ins-row-"]{scroll-margin-block:16px 86px}
+#fold-work-details #tday{margin-top:8px}
+.tdh h3,.trow .n{text-transform:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -641,11 +657,12 @@ textarea.note{min-height:64px}
 </section>
 
 <section class="view" id="v-train">
- <div class="card tcard">
-  <div class="tth"><h2 class="tti">Training</h2><p class="twk" id="twk"></p></div>
+ <div class="card tcard work-start">
+  <div class="tth"><h2 class="tti">Workout</h2><p class="twk" id="twk"></p></div>
   <div class="tstrip" id="tstrip" role="group" aria-label="Pick a day"></div>
-  <div id="tday"></div>
+  <div id="work-pick"></div>
  </div>
+ <details class="card" id="fold-work-details" data-co="work:details" data-lz="1"><summary>Workout details</summary><div id="tday"></div></details>
  <details class="card" id="chk-train"><summary>Check before you try</summary><p class="d" id="chkh-train" style="margin:8px 0 4px"></p><label class="lab" for="chkq-train">What do you want to try?</label><textarea id="chkq-train" maxlength="600" placeholder="e.g. doing legs two days in a row, fasted cardio before breakfast, or training every day"></textarea><button class="btn" type="button" id="chkb-train" data-act="chkadd" data-v="train">Check it</button><div id="chkl-train"></div></details>
  <details class="card"><summary>Why this plan</summary><p class="d" style="margin:8px 0 0">3 strength days + 2 cardio days + 2 rest days. Strength A and B are two full-body workouts that take turns week to week.</p><ul class="list" id="trainwhy"></ul></details>
  <details class="card"><summary>Training and acne</summary><ul class="list" id="trainacne"></ul></details>
@@ -755,7 +772,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-09e';
+const VER='2026-12-09f';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2786,6 +2803,20 @@ function tStrip(){
  }
  return h;
 }
+function workoutQuick(dt){
+ const tp=planOf(dt),d=peek(dt),plan=SES[tp],future=dt>TODAY,sets=allSets(d),cardio=d?.cardio||0;
+ const progress=plan.ex?setsDone(d,tp):null;
+ const strengthLine=progress?(future?plu(plan.ex.length,'exercise')+' planned':progress.done+'/'+progress.total+' sets logged'):sets?plu(sets,'set')+' logged':'Pick Strength A or B';
+ const cardioLine=cardio?cardio+' min logged':'Walk, jog or ride';
+ const tile=(ic,title,line,label,act,active)=>`<button type="button" class="work-tile${active?' active-plan':''}" data-act="${future?'fjump':act}" data-v="fold-work-details" aria-label="${title}. ${line}. ${label}"><span class="work-emoji" aria-hidden="true">${ic}</span><span><b>${title}</b><small>${line}</small></span><span class="work-go" aria-hidden="true">${label}<span>›</span></span></button>`;
+ const strength=tile('🏋️',plan.ex?plan.n:'Strength',future&&!plan.ex?'See the day’s plan':strengthLine,
+  future?'View':progress||sets?'See sets':'Choose','tstrength',!!plan.ex);
+ const aerobic=tile('👟','Cardio',future?(tp==='C'?'On the plan':'See the day’s plan'):cardioLine,
+  future?'View':cardio?'Edit':'Log time','tcar',tp==='C');
+ const date=(dt===TODAY?'Today':WD[dow(dt)])+' · '+md(dt)+(tp==='R'?' · Rest day':'');
+ return `<p class="work-day-name">${date}</p><div class="work-opts">${tp==='C'?aerobic+strength:strength+aerobic}</div>
+  ${future?'':`<div class="tfoot"><button type="button" data-act="tnl">Type it in</button><button type="button" data-act="tchg">Change plan</button></div>`}`;
+}
 const tRange=e=>e.reps.replace(' reps a side',' a side').replace(' reps','');
 // 「60 × 10, 10, 8」：一行放得下的简写，重量相同的几组连着写
 function setsShort(a){
@@ -2842,7 +2873,7 @@ function tDayHTML(dt){
   h+='<button type="button" class="tadd" data-act="taddx">+ Add an exercise</button>';
   const nt=d&&d.notes&&d.notes.train;if(nt)h+=`<p class="tnl"><b>Note:</b> ${esc(nt)}</p>`;
   if(allSets(d)||cm)h+=trvHTML(dt);
-  h+=`<div class="tfoot"><button type="button" data-act="tnl">Type it in</button>${ART&&S.mode==='boot'?'':'<button type="button" data-act="tai" aria-label="Ask AI about my week">AI week review</button>'}</div>`;
+  if(!ART||S.mode!=='boot')h+='<div class="tfoot"><button type="button" data-act="tai">Ask about my week</button></div>';
  }
  return h;
 }
@@ -2918,7 +2949,7 @@ function trvHTML(dt){
  const btn=a?`<button type="button" class="${c?'mini':'btn'}" data-act="trvai"${busy?' disabled':''}${c?' style="margin-top:8px"':''}>${busy?esc(aiBusyT(a,bk)):c?(stale?'Logs changed. Review again':'Review again'):esc('Ask '+a.n+' to review this session')}</button>`
   :ART&&S.mode==='boot'?'':'<button type="button" class="btn ghost" data-act="trvask">Ask AI (copies the question)</button>';
  if(!c)return btn?`<div class="ai trv"><p class="t">AI session review</p><p class="d">Your sets, rests and how often you train each muscle, with your food, supplements and sleep, checked against the sources in the app.</p>${btn}</div>`:'';
- return `<div class="ai trv"><p class="t">${esc(byN(c.by||'AI')+"'s review")}${c.t?' · '+esc(c.t):''}</p>${c.summary?`<p class="d">${esc(c.summary)}</p>`:''}${f2.length?`<ul class="list">${f2.map(x=>`<li class="it w"><span class="dot"></span><div><p class="t">${esc(x.do||x.issue)}</p></div></li>`).join('')}</ul>`:''}<button type="button" class="lmore" data-act="trvread">Read the full review</button>${btn}</div>`;
+ return `<div class="ai trv">${c.summary?`<p class="ai-lead"><strong>${esc(c.summary)}</strong></p>`:''}<p class="ai-meta">${esc(byN(c.by||'AI')+"'s review")}${c.t?' · '+esc(c.t):''}</p>${f2.length?`<ul class="list">${f2.map(x=>`<li class="it w"><span class="dot"></span><p><strong>${esc(x.do||x.issue)}</strong></p></li>`).join('')}</ul>`:''}<button type="button" class="lmore" data-act="trvread">Read the full review</button>${btn}</div>`;
 }
 function trvSheet(dt){
  const d=peek(dt),c=d&&d.trv&&typeof d.trv==='object'?d.trv:null,L=x=>Array.isArray(x)?x.filter(y=>y):[];
@@ -3013,7 +3044,8 @@ function rTrain(){
  const st=$('#tstrip');st.innerHTML=tStrip();
  // 第一次打开（或者过了零点）把选中的那天滚到最左边；之后用户自己滑到哪就停在哪
  if(rTrain.at!==TODAY&&$('#v-train').classList.contains('on')&&st.clientWidth){rTrain.at=TODAY;const b=st.querySelector('[aria-pressed=true]');if(b)st.scrollLeft=b.offsetLeft-16}
- $('#tday').innerHTML=tDayHTML(S.selDay);
+ $('#work-pick').innerHTML=workoutQuick(S.selDay);
+ if($('#fold-work-details').open)$('#tday').innerHTML=tDayHTML(S.selDay);
  $('#trainwhy').innerHTML=whyList(TRAINWHY);
  $('#trainacne').innerHTML=whyList(TRAINACNE);
 }
@@ -3348,11 +3380,24 @@ function rSkinRec(){
 const insightDate=k=>typeof k==='string'&&DATE_RE.test(k)?md(k):'';
 const insightScoreParts=w=>w.parts.filter(([,score])=>score!=null).map(([name])=>name).join(',');
 const spotRate=r=>r.spotDays?(r.spots/r.spotDays).toFixed(1):'—';
+function insightMetricHTML(w,recent,G){
+ const vals={
+  Food:['food','🥗','Food',recent.meals?plu(recent.meals,'meal'):'No meals logged','Meals per day',(d,k)=>peek(k)?.meals?.length||null],
+  Exercise:['train','💪','Training',recent.strength?plu(recent.strength,'strength day'):recent.cardio?Math.round(recent.cardio)+' min cardio':'No workouts logged',
+   recent.cardio?'Cardio minutes per day':'Working sets per day',d=>recent.cardio?(d.craw||null):(d.sets||null)],
+  Skincare:['care','🧴','Skincare',recent.careDays?plu(recent.careDays,'day')+' logged':'No routines logged','Days with skincare logged',d=>d.care||d.cdone?1:null],
+  Sleep:['sleep','🌙','Sleep',recent.sleepDays?(recent.sleep/recent.sleepDays).toFixed(1)+' h average':'No sleep logged','Hours slept per day',d=>d.sl??null]
+ };
+ return w.parts.map(([name,score])=>{
+  const [key,icon,title,value,unit,get]=vals[name],bars=w.days.map(k=>get(G(k),k)),max=Math.max(...bars,1);
+  const chart=bars.some(n=>n!=null)?`<span class="ins-tile-bars" aria-hidden="true" title="${unit}">${bars.map(n=>`<i class="${n==null?'missing':''}" style="--tile-height:${n==null?0:n/max*100}%"></i>`).join('')}</span>`:'';
+  return `<button type="button" class="ins-metric" data-act="insmetric" data-v="${key}" aria-label="${title}. ${value}. ${score==null?'':'Habit score '+score+' out of 100. '}See logs."><span class="ins-tile-head"><span class="ins-sticker" aria-hidden="true">${icon}</span>${title}<small>${score==null?'›':score+'/100'}</small></span><b>${value}</b>${chart}</button>`;
+ }).join('');
+}
 function insightOverview({w,p,recent,previous},G){
  const compare=w.ok&&p.ok&&insightScoreParts(w)===insightScoreParts(p),delta=w.total-p.total;
  const change=compare?(delta===0?'Same as the week before':(delta>0?'+':'−')+Math.abs(delta)+' pts vs the week before'):
   w.ok&&p.ok?'Different areas scored last week':w.ok?'No earlier score to compare':'Log enough in 2 areas to get a score.';
- const parts={Food:['🥗','Food'],Exercise:['💪','Training'],Skincare:['🧴','Skincare'],Sleep:['🌙','Sleep']};
  const skin=recent.spotDays?'About '+spotRate(recent)+' new spots per check':'No spot counts yet';
  const checks=recent.spotDays?plu(recent.spotDays,'check')+(previous.spotDays?' · week before ~'+spotRate(previous)+' ('+plu(previous.spotDays,'check')+')':''):'Log new spots in your daily check-in.';
  const bars=recent.spotDays?`<ol class="ins-skin-bars" aria-label="New spots logged each day">${w.days.map(k=>{
@@ -3362,21 +3407,21 @@ function insightOverview({w,p,recent,previous},G){
  return `<div class="ins-head"><div><h2>Your week</h2><p class="ins-range">${md(w.s)}–${md(w.e)} · ${w.logged}/7 days logged</p></div><button type="button" class="mini" data-act="fjump" data-v="ins-stat">See logs</button></div>
   <div class="ins-score"><div class="ins-ring" style="--score:${w.total??0}%"><div class="ins-ring-core"><strong>${w.total??'—'}</strong>${w.ok?'<small>/100</small>':''}</div></div>
   <div><b>Habit score</b><p class="d">${change}</p></div></div>
-  <div class="ins-grid">${w.parts.map(([n,score])=>`<div class="ins-metric"><span class="ins-sticker" aria-hidden="true">${parts[n][0]}</span><span>${parts[n][1]}</span><b>${score??'—'}</b></div>`).join('')}</div>
+  <div class="ins-grid">${insightMetricHTML(w,recent,G)}</div>
   <div class="ins-outcome${bars?'':' no-chart'}"><div><h3>Skin check-in</h3><strong>${skin}</strong><p class="d">${checks}</p></div>${bars}${recent.spotDays>0&&recent.spotDays<7?'<p class="d ins-skin-note">A dash means no check that day.</p>':''}</div>`;
 }
 function insightData({recent,previous,all,context}){
  if(!all.logDays)return '<p class="d">Add a meal, workout or check-in to start seeing your numbers.</p>';
  const ratio=(v,n)=>n?v+'/'+n:'—';
  const rows=[
-  ['Days logged',r=>r.logDays],['Meals logged',r=>r.meals],['Main meals with veg',r=>ratio(r.veg,r.main)],['Main meals with protein',r=>ratio(r.protein,r.main)],
-  ['Cardio minutes logged',r=>Math.round(r.cardio)],['Strength days',r=>r.strength],['Working sets logged',r=>r.sets],
-  ['Skincare days',r=>r.careDays],['SPF mornings logged',r=>r.spf],['Average sleep',r=>r.sleepDays?(r.sleep/r.sleepDays).toFixed(1)+' h ('+r.sleepDays+')':'—'],
+  ['Days logged',r=>r.logDays],['Meals logged',r=>r.meals,'food'],['Main meals with veg',r=>ratio(r.veg,r.main)],['Main meals with protein',r=>ratio(r.protein,r.main)],
+  ['Cardio minutes logged',r=>Math.round(r.cardio),'train'],['Strength days',r=>r.strength],['Working sets logged',r=>r.sets],
+  ['Skincare days',r=>r.careDays,'care'],['SPF mornings logged',r=>r.spf],['Average sleep',r=>r.sleepDays?(r.sleep/r.sleepDays).toFixed(1)+' h ('+r.sleepDays+')':'—','sleep'],
   ['Skin checks',r=>r.skinDays],['New spots per check',r=>r.spotDays?'~'+spotRate(r)+' ('+r.spotDays+')':'—'],['Skin photos',r=>r.photos]
  ];
  return `<p class="d">Your logs from ${insightDate(context.first)} to ${insightDate(context.last)}. Meal breakdowns include entries the app could recognise.</p>
   <div class="scroll"><table><thead><tr><th scope="col">What you logged</th><th scope="col">Last 7 days</th><th scope="col">Week before</th><th scope="col">All time</th></tr></thead><tbody>
-  ${rows.map(([label,get])=>`<tr><th scope="row">${label}</th>${[recent,previous,all].map(r=>`<td>${get(r)}</td>`).join('')}</tr>`).join('')}
+  ${rows.map(([label,get,id])=>`<tr${id?` id="ins-row-${id}"`:''}><th scope="row">${label}</th>${[recent,previous,all].map(r=>`<td>${get(r)}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div><p class="d">Brackets show how many logs went into each average. A range like 1–2 spots counts as about 1.5.</p>`;
 }
 function insightTrend(G,w){
@@ -5274,8 +5319,14 @@ const H={
  info:(b,v)=>{const k='i:'+v,o=!S.copen.has(k);if(o)S.copen.add(k);else S.copen.delete(k);for(const m of document.querySelectorAll('.more[data-i="'+v+'"]'))m.hidden=!o;for(const x of document.querySelectorAll('.ib[data-v="'+v+'"]'))x.setAttribute('aria-expanded',o)},
  gotab:(b,v)=>{if(v==='skin')setSTab('care');location.hash='#'+v},
  fjump:(b,v)=>{const el=document.getElementById(v);if(!el)return;if(el.tagName==='DETAILS'){el.open=true;if(v==='supall')S.supAll=true}el.scrollIntoView({behavior:'smooth',block:'start'})},
+ insmetric:(b,v)=>{const box=$('#ins-stat');box.open=true;(document.getElementById('ins-row-'+v)||box).scrollIntoView({block:'center',behavior:'smooth'})},
  gosup:()=>{setFTab('sup');if(S.tab!=='food')location.hash='#food';else render();setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
  selday:(b,v)=>{S.selDay=v;render()},
+ tstrength:()=>{
+  const dt=S.selDay;
+  if(dt>TODAY||SES[planOf(dt)].ex||allSets(peek(dt))){H.fjump(null,'fold-work-details');return}
+  sheet(tHd('Pick a strength workout')+['A','B'].map(k=>`<button type="button" class="tpick" data-act="swap" data-v="${k}" data-work-details="1"><b>${SES[k].n}</b><span>${esc(SES[k].ex.map(exName).join(' · '))}</span></button>`).join(''));
+ },
  tlog:(b,v)=>{if(EX[v]||XKEY.test(v))openLog(v)},
  tchg:()=>sheet(chgSheet(S.selDay)),
  tcar:()=>sheet(carSheet(S.selDay)),
@@ -5289,7 +5340,7 @@ const H={
  trvread:()=>sheet(trvSheet(S.selDay)),
  trvask:()=>copyText(trainPrompt(S.selDay,false),'Question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in'),
  tai:()=>{location.hash='#ins';if(aiNow())H.aiweek()},
- swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');closeSheet(false);render()},
+ swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');closeSheet(false);if(b.dataset.workDetails)$('#fold-work-details').open=true;render();if(b.dataset.workDetails)H.fjump(null,'fold-work-details')},
  tshort:()=>{const dt=S.selDay,o=S.set.sh||(S.set.sh={}),on=!o[dt];if(on)o[dt]=1;else delete o[dt];save('settings');closeSheet(false);render();toast(on?(planOf(dt)==='C'?'Short version: 20–25 min at a hard pace':'Short version: pairs in turns, about 30 min'):'Back to the full session')},
  addset:(b,v)=>{
   const dt=S.selDay,li=b.closest('[data-box]')||b.closest('li');if(!li||(!EX[v]&&!XKEY.test(v)))return;

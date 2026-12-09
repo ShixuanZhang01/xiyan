@@ -455,3 +455,21 @@ test('the weekly skin chart distinguishes zero new spots from a missing count', 
   assert.match(markup, /class="missing" aria-label="2026-12-04 · no count logged"/);
   assert.equal(markup.match(/class="missing"/g).length, 6);
 });
+
+test('workout shortcuts can log a selected day and only preview future sessions', () => {
+  const start = html.indexOf('function workoutQuick(');
+  const end = html.indexOf('const tRange=', start);
+  const ctx = vm.createContext({
+    TODAY: '2026-12-09', SES: { C: { n: 'Cardio' }, A: { n: 'Strength A', ex: ['sq'] } },
+    peek: () => ({ cardio: 20 }), allSets: () => 1, setsDone: () => ({ done: 1, total: 3 }),
+    md: k => k, WD: ['Wed'], dow: () => 0, plu: (n, s) => n + ' ' + s,
+    planOf: k => k === '2026-12-09' ? 'C' : 'A',
+  });
+  vm.runInContext(html.slice(start, end), ctx);
+  const today = ctx.workoutQuick('2026-12-09');
+  assert.match(today, /data-act="tcar"[^>]*aria-label="Cardio. 20 min logged. Edit"/);
+  assert.match(today, /data-act="tstrength"/);
+  const future = ctx.workoutQuick('2026-12-10');
+  assert.match(future, /data-act="fjump"[^>]*aria-label="Strength A. 1 exercise planned. View"/);
+  assert.doesNotMatch(future, /data-act="(?:tcar|tstrength|tnl|tchg)"/);
+});
