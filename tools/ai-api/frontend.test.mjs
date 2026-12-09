@@ -473,3 +473,57 @@ test('workout shortcuts can log a selected day and only preview future sessions'
   assert.match(future, /data-act="fjump"[^>]*aria-label="Strength A. 1 exercise planned. View"/);
   assert.doesNotMatch(future, /data-act="(?:tcar|tstrength|tnl|tchg)"/);
 });
+
+const foodSource = html.slice(html.indexOf('const AFCD_MEAL='), html.indexOf('let FTAB=null;'));
+function foodHarness() {
+  const context = vm.createContext({ SRC: {}, METHODS: [], methN: x => x });
+  vm.runInContext(foodSource, context);
+  return context;
+}
+
+test('meal energy uses verified per-100-g values, portion ranges, and no misleading partial total', () => {
+  const f = foodHarness();
+  const item = { name: 'Plain cooked white rice', afcd: 'F007661', gramsLo: 100, gramsHi: 150, kcal100Lo: 1, kcal100Hi: 2 };
+  const estimate = f.phoFromAI({ items: [item], incomplete: false }, 'AI', 'photo');
+  assert.equal(estimate.items[0].ref, 'F007661');
+  assert.deepEqual(plain(f.foodEnergy(estimate)), [150, 240]);
+  estimate.items[0].grams = [200,200];
+  assert.deepEqual(plain(f.foodEnergy(estimate)), [310, 320]);
+  assert.equal(f.foodEnergy(f.phoFromAI({ items: [item], incomplete: true }, 'AI', 'photo')), null);
+  assert.equal(f.foodEnergy(f.phoFromAI({ items: [item, { name: 'Unknown sauce' }], incomplete: false }, 'AI', 'photo')), null);
+  const fried = f.phoFromAI({ items:[{ ...item, name:'Fried rice' }], incomplete:false },'AI','photo');
+  assert.equal(fried.items[0].ref, null);
+});
+
+test('meal balance separates unknown components and snacks from complete main meals', () => {
+  const f = foodHarness();
+  const main = f.foodProfile({kind:'main',plant:true,protein:true,fibre:false,discretionary:null});
+  assert.deepEqual([f.foodBalance(main).min,f.foodBalance(main).max], [6,8]);
+  assert.equal(f.foodBalance(f.foodProfile({kind:'main',plant:true})), null);
+  const apple = f.foodProfile({kind:'side',plant:true,protein:false,fibre:true,discretionary:false});
+  assert.deepEqual([f.foodBalance(apple).min,f.foodBalance(apple).max], [10,10]);
+});
+
+test('menu translation preserves source readings and ranking factors in training fuel', () => {
+  const f = foodHarness();
+  const p = {kind:'main',plant:true,protein:true,fibre:true,discretionary:false,carb:false,fish:true};
+  const menu = f.normMenu({items:[
+    {original:'Garden salmon', zh:'三文鱼配蔬菜', price:'$25', profile:p},
+    {original:'Chicken rice', zh:'鸡肉饭', price:'$21', profile:{...p,carb:true,fish:false}},
+    {original:'Invented dish', zh:'虚构', price:'$29', profile:p},
+  ]}, 'GARDEN SALMON $25\nChicken rice $21');
+  assert.deepEqual(plain(menu.items.map(x=>[x.original,x.price])), [['Garden salmon','$25'],['Chicken rice','$21']]);
+  assert.equal(menu.partial,true);
+  assert.equal(f.menuPicks(menu.items,f.menuContext('auto','R',false,false))[0].item.original,'Garden salmon');
+  assert.equal(f.menuPicks(menu.items,f.menuContext('auto','B',false,true))[0].item.original,'Chicken rice');
+});
+
+test('one evidence button opens the group of valid source identifiers', () => {
+  const start=html.indexOf('const evidenceButton='),end=html.indexOf('const DIET=',start);
+  const context=vm.createContext({SRC:{ausfood:{},sportfuel:{}},esc:v=>v});
+  vm.runInContext(html.slice(start,end)+'\nglobalThis.testRefs=R;',context);
+  const markup=context.testRefs(['ausfood','sportfuel','ausfood','unknown','constructor']);
+  assert.equal((markup.match(/<button/g)||[]).length,1);
+  assert.match(markup,/data-v="ausfood,sportfuel"/);
+  assert.equal(context.testRefs(['unknown']),'');
+});
