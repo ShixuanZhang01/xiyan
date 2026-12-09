@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#00a86b">
+<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191e1b" media="(prefers-color-scheme: dark)">
 <title>熄炎</title>
 <script>
 // 在 claude.ai 里（页面套在框里）才加载 Google 字体；单独打开的离线版不连任何外网，国内也能秒开，并挂上装到桌面用的清单和图标
@@ -16,32 +17,46 @@ add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name
 })();
 </script>
 <style>
-/* VOICE  everyday health log: calm, exact, used one-handed on a phone
-   IDEA   a pharmacy label crossed with the balanced-diet plate: each day is one plate cut in four
-   PICTURE today's plate, four wedges (饮食 训练 护肤 作息) that fill as you log, the score in its hole
-   COLOUR white ground, emerald #00a86b field, pale pink #ffd6e0 for skin, black ink; night #04140d
-   TYPE   Schibsted Grotesk for figures and Latin, Noto Sans SC for Chinese
-   LAYOUT one 640px column; emerald band on top with the first card resting on it; tab bar fixed at the bottom */
-:root{color-scheme:light;--bg:#fff;--ink:#0b0f0d;--mut:#4b5a53;--line:#d9e5df;--card:#fff;--soft:#f0f6f3;--emi:#00744a;--pk:#ffd6e0;--pki:#8a1f45;--tint:#9fdcc0;--warn:#9a5b00;--bad:#b42318;--em:#00a86b;--pkw:#ff8fb0}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#04140d;--ink:#e4f1ea;--mut:#9fb8ac;--line:#1d4031;--card:#071d14;--soft:#0c2c20;--emi:#45d6a0;--pk:#4d2230;--pki:#ffc4d3;--tint:#2f8a66;--warn:#f3b45b;--bad:#ff8f85}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#04140d;--ink:#e4f1ea;--mut:#9fb8ac;--line:#1d4031;--card:#071d14;--soft:#0c2c20;--emi:#45d6a0;--pk:#4d2230;--pki:#ffc4d3;--tint:#2f8a66;--warn:#f3b45b;--bad:#ff8f85}
+/* Neutral surfaces keep the log readable. Each area has a light accent at the top of the page. */
+:root{
+ color-scheme:light;--bg:#f5f3ee;--card:#fffdf9;--ink:#232a24;--mut:#586159;--line:#dedfd5;--soft:#eaf0e7;
+ --emi:#2f6548;--em:#8dbd9e;--tint:#a9cbb2;--pk:#f4e8e5;--pki:#7e3e4a;--pkw:#d8859a;--warn:#89551c;--bad:#a42d25;
+ --wash-today:#dce8d8;--wash-food:#efe1cc;--wash-train:#dfe8dc;--wash-skin:#eedddd;--wash-ins:#e0e8ee;
+ --lift:0 8px 24px -20px #35483580;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+ color-scheme:dark;--bg:#191e1b;--card:#242c26;--ink:#eef1e9;--mut:#b3bdb3;--line:#3b4940;--soft:#2d3b31;
+ --emi:#a7d5b3;--em:#8fbb9d;--tint:#659674;--pk:#3b2c31;--pki:#edacba;--pkw:#d78fa4;--warn:#e9b872;--bad:#ffa498;
+ --wash-today:#2c3c30;--wash-food:#383228;--wash-train:#2a3c31;--wash-skin:#392c34;--wash-ins:#273740;
+ --lift:0 8px 24px -20px #050805;
+}}
+:root[data-theme=dark]{
+ color-scheme:dark;--bg:#191e1b;--card:#242c26;--ink:#eef1e9;--mut:#b3bdb3;--line:#3b4940;--soft:#2d3b31;
+ --emi:#a7d5b3;--em:#8fbb9d;--tint:#659674;--pk:#3b2c31;--pki:#edacba;--pkw:#d78fa4;--warn:#e9b872;--bad:#ffa498;
+ --wash-today:#2c3c30;--wash-food:#383228;--wash-train:#2a3c31;--wash-skin:#392c34;--wash-ins:#273740;
+ --lift:0 8px 24px -20px #050805;
+}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+body{--wash:var(--wash-today);margin:0;min-height:100vh;background:radial-gradient(ellipse min(90vw,720px) 330px at 50% 0,var(--wash),transparent),var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+body[data-page=food]{--wash:var(--wash-food)}
+body[data-page=train]{--wash:var(--wash-train)}
+body[data-page=skin]{--wash:var(--wash-skin)}
+body[data-page=ins]{--wash:var(--wash-ins)}
 body.timing{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--emi)}
 img{max-width:100%}
 .wrap{max-width:640px;margin:0 auto}
-.top{background:var(--em);color:#04140d;padding:calc(env(safe-area-inset-top,0px) + 20px) max(16px,env(safe-area-inset-right,0px)) 62px max(16px,env(safe-area-inset-left,0px))}
-.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:900;font-size:clamp(32px,9vw,44px);line-height:1.05;letter-spacing:-.02em}
+.top{padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+h1{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:850;font-size:22px;line-height:1.1;letter-spacing:.08em}
 .date{font-weight:700;margin-top:6px}
 .sync{font-size:13px;font-weight:700;border:1.5px solid #04140d;border-radius:999px;padding:3px 10px;white-space:nowrap}
-main{margin-top:-44px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+main{padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .view{display:none}
 .view.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:var(--lift)}
 .card.pk{background:var(--pk);border-color:var(--pk)}
 h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 .sub,.d{color:var(--mut);font-size:15px;margin:0 0 6px}
@@ -68,14 +83,10 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 #v-food .card,#v-food details,#sups,#v-skin .card,#v-skin details{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 72px)}
 #v-ins .card,#v-ins details{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
 .top .tr{display:flex;align-items:center;gap:10px}
-.gear{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #04140d;color:#04140d;text-decoration:none}
-.gear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
-.gear[aria-current=page]{background:#04140d;color:var(--em)}
-.top{padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 54px max(16px,env(safe-area-inset-left,0px))}
-.top .wrap{justify-content:flex-end;align-items:center}
-.gear{position:relative;width:40px;height:40px;border:0}
-.gear svg{width:24px;height:24px;stroke-linejoin:round}
-.gear.alert::after{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--bad);border:2px solid var(--em)}
+.gear{grid-column:3;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;position:relative}
+.gear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gear[aria-current=page]{background:var(--soft);color:var(--emi)}
+.gear.alert::after{content:"";position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
 .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ih{display:flex;align-items:center;gap:6px}
 .lrow{display:flex;align-items:center;gap:6px;margin:0 0 6px}
@@ -122,7 +133,7 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 .mini:disabled{opacity:.6}
 textarea,input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],select{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
 textarea{min-height:84px;resize:vertical;display:block}
-:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+:focus-visible{outline:2px solid var(--emi);outline-offset:2px}
 .hide{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .ref{display:inline-flex;align-items:center;gap:5px;min-height:30px;margin:6px 6px 0 0;padding:2px 9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:13px;cursor:pointer;white-space:nowrap;vertical-align:middle}
 .ref b{color:var(--emi)}
@@ -372,11 +383,12 @@ th{font-size:13px;color:var(--mut);border-top:0}
 th:first-child,td:first-child{text-align:left}
 details.card>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
 details.card[open]>summary{margin-bottom:6px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:0 -8px 24px -22px var(--ink)}
 .tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--emi)}
+.tabs a[aria-current=page] svg{background:var(--soft);box-shadow:0 0 0 4px var(--soft);border-radius:6px}
 .timer{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom,0px));z-index:19;padding:0 max(12px,env(safe-area-inset-left,0px));display:none}
 .timer.on{display:block}
 .tbox{max-width:640px;margin:0 auto 8px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
@@ -385,7 +397,7 @@ details.card[open]>summary{margin-bottom:6px}
 .tbox button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:40px;padding:4px 12px;cursor:pointer}
 .pr{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(127,127,127,.35);overflow:hidden}
 .pr i{display:block;height:100%;width:100%;background:var(--em);transition:width .25s linear}
-.updp{margin-right:auto;min-height:36px;padding:6px 14px;border:0;border-radius:999px;background:#04140d;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.updp{grid-column:2;justify-self:end;min-height:36px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .updp[hidden]{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
 .toast.on{display:flex}
@@ -556,6 +568,13 @@ textarea.note{min-height:64px}
 .menu-row{border-top:1px solid var(--line);padding:9px 0}
 .menu-row:first-child{border:0}
 .menu-photo-state{font-size:13px;color:var(--mut)}
+.checkin-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,37%);align-items:center;gap:14px}
+.checkin-intro h2{font-size:clamp(20px,5.4vw,27px);letter-spacing:-.025em;margin:0}
+.checkin-intro time{display:block;margin-top:3px;color:var(--mut);font-size:13px}
+.checkin-intro img{display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:112px;object-fit:cover;border-radius:13px;background:var(--soft)}
+.heading-icon{margin-inline-end:5px;font-size:18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .checkin-intro img{filter:brightness(.82) saturate(.9)}}
+:root[data-theme=dark] .checkin-intro img{filter:brightness(.82) saturate(.9)}
 .evidence-note{display:inline-grid;place-items:center;border:0;background:none;color:var(--emi);min-width:30px;min-height:28px;padding:3px 5px;vertical-align:middle;cursor:pointer}
 .evidence-note span{display:grid;place-items:center;width:17px;height:17px;border:1.4px solid currentColor;border-radius:50%;font-size:12px;font-weight:800;line-height:1}
 .evidence-entry+.evidence-entry{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
@@ -569,12 +588,15 @@ textarea.note{min-height:64px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><h1 class="vh">熄炎</h1><span class="vh" id="sync" role="status">Connecting…</span><button type="button" class="updp" id="updp" data-act="upd" hidden>New version ready · Update</button><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.0 L10.3 2.2 L13.7 2.2 L14.1 5.0 L15.4 5.6 L17.7 3.8 L20.2 6.3 L18.4 8.6 L19.0 9.9 L21.8 10.3 L21.8 13.7 L19.0 14.1 L18.4 15.4 L20.2 17.7 L17.7 20.2 L15.4 18.4 L14.1 19.0 L13.7 21.8 L10.3 21.8 L9.9 19.0 L8.6 18.4 L6.3 20.2 L3.8 17.7 L5.6 15.4 L5.0 14.1 L2.2 13.7 L2.2 10.3 L5.0 9.9 L5.6 8.6 L3.8 6.3 L6.3 3.8 L8.6 5.6Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></div></header>
+<header class="top"><div class="wrap"><h1 lang="zh-CN">熄炎</h1><span class="vh" id="sync" role="status">Connecting…</span><button type="button" class="updp" id="updp" data-act="upd" hidden>New version ready · Update</button><a class="gear" href="#set" id="n-set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.0 L10.3 2.2 L13.7 2.2 L14.1 5.0 L15.4 5.6 L17.7 3.8 L20.2 6.3 L18.4 8.6 L19.0 9.9 L21.8 10.3 L21.8 13.7 L19.0 14.1 L18.4 15.4 L20.2 17.7 L17.7 20.2 L15.4 18.4 L14.1 19.0 L13.7 21.8 L10.3 21.8 L9.9 19.0 L8.6 18.4 L6.3 20.2 L3.8 17.7 L5.6 15.4 L5.0 14.1 L2.2 13.7 L2.2 10.3 L5.0 9.9 L5.6 8.6 L3.8 6.3 L6.3 3.8 L8.6 5.6Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></div></header>
 <main><div class="wrap">
 
 <section class="view on" id="v-today">
  <div class="card" id="chkin">
-  <h2 class="ih">Check-in<button type="button" class="ib" data-act="info" data-v="chkin" aria-expanded="false" aria-label="About the check-in"></button></h2>
+  <div class="checkin-intro">
+   <div><h2 class="ih">Check-in<button type="button" class="ib" data-act="info" data-v="chkin" aria-expanded="false" aria-label="About the check-in"></button></h2><time id="checkin-date"></time></div>
+   <img src="assets/daily-routine.webp" width="432" height="288" alt="" decoding="async">
+  </div>
   <div class="more" data-i="chkin" hidden><p class="sub">Your check-in saves when you tap. See changes over time in Insights.</p></div>
   <span class="lab">New spots today</span><div class="chips" id="qspots"></div>
   <details class="mr log-options"><summary>Irritation or stress</summary><span class="lab">Irritation</span><div class="chips" id="qirr"></div>
@@ -588,7 +610,7 @@ textarea.note{min-height:64px}
   <div id="next"></div>
  </details>
  <div class="card" id="slc">
-  <h2>Sleep</h2>
+  <h2><span class="heading-icon" aria-hidden="true">🌙</span>Sleep</h2>
   <div id="tonite"></div>
   <div id="lastn"></div>
   <details class="mr log-options"><summary>Sleep history</summary><div id="sl7"></div></details>
@@ -809,7 +831,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-09h';
+const VER='2026-12-09i';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2452,6 +2474,7 @@ function recentNotes(k,n){
 
 /* ---------- 各页渲染 ---------- */
 function rToday(){
+ const date=$('#checkin-date');date.dateTime=TODAY;date.textContent=WD[dow(TODAY)]+' · '+md(TODAY);
  const s=score(TODAY);
  const P=[['Food','var(--em)',s.food,s.fs],['Training','var(--ink)',s.tr,s.ts],['Skincare','var(--pkw)',s.sk,s.ss],['Rest','var(--tint)',s.rs,s.rss]];
  const pl=$('#plate');
@@ -3553,7 +3576,7 @@ function insightReview(s){
    `<button type="button" class="btn" data-act="aiweek">${rv?'Update my check-in':'Get my next steps'}</button>`:
    '<button type="button" class="btn" data-act="gotab" data-v="set">Set up AI</button><button type="button" class="mini" data-act="askweek">Copy review prompt</button>'}
   </div>`:'';
- return `<h2>AI check-in</h2>${results||`<p class="d">${all.logDays?'See what stands out and what’s worth trying next.':'Log a meal, workout or skin check to get started.'}</p>`}${evidence}${buttons}
+ return `<h2><span class="heading-icon" aria-hidden="true">✨</span>AI check-in</h2>${results||`<p class="d">${all.logDays?'See what stands out and what’s worth trying next.':'Log a meal, workout or skin check to get started.'}</p>`}${evidence}${buttons}
   <div class="ins-status" role="status">${status?`<p class="d">${esc(status)}</p>`:''}${reviewError?`<p class="d" style="color:var(--bad)">${esc(reviewError)}</p>`:''}</div>`;
 }
 function rIns(){
@@ -5668,6 +5691,7 @@ function updInit(){
 const TABS=['today','food','train','skin','ins','set'];
 function route(){
  const h=location.hash.slice(1);if(h==='change')setSTab('photo');S.tab=TABS.includes(h)?h:h==='change'?'skin':'today';
+ document.body.dataset.page=S.tab;
  for(const x of TABS){$('#v-'+x).classList.toggle('on',x===S.tab);const a=$('#n-'+x);if(!a)continue;if(x===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  render();
  // 原来的变化页已经并进「综合」：旧的 #change 链接跳到皮肤照片
