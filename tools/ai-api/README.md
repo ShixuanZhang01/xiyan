@@ -28,7 +28,7 @@
 6. 在 Worker 日志／Observability 设置中关闭日志和 tracing。确认没有添加 AI Gateway 内容日志或缓存，重新部署使设置生效。
 7. 复制 Worker 地址，例如 `https://xiyan.your-subdomain.workers.dev`。在 App 的 Cloudflare AI 设置填入这个地址和步骤 4 的访问密钥，再用无个人信息的连接测试验证。
 
-如果通过 GitHub 构建部署：仓库根目录保持 `/`，部署命令填写 `npx wrangler deploy --config tools/ai-api/wrangler.jsonc --name xiyan`。先确认构建分支包含本目录的代码；合并接入 PR 后使用 `main`。不要用仓库根目录的自动静态站点配置来部署 AI 后端。
+如果通过 GitHub 构建部署，生产分支选 `main`，根目录保持 `/`，部署命令用 `npx wrangler deploy`。根目录的 `wrangler.jsonc` 会部署这里的 `worker.mjs`。已设置 `--config tools/ai-api/wrangler.jsonc --name xiyan` 的构建命令也可使用。
 
 默认允许 App 所在的 `https://shixuanzhang01.github.io`，不包含路径 `/xiyan/`。如需本地预览，额外添加普通变量 `ALLOWED_ORIGINS`，例如 `http://localhost:8080`；多个来源以逗号分隔。必须包含准确协议、域名和端口，不能填写 `*`。默认不允许 localhost。
 

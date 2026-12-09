@@ -12,6 +12,7 @@ const weekBegin = html.indexOf('async function aiWeek(){');
 const weekEnd = html.indexOf('\nfunction ccWeek(', weekBegin);
 assert.ok(weekBegin >= 0 && weekEnd > weekBegin, 'the weekly analysis entry point must be present');
 const weekSource = html.slice(weekBegin, weekEnd);
+const reviewSource = html.slice(html.indexOf('const REVIEW_AREAS='), html.indexOf('\n// 「分数怎么算的」'));
 const skinBegin = html.indexOf('const skinCheckErrors=new Map();');
 const skinEnd = html.indexOf('\nfunction ccSkin(', skinBegin);
 assert.ok(skinBegin >= 0 && skinEnd > skinBegin, 'the photo analysis entry point must be present');
@@ -67,9 +68,12 @@ function harness(options = {}) {
     toDataURL: async image => image.dataURL,
     setTimeout(fn, ms) { const id = ++timerId; timers.set(id, { fn, ms }); return id; },
     clearTimeout(id) { timers.delete(id); },
-    weekly: () => ({ ok: true, s: '2026-12-03', e: '2026-12-09' }),
     md: value => value,
-    wSig: () => 'unchanged-input',
+    reviewSnapshot: () => ({
+      w: { e: '2026-12-09' }, context: { first: '2026-10-01', last: '2026-12-09' },
+      all: { logDays: 5 }, sig: 'unchanged-input',
+    }),
+    reviewLiterature: async day => ({ day, areas: { training: null, skincare: [], food: [] } }),
     weekPrompt: () => 'Summarise the recorded week using the provided evidence.',
     ...(options.context || {}),
     ...handlers,
@@ -368,4 +372,62 @@ test('weekly analysis releases its busy state after failure and can be retried s
   assert.equal(h.applied[0].by, 'Cloudflare AI');
   assert.equal(h.calls.length, 2);
   assert.ok(h.renders >= 4, 'both attempts render the start and final state');
+});
+
+test('review includes older logs, counts real zero spots, and invalidates on changed notes', () => {
+  const day = (meals, spots, opts = {}) => ({
+    meals: Array.from({ length: meals }, () => ({ text: 'Rice and greens' })),
+    f: { n: meals, main: meals, veg: meals, pro: 0, sug: 0, fish: 0, fry: 0 },
+    craw: 0, sets: 0, care: 0, cdone: 0, spf: 0, sp: spots,
+    sl: null, st: null, skin: spots != null, ph: 0, irr: false, ...opts,
+  });
+  const days = { '2024-08-05': day(2, 2), '2026-11-29': day(1, null), '2026-12-05': day(3, 0, { craw: 25 }), '2026-12-10': day(9, 4) };
+  let notes = 'Morning training fits my schedule.';
+  const ctx = vm.createContext({
+    S: { days }, TODAY: '2026-12-09', aggMemo: () => k => ({ k, ...days[k] }),
+    weekly: e => ({ s: e === '2026-12-09' ? '2026-12-03' : '2026-11-26', e, parts: [['Sleep', null]] }),
+    add: () => '2026-12-02', hasData: Boolean, recentNotes: () => notes, liftLines: () => '',
+  });
+  vm.runInContext(reviewSource, ctx);
+  const s = ctx.reviewSnapshot();
+  assert.deepEqual([s.all.logDays, s.all.meals, s.context.older.meals, s.previous.meals, s.recent.cardio], [3, 6, 2, 1, 25]);
+  assert.deepEqual([s.recent.spots, s.recent.spotDays, s.previous.spotDays], [0, 1, 0]);
+  assert.equal(s.context.first, '2024-08-05');
+  notes = 'Evening training fits my schedule.';
+  assert.notEqual(ctx.reviewSnapshot().sig, s.sig);
+});
+
+test('literature misses fall back per topic, and a review saves only applicable source IDs', async () => {
+  const calls = [], saves = [];
+  const ctx = vm.createContext({
+    URL, AbortController, setTimeout, clearTimeout, S: { set: {} }, save: value => saves.push(value),
+    arr: value => value || [], SRC: {},
+    fetch: async endpoint => {
+      const query = endpoint.searchParams.get('query');
+      calls.push(query);
+      if (query.includes('TITLE:acne')) throw new Error('unavailable');
+      if (!query.includes('resistance training')) return response({ resultList: { result: [] } });
+      return response({ resultList: { result: [
+        { source: 'MED', pmid: '12345678', title: 'Training review', abstractText: '<b>Summary</b> of trial evidence.', pubYear: '2026' },
+        { source: 'PPR', id: '123', title: 'Preprint', abstractText: 'Incomplete paper', pubYear: '2026' },
+      ] } });
+    },
+  });
+  vm.runInContext(reviewSource, ctx);
+  const literature = await ctx.reviewLiterature('2026-12-09');
+  assert.equal(calls.length, 3);
+  assert.equal(literature.areas.skincare, null);
+  assert.deepEqual(plain(literature.areas.food), []);
+  assert.equal(literature.areas.training[0].abstract, 'Summary of trial evidence.');
+  assert.equal(await ctx.reviewLiterature('2026-12-09').then(() => calls.length), 4);
+  const j = { e: '2026-12-09', version: 2, literature };
+  const action = (area, refs) => ({ area, do: 'A small step', track: 'Check the logs next week', why: 'Two entries this week', refs });
+  const answer = {
+    summary: 'Two habits are regularly logged.', skin: 'More checks would help.', limits: 'One count this week.',
+    actions: [action('training', ['pm12345678', 'pm999', 'aad24']), action('skincare', ['pm12345678','nice']), action('food', ['cn'])],
+  };
+  assert.equal(ctx.ccWeek({ ...answer, actions: answer.actions.slice(1) }, j, 'AI'), null);
+  assert.equal(ctx.ccWeek(answer, j, 'AI'), true);
+  assert.deepEqual(plain(ctx.S.set.wrev.actions.map(a => a.refs)), [['pm12345678'], ['nice'], ['cn']]);
+  assert.deepEqual(saves, ['settings']);
 });

@@ -43,6 +43,7 @@ test('text analysis uses the server model, private binding and object answer', a
   assert.equal(calls[0][1].store, false);
   assert.equal(calls[0][1].stream, false);
   assert.deepEqual(calls[0][1].response_format, { type: 'json_object' });
+  assert.deepEqual(calls[0][1].chat_template_kwargs, { enable_thinking: false });
   assert.deepEqual(calls[0][2], { rejectIfBusy: true });
   assert.equal(JSON.stringify(calls).includes(KEY), false);
 });
@@ -159,7 +160,7 @@ test('rejects oversized declared, actual and decoded-image bodies without callin
   assert.equal(calls.length, 0);
 });
 
-test('one fallback is allowed only for an explicitly unsupported JSON format', async () => {
+test('an unsupported JSON format falls back to plain structured instructions', async () => {
   const { env, calls } = fixture(async (_model, input) => {
     if (input.response_format) throw Object.assign(new Error('response_format json_object is not supported'), { status: 400 });
     return { response: '```json\n{"ok":true}\n```' };
@@ -172,16 +173,28 @@ test('one fallback is allowed only for an explicitly unsupported JSON format', a
   assert.equal('response_format' in calls[1][1], false);
 });
 
-test('does not retry generic 400, malformed output or a second format failure', async () => {
-  for (const run of [
-    async () => { throw Object.assign(new Error('invalid input: private-photo-name'), { status: 400 }); },
-    async () => ({ response: 'Not valid JSON. private-health-note' }),
-    async () => ({ response: [] }),
+test('a malformed model reply gets one bounded retry without dropping the original input', async () => {
+  const { env, calls } = fixture(async (_model, input) => input.response_format
+    ? { choices: [{ message: { content: '' }, finish_reason: 'length' }] }
+    : { choices: [{ message: { content: '<think>Internal draft</think>\nAnswer:\n```json\n{"summary":"Review completed."}\n```' } }] });
+  const response = await worker.fetch(request({ prompt: 'Review the sample photo', images: [PNG] }), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).answer, { summary: 'Review completed.' });
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0][1].messages[1], calls[1][1].messages[1]);
+  assert.equal('response_format' in calls[1][1], false);
+});
+
+test('generic errors are not retried, repeated format failures surface safely', async () => {
+  for (const [run, attempts] of [
+    [async () => { throw Object.assign(new Error('invalid input: private-photo-name'), { status: 400 }); }, 1],
+    [async () => ({ response: 'Not valid JSON. private-health-note' }), 2],
+    [async () => ({ response: [] }), 2],
   ]) {
     const { env, calls } = fixture(run);
     const response = await worker.fetch(request(), env);
     assert.ok(response.status >= 500);
-    assert.equal(calls.length, 1);
+    assert.equal(calls.length, attempts);
     assert.equal((await response.text()).includes('private-'), false);
   }
   const { env, calls } = fixture(async () => { throw Object.assign(new Error('response_format is unsupported'), { status: 400 }); });
