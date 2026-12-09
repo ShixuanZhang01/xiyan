@@ -12,6 +12,10 @@ const weekBegin = html.indexOf('async function aiWeek(){');
 const weekEnd = html.indexOf('\nfunction ccWeek(', weekBegin);
 assert.ok(weekBegin >= 0 && weekEnd > weekBegin, 'the weekly analysis entry point must be present');
 const weekSource = html.slice(weekBegin, weekEnd);
+const skinBegin = html.indexOf('const skinCheckErrors=new Map();');
+const skinEnd = html.indexOf('\nfunction ccSkin(', skinBegin);
+assert.ok(skinBegin >= 0 && skinEnd > skinBegin, 'the photo analysis entry point must be present');
+const skinSource = html.slice(skinBegin, skinEnd);
 
 const key = 'test-personal-worker-secret-1234567890';
 const defaultConfig = () => ({
@@ -67,15 +71,16 @@ function harness(options = {}) {
     md: value => value,
     wSig: () => 'unchanged-input',
     weekPrompt: () => 'Summarise the recorded week using the provided evidence.',
+    ...(options.context || {}),
     ...handlers,
     fetch: async (url, init) => {
       calls.push({ url, init });
       return options.fetch ? options.fetch(url, init, context) : response({ answer: { summary: 'A useful review' } });
     },
   });
-  vm.runInContext(aiSource + '\n' + weekSource + `
+  vm.runInContext(aiSource + '\n' + weekSource + '\n' + skinSource + `
     globalThis.api = { AIP, aiCfg, aiWorkerURL, keyBad, aiNow, aiJSON, aiWorkerJSON,
-      aiFail, aiBusy, aiBusyT, CCQ, ccWait, ccRetire, ccSave, ccApply, aiWeek };
+      aiFail, aiBusy, aiBusyT, CCQ, ccWait, ccRetire, ccSave, ccApply, aiWeek, aiSkin, skinCheckErrors };
   `, context, { filename: 'index-ai-functions.js' });
   return {
     api: context.api, context, storage, calls, toasts, applied, timers, set,
@@ -84,6 +89,53 @@ function harness(options = {}) {
     get syncs() { return syncCount; },
   };
 }
+
+test('photo checks run in order, resize only analysis copies, and permit retry after a timeout', async () => {
+  const k = '2026-12-08';
+  const prev = '2026-12-04';
+  const base = '2026-12-01';
+  const days = {
+    [k]: { skin: { ph: { left: 'latest-left', right: 'latest-right' }, ai: { left: { summary: 'Previous result' } } } },
+    [prev]: { skin: { ph: { left: 'previous-left', right: 'other-lighting' } } },
+    [base]: { skin: { ph: { left: 'oldest-left' } } },
+  };
+  const resized = [];
+  let releaseLeft;
+  const leftResponse = new Promise(resolve => { releaseLeft = resolve; });
+  const h = harness({
+    context: {
+      S: { busy: {}, aiE: null, days, tab: 'skin' }, peek: date => days[date],
+      skinRefs: (_, a) => ({ base: { k: base, a }, prev: { k: prev, a }, mixed: a === 'right' }),
+      refShots: (date, a, rf) => [rf.base, rf.prev, { k: date, a }].filter(Boolean),
+      shotLab: () => '', angN: angle => angle, sTab: () => 'photo',
+      PH: { blob: async id => ({ id }) },
+      shrink: async (photo, side, quality) => {
+        resized.push({ id: photo.id, side, quality });
+        return { dataURL: 'copy-of-' + photo.id };
+      },
+      skinWorkerPrompt: (_, angle, rf) => `${angle} compare:${Boolean(rf.prev)}`,
+    },
+    fetch: async (_url, init) => JSON.parse(init.body).prompt.startsWith('left')
+      ? leftResponse
+      : response({ answer: { summary: 'Right photo reviewed' } }),
+  });
+  const left = h.api.aiSkin(k, 'left');
+  const right = h.api.aiSkin(k, 'right');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(h.api.aiBusyT(h.api.aiNow(), 'skin:' + k + ':right'), /other photo/);
+  assert.deepEqual(h.calls.map(call => JSON.parse(call.init.body)), [
+    { prompt: 'left compare:true', images: ['copy-of-previous-left', 'copy-of-latest-left'] },
+  ]);
+  releaseLeft(response({ error: { code: 'timeout' } }, 504));
+  await Promise.all([left, right]);
+  assert.deepEqual(JSON.parse(h.calls[1].init.body), { prompt: 'right compare:false', images: ['copy-of-latest-right'] });
+  assert.deepEqual(resized, ['previous-left', 'latest-left', 'latest-right'].map(id => ({ id, side: 960, quality: .8 })));
+  assert.equal(days[k].skin.ai.left.summary, 'Previous result');
+  assert.match(h.api.skinCheckErrors.get('skin:' + k + ':left'), /took too long/);
+  assert.equal(h.api.aiBusy('skin:' + k + ':left'), false);
+  assert.equal(h.api.aiBusy('skin:' + k + ':right'), false);
+  assert.deepEqual(h.applied.map(x => x.job.ang), ['right']);
+});
 
 test('every executable inline script parses as JavaScript', () => {
   let count = 0;
@@ -156,7 +208,7 @@ for (const item of [
   { status: 429, code: 'quota_exhausted', message: 'The free daily AI allowance is used up.', retry: 3600, expected: /00:00 UTC/ },
   { status: 413, code: 'request_too_large', message: 'Too large', expected: /fewer or smaller photos/ },
   { status: 503, code: 'not_configured', message: 'Configure binding', expected: /AI binding and access key/ },
-  { status: 504, code: 'timeout', message: 'Upstream timed out', expected: /request stopped/ },
+  { status: 504, code: 'timeout', message: 'Upstream timed out', expected: /took too long.*retry/i },
 ]) {
   test(`Worker ${item.code} is visible, actionable, and never suggests payment`, async () => {
     const h = harness({ fetch: () => response({ error: { code: item.code, message: item.message, retry_after: item.retry } }, item.status) });
@@ -212,7 +264,7 @@ test('browser timeout aborts the request, clears its timer and permits retry', a
   assert.equal(h.calls[0].init.signal.aborted, true);
   assert.equal(h.timers.size, 0);
   h.api.aiFail(failure);
-  assert.match(h.toasts.at(-1), /tap the analysis button to retry/);
+  assert.match(h.toasts.at(-1), /tap the analysis button to retry/i);
   assert.equal(h.api.aiBusy('week'), false);
 });
 

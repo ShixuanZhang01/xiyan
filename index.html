@@ -709,7 +709,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-09a';
+const VER='2026-12-09b';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -3221,7 +3221,15 @@ function compareHTML(){
 // 一天的皮肤记录：照片、AI 分析的按钮和结果
 function skinEntry(k){
  const s=S.days[k].skin,ph=s.ph,ai=aiNow(),can=ai&&(ai.img||ai.cc);
-  const btn=a=>{if(can){if(aiBusy('skin:'+k+':'+a))return `<button type="button" class="mini" disabled>${esc(aiBusyT(ai,'skin:'+k+':'+a))}</button>`;return `<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">${s.ai[a]?'Check again':esc('Check with '+ai.n)}</button>`}return ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">Ask AI</button>`};
+  const btn=a=>{
+   const bk='skin:'+k+':'+a;
+   if(can){
+    if(aiBusy(bk))return `<button type="button" class="mini" disabled>${esc(aiBusyT(ai,bk))}</button>`;
+    const error=ai.p==='cloudflare'&&skinCheckErrors.get(bk);
+    return `<button type="button" class="mini" data-act="aiskin" data-v="${k}" data-a="${a}">${error?'Retry photo check':s.ai[a]?'Check again':esc('Check with '+ai.n)}</button>${error?`<p class="d" role="status" style="color:var(--bad)">${esc(error)}</p>`:''}`;
+   }
+   return ART&&S.mode==='boot'?'':`<button type="button" class="mini" data-act="askskin" data-v="${k}" data-a="${a}">Ask AI</button>`;
+  };
   const ks=shotKeys(s);
   const pics=ks.map(a=>{const l=shotLab(s,a);return `<figure>${phImg(ph[a],md(k)+' '+angN(a)+(l?' '+l:''),' loading="lazy"')}<figcaption class="lab" style="margin:4px 0">${esc(angN(a))}${l?`<span class="fw">${esc(l)}</span>`:''}</figcaption>${btn(a)}<button type="button" class="mini" data-act="delshot" data-v="${k}" data-a="${a}">Delete photo</button></figure>`}).join('');
   const res=ks.filter(a=>s.ai[a]&&typeof s.ai[a]==='object').map(a=>{const l=shotLab(s,a);return `<span class="lab">${esc(angN(a))}${l?' · '+esc(l):''} · ${esc(byN(s.ai[a].by)+"'s rough take, not a diagnosis")}</span>`+aiSkinHTML(s.ai[a],'sk:'+a+':'+(s.ai[a].t||0))}).join('');
@@ -3457,14 +3465,14 @@ function sl7HTML(){
 }
 
 /* ---------- 照片 ---------- */
-async function shrink(file){
+async function shrink(file,maxSide=1600,quality=.86){
  const url=URL.createObjectURL(file);
  try{
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
-  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const k=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const b=await new Promise(res=>c.toBlob(res,'image/jpeg',.86));
+  const b=await new Promise(res=>c.toBlob(res,'image/jpeg',quality));
   if(!b)throw new Error('encode');return b;
  }finally{URL.revokeObjectURL(url)}
 }
@@ -3581,7 +3589,7 @@ const ccPut=q=>LS.set('ccq',q);
 const ccWait=()=>CCQ().filter(j=>j.st==='new'||j.st==='sent');
 const ccq=bk=>ccWait().find(j=>j.bk===bk)||null;
 const aiBusy=bk=>!!(S.busy[bk]||(aiNow()?.cc&&ccq(bk)));
-const aiBusyT=(a,bk)=>a?.cc&&ccq(bk)?'Waiting for your computer to process this…':(a?a.n:'AI')+' is checking…';
+const aiBusyT=(a,bk)=>S.busy[bk]==='queued'?'Waiting for the other photo check…':a?.cc&&ccq(bk)?'Waiting for your computer to process this…':(a?a.n:'AI')+' is checking…';
 function ccRetire(bk){
  const q=CCQ();if(!q.some(j=>j.bk===bk&&(j.st==='new'||j.st==='sent')))return;
  const next=q.filter(j=>!(j.bk===bk&&j.st==='new')).map(j=>j.bk===bk&&j.st==='sent'?Object.assign({},j,{st:'cancel'}):j);
@@ -3613,8 +3621,8 @@ function ccApply(list){
 }
 function ccToast(r){const m=r.err||(r.n>1?'Claude Code answered '+r.n+' questions':r.n?'Claude Code answered: '+r.last:'');if(m){GH.cct=Date.now();toast(m)}}
 // 统一的调用，返回解析好的 JSON。images 是照片 Blob，按顺序是图 1、图 2……
-async function aiJSON(prompt,images,job){
- const a=aiNow();if(!a)throw{code:'no_ai'};
+async function aiJSON(prompt,images,job,a=aiNow()){
+ if(!a)throw{code:'no_ai'};
  if(a.cc){if(!job)throw{code:'cc_no'};if(!ccAdd(job,prompt))throw{code:'cc_fail'};throw{code:'queued'}}
  if(job)ccRetire(job.bk);
  images=images||[];
@@ -3667,7 +3675,8 @@ function aiFail(e){
  if(a.cc){toast("That didn't work. Try again");return}
  const c=e&&e.code,st=e&&e.status||0,raw=String(e&&e.msg||''),m=raw.toLowerCase(),n=a.n,P=AIP[a.p];
  const geo=st===403&&/not allowed|unsupported_country|country|region|territory|not available in your/.test(m);
- const t=c==='worker_url'?'Enter your AI Worker URL in Settings first'
+ const t=c==='photo_prepare'?"Couldn't prepare the saved photo for analysis. Tap Retry photo check to try again"
+  :c==='worker_url'?'Enter your AI Worker URL in Settings first'
   :c==='queue_update'?"Couldn't update the old queued task. Try again before sending a new analysis"
   :a.p==='cloudflare'&&st===401?'The Worker access key was not accepted. Use the key saved as XIYAN_ACCESS_KEY, not a Cloudflare account token'
   :a.p==='cloudflare'&&['free_quota','daily_quota','quota_exceeded','quota_exhausted'].includes(c)?'Your free daily AI allowance is used up. Try after it resets at 00:00 UTC. No paid fallback was used'
@@ -3678,7 +3687,7 @@ function aiFail(e){
   :a.p==='cloudflare'&&c==='invalid_answer'?"The AI reply was not usable. Tap the analysis button to try again"
   :a.p==='cloudflare'&&(c==='request_too_large'||st===413)?'This analysis is too large. Try fewer or smaller photos'
   :a.p==='cloudflare'&&st===503?'The free AI service is temporarily unavailable. Try again shortly'
-  :c==='timeout'?n+' took too long to answer. The request stopped; tap the analysis button to retry'
+  :c==='timeout'?n+' took too long to answer. Tap the analysis button to retry'
   :c==='network'?"Can't reach "+n+'. Check your internet connection'+(P.geo?'. '+n+" doesn't work in some places, like mainland China. There you can switch to Doubao or DeepSeek":'')
   :geo?n+" turned the request down, most likely because it doesn't work where you are right now. You can switch to Doubao or DeepSeek"
   :st===401?n+" didn't accept this key. Check you copied all of it and it hasn't been deleted, or make a new one"
@@ -3711,17 +3720,47 @@ function ccMeal(v,j,by){
   S.open=j.eid;save(j.k);return true;
 }
 // 照片分析：今天这张 + 上一张 + 最早一张（基线），最多 3 张；记录里存下是谁看的、和哪几天比的
+const skinCheckErrors=new Map();
+let cloudflareSkinTail=Promise.resolve(),cloudflareSkinPending=0;
 async function aiSkin(k,ang){
  const d=peek(k),a=aiNow(),bk='skin:'+k+':'+ang;
  if(!d||!d.skin||!d.skin.ph[ang]||!a||!(a.img||a.cc)||aiBusy(bk))return;
- const pid=d.skin.ph[ang];S.busy[bk]=1;render();
- try{
-  const rf=skinRefs(k,ang),ds=refShots(k,ang,rf),pidOf=x=>S.days[x.k].skin.ph[x.a],l=shotLab(d.skin,ang);
+ const pid=d.skin.ph[ang],cloudflare=a.p==='cloudflare';
+ const stillCurrent=()=>{
+  const active=aiNow();
+  return peek(k)?.skin?.ph?.[ang]===pid&&active?.p===a.p&&active.key===a.key&&active.endpoint===a.endpoint;
+ };
+ skinCheckErrors.delete(bk);
+ S.busy[bk]=cloudflare&&cloudflareSkinPending?'queued':1;
+ render();
+ const check=async()=>{
+  if(!stillCurrent())return;
+  S.busy[bk]=1;render();
+  const rf=skinRefs(k,ang);
+  if(cloudflare){rf.base=null;if(rf.mixed)rf.prev=null}
+  const ds=refShots(k,ang,rf),pidOf=x=>S.days[x.k].skin.ph[x.a],l=shotLab(d.skin,ang);
   const j={kind:'skin',bk,title:angN(ang)+' skin photo, '+md(k)+(l?' '+l:''),k,ang,pid:String(pid),cmp:ds.slice(0,-1).map(x=>x.k),img:ds.map(x=>String(pidOf(x)))};
-  const images=[];if(!a.cc)for(const x of ds)images.push(await PH.blob(pidOf(x)));
-  const prompt=skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what got better or worse since before, under 15 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, at most 2, under 10 words each"],"summary":"bottom line in one sentence under 15 words: how the skin is now and the logged factor most likely linked","links":["a possible link between a habit and skin changes, at most 1; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much, under 12 words","why":"why, based on the photos and logs, under 10 words","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 12 words"}],"doctor":true or false,"photo_quality":"under 10 words on the lighting, focus and angle"}\nAt most 2 advice items, most important first; at most 1 procedure, and only if clearly worth it; everything else under 12 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.'+BRIEF;
-  if(ccSkin(await aiJSON(prompt,images,j),j,a.n))toast(a.n+' is done. '+(S.tab==='skin'&&sTab()==='photo'?'See the results under Latest photos':'See the results on the Skin tab, under Photos'));
- }catch(e){aiFail(e)}
+  const images=[];
+  try{
+   if(!a.cc)for(const x of ds){const photo=await PH.blob(pidOf(x));images.push(cloudflare?await shrink(photo,960,.8):photo)}
+  }catch(e){if(cloudflare)throw{code:'photo_prepare',provider:a.p};throw e}
+  if(!stillCurrent())return;
+  const prompt=cloudflare?skinWorkerPrompt(k,ang,rf):skinPrompt(k,ang,rf,true)+'\nSet doctor to true if you see nodules, cysts, a clear tendency to scar, or if it is clearly worse than before.\nOutput JSON only, no other text: {"iga":integer 0 to 4 or null,"inflam":"e.g. 3–5","comedones":"few/some/lots","pie":"few/some/lots","pih":"few/some/lots","scars":"none/few/some/lots","irritation":"none/mild/obvious","change":"better/same/worse/unclear","vs":"what got better or worse since before, under 15 words; with no earlier photo, write: First photo, compare after the next one","notes":["what you can see in the photo, at most 2, under 10 words each"],"summary":"bottom line in one sentence under 15 words: how the skin is now and the logged factor most likely linked","links":["a possible link between a habit and skin changes, at most 1; there is little data, so only say might"],"advice":[{"do":"exactly what to do over the next 1–2 weeks, and how much, under 12 words","why":"why, based on the photos and logs, under 10 words","refs":["ids from the evidence above"]}],"procedures":[{"name":"an item from the list","why":"why, under 12 words"}],"doctor":true or false,"photo_quality":"under 10 words on the lighting, focus and angle"}\nAt most 2 advice items, most important first; at most 1 procedure, and only if clearly worth it; everything else under 12 words. Use null for anything you cannot see clearly. No prescription doses, no fillers or injections. Write in casual, everyday English.'+BRIEF;
+  const result=await aiJSON(prompt,images,j,a);
+  if(cloudflare&&(result.error||typeof result.summary!=='string'||!result.summary.trim()))throw{code:'bad_output',provider:a.p};
+  if(ccSkin(result,j,a.n))toast(a.n+' is done. '+(S.tab==='skin'&&sTab()==='photo'?'See the results under Latest photos':'See the results on the Skin tab, under Photos'));
+ };
+ try{
+  if(cloudflare){
+   cloudflareSkinPending++;
+   const task=cloudflareSkinTail.then(check);
+   cloudflareSkinTail=task.catch(()=>{});
+   try{await task}finally{cloudflareSkinPending--}
+  }else await check();
+ }catch(e){
+  aiFail(e);
+  if(cloudflare&&stillCurrent())skinCheckErrors.set(bk,S.aiE?.p===a.p?S.aiE.t:'The photo check failed. Tap Retry photo check to try again.');
+ }
  finally{delete S.busy[bk];render()}
 }
 function ccSkin(v,j,by){
@@ -3748,6 +3787,17 @@ function skinHist(k,ang){
 }
 // 照片分析默认带上的皮肤相关证据（再加上一周建议里用到的）
 const SKREF=['nice','aad24','aadskin','apig','smith','juhl','jung'];
+function skinWorkerPrompt(k,ang,rf){
+ const photos=refShots(k,ang,rf).map((x,i)=>{
+  const label=shotLab(S.days[x.k].skin,x.a);
+  return 'Photo '+(i+1)+': '+md(x.k)+(label?' ('+label+')':'');
+ }).join('\n');
+ const evidence=SKREF.filter(id=>SRC[id]).map(id=>id+': '+SRC[id][0]+', '+SRC[id][3]).join('\n');
+ const w=weekly(add(k,-1));
+ return 'Review the '+angN(ang).toLowerCase()+' skin photos for personal tracking. The last photo is the current one. Describe visible features and compare with the earlier photo only if lighting and angle allow. If there is no comparable photo, set change to "unclear". Avoid guessing a diagnosis, a cause, or an exact count. Do not recommend drugs or procedures. Use only these evidence points for any general skincare or lifestyle suggestion, and omit links if the logs cannot support them.\n'
+  +photos+'\nRecent habit summary:\n'+weekLines(w)+'\nRecent notes:\n'+(recentNotes(k,7)||'none')+'\nEvidence:\n'+evidence
+  +'\nReturn one JSON object with summary, photo_quality, change (better/same/worse/unclear), vs (brief comparison or empty), notes (up to 2 visible details), links (up to 1 tentative association or empty), and advice (up to 2 items, each with do, why, and refs as evidence IDs). Optional estimates: iga (0–4 or null), inflam, comedones, pie, pih, scars, irritation. Leave unclear estimates blank or null. Use short, plain English.';
+}
 function skinPrompt(k,ang,rf,json){
  const d=peek(k),s=d.skin,r=rx(S.set,k),ds=refShots(k,ang,rf),lab=(rf.base?['earliest, the baseline']:[]).concat(rf.prev?['previous']:[],['this one']),my=json?"The user's":'My';
  const w=weekly(add(k,-1)),tips=w.ok?weekTips(w).tips:[],refs=[...new Set(tips.flatMap(x=>x.refs).concat(SKREF))].filter(x=>SRC[x]&&x!=='expert');

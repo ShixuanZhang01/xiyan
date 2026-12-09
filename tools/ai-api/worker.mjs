@@ -198,9 +198,10 @@ async function analyze(request, env, deadline) {
   if (typeof model !== 'string' || model.length > 160 || !/^@cf\/[A-Za-z0-9._/-]+$/.test(model)) {
     throw new ApiError(503, 'not_configured', 'The Worker AI model setting is invalid.');
   }
+  const isConnectionTest = prompt === CONNECTION_TEST && images.length === 0;
   const input = {
     messages: [
-      { role: 'system', content: prompt === CONNECTION_TEST && images.length === 0 ? CONNECTION_TEST_SYSTEM : SYSTEM },
+      { role: 'system', content: isConnectionTest ? CONNECTION_TEST_SYSTEM : SYSTEM },
       { role: 'user', content: images.length ? [
         { type: 'text', text: prompt },
         ...images.map(url => ({ type: 'image_url', image_url: { url } })),
@@ -211,6 +212,9 @@ async function analyze(request, env, deadline) {
     store: false,
     response_format: { type: 'json_object' },
   };
+  if (model === DEFAULT_MODEL && (images.length || isConnectionTest)) {
+    input.chat_template_kwargs = { enable_thinking: false };
+  }
   let result;
   try { result = await env.AI.run(model, input, { rejectIfBusy: true }); }
   catch (error) {

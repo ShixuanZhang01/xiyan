@@ -72,6 +72,17 @@ test('the App connection test reaches the model without asking for lifestyle rec
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).answer, { ok: true });
   assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0][1].chat_template_kwargs, { enable_thinking: false });
+});
+
+test('photo checks use Gemma direct generation without changing other configured models', async () => {
+  const { env, calls } = fixture();
+  const images = [PNG];
+  assert.equal((await worker.fetch(request({ prompt: 'Review the sample photo', images }), env)).status, 200);
+  assert.deepEqual(calls[0][1].chat_template_kwargs, { enable_thinking: false });
+  env.AI_MODEL = '@cf/example/replacement-model';
+  assert.equal((await worker.fetch(request({ prompt: 'Review the sample photo', images }), env)).status, 200);
+  assert.equal(calls[1][1].chat_template_kwargs, undefined);
 });
 
 test('unapproved browser origins fail before authentication or inference', async () => {
