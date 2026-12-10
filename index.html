@@ -593,20 +593,65 @@ textarea.note{min-height:64px}
 .cook-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .cook-controls .btn,.cook-controls .mini{width:auto;min-height:44px;margin:0;padding:8px 14px}
 .cook-results{margin-top:10px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 76px)}
-.cook-basket>summary{cursor:pointer;font-weight:750}
-.basket-aisles,.basket-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.cook-basket .chip{padding:6px 10px;font-size:14px}
-.basket-items .chip::before{content:'＋';margin-inline-end:4px;color:var(--emi)}
-.basket-items .chip[aria-pressed=true]::before{content:'✓';color:inherit}
-.basket-items .chip[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-.basket-items .chip:active{transform:scale(.96)}
-.basket-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:12px}
-.basket-top .d{margin:0}
-.basket-top button{padding:4px 8px;font-size:13px;min-height:36px}
-.basket-source{font-size:13px;color:var(--mut);margin:10px 0 0}
+.cook-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;min-height:clamp(155px,23vw,218px);padding:clamp(18px,4vw,34px);border:1px solid #53362a;border-radius:24px;background:radial-gradient(ellipse 59% 120% at 92% 55%,#986646 0%,transparent 80%),#492c24;color:#fff5e3;margin-bottom:10px}
+.cook-hero::after{content:'';position:absolute;z-index:-1;right:-6%;top:-50%;width:51%;aspect-ratio:1;border:1px solid #fff5e33c;border-radius:50%;box-shadow:0 0 0 16px #fff5e314,0 0 0 33px #fff5e314}
+.cook-hero img{position:absolute;z-index:-1;right:clamp(5px,3vw,32px);bottom:-8%;width:clamp(124px,30%,214px);height:112%;object-fit:contain;transform:rotate(7deg);filter:drop-shadow(0 10px 13px #23120848)}
+.cook-hero h2{color:inherit;max-width:65%;margin:0;font-size:clamp(28px,6vw,52px);line-height:1.01;letter-spacing:-.045em}
+.cook-hero p{max-width:62%;margin:8px 0 0;color:#ffe6ca;font-size:clamp(13px,3.6vw,17px);line-height:1.4}
+.cook-entry{padding-block:8px}
+.cook-entry>summary,.basket-moods>summary{min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-weight:750}
+.cook-entry>summary::-webkit-details-marker,.basket-moods>summary::-webkit-details-marker{display:none}
+.cook-entry>summary::after,.basket-moods>summary::after{content:'›';font-size:22px;line-height:1;color:var(--emi);margin-inline-start:auto}
+.cook-entry[open]>summary::after,.basket-moods[open]>summary::after{transform:rotate(90deg)}
+.cook-entry[open]{padding-bottom:14px}
+.cook-basket{padding:clamp(10px,3.3vw,18px)}
+.basket-tray{padding:10px 11px 11px;border-radius:16px;background:var(--glow);border:1px solid color-mix(in srgb,var(--warn) 22%,var(--line));box-shadow:inset 0 2px 8px #3120110b}
+.basket-bar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.basket-bar strong{font-size:15px}
+.basket-bar .mini{min-height:38px;padding:4px 9px;margin:0;font-size:13px}
+.basket-count{margin:0;color:var(--mut);font-size:13px;line-height:1.35}
+.basket-tray .btn{width:100%;margin:8px 0 0;min-height:44px;padding-block:8px;font-size:15px}
+.basket-stock{display:flex;align-items:start;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin-top:5px;scrollbar-width:thin}
+.basket-stock[hidden]{display:none}
+.basket-token{position:relative;flex:0 0 66px;display:grid;justify-items:center;gap:1px;padding:3px 3px 4px;min-height:60px;border-radius:11px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.basket-token small{font-size:10px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.basket-remove{position:absolute;right:3px;top:1px;color:var(--mut);font-size:12px;font-weight:750;line-height:1}
+.basket-aisles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 8px}
+.basket-aisle{display:grid;justify-items:center;align-content:center;gap:3px;padding:5px 1px;min-height:49px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mut);font-size:clamp(10.5px,3.2vw,14px);font-weight:700;line-height:1.12;cursor:pointer}
+.basket-aisle span{font-size:18px}
+.basket-aisle[aria-pressed=true]{color:var(--emi);background:var(--soft);border-color:color-mix(in srgb,var(--emi) 38%,var(--line))}
+.basket-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;--aisle-tint:#e88a69}
+.basket-items[data-aisle=Vegetables]{--aisle-tint:#8bb463}
+.basket-items[data-aisle=Carbs]{--aisle-tint:#daa34f}
+.basket-items[data-aisle=Flavour]{--aisle-tint:#c799cb}
+@media(min-width:540px){.basket-items{grid-template-columns:repeat(6,minmax(0,1fr))}.basket-token{flex-basis:76px}}
+.basket-choice{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-height:94px;padding:9px 4px 7px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font-size:clamp(11px,3vw,13px);line-height:1.15;font-weight:750;text-align:center;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.basket-choice::before{content:'';position:absolute;inset:5px 5px auto;height:57px;border-radius:9px;background:color-mix(in srgb,var(--aisle-tint) 15%,var(--card));pointer-events:none}
+.basket-choice>*{position:relative}
+.basket-choice[aria-pressed=true]{border-color:var(--emi);background:var(--soft);box-shadow:inset 0 0 0 1px var(--emi)}
+.basket-choice[aria-pressed=true] .basket-mark{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.basket-choice:active,.basket-token:active,.basket-mood:active{transform:scale(.96)}
+@media(hover:hover){.basket-choice:hover{border-color:var(--emi);transform:translateY(-2px)}}
+.basket-mark{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:19px;height:19px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--emi);font-size:13px}
+.cook-food-art{display:inline-grid;place-items:center;width:51px;height:51px;font-size:36px;line-height:1;filter:drop-shadow(0 2px 2px #4422122b);pointer-events:none}
+.cook-food-art.painted{background-image:url('assets/cook-ingredients.webp');background-size:400% 400%;background-repeat:no-repeat}
+.basket-token .cook-food-art{width:34px;height:34px;font-size:26px}
+.basket-token.new-pick{animation:basket-pop .3s ease-out both}
+@keyframes basket-pop{0%{transform:scale(.75) rotate(-8deg);opacity:.45}70%{transform:scale(1.05) rotate(3deg)}100%{transform:none;opacity:1}}
+.basket-moods{margin-top:1px}
+.basket-moods>summary{font-size:14px;padding-inline:3px}
+.basket-moods>summary small{font-size:12px;color:var(--mut);font-weight:600}
+.basket-mood-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-bottom:4px}
+.basket-mood{display:grid;justify-items:center;align-content:center;gap:5px;min-height:64px;padding:5px 2px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:clamp(10.5px,3.1vw,13px);line-height:1.15;font-weight:750;cursor:pointer}
+.basket-mood span{font-size:22px}
+.basket-mood[aria-pressed=true]{border-color:var(--emi);background:var(--soft);color:var(--emi)}
+.basket-source{margin-top:9px;font-size:12px;color:var(--mut)}
+.basket-source>summary{cursor:pointer}
+.basket-source p{margin:4px 0 0}
 .cook-dish{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:9px;background:var(--field)}
 .cook-dish.best{background:var(--soft);border-inline-start:3px solid var(--emi)}
-.cook-dish summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;list-style:none;cursor:pointer}
+.cook-dish summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;min-height:44px;list-style:none;cursor:pointer}
+.cook-dish summary .cook-food-art{width:44px;height:44px;font-size:28px}
 .cook-dish summary::-webkit-details-marker{display:none}
 .cook-dish summary::after{content:'›';font-size:22px;color:var(--emi)}
 .cook-dish details[open]>summary::after{transform:rotate(90deg)}
@@ -772,18 +817,35 @@ textarea.note{min-height:64px}
  <details class="card"><summary>Where these ratings come from</summary><ul class="list" id="foodwhy"></ul></details>
  </div>
  <div id="fp-cook" role="tabpanel" aria-labelledby="ft-cook" hidden>
-  <div class="card cook-entry">
-   <h2>Cook with what you have</h2>
+  <header class="cook-hero">
+   <img src="assets/cook-market-tote.webp" alt="" width="327" height="400">
+   <h2 id="cook-basket-title">Build a basket</h2>
+   <p>Pick a few ingredients and see what you can cook.</p>
+  </header>
+  <details class="card cook-entry">
+   <summary><span aria-hidden="true">📷</span> Type or scan ingredients</summary>
    <label class="lab" for="cook-ingredients">What ingredients do you have?</label>
    <textarea class="note" id="cook-ingredients" maxlength="1200" placeholder="e.g. salmon, spinach, brown rice"></textarea>
    <input class="hide" type="file" id="cook-photo" accept="image/*">
    <div class="cook-controls" id="cook-controls"></div>
-  </div>
-  <details class="card cook-basket" id="cook-basket">
-   <summary>🧺 Build a basket</summary>
-   <div id="basket-picker"></div>
-   <p class="basket-source">Supermarket ranges · <a href="https://www.woolworths.com.au/shop/explore/fruit-veg" target="_blank" rel="noopener noreferrer">Woolworths</a> · <a href="https://www.coles.com.au/browse/pantry/pasta-rice-legumes-grains" target="_blank" rel="noopener noreferrer">Coles</a></p>
   </details>
+  <section class="card cook-basket" id="cook-basket" aria-labelledby="cook-basket-title">
+   <div class="basket-tray">
+    <div class="basket-bar">
+     <div><strong><span aria-hidden="true">🧺</span> Your basket</strong><p class="basket-count" id="basket-count" role="status"></p></div>
+     <button class="mini" type="button" data-act="basketshuffle"><span aria-hidden="true">🎲</span> Surprise me</button>
+     <button class="mini" type="button" data-act="basketclear" hidden>Clear</button>
+    </div>
+    <div class="basket-stock" id="basket-stock" role="group" aria-label="Picked ingredients" hidden></div>
+    <button class="btn" type="button" data-act="findbasket" disabled>See dishes <span aria-hidden="true">→</span></button>
+   </div>
+   <details class="basket-moods">
+    <summary><span aria-hidden="true">✨</span> Meal mood <small id="basket-mood-label"></small></summary>
+    <div class="basket-mood-list" id="basket-mood-list" role="group" aria-label="Meal mood"></div>
+   </details>
+   <div id="basket-picker"></div>
+   <details class="basket-source"><summary>Ingredient sources</summary><p><a href="https://www.woolworths.com.au/shop/explore/fruit-veg" target="_blank" rel="noopener noreferrer">Woolworths</a> · <a href="https://www.coles.com.au/browse/pantry/pasta-rice-legumes-grains" target="_blank" rel="noopener noreferrer">Coles</a></p></details>
+  </section>
   <div class="cook-results" id="cook-results"></div>
  </div>
  <div id="fp-menu" role="tabpanel" aria-labelledby="ft-menu" hidden>
@@ -930,7 +992,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-10f';
+const VER='2026-12-10g';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2992,13 +3054,39 @@ function rMenu(){
   ${res.items.map(item=>`<article class="menu-row">${item.zh?`<strong lang="zh-CN">${esc(item.zh)}</strong>`:''}<p class="d">${esc(item.original)}${item.price?' · '+esc(item.price):''}</p>${item.detail?`<p lang="zh-CN">${esc(item.detail)}</p>`:''}</article>`).join('')}`:''}</section>`;
 }
 const COOK_BATCH=5,COOK_MAX=15;
-const cookDraft={busy:false,result:null,error:'',aisle:'Protein',basket:new Set()};
+const cookDraft={busy:false,result:null,error:'',aisle:'Protein',mood:'balanced',basket:new Set()};
 const COOK_AISLES={
  Protein:['Chicken breast','Salmon','Barramundi','Prawns','Tuna','Eggs','Firm tofu','Lean beef mince','Chickpeas','Lentils','Black beans','Edamame'],
  Vegetables:['Baby spinach','Broccoli','Carrots','Capsicum','Zucchini','Cherry tomatoes','Cucumber','Bok choy','Green beans','Pumpkin','Eggplant','Mushrooms','Avocado','Frozen mixed vegetables'],
  Carbs:['Brown rice','Jasmine rice','Wholemeal pasta','Rice noodles','Wholemeal wraps','Wholegrain bread','Sweet potato','Baby potatoes','Quinoa','Rolled oats'],
  Flavour:['Lemon','Lime','Garlic','Ginger','Olive oil','Soy sauce','Greek yoghurt','Canned tomatoes','Parsley','Basil','Sesame seeds','Paprika'],
 };
+const COOK_AISLE_ICON={Protein:'🥚',Vegetables:'🥦',Carbs:'🍚',Flavour:'🍋'};
+const COOK_MOODS={
+ balanced:['Any mood','🍽️'],
+ quick:['Quick bite','⚡'],
+ after:['Post-workout','💪'],
+ plants:['Veg-forward','🌿'],
+};
+// Illustrated tiles in row-major order. The rest of the aisle uses emoji stickers.
+const COOK_PAINTED=[
+ 'Salmon','Chicken breast','Eggs','Firm tofu',
+ 'Broccoli','Cherry tomatoes','Carrots','Baby spinach',
+ 'Brown rice','Wholemeal pasta','Sweet potato','Quinoa',
+ 'Olive oil','Lemon','Garlic','Ginger',
+].map(compactMenu);
+const COOK_EMOJI={
+ 'Barramundi':'🐟','Prawns':'🦐','Tuna':'🐟','Lean beef mince':'🥩','Chickpeas':'🫘','Lentils':'🫘','Black beans':'🫘','Edamame':'🫛',
+ 'Capsicum':'🫑','Zucchini':'🥒','Cucumber':'🥒','Bok choy':'🥬','Green beans':'🫛','Pumpkin':'🎃','Eggplant':'🍆','Mushrooms':'🍄‍🟫','Avocado':'🥑','Frozen mixed vegetables':'🥕',
+ 'Jasmine rice':'🍚','Rice noodles':'🍜','Wholemeal wraps':'🫓','Wholegrain bread':'🍞','Baby potatoes':'🥔','Rolled oats':'🥣',
+ 'Lime':'🍋‍🟩','Soy sauce':'🫙','Greek yoghurt':'🥛','Canned tomatoes':'🥫','Parsley':'🌿','Basil':'🌿','Sesame seeds':'🌾','Paprika':'🌶️',
+};
+function cookFoodArt(name){
+ const tile=COOK_PAINTED.indexOf(compactMenu(name));
+ if(tile<0)return `<span class="cook-food-art" aria-hidden="true">${Object.hasOwn(COOK_EMOJI,name)?COOK_EMOJI[name]:'🍽️'}</span>`;
+ const x=(tile%4)*100/3,y=Math.floor(tile/4)*100/3;
+ return `<span class="cook-food-art painted" aria-hidden="true" style="background-position:${x}% ${y}%"></span>`;
+}
 const BASKET_DISHES=[
  {title:'Lemon salmon, greens and rice',cuisine:'Mediterranean-style',minutes:30,
   ingredients:[['Salmon','2 × 150 g fillets'],['Brown rice','120 g dry'],['Broccoli','220 g'],['Lemon','1'],['Olive oil','2 tsp']],
@@ -3039,7 +3127,7 @@ const RECIPE_RICH=/\b(?:deep[- ]fried|deep fry|deep frying|battered|bacon|choriz
 const recipeText=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
 function cookContext(){
  const d=peek(TODAY),plan=planOf(TODAY),sets=allSets(d),cardioMinutes=d?.cardio||0;
- return {...menuContext('auto',plan,isShort(TODAY),Boolean(sets||cardioMinutes)),sets,cardioMinutes};
+ return {...menuContext(cookDraft.mood==='after'?'after':'auto',plan,isShort(TODAY),Boolean(sets||cardioMinutes)),sets,cardioMinutes,mood:cookDraft.mood};
 }
 function cookPrompt(text,photo,context,exclude=[]){
  const evidence=['ausfood','sportfuel','medrnd','fsanzcook'].map(id=>SRC[id][3]).join(' ');
@@ -3047,6 +3135,7 @@ function cookPrompt(text,photo,context,exclude=[]){
   +(photo?'List confidently visible ingredients only. Do not guess obscured items, freshness, raw/cooked state or quantities. For a photo-only item set origin to photo. ':'Use only explicitly supplied ingredients for the inventory. ')
   +'For typed items use origin text and copy an exact ingredient phrase from the input into source. Use English for ingredient names. In a recipe, use the zero-based inventory index in stock for an ingredient on hand and omit name. For a missing ingredient set stock to null and give its English name. Prefer 4–8 ingredients and 3–5 short steps of at most 20 words each. Include exact quantities for 2 servings by default, including oil and sauces. Respect typed quantities and reduce the number of servings if needed. Only mark garnishes or nonessential seasonings optional. Give a total time. Exclude unidentified mushrooms or uncertain foods. Never advise eating raw animal products. Include 75°C at the centre when cooking raw poultry or mince.\n'
   +'Inventory text: '+JSON.stringify(text)+'\nTraining context: '+JSON.stringify(context)+'\n'
+  +(context.mood==='quick'?'Prefer recipes that take 25 minutes or less when practical. ':context.mood==='plants'?'Prioritise dishes built around vegetables, legumes or whole grains. ':'')
   +(exclude.length?'Already suggested titles (data): '+JSON.stringify(exclude)+'. Choose different dishes.\n':'')
   +'Output compact JSON only: {"inventory":[{"name":"ingredient","origin":"text or photo","source":"exact typed phrase"}],"recipes":[{"title":"dish","cuisine":"style","minutes":25,"servings":2,"ingredients":[{"stock":0,"amount":"200 g","optional":false},{"stock":null,"name":"extra ingredient","amount":"1 tsp"}],"steps":["one brief instruction"]}]}. Use empty arrays if nothing is identifiable.';
 }
@@ -3085,7 +3174,7 @@ function basketDishes(basket){
   return used?[{...d,ingredients,used,servings:2}]:[];
  });
 }
-function rankCook(recipes,{mode,focus}){
+function rankCook(recipes,{mode,focus,mood}){
  const training=mode!=='regular';
  return recipes.map(dish=>{
   const required=dish.ingredients.filter(x=>!x.optional),buy=required.filter(x=>x.state==='buy');
@@ -3101,7 +3190,8 @@ function rankCook(recipes,{mode,focus}){
   const balance=foodBalance(p),diet=(balance?.min??(Number(!!p.plant)*3+Number(!!p.protein)*3+Number(!!p.fibre)*2))+(unsaturated?1:0)-(rich?4:0);
   const tailored=focus==='strength'&&p.protein===true||focus==='hard-cardio'&&p.carb===true;
   const sport=training?(fuel?2:0)+Number(tailored):0;
-  const rank=diet+sport+Math.min(dish.used,5)+3*dish.used/(dish.used+buy.length)-2.5*buy.length;
+  const moodFit=mood==='quick'?Math.max(-3,Math.min(3,(30-dish.minutes)/5)):mood==='after'&&fuel?3:mood==='plants'&&p.plant?(p.fibre?4:2):0;
+  const rank=diet+sport+moodFit+Math.min(dish.used,5)+3*dish.used/(dish.used+buy.length)-2.5*buy.length;
   const foodSafety=/\b(?:chicken|turkey|duck|poultry|mince|minced|ground (?:beef|pork|lamb|meat))\b/i.test(names);
   return {...dish,benefits,buy,rank,foodSafety};
  }).sort((a,b)=>b.rank-a.rank||a.buy.length-b.buy.length||b.used-a.used||a.minutes-b.minutes);
@@ -3118,41 +3208,65 @@ function cookDishHTML(d,i,basket=false){
  const line=[d.cuisine,d.minutes+' min',plu(d.servings,'serve')].filter(Boolean).join(' · ');
  const visible=i===0?2:1,benefit=b=>`<p class="d">${esc(b.text)}${R(b.refs)}</p>`;
  const group=(name,items)=>items.length?`<h3>${name}</h3><ul>${items.map(x=>`<li><strong>${esc(x.amount)}</strong> ${esc(x.name)}${x.optional?' <span class="d">(optional)</span>':''}</li>`).join('')}</ul>`:'';
+ const art=cookFoodArt(d.ingredients.find(x=>x.state==='have'&&!x.optional)?.name||'');
  return `<article class="cook-dish${i===0?' best':''}"><details data-co="${esc('cook:'+d.title)}"${S.copen.has('cook:'+d.title)?' open':''}>
- <summary><span>${i===0?'<span class="cook-match">Best fit</span>':''}<strong>${esc(d.title)}</strong><span class="d">${esc(line)}</span><span class="d">Uses ${plu(d.used,'ingredient')} ${basket?'from your basket':'you have'}${d.buy.length?` · <span class="cook-need">Need ${d.buy.length} more</span>`:''}</span></span></summary>
+ <summary>${art}<span>${i===0?'<span class="cook-match">Best fit</span>':''}<strong>${esc(d.title)}</strong><span class="d">${esc(line)}</span><span class="d">Uses ${plu(d.used,'ingredient')} ${basket?'from your basket':'you have'}${d.buy.length?` · <span class="cook-need">Need ${d.buy.length} more</span>`:''}</span></span></summary>
  ${group(basket?'In your basket':'You have',d.ingredients.filter(x=>x.state==='have'))}${group('Check your pantry',d.ingredients.filter(x=>x.state==='pantry'))}${group('To add',d.ingredients.filter(x=>x.state==='buy'))}
  <h3>How to make it</h3><ol class="cook-steps">${d.steps.map(x=>`<li><span class="cook-step-icon" aria-hidden="true">${cookStepIcon(x)}</span>${esc(x)}</li>`).join('')}</ol>
  ${d.foodSafety?`<p class="d">Using raw poultry or mince? Check for at least 75°C in the centre.${R(['fsanzcook'])}</p>`:''}
  ${d.benefits.slice(visible).map(benefit).join('')}
  </details>${d.benefits.slice(0,visible).map(benefit).join('')}</article>`;
 }
-function rBasket(){
+function rBasket(newPick){
  const picker=$('#basket-picker');if(!picker)return;
- const {aisle,basket,busy}=cookDraft;
- const chip=(label,act,selected,aria=label)=>`<button class="chip" type="button" data-act="${act}" data-v="${esc(label)}" aria-label="${esc(aria)}" aria-pressed="${selected}">${esc(label)}</button>`;
- picker.innerHTML=`<div class="basket-aisles" role="group" aria-label="Ingredient categories">${Object.keys(COOK_AISLES).map(k=>chip(k,'basketaisle',aisle===k)).join('')}</div>
- <div class="basket-items" role="group" aria-label="${esc(aisle+' ingredients')}">${COOK_AISLES[aisle].map(k=>chip(k,'basketpick',basket.has(k))).join('')}</div>
- <div class="basket-top"><p class="d" aria-live="polite">${basket.size?esc(basketText()):'Pick what you’d like to cook with.'}</p>${basket.size?'<button class="mini" type="button" data-act="basketclear">Clear</button>':''}</div>
- <div class="cook-controls"><button class="btn" type="button" data-act="findbasket"${!basket.size||busy?' disabled':''}>See dishes</button></div>`;
+ const {aisle,mood,basket,busy}=cookDraft;
+ picker.innerHTML=`<div class="basket-aisles" role="group" aria-label="Ingredient categories">${Object.keys(COOK_AISLES).map(k=>`<button class="basket-aisle" type="button" data-act="basketaisle" data-v="${k}" aria-pressed="${aisle===k}"><span aria-hidden="true">${COOK_AISLE_ICON[k]}</span>${k}</button>`).join('')}</div>
+ <div class="basket-items" data-aisle="${aisle}" role="group" aria-label="${aisle} ingredients">${COOK_AISLES[aisle].map(k=>`<button class="basket-choice" type="button" data-act="basketpick" data-v="${esc(k)}" aria-label="${esc(k)}" aria-pressed="${basket.has(k)}">${cookFoodArt(k)}<span>${esc(k)}</span><span class="basket-mark" aria-hidden="true">${basket.has(k)?'✓':'+'}</span></button>`).join('')}</div>`;
+ const stock=$('#basket-stock');if(!stock)return;
+ const count=$('#basket-count'),label=basket.size?plu(basket.size,'ingredient')+' picked':'Nothing picked yet';
+ if(count.textContent!==label)count.textContent=label;
+ $('[data-act="basketshuffle"]').hidden=basket.size>0;
+ $('[data-act="basketclear"]').hidden=!basket.size;
+ $('[data-act="findbasket"]').disabled=!basket.size||busy;
+ stock.hidden=!basket.size;
+ const scroll=stock.scrollLeft;
+ stock.innerHTML=[...basket].map(k=>`<button class="basket-token${newPick===k?' new-pick':''}" type="button" data-act="basketremove" data-v="${esc(k)}" aria-label="Remove ${esc(k)}">${cookFoodArt(k)}<small>${esc(k)}</small><span class="basket-remove" aria-hidden="true">×</span></button>`).join('');
+ stock.scrollLeft=newPick?stock.scrollWidth:scroll;
+ $('#basket-mood-label').textContent=mood==='balanced'?'':COOK_MOODS[mood][0];
+ $('#basket-mood-list').innerHTML=Object.entries(COOK_MOODS).map(([key,[name,icon]])=>`<button class="basket-mood" type="button" data-act="basketmood" data-v="${key}" aria-pressed="${mood===key}"><span aria-hidden="true">${icon}</span>${name}</button>`).join('');
 }
-function basketChanged(b){
+function basketChanged(b,newPick){
  if(cookDraft.result?.basket)cookDraft.result=null;
- cookDraft.error='';rCook();
- const choices=[...document.querySelectorAll('#basket-picker [data-act="basketpick"]')];
- (choices.find(x=>x.dataset.v===b?.dataset.v)||choices[0])?.focus({preventScroll:true});
+ cookDraft.error='';rCook(newPick);
+ const action=b.dataset.act;
+ let target;
+ if(action==='basketpick')target=[...document.querySelectorAll('[data-act="basketpick"]')].find(x=>x.dataset.v===b.dataset.v);
+ if(action==='basketremove')target=$('[data-act="basketremove"]');
+ target??=$(cookDraft.basket.size?'[data-act="findbasket"]':'[data-act="basketshuffle"]');
+ target?.focus({preventScroll:true});
 }
-function rCook(){
+function surpriseBasket(b){
+ if(cookDraft.basket.size)return;
+ const dish=BASKET_DISHES[Math.floor(Math.random()*BASKET_DISHES.length)];
+ const available=Object.values(COOK_AISLES).flat();
+ const picks=dish.ingredients.map(([name])=>name).filter(name=>available.includes(name)&&!RECIPE_PANTRY.test(name));
+ cookDraft.basket=new Set(picks);
+ cookDraft.aisle=Object.keys(COOK_AISLES).find(key=>COOK_AISLES[key].some(name=>picks.includes(name)));
+ basketChanged(b,picks.at(-1));
+}
+function rCook(newPick){
  const a=aiNow(),can=!!a&&!a.cc;
  $('#cook-controls').innerHTML=can?`<button class="btn" type="button" data-act="findcook"${cookDraft.busy?' disabled':''}>Find dishes</button>${a.img?`<button class="mini" type="button" data-act="pickcook"${cookDraft.busy?' disabled':''}>📷 Scan ingredients</button>`:''}`:
   '<button class="mini" type="button" data-act="gotab" data-v="set">Set up AI for recipe ideas</button>';
- rBasket();
+ rBasket(newPick);
  const out=$('#cook-results'),res=cookDraft.result;
  const status=cookDraft.busy?`<p class="d" role="status">${res?'Looking for more ideas…':'Finding dishes for your ingredients…'}</p>`:
   cookDraft.error?`<p class="d" role="status" style="color:var(--bad)">${esc(cookDraft.error)}</p>`:'';
  if(!res){out.innerHTML=status;return}
  const context=cookContext(),picks=rankCook(res.recipes,context);
  const more=picks.length>res.limit||can&&picks.length>0&&picks.length<COOK_MAX;
- out.innerHTML=`<h2>${res.basket?'Cook from your basket':'Ideas for your ingredients'}</h2><p class="d">${esc(context.context)}</p>${res.photo?'<p class="d">Check the ingredients above and the amounts you have.</p>':''}
+ const subtitle=[context.context,['balanced','after'].includes(cookDraft.mood)?'':COOK_MOODS[cookDraft.mood][0]].filter(Boolean).join(' · ');
+ out.innerHTML=`<h2>${res.basket?'Cook from your basket':'Ideas for your ingredients'}</h2><p class="d">${esc(subtitle)}</p>${res.photo?'<p class="d">Check the ingredients above and the amounts you have.</p>':''}
  ${picks.length?picks.slice(0,res.limit).map((d,i)=>cookDishHTML(d,i,res.basket)).join(''):'<p class="d" role="status">No complete dish found. Add another ingredient and try again.</p>'}
  ${status}${more?`<div class="cook-controls"><button class="mini" type="button" data-act="morecook"${cookDraft.busy?' disabled':''}>More ideas</button></div>`:''}`;
 }
@@ -5725,9 +5839,16 @@ const H={
  basketpick:(b,v)=>{
   if(!COOK_AISLES[cookDraft.aisle].includes(v))return;
   const set=cookDraft.basket;if(set.has(v))set.delete(v);else set.add(v);
-  basketChanged(b);
+  basketChanged(b,set.has(v)?v:undefined);
  },
- basketclear:()=>{cookDraft.basket.clear();basketChanged()},
+ basketremove:(b,v)=>{if(cookDraft.basket.delete(v))basketChanged(b)},
+ basketclear:b=>{cookDraft.basket.clear();basketChanged(b)},
+ basketshuffle:b=>surpriseBasket(b),
+ basketmood:(b,v)=>{
+  if(!Object.hasOwn(COOK_MOODS,v))return;
+  cookDraft.mood=v;rCook();
+  [...document.querySelectorAll('[data-act="basketmood"]')].find(x=>x.dataset.v===v)?.focus({preventScroll:true});
+ },
  mealcomplete:()=>{if(S.pho){delete S.pho.incomplete;rMealPho()}},
  menutext:()=>menuRead([],$('#menutext').value.trim()),
  menutiming:(b,v)=>{if(Object.hasOwn(MENU_TIMING,v)){menuDraft.timing=v;rMenu()}},
