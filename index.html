@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f4f2eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191e1b" media="(prefers-color-scheme: dark)">
 <title>熄炎</title>
 <script>
@@ -19,26 +19,29 @@ add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name
 <style>
 /* Neutral surfaces keep the log readable. Each area has a light accent at the top of the page. */
 :root{
- color-scheme:light;--bg:#f5f3ee;--card:#fffdf9;--ink:#232a24;--mut:#586159;--line:#dedfd5;--soft:#eaf0e7;
+ color-scheme:light;--bg:#f4f2eb;--card:#fffdf8;--ink:#232b25;--mut:#576259;--line:#dce0d5;--soft:#eaf0e6;
  --emi:#2f6548;--em:#8dbd9e;--tint:#a9cbb2;--pk:#f4e8e5;--pki:#7e3e4a;--pkw:#d8859a;--warn:#89551c;--bad:#a42d25;
  --wash-today:#dce8d8;--wash-food:#efe1cc;--wash-train:#dfe8dc;--wash-skin:#eedddd;--wash-ins:#e0e8ee;
- --lift:0 8px 24px -20px #35483580;
+ --glow:#fff9e9;--field:#f6f6ef;--primary:#304a38;--on-primary:#fffdf8;--veil:#202a2273;
+ --lift:0 1px 2px #253d2810,0 12px 30px -24px #253d285c;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
  color-scheme:dark;--bg:#191e1b;--card:#242c26;--ink:#eef1e9;--mut:#b3bdb3;--line:#3b4940;--soft:#2d3b31;
  --emi:#a7d5b3;--em:#8fbb9d;--tint:#659674;--pk:#3b2c31;--pki:#edacba;--pkw:#d78fa4;--warn:#e9b872;--bad:#ffa498;
  --wash-today:#2c3c30;--wash-food:#383228;--wash-train:#2a3c31;--wash-skin:#392c34;--wash-ins:#273740;
- --lift:0 8px 24px -20px #050805;
+ --glow:#302c22;--field:#1f2821;--primary:#c5dfc7;--on-primary:#1c3021;--veil:#0f180eb0;
+ --lift:0 1px 2px #03070448,0 12px 30px -24px #030704;
 }}
 :root[data-theme=dark]{
  color-scheme:dark;--bg:#191e1b;--card:#242c26;--ink:#eef1e9;--mut:#b3bdb3;--line:#3b4940;--soft:#2d3b31;
  --emi:#a7d5b3;--em:#8fbb9d;--tint:#659674;--pk:#3b2c31;--pki:#edacba;--pkw:#d78fa4;--warn:#e9b872;--bad:#ffa498;
  --wash-today:#2c3c30;--wash-food:#383228;--wash-train:#2a3c31;--wash-skin:#392c34;--wash-ins:#273740;
- --lift:0 8px 24px -20px #050805;
+ --glow:#302c22;--field:#1f2821;--primary:#c5dfc7;--on-primary:#1c3021;--veil:#0f180eb0;
+ --lift:0 1px 2px #03070448,0 12px 30px -24px #030704;
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{--wash:var(--wash-today);margin:0;min-height:100vh;background:radial-gradient(ellipse min(90vw,720px) 330px at 50% 0,var(--wash),transparent),var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+body{--wash:var(--wash-today);margin:0;min-height:100vh;background:radial-gradient(ellipse min(96vw,900px) 430px at 29% 0,var(--wash),transparent),radial-gradient(ellipse min(86vw,780px) 540px at 100% 170px,var(--glow),transparent),var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 body[data-page=food]{--wash:var(--wash-food)}
 body[data-page=train]{--wash:var(--wash-train)}
 body[data-page=skin]{--wash:var(--wash-skin)}
@@ -56,7 +59,7 @@ h1{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui
 main{padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .view{display:none}
 .view.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:var(--lift)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:21px;padding:16px;margin:0 0 12px;box-shadow:var(--lift)}
 .card.pk{background:var(--pk);border-color:var(--pk)}
 h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 .sub,.d{color:var(--mut);font-size:15px;margin:0 0 6px}
@@ -125,13 +128,13 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:700}
 .fpg i{display:block;height:100%;background:var(--emi)}
 .fid{padding:0 0 12px 46px}
 .fid .d{font-size:14px}
-.btn{display:block;width:100%;min-height:50px;padding:12px 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;margin-top:14px;text-align:center}
+.btn{display:block;width:100%;min-height:50px;padding:12px 16px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-weight:700;cursor:pointer;margin-top:14px;text-align:center}
 .btn.em{background:var(--em);color:#04140d}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.55;cursor:default}
 .mini{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;white-space:nowrap}
 .mini:disabled{opacity:.6}
-textarea,input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],select{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea,input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=url],select{width:100%;font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:13px;padding:11px 12px}
 textarea{min-height:84px;resize:vertical;display:block}
 :focus-visible{outline:2px solid var(--emi);outline-offset:2px}
 .hide{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -370,6 +373,7 @@ th:first-child,td:first-child{text-align:left}
 details.card>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
 details.card[open]>summary{margin-bottom:6px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:0 -8px 24px -22px var(--ink)}
+@supports (backdrop-filter:blur(1px)){.tabs{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px) saturate(1.2)}}
 .tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -391,6 +395,22 @@ details.card[open]>summary{margin-bottom:6px}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
 .pane{width:100%;max-width:640px;max-height:82vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet.meal-dialog{align-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--veil);backdrop-filter:blur(5px)}
+.meal-dialog .pane{max-width:410px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:20px;border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 70px -22px #101a15b0;overscroll-behavior:contain;animation:meal-arrive .18s ease-out}
+@keyframes meal-arrive{from{opacity:0;transform:translateY(6px) scale(.985)}}
+.meal-dialog-head{display:flex;align-items:center;gap:11px;margin:0 0 16px}
+.meal-dialog-icon{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--soft);font-size:22px}
+.meal-dialog-head h2{flex:1;margin:0;font-size:24px;line-height:1.2;letter-spacing:-.035em;outline:none}
+.meal-dialog-close{flex:0 0 44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--field);color:var(--mut);font-size:24px;line-height:1;cursor:pointer}
+.meal-dialog-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:14px;font-weight:700}
+.meal-dialog-label select{width:auto;max-width:50%;min-height:44px;padding:5px 6px 5px 8px;font-size:16px;font-weight:500}
+.meal-dialog textarea{min-height:88px;resize:vertical}
+.meal-dialog-recent{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mut)}
+.meal-dialog-recent .chip{min-height:44px;padding:5px 11px;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:13px}
+.meal-dialog .meal-dialog-save{margin-top:12px}
+.meal-dialog-actions{display:flex;flex-wrap:wrap;justify-content:center;column-gap:14px;margin-top:2px}
+.meal-dialog-link{min-height:44px;padding:5px 2px;border:0;background:none;color:var(--emi);font-weight:650;font-size:14px;cursor:pointer}
+.meal-dialog-link:last-child:not(:first-child){color:var(--mut)}
 .lv{display:inline-block;font-weight:800;border-radius:6px;padding:0 7px;margin-right:6px;background:var(--em);color:#04140d}
 .lv.B{background:var(--tint);color:#04140d}
 .lv.C{background:var(--pk);color:var(--pki)}
@@ -558,10 +578,10 @@ textarea.note{min-height:64px}
 .menu-row{border-top:1px solid var(--line);padding:9px 0}
 .menu-row:first-child{border:0}
 .menu-photo-state{font-size:13px;color:var(--mut)}
-.today-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,42%);gap:16px;align-items:center;background:var(--soft);padding:18px}
+.today-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,42%);gap:16px;align-items:center;background:linear-gradient(132deg,var(--soft),var(--card));padding:18px}
 .today-hero h2{font-size:clamp(32px,8vw,46px);line-height:1.05;letter-spacing:-.045em;margin:4px 0 14px}
 .today-hero time{color:var(--mut);font-size:13px}
-.today-hero img{display:block;width:100%;aspect-ratio:1.15;max-height:155px;object-fit:cover;border-radius:13px}
+.today-hero img{display:block;width:100%;height:auto;aspect-ratio:1.15;max-height:155px;object-fit:cover;border-radius:13px}
 .today-hero .btn{margin:0;width:auto;max-width:100%;min-height:44px;padding:8px 14px;white-space:normal}
 .today-log{padding:0 14px}
 .today-log>details{border-top:1px solid var(--line)}
@@ -837,7 +857,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-09l';
+const VER='2026-12-10a';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2468,21 +2488,23 @@ function mealNudge(now){
  const n=S.set.night,t=now instanceof Date?now:new Date();if(n&&n.st==='bed')return;
  const k=mealDue(t);if(!k)return;
  mqSet(k,{until:t.getTime()+MQSNZ});// 直接关掉也算「还没吃」
- sheet(mqHTML(k));
+ sheet(mqHTML(k),'meal');
 }
 function mqHTML(k,quick=false){
- if(quick)return tHd('Log a meal')+`<label class="lab" for="mqslot">Meal</label><select id="mqslot">${SLOTS.map(s=>`<option value="${s}"${s===k?' selected':''}>${slotN(s)}</option>`).join('')}</select>
-  <label class="lab" for="mq">What did you eat?</label><textarea id="mq" maxlength="300" placeholder="e.g. chicken rice and greens"></textarea>
-  <button class="btn" type="button" data-act="mqlog" data-v="${k}">Save meal</button>
-  ${aiNow()?.img?`<label class="btn ghost" for="mealphoto" data-act="mqpho" data-v="${k}">Take a meal photo</label>`:''}`;
- const x=aiNow(),n=nextMeal(),idea=n.slot===k&&n.ideas[0]?n.ideas[0].n:'';let rec=recentMeals(k);if(!rec.length)rec=recentMeals();rec=rec.slice(0,4);
- return tHd(slotN(k)+' time')+`<p class="d" style="margin-top:0">Eaten yet? Log it here${x&&!x.cc?' and '+esc(x.n)+' will rate it':''}.</p>`
-  +(idea?`<p class="d">Idea: ${esc(idea)}</p>`:'')
-  +`<textarea id="mq" maxlength="300" aria-label="What you ate" placeholder="e.g. steak, boiled lettuce, rice" style="margin-top:12px"></textarea>`
-  +(rec.length?`<span class="lab">Eaten lately (tap to fill in)</span><div class="chips">${rec.map(t=>`<button type="button" class="chip" data-act="mqfill" data-v="${esc(t)}">${esc(t.length>14?t.slice(0,14)+'…':t)}</button>`).join('')}</div>`:'')
-  +`<button class="btn" type="button" data-act="mqlog" data-v="${k}">Log and rate</button>`
-  +(x&&x.img?`<label class="btn ghost" for="mealphoto" data-act="mqpho" data-v="${k}">Snap it instead</label>`:'')
-  +`<div class="two"><button class="btn ghost" type="button" data-act="mqlater" data-v="${k}">Not yet</button><button class="btn ghost" type="button" data-act="mqskip" data-v="${k}">Skipped it</button></div>`;
+ const slot=slotN(k),recent=quick?null:recentMeals(k)[0]||recentMeals()[0],photo=!!aiNow()?.img;
+ return `<div class="meal-dialog-head">
+  <span class="meal-dialog-icon" aria-hidden="true">🍽️</span>
+  <h2 id="sh-t" tabindex="-1">${quick?'Log a meal':slot+' time'}</h2>
+  <button class="meal-dialog-close" type="button" data-act="close" aria-label="Close">×</button>
+ </div>
+ <div class="meal-dialog-label"><label for="mq">What did you eat?</label>${quick?`<select id="mqslot" aria-label="Meal">${SLOTS.map(s=>`<option value="${s}"${s===k?' selected':''}>${slotN(s)}</option>`).join('')}</select>`:''}</div>
+ <textarea id="mq" rows="2" maxlength="300" placeholder="e.g. chicken rice and greens"></textarea>
+ ${recent?`<div class="meal-dialog-recent"><span>Recent</span><button type="button" class="chip" data-act="mqfill" data-v="${esc(recent)}" aria-label="Use recent meal: ${esc(recent)}">${esc(recent)}</button></div>`:''}
+ <button class="btn meal-dialog-save" type="button" data-act="mqlog" data-v="${k}">Save meal</button>
+ ${photo||!quick?`<div class="meal-dialog-actions">
+  ${photo?`<button class="meal-dialog-link" type="button" data-act="mqpho" data-v="${k}">Take a photo</button>`:''}
+  ${quick?'':`<button class="meal-dialog-link" type="button" data-act="mqlater" data-v="${k}">Remind me later</button><button class="meal-dialog-link" type="button" data-act="mqskip" data-v="${k}">Skip ${slot.toLowerCase()}</button>`}
+ </div>`:''}`;
 }
 // 弹窗里记完：跳到饮食页，滚到刚记的那一餐，分数和 AI 点评都在那里
 function mqFood(log){setFTab('meals');if(S.tab!=='food')location.hash='#food';else render();if(log)setTimeout(()=>{const c=document.querySelector('#meals details.meal[open]');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},150)}
@@ -3623,10 +3645,22 @@ function render(){
 }
 
 /* ---------- 弹层、提示、计时 ---------- */
-let TT=null,ASK=null,TM=null,LOGK=null,LIV=null;
+let TT=null,ASK=null,TM=null,LOGK=null,LIV=null,mealDialogOpener=null;
 function toast(msg,undo){const t=$('#toast'),u=$('#tsu');$('#tst').textContent=msg;u.hidden=!undo;u.onclick=()=>{t.classList.remove('on');if(undo)undo()};t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),undo?6000:2600)}
-function sheet(html){LOGK=null;if(LIV){clearInterval(LIV);LIV=null}$('#pane').innerHTML=html;$('#sheet').classList.add('on');const f=$('#pane button');if(f)f.focus()}
-function closeSheet(v){$('#sheet').classList.remove('on');LOGK=null;if(LIV){clearInterval(LIV);LIV=null}if(ASK){const r=ASK;ASK=null;r(!!v)}}
+function sheet(html,type=''){
+ LOGK=null;if(LIV){clearInterval(LIV);LIV=null}
+ const shell=$('#sheet'),pane=$('#pane'),meal=type==='meal';
+ mealDialogOpener=meal?document.activeElement:null;
+ shell.classList.toggle('meal-dialog',meal);pane.innerHTML=html;shell.classList.add('on');
+ if(meal){pane.scrollTop=0;$('#sh-t').focus({preventScroll:true})}
+ else pane.querySelector('button')?.focus();
+}
+function closeSheet(v){
+ $('#sheet').classList.remove('on');LOGK=null;if(LIV){clearInterval(LIV);LIV=null}
+ const opener=mealDialogOpener;mealDialogOpener=null;
+ if(opener?.isConnected&&opener!==document.body)opener.focus({preventScroll:true});
+ if(ASK){const r=ASK;ASK=null;r(!!v)}
+}
 function ask(q,ok){return new Promise(res=>{if(ASK)ASK(false);ASK=res;sheet(`<h2 id="sh-t">${esc(q)}</h2><button class="btn" type="button" data-act="askyes" style="background:var(--bad);color:#fff">${esc(ok)}</button><button class="btn ghost" type="button" data-act="close">Cancel</button>`)})}
 function openRef(ids,papers=[]){
  const refs=refIds(String(ids||'').split(',')).map(id=>SRC[id]);
@@ -5352,7 +5386,7 @@ function bakHTML(){
 
 /* ---------- 事件 ---------- */
 const H={
- todaymeal:()=>sheet(mqHTML(guessSlot(),true)),
+ todaymeal:()=>sheet(mqHTML(guessSlot(),true),'meal'),
  todaywork:()=>{S.selDay=TODAY;H.tnl()},
  upd:()=>updGo(),
  ref:(b,v)=>openRef(v),
@@ -5406,13 +5440,13 @@ const H={
  phoclear:()=>mealDraftChanged(),
  delmeal:(b,v)=>{const d=peek(TODAY);if(!d)return;const i=d.meals.findIndex(m=>m.id===v);if(i<0)return;const m=d.meals.splice(i,1)[0];save(TODAY);render();toast('Meal deleted',()=>{d.meals.splice(i,0,m);save(TODAY);render()})},
  aimeal:(b,v)=>aiMeal(v,b),
- mqfill:(b,v)=>{const t=$('#mq');if(t)t.value=v},
+ mqfill:(b,v)=>{const t=$('#mq');if(t){t.value=v;t.focus()}},
  mqlog:(b,v)=>{v=$('#mqslot')?.value||v;if(!SLOTS.includes(v))return;const el=$('#mq'),t=el?el.value.trim():'';if(!t){toast('Write down what you ate first');if(el)el.focus();return}
   const d=day(TODAY),m={id:Date.now().toString(36),slot:v,text:t.slice(0,300),ms:[],t:hm()};
   d.meals.push(m);S.open=m.id;save(TODAY);closeSheet(false);mqFood(true);mealSaved(m)},
  mqlater:(b,v)=>{if(MEALW[v])mqSet(v,{until:Date.now()+MQSNZ});closeSheet(false);render()},
  mqskip:(b,v)=>{if(MEALW[v])mqSet(v,{skip:1});closeSheet(false);render();toast("OK, I won't ask about "+slotN(v).toLowerCase()+' again today')},
- mqpho:(b,v)=>{v=$('#mqslot')?.value||v;if(SLOTS.includes(v))S.slot=v;closeSheet(false);mqFood(false)},
+ mqpho:(b,v)=>{v=$('#mqslot')?.value||v;if(SLOTS.includes(v))S.slot=v;closeSheet(false);mqFood(false);$('#mealphoto').click()},
  supon:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;S.set.sup[v]=!S.set.sup[v];if(!S.set.sup[v])delete S.set.sup[v];if(SUPK[v])S.supAll=true;save('settings');render()},
  supck:(b,v)=>{if(!SUPK[v]&&!XKEY.test(v))return;const d=day(TODAY);if(d.sup[v])delete d.sup[v];else{const q=supDef(v);d.sup[v]=q?{n:q.n,u:q.u}:true}save(TODAY);render()},
  supdose:(b,v)=>{const n=Number(b.dataset.n),u=b.dataset.u;if((!SUPK[v]&&!XKEY.test(v))||!(n>0)||!SUNIT.includes(u))return;const d=day(TODAY),o=d.sup[v];
@@ -5652,7 +5686,14 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet(fa
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('summary');if(m&&m.parentElement&&m.parentElement.id==='supall')S.supAll=!m.parentElement.open},true);
 // 照片对比、全部记录、趋势收起时不画，点开再画（toggle 不冒泡，在捕获阶段接）
 document.addEventListener('toggle',e=>{const t=e.target,id=t&&t.id;if(id==='fold-cmp'||id==='fold-log'||id==='fold-trend'||id==='fold-care'){render();return}const co=t&&t.dataset&&t.dataset.co;if(co){if(t.open)S.copen.add(co);else S.copen.delete(co);if(t.open&&t.dataset.lz)render()}},true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on')){closeSheet(false);render()}else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}});
+addEventListener('keydown',e=>{
+ const shell=$('#sheet');
+ if(e.key==='Escape'&&shell.classList.contains('on')){closeSheet(false);render()}
+ else if(e.key==='Tab'&&shell.matches('.on.meal-dialog')){
+  const controls=[...$('#pane').querySelectorAll('button,select,textarea')],first=controls[0],last=controls.at(-1);
+  if(e.shiftKey?(e.target===first||!controls.includes(e.target)):e.target===last){e.preventDefault();(e.shiftKey?last:first).focus()}
+ }else if(e.key==='Enter'&&e.target.id==='xname'){e.preventDefault();H.addex()}
+});
 document.addEventListener('visibilitychange',()=>{
  const t0=Date.now();
  if(document.hidden){nHidden(t0);flushAll();ghHidden();return}

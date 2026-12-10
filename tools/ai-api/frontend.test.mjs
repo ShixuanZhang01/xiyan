@@ -621,24 +621,33 @@ test('scan shows English picks first and reveals Chinese only on request', async
   assert.match(results.innerHTML,/aria-expanded="false"[^>]*>Show Chinese translation/);
 });
 
-test('Today opens a short meal form and saves the chosen meal slot through the usual log', () => {
+test('meal reminder and quick log share the compact form and preserve their actions', () => {
   const meals = [], saves = [], routes = [];
-  const fields = {'#mqslot':{value:'加餐'}, '#mq':{value:'Yoghurt and berries'}};
-  let sheetHTML = '';
+  let photoClicks = 0, sheetHTML = '', sheetType = '';
+  const fields = {'#mqslot':{value:'加餐'}, '#mq':{value:'Yoghurt and berries'}, '#mealphoto':{click:()=>{photoClicks++}}};
   const context = vm.createContext({
     SLOTS:['早餐','午餐','晚餐','加餐'], slotN:s=>({'早餐':'Breakfast','午餐':'Lunch','晚餐':'Dinner','加餐':'Snack'})[s],
-    TODAY:'2026-12-09', S:{}, guessSlot:()=>'午餐', aiNow:()=>null, tHd:s=>`<h2>${s}</h2>`,
-    sheet:s=>{sheetHTML=s}, $:id=>fields[id], hm:()=>'13:00', day:()=>({meals}),
+    TODAY:'2026-12-09', S:{}, guessSlot:()=>'午餐', aiNow:()=>({img:true}), esc:String,
+    recentMeals:()=>['Salmon and greens','Yoghurt and fruit'],
+    sheet:(s,type)=>{sheetHTML=s;sheetType=type}, $:id=>fields[id], hm:()=>'13:00', day:()=>({meals}),
     save:k=>saves.push(k), closeSheet:()=>{}, mqFood:log=>routes.push(log), mealSaved:()=>{},
   });
   const mealForm = html.slice(html.indexOf('function mqHTML('),html.indexOf('function mqFood('));
   const handlers = html.slice(html.indexOf('const H={'),html.indexOf("document.addEventListener('click',e=>{const b=e.target.closest('[data-act]')"));
   vm.runInContext(mealForm+handlers+'\nH.todaymeal();H.mqlog(null,"午餐");',context);
+  assert.equal(sheetType,'meal');
   assert.match(sheetHTML,/Log a meal[\s\S]*<option value="午餐" selected>Lunch[\s\S]*Save meal/);
-  assert.doesNotMatch(sheetHTML,/Skipped it|Not yet|Eaten lately/);
+  assert.doesNotMatch(sheetHTML,/Skip lunch|Remind me later|Use recent meal/);
   assert.deepEqual(meals.map(({slot,text})=>[slot,text]),[['加餐','Yoghurt and berries']]);
   assert.deepEqual(saves,['2026-12-09']);
   assert.deepEqual(routes,[true]);
+  const reminder = context.mqHTML('午餐');
+  assert.match(reminder,/Lunch time[\s\S]*Use recent meal: Salmon and greens[\s\S]*Save meal[\s\S]*Take a photo[\s\S]*Remind me later[\s\S]*Skip lunch/);
+  assert.doesNotMatch(reminder,/Yoghurt and fruit|id="mqslot"/);
+  vm.runInContext('H.mqpho(null,"午餐")',context);
+  assert.equal(context.S.slot,'加餐');
+  assert.equal(photoClicks,1);
+  assert.deepEqual(routes,[true,false]);
 });
 
 test('one evidence button opens the group of valid source identifiers', () => {
