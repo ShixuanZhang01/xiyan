@@ -728,6 +728,23 @@ test('photo recipes propose dishes in one request and keep typed amounts editabl
   assert.match(fields['#cook-results'].innerHTML,/Check the ingredients[\s\S]*Best fit[\s\S]*Roasted chicken with carrot/);
 });
 
+test('Cook has a dedicated Food tab, with its own render path and saved selection', () => {
+  const keys=['meals','cook','menu','sup'];
+  const panels=Object.fromEntries(keys.map(k=>[k,{}]));
+  const tabs=Object.fromEntries(keys.map(k=>[k,{setAttribute(name,value){this[name]=value}}]));
+  const prefs=new Map([['ftab','cook']]);
+  let renders=0;
+  const context=vm.createContext({LS:prefs,rCook:()=>{renders++},$:(id)=>(id.startsWith('#fp-')?panels:tabs)[id.slice(4)]});
+  const state=html.slice(html.indexOf('let FTAB=null;'),html.indexOf('let STAB=null;'));
+  const food=html.slice(html.indexOf('function rFood(){'),html.indexOf('/* ---------- 训练页'));
+  vm.runInContext(state+food+'\nrFood();',context);
+  assert.deepEqual(keys.map(k=>[panels[k].hidden,tabs[k]['aria-selected']]),[[true,false],[false,true],[true,false],[true,false]]);
+  assert.equal(renders,1);
+  assert.match(html,/<button[^>]+id="ft-cook"[^>]+aria-controls="fp-cook"/);
+  assert.match(html,/<div id="fp-cook"[^>]+>[\s\S]*?id="cook-ingredients"/);
+  assert.doesNotMatch(html.slice(html.indexOf('<div id="fp-meals"'),html.indexOf('<div id="fp-cook"')),/cook-ingredients/);
+});
+
 test('meal reminder and quick log share the compact form and preserve their actions', () => {
   const meals = [], saves = [], routes = [];
   let photoClicks = 0, sheetHTML = '', sheetType = '';

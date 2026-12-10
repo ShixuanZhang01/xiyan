@@ -575,6 +575,11 @@ textarea.note{min-height:64px}
 #ftabs:not(.stuck){padding-inline:12px}
 #ftabs button{font-size:clamp(12px,3.5vw,16px);gap:4px}
 #ftabs .ui{font-size:17px}
+@media (max-width:460px){
+ #ftabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(84px,1.4fr);gap:4px}
+ #ftabs:not(.stuck){padding-inline:6px}
+ #ftabs button{flex-direction:column;justify-content:center;gap:3px;padding:7px 0;font-size:12px;line-height:1.2}
+}
 .log-options{margin-top:10px;border-top:1px solid var(--line);padding-top:7px}
 .meal-quick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:7px 0}
 .meal-quick .mini{margin:0}
@@ -584,7 +589,6 @@ textarea.note{min-height:64px}
 .meal-weights{display:grid;gap:6px;margin:7px 0}
 .meal-weights label{display:grid;grid-template-columns:1fr 90px auto;align-items:center;gap:6px;font-size:13px}
 .meal-weights input{width:100%;padding:5px 7px}
-.cook-entry>summary{font-weight:750;cursor:pointer}
 .cook-entry textarea{min-height:68px}
 .cook-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .cook-controls .btn,.cook-controls .mini{width:auto;min-height:44px;margin:0;padding:8px 14px}
@@ -690,7 +694,12 @@ textarea.note{min-height:64px}
 </section>
 
 <section class="view" id="v-food">
- <div class="utabs" id="ftabs" role="tablist" aria-label="Food"><button type="button" role="tab" id="ft-meals" aria-controls="fp-meals" data-act="ftab" data-v="meals" aria-selected="true"><span class="ui" aria-hidden="true">🍜</span>Meals</button><button type="button" role="tab" id="ft-menu" aria-controls="fp-menu" data-act="ftab" data-v="menu" aria-selected="false"><span class="ui" aria-hidden="true">📋</span>Menu</button><button type="button" role="tab" id="ft-sup" aria-controls="fp-sup" data-act="ftab" data-v="sup" aria-selected="false"><span class="ui" aria-hidden="true">💊</span>Supplements</button></div>
+ <div class="utabs" id="ftabs" role="tablist" aria-label="Food">
+  <button type="button" role="tab" id="ft-meals" aria-controls="fp-meals" data-act="ftab" data-v="meals" aria-selected="true"><span class="ui" aria-hidden="true">🍜</span>Meals</button>
+  <button type="button" role="tab" id="ft-cook" aria-controls="fp-cook" data-act="ftab" data-v="cook" aria-selected="false"><span class="ui" aria-hidden="true">🥕</span>Cook</button>
+  <button type="button" role="tab" id="ft-menu" aria-controls="fp-menu" data-act="ftab" data-v="menu" aria-selected="false"><span class="ui" aria-hidden="true">📋</span>Menu</button>
+  <button type="button" role="tab" id="ft-sup" aria-controls="fp-sup" data-act="ftab" data-v="sup" aria-selected="false"><span class="ui" aria-hidden="true">💊</span>Supplements</button>
+ </div>
  <div id="fp-meals" role="tabpanel" aria-labelledby="ft-meals">
  <div class="card" id="fs-log">
   <h2>Log a meal</h2>
@@ -742,19 +751,21 @@ textarea.note{min-height:64px}
   </details>
   <details class="mr log-options"><summary>Log an earlier meal</summary><button type="button" class="mini" data-act="golate">Pick an earlier day</button></details>
  </div>
- <details class="card cook-entry" id="cookbox">
-  <summary>🥕 Cook with what you have</summary>
-  <label class="lab" for="cook-ingredients">What ingredients do you have?</label>
-  <textarea class="note" id="cook-ingredients" maxlength="1200" placeholder="e.g. salmon, spinach, brown rice"></textarea>
-  <input class="hide" type="file" id="cook-photo" accept="image/*">
-  <div class="cook-controls" id="cook-controls"></div>
-  <div class="cook-results" id="cook-results"></div>
- </details>
  <div class="card" id="fs-today"><h2>Eaten today</h2><div id="meals"></div></div>
  <details class="card" id="fs-next"><summary>Ideas for your next meal</summary><div id="nextmeal"></div></details>
  <details class="card" id="fs-week"><summary>Food trends</summary><div id="foodweek"></div></details>
  <details class="card" id="chk-food"><summary>Check an idea before trying it</summary><p class="d" id="chkh-food"></p><label class="lab" for="chkq-food">What do you want to try?</label><textarea id="chkq-food" maxlength="600" placeholder="e.g. swapping sweetened yoghurt for plain"></textarea><button class="btn" type="button" id="chkb-food" data-act="chkadd" data-v="food">Check it</button><div id="chkl-food"></div></details>
  <details class="card"><summary>Where these ratings come from</summary><ul class="list" id="foodwhy"></ul></details>
+ </div>
+ <div id="fp-cook" role="tabpanel" aria-labelledby="ft-cook" hidden>
+  <div class="card cook-entry">
+   <h2>Cook with what you have</h2>
+   <label class="lab" for="cook-ingredients">What ingredients do you have?</label>
+   <textarea class="note" id="cook-ingredients" maxlength="1200" placeholder="e.g. salmon, spinach, brown rice"></textarea>
+   <input class="hide" type="file" id="cook-photo" accept="image/*">
+   <div class="cook-controls" id="cook-controls"></div>
+  </div>
+  <div class="cook-results" id="cook-results"></div>
  </div>
  <div id="fp-menu" role="tabpanel" aria-labelledby="ft-menu" hidden>
   <div class="card">
@@ -900,7 +911,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-10c';
+const VER='2026-12-10d';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -3070,9 +3081,10 @@ async function findCook(file){
   if(input.value===original)cookDraft.error=e?.code==='timeout'?'This took too long. Try a shorter list or one photo.':'Couldn’t get recipes. Try again.';
  }finally{cookDraft.busy=false;rCook()}
 }
-// 饮食页的两个小页：meals 三餐、sup 补剂，记住上次停在哪个
+// Remember the last tab opened in Food.
 let FTAB=null;
-const foodTab=v=>['menu','sup'].includes(v)?v:'meals';
+const FOOD_TABS=['meals','cook','menu','sup'];
+const foodTab=v=>FOOD_TABS.includes(v)?v:'meals';
 const fTab=()=>FTAB||(FTAB=foodTab(LS.get('ftab')));
 const setFTab=v=>{FTAB=foodTab(v);LS.set('ftab',FTAB)};
 // 皮肤页的两个分页：护肤（默认）和照片
@@ -3085,7 +3097,8 @@ let FSTK=0;
 function fStuck(){for(const b of document.querySelectorAll('.utabs')){if(!b.offsetParent)continue;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+0.5)}}
 addEventListener('scroll',()=>{if(!FSTK)FSTK=requestAnimationFrame(()=>{FSTK=0;fStuck()})},{passive:true});
 function rFood(){
- const ft=fTab();for(const k of ['meals','menu','sup']){$('#fp-'+k).hidden=ft!==k;$('#ft-'+k).setAttribute('aria-selected',ft===k)}
+ const ft=fTab();for(const k of FOOD_TABS){$('#fp-'+k).hidden=ft!==k;$('#ft-'+k).setAttribute('aria-selected',ft===k)}
+ if(ft==='cook'){rCook();return}
  if(ft==='menu'){rMenu();return}
  if(ft==='sup'){rChk('sup');$('#sups').innerHTML=supHTML();$('#saic').innerHTML=saiHTML();const bw=$('#bw');if(document.activeElement!==bw)bw.value=S.set.bw||'';return}
  rChk('food');
@@ -3095,7 +3108,7 @@ function rFood(){
  $('#methods').innerHTML=METHODS.map(x=>`<button type="button" class="chip" data-act="method" data-v="${x}" aria-pressed="${S.ms.includes(x)}">${methN(x)}</button>`).join('');
  const rec=recentMeals();
  $('#recent').innerHTML=rec.length?`<span class="lab">Eaten lately (tap to fill in)</span><div class="chips">${rec.map(t=>`<button type="button" class="chip" data-act="recent" data-v="${esc(t)}">${esc(t.length>14?t.slice(0,14)+'…':t)}</button>`).join('')}</div>`:'';
- rMealPho();rLab();rCook();
+ rMealPho();rLab();
  const d=peek(TODAY),ms=d?d.meals.slice().reverse():[];
  $('#meals').innerHTML=ms.length?ms.map(m=>mealHTML(m,false)).join(''):'<p class="d">No meals logged yet.</p>';
  $('#nextmeal').innerHTML=nextHTML();
