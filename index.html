@@ -297,6 +297,12 @@ textarea{min-height:84px;resize:vertical;display:block}
 /* 记录面板：一组一行，两组之间写实际歇了多久，最后一组下面是正在歇的计时 */
 .lhd{display:flex;align-items:flex-start;gap:10px}
 .lhd h2{flex:1;margin:0 0 4px;font-weight:900;text-transform:uppercase}
+.lhd .rename-exercise{min-height:44px;padding:4px 8px;margin:-8px 0 0;color:var(--emi);font-weight:700}
+.lhd:has(.rename-exercise) h2{overflow-wrap:anywhere;text-transform:none}
+.exercise-name-editor{margin:6px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.exercise-name-editor .lab{margin-top:0}
+.exercise-name-editor .row{justify-content:flex-end;margin-top:8px}
+.exercise-name-error{margin:5px 0 0;color:var(--bad)}
 .lx{flex:0 0 44px;height:44px;margin:-10px -10px 0 0;border:0;background:none;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
 .ltg{margin:0 0 8px;color:var(--mut);font-size:14px}
 .lset{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:4px 0}
@@ -996,7 +1002,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-10h';
+const VER='2026-12-10i';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1810,6 +1816,8 @@ function normChk(e){const o=Object.assign({},e);o.id=String(o.id);o.q=o.q.slice(
 // 训练记录 d.sets：动作 → 一组一组的 {w 公斤或 null, r 个数或 null, s:1 表示 r 是秒}。计划外的动作 key 是「x:名字」。
 // 旧版存的是 0/1 打勾：打了勾的组换成重量和个数都不知道的一组
 const XKEY=/^x:[^.\/\[\]*~`]{1,24}$/;
+const XNAME_MAX=24;
+const cleanExerciseName=v=>typeof v==='string'?v.replace(/\s+/g,' ').trim():'';
 const setNum=(v,mx)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=mx?Math.round(v*100)/100:null;
 function normSets(o){
  const out={};let n=0;
@@ -1850,6 +1858,12 @@ function normSet(v){
  for(const k of Object.keys(s.sh))if(!DATE_RE.test(k)||s.sh[k]!==1)delete s.sh[k];
  for(const k of Object.keys(s.sup))if(!s.sup[k]||(!SUPK[k]&&!XKEY.test(k)))delete s.sup[k];else s.sup[k]=true;
  for(const k of Object.keys(s.supd)){const x=s.supd[k],q=x&&typeof x==='object'?setNum(x.n,100000):null;if((!SUPK[k]&&!XKEY.test(k))||!q||!SUNIT.includes(x.u))delete s.supd[k];else s.supd[k]={n:q,u:x.u}}
+ if(s.exNames&&typeof s.exNames==='object'&&!Array.isArray(s.exNames)){
+  s.exNames=Object.fromEntries(Object.entries(s.exNames).flatMap(([k,v])=>{
+   const name=cleanExerciseName(v).slice(0,XNAME_MAX).trim();
+   return XKEY.test(k)&&name?[[k,name]]:[];
+  }));
+ }else delete s.exNames;
  if(!(typeof s.bw==='number'&&s.bw>=25&&s.bw<=300))delete s.bw;
  s.night=normNight(s.night);return s}
 // 今晚的睡眠状态：idle 没开始 / plan 倒计时中 / bed 点了「要睡了」。iv 是页面离开屏幕的时段 [离开, 回来]
@@ -2054,7 +2068,26 @@ function setsDone(d,tp){let done=0,total=0,extra=0;const ex=SES[tp].ex;
  return{done:Math.min(total,done+extra),total}}
 // 计划外动作存的是原话；常用的几个中文名显示成英文，英文名首字母大写
 const XN={'x:硬拉':'Deadlift','x:俯卧撑':'Push-ups','x:高脚杯深蹲':'Goblet squat','x:哑铃单臂划船':'One-arm dumbbell row','x:箭步蹲':'Lunges','x:坐姿哑铃推举':'Seated dumbbell press','x:高位下拉':'Lat pulldown','x:臀桥':'Glute bridge'};
-const exName=k=>{if(EX[k])return EX[k].n;if(XN[k])return XN[k];const s=String(k).slice(2);return /^[a-z]/.test(s)?s[0].toUpperCase()+s.slice(1):s};
+const exName=k=>{if(EX[k])return EX[k].n;if(S.set.exNames?.[k])return S.set.exNames[k];if(XN[k])return XN[k];const s=String(k).slice(2);return /^[a-z]/.test(s)?s[0].toUpperCase()+s.slice(1):s};
+const exerciseNameKey=name=>cleanExerciseName(nlNorm(name.normalize('NFKC')));
+function renamedExercise(name){
+ const key=exerciseNameKey(name);
+ return Object.keys(S.set.exNames||{}).find(k=>exerciseNameKey(S.set.exNames[k])===key);
+}
+function setExerciseName(k,value){
+ if(!XKEY.test(k))return 'Only custom exercises can be renamed.';
+ const name=cleanExerciseName(value),prev=exName(k);
+ if(!/[\p{L}\p{N}]/u.test(name)||name.length>XNAME_MAX)return 'Enter an exercise name up to '+XNAME_MAX+' characters.';
+ if(name===prev)return '';
+ const known=new Set([...Object.keys(EX),...Object.keys(XN),...Object.keys(S.set.exNames||{}),...Object.keys(S.set.w)]);
+ for(const d of Object.values(S.days))for(const id of Object.keys(d.sets))known.add(id);
+ for(const ids of Object.values(S.xtra))for(const id of ids)known.add(id);
+ const key=exerciseNameKey(name);
+ for(const id of known)if(id!==k&&exerciseNameKey(exName(id))===key)return 'That exercise name is already in use.';
+ (S.set.exNames??={})[k]=name;
+ save('settings');
+ return '';
+}
 const isT=k=>k==='plank'||/支撑|悬垂|静蹲|靠墙|plank|hold|wall ?sit|hang/i.test(k);
 const isBW=k=>!!(EX[k]&&EX[k].bw)||k==='pull'||/俯卧撑|卷腹|仰卧起坐|波比|开合跳|跳|支撑|悬垂|举腿|鸟狗|臀桥|靠墙|引体|push ?ups?|crunch|sit ?ups?|burpee|jumping jack|jump|plank|hang|leg raise|bird ?dog|glute bridge|wall ?sit|pull ?ups?|chin ?ups?|\bdips?\b|mountain climber|bodyweight/i.test(k);
 // 「60 kg × 10, 10, 8 reps」：重量相同的几组连着写
@@ -3540,7 +3573,15 @@ function trvSheet(dt){
 }
 /* ---------- 训练页的面板：记组、换课、有氧、一句话记录、加动作 ---------- */
 let NLT='';const LWHY={};
-const tHd=t=>`<div class="lhd"><h2 id="sh-t">${esc(t)}</h2><button type="button" class="lx" data-act="close" aria-label="Close">×</button></div>`;
+const tHd=(t,actions='')=>`<div class="lhd"><h2 id="sh-t">${esc(t)}</h2>${actions}<button type="button" class="lx" data-act="close" aria-label="Close">×</button></div>`;
+function exerciseNameEditor(k){
+ return `<form class="exercise-name-editor" id="exercise-name-editor" hidden novalidate>
+ <label class="lab" for="exercise-name">Exercise name</label>
+ <input type="text" id="exercise-name" maxlength="${XNAME_MAX}" enterkeyhint="done" value="${esc(exName(k))}" aria-describedby="exercise-name-error">
+ <p id="exercise-name-error" class="exercise-name-error d" role="alert" hidden></p>
+ <div class="row"><button class="mini" type="button" data-act="trename">Cancel</button><button class="mini" type="submit">Save name</button></div>
+ </form>`;
+}
 // 做这一组大概用了多久：按秒记的就是那么多秒，按个数记的一个算 3 秒，再加 5 秒填数字
 const setDur=x=>x.s?Math.min(300,x.r||30):Math.min(120,(x.r||8)*3)+5;
 const lrst=(x,w)=>{const sh=!w&&x.rs&&x.ra<x.rs*.8;return `<div class="lrst${sh?' short':''}">rested <b>${fmt(x.ra)}</b>${sh?' · planned '+fmt(x.rs):''}</div>`};
@@ -3552,7 +3593,9 @@ function logSheet(k){
  const nv=!a.length&&e&&ls?exEval(k,ls.dt,ls.sets):null,hold=!!(nv&&nv.top&&isTd&&tReady(dt).hold),up=!!(nv&&nv.top&&nv.nw!=null&&!hold);
  const tag=(isTd?'':WD[dow(dt)]+' '+md(dt)+' · ')+(e?`${e.sets} sets × ${e.reps} · `+(mate?'in turns with '+lcN(mate)+', 60 s between':'rest '+restTxt(rst.r)):'Not in your plan')+(e&&e.alt?' · no equipment: '+e.alt:'');
  const tip=nv&&nv.top?(hold?'Hold day: same weight as last time':up?'Up '+kg(nv.nw-nv.W)+' kg: every set hit '+rr.hi+' last time':'Every set hit the top last time, so make it a bit harder'):'';
- let h=tHd(nm)+`<p class="ltg">${esc(tag)}${ls?'<br>Last time ('+md(ls.dt)+'): '+esc(setsTextW(k,ls.sets)):''}${tip?'<br>'+esc(tip):''}${!a.length&&rst.why&&!mate?'<br>'+esc(rst.why):''}</p>`;
+ const custom=XKEY.test(k);
+ const rename=custom?'<button type="button" class="mini rename-exercise" id="rename-exercise" data-act="trename" aria-controls="exercise-name-editor" aria-expanded="false">Rename</button>':'';
+ let h=tHd(nm,rename)+(custom?exerciseNameEditor(k):'')+`<p class="ltg">${esc(tag)}${ls?'<br>Last time ('+md(ls.dt)+'): '+esc(setsTextW(k,ls.sets)):''}${tip?'<br>'+esc(tip):''}${!a.length&&rst.why&&!mate?'<br>'+esc(rst.why):''}</p>`;
  const wIn=(at,v,lab)=>noW?'':`<label class="lin"><input type="number" inputmode="decimal" step="any" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${isBW(k)?'BW':'kg'}" aria-label="${esc(lab)} weight in kg"><span>kg</span></label>`;
  const rIn=(at,v,lab,s)=>`<label class="lin"><input type="number" inputmode="numeric" step="1" min="0" ${at} value="${v==null?'':esc(v)}" placeholder="${s?'secs':'reps'}" aria-label="${esc(lab)} ${s?'seconds':'reps'}"><span>${s?'s':'reps'}</span></label>`;
  const wf=warmIx(k,a),wn=a.length-wf.filter(Boolean).length;let c=0;
@@ -3587,10 +3630,35 @@ function logTick(){
  const t=$('#ltmr');t.classList.toggle('over',ov);if(s>=900)t.hidden=true;
 }
 function openLog(k){sheet(logSheet(k));LOGK=k;logTick();LIV=setInterval(logTick,1000)}
-function paintLog(){
+function paintLog(showNext=true){
  if(!LOGK||!$('#sheet').classList.contains('on'))return;
  const p=$('#pane'),y=p.scrollTop;p.innerHTML=logSheet(LOGK);p.scrollTop=y;logTick();
- const b=p.querySelector('[data-box]');if(b)b.scrollIntoView({block:'nearest'});
+ if(showNext)p.querySelector('[data-box]')?.scrollIntoView({block:'nearest'});
+}
+function toggleExerciseRename(){
+ if(!LOGK||!XKEY.test(LOGK))return;
+ const form=$('#exercise-name-editor'),trigger=$('#rename-exercise'),input=$('#exercise-name');
+ if(!form||!trigger||!input)return;
+ form.hidden=!form.hidden;
+ trigger.setAttribute('aria-expanded',String(!form.hidden));
+ if(form.hidden){trigger.focus({preventScroll:true});return}
+ input.value=exName(LOGK);
+ input.removeAttribute('aria-invalid');
+ $('#exercise-name-error').hidden=true;
+ input.focus();input.select();
+}
+function submitExerciseRename(){
+ if(!LOGK||!XKEY.test(LOGK))return;
+ const input=$('#exercise-name'),message=$('#exercise-name-error');
+ const error=setExerciseName(LOGK,input.value);
+ if(error){
+  message.hidden=false;message.textContent=error;
+  input.setAttribute('aria-invalid','true');input.focus();
+  return;
+ }
+ if(TM?.exercise===LOGK)timerLabel();
+ render();paintLog(false);$('#rename-exercise')?.focus({preventScroll:true});
+ toast('Exercise name saved');
 }
 // 换课面板最上面是「赶时间」开关（只管这一天），下面换成别的课
 const SHORT={A:'Bench press + barbell row and Romanian deadlift + plank done in turns, 60 s between',B:'Overhead press + pull-ups and hip thrust + dead bug done in turns, 60 s between',C:'20–25 min at a hard pace instead of 40–50 at a moderate one'};
@@ -3608,7 +3676,7 @@ function nlIn(dt){
 }
 function addxSheet(dt){
  const plan=SES[planOf(dt)].ex||[];
- return tHd('Add an exercise')+`<div class="row addx" style="margin-top:4px;padding-top:0;border-top:0"><input type="text" id="xname" maxlength="24" enterkeyhint="done" placeholder="${plan.length?'e.g. curls, lunges, deadlift':'Did strength too? e.g. squats'}" aria-label="Exercise name"><button type="button" class="chip" data-act="addex">Add</button></div>`;
+ return tHd('Add an exercise')+`<div class="row addx" style="margin-top:4px;padding-top:0;border-top:0"><input type="text" id="xname" maxlength="${XNAME_MAX}" enterkeyhint="done" placeholder="${plan.length?'e.g. curls, lunges, deadlift':'Did strength too? e.g. squats'}" aria-label="Exercise name"><button type="button" class="chip" data-act="addex">Add</button></div>`;
 }
 function rTrain(){
  rChk('train');
@@ -3734,6 +3802,7 @@ const NLADJ=/^(?:heavy|light|easy|hard|quick|slow|extra|few|couple of|tempo|paus
 const NLWHOLE=/^(?:legs?|arms?|back|chest|shoulders?|glutes?|abs|core|upper body|lower body|upper|lower|full body|push|pull|weights?|lifting|strength|[a-z ]* (?:day|workout|session|training|class|stuff))$/;
 // 「哈克深蹲」「哑铃卧推」「front squat」这种前面多了字的，按整个名字记成计划外动作
 function nlSplit(p,res){
+ const renamed=renamedExercise(p);if(renamed){res.push(renamed);return}
  const ex=NLW.find(a=>a[0]===p);if(ex){res.push(ex[1]);return}
  if(NLV[p]){res.push(NLV[p]);return}
  if(NLEQ.test(p)){res.push('j');return}
@@ -3759,8 +3828,9 @@ function nlCustom(p,h){
  return (c.match(/[\u4e00-\u9fff]/g)||[]).length>=2||/[a-z]{3,}/.test(c)?'x:'+c:'';
 }
 // 拆出来的每一段都认识（j 是说感受的话，只允许出现在动作后面；对上的常用动作也算认识）
-const nlKnown=(s,j)=>{const r=[];nlSplit(s,r);return r.length>0&&r.every(k=>(!/^x:/.test(k)||NLW.some(a=>a[1]===k))&&(j||k!=='j'))};
+const nlKnown=(s,j)=>{const r=[];nlSplit(s,r);return r.length>0&&r.every(k=>(!/^x:/.test(k)||S.set.exNames?.[k]||NLW.some(a=>a[1]===k))&&(j||k!=='j'))};
 function nlNames(w){
+ const renamed=renamedExercise(w);if(renamed)return [renamed];
  const res=[];
  w=w.replace(/&/g,'|').replace(/(^|[^a-z])(?:and|then|plus|also|followed by|after that|afterwards|the rest|remaining|remainder)(?![a-z])/g,'$1|');
  for(let p of w.replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'$1|').split(/\||然后|接着|还有|以及|另外|最后/)){p=nlTrim(p);if(p)nlSplit(p,res)}
@@ -4093,9 +4163,10 @@ function openRef(ids,papers=[]){
  $('#pane').scrollTop=0;$('#sh-t').focus({preventScroll:true});
 }
 const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
-function startTimer(sec,label){
- stopTimer();TM={end:Date.now()+sec*1000,sec,label,iv:setInterval(tick,250)};
- $('#tml').textContent=label;$('#timer').classList.add('on');document.body.classList.add('timing');tick();
+function timerLabel(){$('#tml').textContent=exName(TM.exercise)+TM.detail}
+function startTimer(sec,exercise,detail){
+ stopTimer();TM={end:Date.now()+sec*1000,sec,exercise,detail,iv:setInterval(tick,250)};
+ timerLabel();$('#timer').classList.add('on');document.body.classList.add('timing');tick();
 }
 function tick(){
  if(!TM)return;const ms=TM.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
@@ -5609,7 +5680,7 @@ function canon(v){
 const same=(a,b)=>canon(a)===canon(b);
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 // 合并到哪一层：1 表示里面每个 key 各自合并；meals、care 按每一条的 id 合并；其余整项取
-const DAYM={am:1,pm:1,sets:1,sup:1,notes:1,skin:{ph:1,pm:1,ai:1,reviews:1},meals:'id',care:'id',chk:'id'},SETM={w:1,ov:1,sup:1,supd:1};
+const DAYM={am:1,pm:1,sets:1,sup:1,notes:1,skin:{ph:1,pm:1,ai:1,reviews:1},meals:'id',care:'id',chk:'id'},SETM={w:1,ov:1,sup:1,supd:1,exNames:1};
 function m3(b,l,r,lw,sub){
  if(same(l,r))return l;if(same(l,b))return r;if(same(r,b))return l;
  if(sub==='id'&&Array.isArray(l)&&Array.isArray(r)&&l.concat(r).every(x=>x&&x.id!=null)){
@@ -6045,6 +6116,7 @@ const H={
   sheet(tHd('Pick a strength workout')+['A','B'].map(k=>`<button type="button" class="tpick" data-act="swap" data-v="${k}" data-work-details="1"><b>${SES[k].n}</b><span>${esc(SES[k].ex.map(exName).join(' · '))}</span></button>`).join(''));
  },
  tlog:(b,v)=>{if(EX[v]||XKEY.test(v))openLog(v)},
+ trename:()=>toggleExerciseRename(),
  tchg:()=>sheet(chgSheet(S.selDay)),
  tcar:()=>sheet(carSheet(S.selDay)),
  tnl:()=>{sheet(nlIn(S.selDay));const t=$('#nltext');if(t)t.focus()},
@@ -6073,12 +6145,12 @@ const H={
   arr.push(x);delete S.pend[v];
   if(w!=null&&S.set.w[v]!==w){S.set.w[v]=w;save('settings')}
   if(dt===TODAY){
-   const n=nSets(d,v),nm=exName(v),rs=restAfter(v,dt,d.sets[v]),mate=pairOf(v,dt),warm=warmingUp(v,dt,x);
+   const n=nSets(d,v),rs=restAfter(v,dt,d.sets[v]),mate=pairOf(v,dt),warm=warmingUp(v,dt,x);
    if(!was&&allDone()&&!warm){stopTimer();toast('Strength done for today. Shower and wash your face soon')}
    // 短版：搭档还没做到这一轮，就去做搭档那一组，中间歇 60 秒
-   else if(mate&&!warm&&nSets(d,mate)<EX[mate].sets&&nSets(d,mate)<=n){x.rs=PAIRR;LWHY[v]='';startTimer(PAIRR,nm+' set '+n+'. Next up: '+EX[mate].n)}
-   else if(e&&plan.includes(v)&&n===e.sets&&!warm){const nx=plan.find(k=>nSets(d,k)<EX[k].sets),r0=nx?restBase(nx):rs.r;x.rs=r0;LWHY[v]='';startTimer(r0,nm+' done'+(nx?'. Next up: '+EX[nx].n:''))}
-   else{x.rs=rs.r;LWHY[v]=rs.why||'';startTimer(rs.r,nm+' set '+n+(w!=null||x.r!=null?': '+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?(sec?x.r+' s':plu(x.r,'rep')):''):'')+(rs.why?' · '+rs.why:''))}
+   else if(mate&&!warm&&nSets(d,mate)<EX[mate].sets&&nSets(d,mate)<=n){x.rs=PAIRR;LWHY[v]='';startTimer(PAIRR,v,' set '+n+'. Next up: '+EX[mate].n)}
+   else if(e&&plan.includes(v)&&n===e.sets&&!warm){const nx=plan.find(k=>nSets(d,k)<EX[k].sets),r0=nx?restBase(nx):rs.r;x.rs=r0;LWHY[v]='';startTimer(r0,v,' done'+(nx?'. Next up: '+EX[nx].n:''))}
+   else{x.rs=rs.r;LWHY[v]=rs.why||'';startTimer(rs.r,v,' set '+n+(w!=null||x.r!=null?': '+(w!=null?w+' kg':'')+(w!=null&&x.r!=null?' × ':'')+(x.r!=null?(sec?x.r+' s':plu(x.r,'rep')):''):'')+(rs.why?' · '+rs.why:''))}
   }
   save(dt);render();paintLog();
  },
@@ -6089,7 +6161,7 @@ const H={
   toast('Deleted '+exName(v)+' set '+(i+1),()=>{const dd=day(dt),aa=dd.sets[v]||(dd.sets[v]=[]);aa.splice(Math.min(i,aa.length),0,x);save(dt);render();paintLog()})},
  addex:()=>{const el=$('#xname'),t=el?el.value.trim():'';if(!t){if(el)el.focus();return}
   const ks=nlNames(nlNorm(t));if(ks[0]==='c')return toast('For cardio, tap the cardio row or use Type it in');
-  let k=ks.find(q=>EX[q]||/^x:/.test(q));if(!k){const n=nlNorm(t).replace(/[.\/\[\]*~`'"\\]/g,'').trim().slice(0,24);if(!n)return;k='x:'+n}
+  let k=ks.find(q=>EX[q]||/^x:/.test(q));if(!k){const n=nlNorm(t).replace(/[.\/\[\]*~`'"\\]/g,'').trim().slice(0,XNAME_MAX);if(!n)return;k='x:'+n}
   const dt=S.selDay,d=peek(dt);
   if((SES[planOf(dt)].ex||[]).includes(k)||(d&&d.sets[k])||(S.xtra[dt]||[]).includes(k))toast(exName(k)+' is already on the list');
   else(S.xtra[dt]||(S.xtra[dt]=[])).push(k);
@@ -6215,6 +6287,10 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='nltext'){NLT=t.value;return}if(t.dataset&&t.dataset.lf&&t.closest('#labbox')){const k=t.dataset.lf;if(LABK.includes(k))S.lab.v[k]=t.value;else S.lab[k]=t.value;if(k==='amt'||k==='net')S.lab.fr=null;labPrev();return}if(t.dataset&&t.dataset.note){setNote(t.dataset.note,t.dataset.k,t.value);return}if(t.dataset&&t.dataset.pk){const o=S.pend[t.dataset.pk]||(S.pend[t.dataset.pk]={});o[t.dataset.pf]=t.value;return}if(e.target.id==='cr'){const v=e.target.value,tp=$('#ctp'),ln=$('#cln');if(tp)tp.style.clipPath='inset(0 0 0 '+v+'%)';if(ln)ln.style.left=v+'%'}});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet(false);render()}});
+$('#pane').addEventListener('submit',e=>{
+ if(e.target.id!=='exercise-name-editor')return;
+ e.preventDefault();submitExerciseRename();
+});
 // 「可以考虑的补剂」自己点开后，点「我在吃」重画也保持展开（只认手点的，页面画出来时自动展开的不算）
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('summary');if(m&&m.parentElement&&m.parentElement.id==='supall')S.supAll=!m.parentElement.open},true);
 // 照片对比、全部记录、趋势收起时不画，点开再画（toggle 不冒泡，在捕获阶段接）

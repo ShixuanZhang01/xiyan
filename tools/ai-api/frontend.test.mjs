@@ -558,6 +558,51 @@ test('the weekly skin chart distinguishes zero new spots from a missing count', 
   assert.equal(markup.match(/class="missing"/g).length, 6);
 });
 
+test('renaming a custom exercise keeps its history, draft and running rest timer', () => {
+  const k='x:dumbell prea', other='x:lat raise';
+  const sets=[{w:25,r:7,wu:1,ra:183,rs:90,t:1780000000},{w:30,r:14,ra:180,rs:90,t:1780000210}];
+  const state={set:{w:{[k]:30}},days:{today:{sets:{[k]:sets}},yesterday:{sets:{[other]:[{}]}}},pend:{[k]:{w:'32.5',r:'12'}},xtra:{}};
+  const fields={
+    '#exercise-name':{value:'  Dumbbell   press  '}, '#exercise-name-error':{hidden:true},
+    '#tml':{textContent:'Dumbell prea set 1'}, '#rename-exercise':{focus(){}},
+  };
+  const saved=[], rendered=[];
+  const context=vm.createContext({
+    EX:{bp:{n:'Bench press'}}, SUPK:{}, DATE_RE:/^\d{4}-\d{2}-\d{2}$/,
+    S:state, LOGK:k, TM:{exercise:k,detail:' set 1',end:1780000300000,sec:90,iv:7},
+    normNight:()=>({}), save:id=>saved.push(id), $:selector=>fields[selector], toast:()=>{},
+    render:()=>rendered.push('page'), paintLog:scroll=>rendered.push(scroll),
+  });
+  const slice=(from,to)=>html.slice(html.indexOf(from),html.indexOf(to,html.indexOf(from)));
+  vm.runInContext([
+    slice('const XKEY=', 'function normSets('),
+    slice('function normSet(', 'function normNight('),
+    slice('const XN=', 'const isT='),
+    slice('const LAT=', '\n'),
+    slice('const wrx=', '\n'),
+    slice('const NLW=', 'function nlParse('),
+    slice('function submitExerciseRename(', '// 换课面板'),
+    slice('function timerLabel(', 'function startTimer('),
+  ].join('\n'),context);
+  const timer=context.TM;
+  context.submitExerciseRename();
+  assert.deepEqual(saved,['settings']);
+  assert.deepEqual(rendered,['page',false]);
+  assert.equal(vm.runInContext(`exName('${k}')`,context),'Dumbbell press');
+  assert.deepEqual(plain(vm.runInContext('nlNames(nlNorm("DUMBBELL  PRESS"))',context)),[k]);
+  assert.deepEqual(plain(vm.runInContext('normSet(S.set).exNames',context)),{[k]:'Dumbbell press'});
+  assert.equal(state.days.today.sets[k],sets);
+  assert.deepEqual(state.pend[k],{w:'32.5',r:'12'});
+  assert.equal(state.set.w[k],30);
+  assert.equal(context.TM,timer);
+  assert.equal(timer.end,1780000300000);
+  assert.equal(fields['#tml'].textContent,'Dumbbell press set 1');
+  assert.match(context.setExerciseName(k,' Bench Press '),/already in use/);
+  assert.match(context.setExerciseName(k,'Lat raise'),/already in use/);
+  assert.match(context.setExerciseName('bp','New press'),/custom exercises/);
+  assert.equal(saved.length,1);
+});
+
 test('workout shortcuts can log a selected day and only preview future sessions', () => {
   const start = html.indexOf('function workoutQuick(');
   const end = html.indexOf('const tRange=', start);
