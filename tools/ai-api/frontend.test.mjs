@@ -852,6 +852,35 @@ test('photo recipes propose dishes in one request and keep typed amounts editabl
   assert.match(fields['#cook-results'].innerHTML,/Check the ingredients[\s\S]*Best fit[\s\S]*Roasted chicken with carrot/);
 });
 
+test('the supermarket catalogue pages by aisle and finds Australian and Chinese ingredient names', () => {
+  const picker={};
+  const f=foodHarness({$:id=>id==='#basket-picker'?picker:null,esc:String,plu:(n,w,p)=>n+' '+(n===1?w:p||w+'s')});
+  const total=vm.runInContext('COOK_INGREDIENTS.length',f);
+  assert.ok(total>=700);
+  assert.equal(vm.runInContext('COOK_INGREDIENT_BY_NAME.size',f),total);
+  assert.equal(vm.runInContext('Object.keys(COOK_AISLES).length',f),8);
+  const find=(query)=>f.basketMatches('Protein',query)[0]?.name;
+  assert.equal(find('bell pepper'),'Capsicum');
+  assert.equal(find('甜椒'),'Capsicum');
+  assert.equal(find('金针菇'),'Enoki mushrooms');
+  assert.equal(find('Greek yogurt'),'Greek yoghurt');
+  assert.equal(find('fresh papaya'),undefined);
+  assert.equal(find('congee leaf'),undefined);
+  assert.equal(f.customBasketName('  Snow chrysanthemum  ',[],new Set()),'Snow chrysanthemum');
+  assert.equal(f.customBasketName('snow chrysanthemum',[],new Set(['Snow chrysanthemum'])),'');
+  assert.equal(f.customBasketName('bell pepper',f.basketMatches('Protein','bell pepper'),new Set()),'');
+  f.rBasketPicker();
+  assert.equal((picker.innerHTML.match(/data-act="basketpick"/g)||[]).length,12);
+  assert.match(picker.innerHTML,/Show 12 more/);
+  vm.runInContext('cookDraft.visible+=BASKET_PAGE;rBasketPicker()',f);
+  assert.equal((picker.innerHTML.match(/data-act="basketpick"/g)||[]).length,24);
+  vm.runInContext("cookDraft.query='金针菇';rBasketPicker()",f);
+  assert.match(picker.innerHTML,/Search results[\s\S]*Enoki mushrooms/);
+  assert.doesNotMatch(picker.innerHTML,/Chicken breast|data-act="basketcustom"/);
+  vm.runInContext("cookDraft.query='snow chrysanthemum';rBasketPicker()",f);
+  assert.match(picker.innerHTML,/data-act="basketcustom">Add “snow chrysanthemum”/);
+});
+
 test('the ingredient basket offers several ranked dishes without a provider', () => {
   const fields={'#basket-picker':{},'#cook-controls':{},'#cook-results':{}};
   const f=foodHarness({
@@ -864,6 +893,11 @@ test('the ingredient basket offers several ranked dishes without a provider', ()
   assert.match(result,/Cook from your basket[\s\S]*Best fit[\s\S]*Lemon salmon, greens and rice[\s\S]*Soy chicken and spinach rice bowls/);
   assert.match(result,/In your basket[\s\S]*How to make it[\s\S]*class="cook-step-icon" aria-hidden="true">🍲/);
   assert.doesNotMatch(result,/You have|Finding dishes/);
+  const shelf=vm.runInContext('BASKET_DISHES.flatMap(d=>d.ingredients).filter(([name])=>!COOK_INGREDIENT_BY_NAME.has(compactMenu(name)))',f);
+  assert.deepEqual(plain(shelf),[]);
+  const extra=plain(f.basketDishes(new Set(['Shiitake mushrooms','Soba noodles','Frozen edamame'])));
+  assert.ok(extra.some(d=>d.title==='Shiitake and edamame soba'&&d.used===3));
+  assert.deepEqual(plain(f.basketDishes(new Set(['Olive oil']))),[]);
 });
 
 test('More ideas preserves existing dishes and adds distinct results', async () => {
