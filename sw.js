@@ -1,7 +1,7 @@
 // 离线版缓存：每次都先用手机里存的这一份打开（没网、网很慢、网站被墙都能用），
 // 有网时在后台取新版。新版装好后接管页面，页面没在输入就自己刷新（见 index.html 的 updInit）。
 // 每次发布都把 V 换成新的版本号。
-const V = 'kyrj-2026-12-10i';
+const V = 'kyrj-2026-12-10j';
 const CORE = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'assets/daily-routine.webp', 'assets/cook-ingredients.webp', 'assets/cook-market-tote.webp'];
 
 // 带过跳转的响应不能直接交给页面导航，复制一份干净的

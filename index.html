@@ -290,6 +290,12 @@ textarea{min-height:84px;resize:vertical;display:block}
 .tact.done{background:var(--em);border-color:var(--em);color:#04140d}
 .tact.opt{border-color:var(--line);color:var(--mut)}
 .tadd{display:block;width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;color:var(--emi);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.workout-edit{display:block;min-height:44px;margin:4px 0 3px auto;padding-inline:10px;color:var(--emi);border-color:var(--line);white-space:nowrap}
+.tact.remove{padding-inline:10px;color:var(--bad);border-color:var(--line);font-size:13px;letter-spacing:0}
+.workout-removed{border-top:1px solid var(--line);padding-block:6px}
+.workout-removed>summary{min-height:40px;padding-block:8px;cursor:pointer;color:var(--mut);font-size:14px;font-weight:700}
+.workout-removed ul{margin:0;padding:0;list-style:none}
+.workout-removed li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
 .tnl{margin:8px 0 0;font-size:14px;color:var(--mut)}
 .tnl b{color:var(--ink)}
 .tfoot{display:flex;gap:8px;margin:10px 0 0}
@@ -1002,7 +1008,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-10i';
+const VER='2026-12-10j';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1569,7 +1575,7 @@ const repDrop=(a,b)=>a&&b&&!a.s&&!b.s&&a.r!=null&&b.r!=null&&(a.w==null?0:a.w)==
 // 有实际休息时间（ra）就按实际的算；「够用」取计划和实际里短的那个
 function restStart(k,dt){
  const b=restBase(k),cap=restCap(k),ls=lastSess(k,dt);let r=b,why='';
- if(ls&&cap>b&&!(PAIR[k]&&isShort(ls.dt))){const a=ls.sets,f=warmIx(k,a);for(let i=1;i<a.length;i++){if(f[i-1]||f[i])continue;const pl=a[i-1].rs||b,ra=a[i-1].ra,used=ra?Math.min(cap,Math.max(30,Math.round(ra/15)*15)):pl,dr=repDrop(a[i-1],a[i]);
+ if(ls&&cap>b&&!pairOf(k,ls.dt)){const a=ls.sets,f=warmIx(k,a);for(let i=1;i<a.length;i++){if(f[i-1]||f[i])continue;const pl=a[i-1].rs||b,ra=a[i-1].ra,used=ra?Math.min(cap,Math.max(30,Math.round(ra/15)*15)):pl,dr=repDrop(a[i-1],a[i]);
   if(dr!=null&&dr>=2){
    if(ra&&ra<pl*.8){if(pl>r||!why){r=Math.max(r,pl);why='Last time you rested '+fmt(ra)+' of '+fmt(pl)+' and dropped '+plu(dr,'rep')+', so take the full rest'}}
    else{const nx=Math.min(cap,used+60);if(nx>r){r=nx;why='Last time you rested '+(ra?fmt(ra):restTxt(used))+' and dropped '+plu(dr,'rep')+', so rest '+restTxt(nx)+' this time'}}}
@@ -1629,7 +1635,7 @@ function exEval(k,dt,a){
 }
 // 一次力量训练的分数：计划里的动作按组数加权平均，一组都没做的动作算 0
 function tScore(dt){
- const plan=SES[planOf(dt)].ex||[],d=peek(dt);let sum=0,wt=0;const ups=[],miss=[];
+ const d=peek(dt),plan=workoutPlan(planOf(dt),d);let sum=0,wt=0;const ups=[],miss=[];
  for(const k of plan){const e=EX[k],a=(d&&d.sets[k])||[];wt+=e.sets;if(!nSets(d,k)){miss.push(exName(k));continue}
   const v=exEval(k,dt,a);sum+=v.score*e.sets;if(v.top)ups.push(exName(k)+(v.nw!=null?' '+v.nw+' kg':' (harder)'))}
  return{score:wt?Math.round(sum/wt):0,ups,miss};
@@ -1662,7 +1668,10 @@ function tReadyCall(dt,plan){
 // Iversen 2021：超级组这类方法省一半时间、总量不变，但更利于增肌而不是最大力量；Robbins 2010：主动肌和拮抗肌配对省时、能练力量（证据不完全一致）
 const PAIR={bp:'row',row:'bp',rdl:'plank',plank:'rdl',ohp:'pull',pull:'ohp',ht:'dbug',dbug:'ht'},PAIRR=60;
 function isShort(dt){return!!(S.set.sh&&S.set.sh[dt])}
-function pairOf(k,dt){const q=PAIR[k],p=SES[planOf(dt)].ex||[];return q&&isShort(dt)&&p.includes(k)&&p.includes(q)?q:null}
+function pairOf(k,dt){
+ const q=PAIR[k];if(!q||!isShort(dt))return null;
+ const plan=workoutPlan(planOf(dt),peek(dt));return plan.includes(k)&&plan.includes(q)?q:null;
+}
 // 有氧分钟：短版有氧日按高强度算，1 分钟顶 2 分钟中等强度（WHO 2020：75 分钟高强度 = 150 分钟中等强度）
 const cmEq=(dt,d)=>{const m=(d&&d.cardio)||0;return isShort(dt)&&planOf(dt)==='C'?m*2:m};
 
@@ -1804,7 +1813,7 @@ const IRRN={无:'None',轻:'Mild',明显:'Bad'},irrN=k=>IRRN[k]||k;
 /* ---------- 状态和存储 ---------- */
 const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},supd:{},sh:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null,cedit:null,copen:new Set(),cmore:30,tdom:'all',lab:labBlank(),pho:null};
 const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}},rm(k){try{localStorage.removeItem('kyrj:'+k)}catch(e){}}};
-const blank=dt=>({type:'day',date:dt,meals:[],care:[],am:{},pm:{},sets:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
+const blank=dt=>({type:'day',date:dt,meals:[],care:[],am:{},pm:{},sets:{},removedExercises:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
 const NOTEK={day:'Day',train:'Training',care:'Skincare'};
 // 护肤记录 d.care：每次护肤一条 {id, t 时间, p 早上/晚上/早晚, text 原话, st 认出的步骤 {am:{wash:true}, pm:{}}, irr 刺痛程度, ai 点评}；notes.care 是还没记下的草稿
 const CPER={am:'Morning',pm:'Night',both:'Morning and night'},CAM=['wash','serum','moist','spf'],CPM=['wash','rx','moist'];
@@ -1816,6 +1825,7 @@ function normChk(e){const o=Object.assign({},e);o.id=String(o.id);o.q=o.q.slice(
 // 训练记录 d.sets：动作 → 一组一组的 {w 公斤或 null, r 个数或 null, s:1 表示 r 是秒}。计划外的动作 key 是「x:名字」。
 // 旧版存的是 0/1 打勾：打了勾的组换成重量和个数都不知道的一组
 const XKEY=/^x:[^.\/\[\]*~`]{1,24}$/;
+const exerciseKey=k=>Object.hasOwn(EX,k)||XKEY.test(k);
 const XNAME_MAX=24;
 const cleanExerciseName=v=>typeof v==='string'?v.replace(/\s+/g,' ').trim():'';
 const setNum=(v,mx)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=mx?Math.round(v*100)/100:null;
@@ -1839,6 +1849,7 @@ function norm(v,dt){
  if(Array.isArray(d.chk)){d.chk=d.chk.filter(e=>e&&typeof e==='object'&&typeof e.q==='string'&&e.id!=null).slice(-40).map(normChk);if(!d.chk.length)delete d.chk}else delete d.chk;
  for(const k of['am','pm','sets','sup'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};
  d.sets=normSets(d.sets);d.sup=normSup(d.sup);
+ d.removedExercises=Object.fromEntries(Object.entries(d.removedExercises||{}).filter(([k,v])=>v===1&&exerciseKey(k)));
  if(typeof d.cardio!=='number')d.cardio=0;if(typeof d.sleep!=='number')d.sleep=null;if(typeof d.stress!=='number')d.stress=null;
  const sl=d.sl;d.sl=sl&&typeof sl==='object'&&Number.isFinite(sl.b)&&Number.isFinite(sl.w)&&sl.w>sl.b?{b:sl.b,w:sl.w,n:Number(sl.n)||0,by:String(sl.by||''),note:typeof sl.note==='string'?sl.note.slice(0,500):''}:null;
  const nt=d.notes&&typeof d.notes==='object'&&!Array.isArray(d.notes)?d.notes:{};d.notes={};
@@ -2062,9 +2073,10 @@ function warmingUp(k,dt,x){if(!x||x.w==null||x.s||isBW(k)||isT(k))return false;c
 const nSets=(d,k)=>d&&d.sets&&Array.isArray(d.sets[k])?workSets(k,d.sets[k]).length:0;
 const allSets=d=>{let n=0;if(d&&d.sets)for(const k in d.sets)n+=nSets(d,k);return n};
 // 完成了几组：计划里的动作每个最多算到计划组数；换成计划外的动作也算，合起来不超过计划总组数
-function setsDone(d,tp){let done=0,total=0,extra=0;const ex=SES[tp].ex;
+function workoutPlan(tp,d){return (SES[tp].ex||[]).filter(k=>!d?.removedExercises?.[k])}
+function setsDone(d,tp){let done=0,total=0,extra=0;const ex=workoutPlan(tp,d);
  for(const k of ex){const e=EX[k];total+=e.sets;done+=Math.min(e.sets,nSets(d,k))}
- if(d&&d.sets)for(const k in d.sets)if(!ex.includes(k))extra+=nSets(d,k);
+ if(d&&d.sets)for(const k in d.sets)if(!ex.includes(k)&&!d.removedExercises?.[k])extra+=nSets(d,k);
  return{done:Math.min(total,done+extra),total}}
 // 计划外动作存的是原话；常用的几个中文名显示成英文，英文名首字母大写
 const XN={'x:硬拉':'Deadlift','x:俯卧撑':'Push-ups','x:高脚杯深蹲':'Goblet squat','x:哑铃单臂划船':'One-arm dumbbell row','x:箭步蹲':'Lunges','x:坐姿哑铃推举':'Seated dumbbell press','x:高位下拉':'Lat pulldown','x:臀桥':'Glute bridge'};
@@ -2302,7 +2314,7 @@ function weekTips(w,G){
 // 赶时间的有氧日（分钟按两倍算）有几天
 function shortCm(s,e){let n=0;for(let k=s;k<=e;k=add(k,1)){const d=peek(k);if(d&&d.cardio&&isShort(k)&&planOf(k)==='C')n++}return n}
 // 一周里每次力量训练的分数（本应用的规则），写进 AI 的提问；今天还没练完的不算
-function scoreLine(s,e){const out=[];for(let k=s;k<=e;k=add(k,1)){const tp=planOf(k),d=peek(k);if(!SES[tp].ex||!allSets(d)||(k===TODAY&&!tDone(k)))continue;const sc=tScore(k);out.push(WD[dow(k)]+' '+md(k)+' '+SES[tp].n+(isShort(k)?' (short version)':'')+': '+sc.score+(sc.miss.length?' (skipped '+sc.miss.join(', ')+')':''))}return out.join('; ')}
+function scoreLine(s,e){const out=[];for(let k=s;k<=e;k=add(k,1)){const tp=planOf(k),d=peek(k);if(!workoutPlan(tp,d).length||!allSets(d)||(k===TODAY&&!tDone(k)))continue;const sc=tScore(k);out.push(WD[dow(k)]+' '+md(k)+' '+SES[tp].n+(isShort(k)?' (short version)':'')+': '+sc.score+(sc.miss.length?' (skipped '+sc.miss.join(', ')+')':''))}return out.join('; ')}
 // 一周里每个动作做了几组、最重的一组（不负重的写最多几个或最长几秒）、实际休息的范围
 function liftLines(s,e){
  const m={};for(let k=s;k<=e;k=add(k,1)){const d=peek(k);if(!d)continue;
@@ -3397,7 +3409,7 @@ const TDAYS=21,tFrom=()=>add(mon(TODAY),-7);
 function tDone(dt){const tp=planOf(dt),d=peek(dt);if(!d||tp==='R')return false;if(tp==='C')return(d.cardio||0)>=(isShort(dt)?20:30);const s=setsDone(d,tp);return s.total>0&&s.done>=s.total}
 function tWeek(){
  const m=mon(TODAY);let n=0,done=0,cm=0;
- for(let i=0;i<7;i++){const dt=add(m,i),d=peek(dt);cm+=cmEq(dt,d);if(planOf(dt)!=='R'){n++;if(tDone(dt))done++}}
+ for(let i=0;i<7;i++){const dt=add(m,i),d=peek(dt),tp=planOf(dt);cm+=cmEq(dt,d);if(tp==='C'||workoutPlan(tp,d).length){n++;if(tDone(dt))done++}}
  return `This week <b>${done} of ${n}</b> done · cardio <b>${cm}</b> / 150 min`;
 }
 function tStrip(){
@@ -3412,7 +3424,7 @@ function tStrip(){
 function workoutQuick(dt){
  const tp=planOf(dt),d=peek(dt),plan=SES[tp],future=dt>TODAY,sets=allSets(d),cardio=d?.cardio||0;
  const progress=plan.ex?setsDone(d,tp):null;
- const strengthLine=progress?(future?plu(plan.ex.length,'exercise')+' planned':progress.done+'/'+progress.total+' sets logged'):sets?plu(sets,'set')+' logged':'Pick Strength A or B';
+ const strengthLine=progress?(progress.total?(future?plu(workoutPlan(tp,d).length,'exercise')+' planned':progress.done+'/'+progress.total+' sets logged'):'No exercises planned'):sets?plu(sets,'set')+' logged':'Pick Strength A or B';
  const cardioLine=cardio?cardio+' min logged':'Walk, jog or ride';
  const tile=(ic,title,line,label,act,active)=>`<button type="button" class="work-tile${active?' active-plan':''}" data-act="${future?'fjump':act}" data-v="fold-work-details" aria-label="${title}. ${line}. ${label}"><span class="work-emoji" aria-hidden="true">${ic}</span><span><b>${title}</b><small>${line}</small></span><span class="work-go" aria-hidden="true">${label}<span>›</span></span></button>`;
  const strength=tile('🏋️',plan.ex?plan.n:'Strength',future&&!plan.ex?'See the day’s plan':strengthLine,
@@ -3443,16 +3455,35 @@ function tBtn(dt,k,n,tot){
  return `<button type="button" class="tact" data-act="tlog" data-v="${K}" aria-label="Log ${nm}">LOG</button>`;
 }
 const tCall=(cls,ic,b,t,info)=>`<div class="tcall${cls?' '+cls:''}"><span class="ic" aria-hidden="true">${ic}</span><div><b>${b}</b>${t}</div>${info?`<button type="button" class="ib" data-act="tinfo" data-v="${info}" aria-label="How this works"></button>`:''}</div>`;
+function workoutExerciseKeys(dt,plan,d){
+ return [...new Set([...plan,...Object.keys(d?.sets||{}),...(S.xtra[dt]||[])])].filter(k=>!d?.removedExercises?.[k]);
+}
+function setWorkoutExerciseRemoved(dt,k,remove){
+ if(!DATE_RE.test(dt)||dt>TODAY||!exerciseKey(k))return false;
+ const d=peek(dt),tp=planOf(dt),plan=workoutPlan(tp,d);
+ if(remove){
+  if(!workoutExerciseKeys(dt,plan,d).includes(k))return false;
+  (day(dt).removedExercises??={})[k]=1;
+ }else{
+  if(!d?.removedExercises?.[k])return false;
+  delete d.removedExercises[k];
+  if(!d.sets[k]?.length&&!workoutPlan(tp,d).includes(k)&&!S.xtra[dt]?.includes(k))(S.xtra[dt]??=[]).push(k);
+ }
+ save(dt);return true;
+}
 function tDayHTML(dt){
  const tp=planOf(dt),d=peek(dt),isTd=dt===TODAY,past=dt<TODAY,fut=dt>TODAY,dl=(isTd?'Today':WD[dow(dt)])+' '+md(dt),cm=(d&&d.cardio)||0;
- const plan=SES[tp].ex||[],ks=plan.concat(Object.keys((d&&d.sets)||{}),S.xtra[dt]||[]).filter((k,i,a)=>a.indexOf(k)===i);
+ const plan=workoutPlan(tp,d),ks=workoutExerciseKeys(dt,plan,d),removed=Object.keys(d?.removedExercises||{});
+ const editing=S.workEdit===dt&&!fut;
+ const edit=!fut&&(ks.length||editing)?`<button type="button" class="tchg workout-edit" data-act="tedit" aria-pressed="${editing}" aria-label="${editing?'Done editing exercises':'Edit exercises'}">${editing?'Done':'Edit exercises'}</button>`:'';
  let h=`<div class="tdh"><h3>${SES[tp].n}</h3><button type="button" class="tchg" data-act="tchg">Change</button></div>`,rows='';
  // 每行第二行：练过的写这次的组和下次怎么办（62.5 ↑ / same / aim …），没练的写上次的组；上次每组都到上限、今天又不是保持日，先写加到多少
  const sh=isShort(dt),hold=isTd&&plan.length?tReady(dt).hold:false;
  for(const k of ks){const e=EX[k],inP=plan.includes(k),a=(d&&d.sets[k])||[],wn=workSets(k,a).length,ls=a.length?null:lastSess(k,dt);let sub='First time';
   if(a.length){const nwu=a.length-wn;sub=esc(wn?setsShort(workSets(k,a)):setsShortW(k,a));const v=e&&(past||wn>=e.sets)?exEval(k,dt,a):null;if(v&&v.nx)sub+=' · '+v.nx;if(wn&&nwu)sub+=' · +'+plu(nwu,'warm-up')}
   else if(ls){const v=e&&!hold?exEval(k,ls.dt,ls.sets):null,lw=workSets(k,ls.sets);sub=(v&&v.top?'<em>'+(v.nw!=null?v.nw+' kg':'Harder')+' ↑</em> · last ':'Last: ')+esc(lw.length?setsShort(lw):setsShortW(k,ls.sets))}
-  rows+=trow(inP?e.sets+' sets':'Extra',e?tRange(e):'',esc(exName(k)),sub,tBtn(dt,k,wn,inP?e.sets:0))}
+  const button=editing?`<button type="button" class="tact remove" data-act="tremove" data-v="${esc(k)}" aria-label="Remove ${esc(exName(k))} from this workout">Remove</button>`:tBtn(dt,k,wn,inP?e.sets:0);
+  rows+=trow(inP?e.sets+' sets':'Extra',e?tRange(e):'',esc(exName(k)),sub,button)}
  const cbtn=tot=>fut?'':`<button type="button" class="tact${cm>=tot?' done':cm?' part':tot<30?' opt':''}" data-act="tcar" aria-label="${cm?'Cardio: '+cm+' min':'Log cardio'}">${cm>=tot?'DONE':cm?cm+' min':'LOG'}</button>`;
  if(tp==='R'){
   h+=`<p class="tmeta">${dl} · recovery</p>`+tCall('plan','z','Recovery day','A 20–30 min walk is fine · 7 h+ of sleep'+(isTd?' tonight':''),'R');
@@ -3464,19 +3495,25 @@ function tDayHTML(dt){
  }else{
   const s=setsDone(d,tp),mins=tDur(d);
   h+=`<p class="tmeta">${dl} · ${plu(plan.length,'exercise')} · ${mins?mins+' min':sh?'short, about 30 min':'about 50 min'}</p>`;
-  if(sh){const pp=plan.filter(k=>PAIR[k]&&plan.indexOf(k)<plan.indexOf(PAIR[k]));if(pp.length)h+=`<p class="tmeta">In turns, 60 s between: ${esc(pp.map(k=>exName(k)+' + '+exName(PAIR[k])).join(' · '))}</p>`}
+  const pp=sh?plan.filter(k=>PAIR[k]&&plan.indexOf(k)<plan.indexOf(PAIR[k])):[];
+  if(pp.length)h+=`<p class="tmeta">In turns, 60 s between: ${esc(pp.map(k=>exName(k)+' + '+exName(PAIR[k])).join(' · '))}</p>`;
   // 计划的组都做完：这次的分数、下次哪些加重量；过去的日子没做完也打分，写出漏了哪些；今天还没开始：今天能不能加重量
-  if(s.total&&s.done>=s.total){const sc=tScore(dt);h+=tCall('','✓','Score '+sc.score+' · all '+s.total+' sets done',esc(sc.ups.length?'Next time up: '+sc.ups.join(', '):'Same weights next time')+(isTd?' · shower and wash your face soon':''),'P')}
+  if(!s.total)h+='<p class="d">No strength exercises planned for this workout.</p>';
+  else if(s.done>=s.total){const sc=tScore(dt);h+=tCall('','✓','Score '+sc.score+' · all '+s.total+' sets done',esc(sc.ups.length?'Next time up: '+sc.ups.join(', '):'Same weights next time')+(isTd?' · shower and wash your face soon':''),'P')}
   else if(s.done&&past){const sc=tScore(dt);h+=tCall('','…','Score '+sc.score+' · '+s.done+' of '+s.total+' sets',esc(sc.miss.length?'Skipped: '+sc.miss.join(', '):'Some sets are missing'),'P')}
-  else if(s.done)h+=tCall('','…',s.done+' of '+s.total+' sets done',sh?'Pairs in turns, 60 s between':isTd?'Rest is timed after each set':'You can still add the missing sets','S');
+  else if(s.done)h+=tCall('','…',s.done+' of '+s.total+' sets done',pp.length?'Pairs in turns, 60 s between':isTd?'Rest is timed after each set':'You can still add the missing sets','S');
   else if(isTd)h+=tReadyCall(dt,plan);
   else if(past)h+=tCall('plan','–','Nothing logged','Tap LOG to add it','');
   else h+=tCall('plan','…','Planned',"Final call on the day, after last night's sleep",'D');
   if(!fut&&(!sh||cm))rows+=trow('10–15','min','Easy cardio',cm?cm+' min logged':'Optional · counts toward 150',cbtn(10));
  }
- h+=`<ul class="tlist">${rows}</ul>`;
+ h+=edit+`<ul class="tlist">${rows}</ul>`;
  if(!fut){
   h+='<button type="button" class="tadd" data-act="taddx">+ Add an exercise</button>';
+  if(removed.length){
+   const key='removed-exercises:'+dt;
+   h+=`<details class="workout-removed" data-co="${key}"${S.copen.has(key)?' open':''}><summary>Removed from this workout (${removed.length})</summary><ul>${removed.map(k=>`<li><span>${esc(exName(k))}</span><button type="button" class="mini" data-act="trestore" data-v="${esc(k)}" aria-label="Restore ${esc(exName(k))}">Restore</button></li>`).join('')}</ul></details>`;
+  }
   const nt=d&&d.notes&&d.notes.train;if(nt)h+=`<p class="tnl"><b>Note:</b> ${esc(nt)}</p>`;
   if(allSets(d)||cm)h+=trvHTML(dt);
   if(!ART||S.mode!=='boot')h+='<div class="tfoot"><button type="button" data-act="tai">Ask about my week</button></div>';
@@ -3499,12 +3536,12 @@ function setLog(k,a){
  return a.map((x,i)=>(f[i]?'warm-up':'set '+(++c))+' '+(x.w!=null?x.w+' kg × ':'')+(x.r==null?'?':x.r+(x.s?' s':' reps'))+(x.t?' at '+tm(x.t*1000):'')+(i<a.length-1&&x.ra?', then rested '+fmt(x.ra)+(x.rs&&!f[i]?' (planned '+fmt(x.rs)+')':''):'')).join('; ');
 }
 function trainPrompt(k,json){
- const d=peek(k)||blank(k),tp=planOf(k),plan=SES[tp].ex||[],z=weekly(k).rest,bw=S.set.bw,pl=supPlan(),td=k===TODAY&&!tDone(k);
+ const d=peek(k)||blank(k),tp=planOf(k),plan=workoutPlan(tp,d),z=weekly(k).rest,bw=S.set.bw,pl=supPlan(),td=k===TODAY&&!tDone(k);
  // 按第一组记下的时刻排，就是练的顺序
  const ks=Object.keys(d.sets).map((x,i)=>[x,(d.sets[x].find(y=>y.t)||{}).t||0,i]).sort((p,q)=>p[1]&&q[1]?p[1]-q[1]:p[2]-q[2]).map(x=>x[0]);
  let lo=Infinity,hi=0;for(const x of ks)for(const y of d.sets[x])if(y.t){lo=Math.min(lo,y.t);hi=Math.max(hi,y.t)}
  const ex=ks.map(x=>{const a=d.sets[x],e=EX[x],v=e?exEval(x,k,a):null;
-  return '- '+exName(x)+(e&&plan.includes(x)?' (planned '+e.sets+' × '+e.reps+', rest '+restTxt(e.rest)+')':e?' (from the other session, '+e.sets+' × '+e.reps+')':' (extra, not in the plan)')+': '+setLog(x,a)+(v?'. App score '+v.score+': '+v.fb:'')}).join('\n');
+  return '- '+exName(x)+(plan.includes(x)?' (planned '+e.sets+' × '+e.reps+', rest '+restTxt(e.rest)+')':d.removedExercises?.[x]?' (removed from this workout plan, sets already logged)':e?' (from the other session, '+e.sets+' × '+e.reps+')':' (extra, not in the plan)')+': '+setLog(x,a)+(v&&!d.removedExercises?.[x]?'. App score '+v.score+': '+v.fb:'')}).join('\n');
  const sc=plan.length&&allSets(d)?tScore(k):null;
  const fq=[];for(let i=13;i>=0;i--){const x=add(k,-i),y=peek(x),L=[];if(y){for(const e in y.sets){const n=nSets(y,e);if(n)L.push(exName(e)+' '+n)}if(y.cardio)L.push('cardio '+y.cardio+' min')}fq.push(WD[dow(x)]+' '+md(x)+' ('+SES[planOf(x)].n+(isShort(x)?', short':'')+'): '+(L.length?L.join(', '):'nothing logged'))}
  const ml=x=>{const y=peek(x);return y&&y.meals.length?y.meals.map(m=>slotN(m.slot)+(m.t?' at '+m.t:'')+' "'+m.text.slice(0,60)+'"'+(m.slot!=='加餐'&&A(m).score!=null&&!A(m).pro?' (no protein spotted)':'')).join('; '):'nothing logged'};
@@ -3532,7 +3569,7 @@ function trainPrompt(k,json){
 }
 const TRVJ='\nOutput JSON only, nothing else: {"summary":"one sentence under 15 words: how the session went and the one thing that matters most","good":["what went well, with the logged numbers, under 12 words; at most 1"],"fix":[{"area":"design, sets, rest, frequency, food, supplements or recovery","issue":"what is off, with the logged numbers, under 12 words","do":"exactly what to do next time, under 12 words","refs":["ids from the evidence list"]}],"next":"next session for these lifts: weights, reps and rest, under 20 words","food":"what to eat in the next few hours or tomorrow, under 15 words; empty if food was fine","warn":["at most 1, only if it matters"],"doctor":true or false}\nfix: at most 2, most important first. Write in casual, everyday English.'+BRIEF;
 // 这次点评看的是哪一版记录：组、饭、补剂、有氧、备注、睡眠和压力。改过就提示可以再问
-function trvSig(k){const d=peek(k);if(!d)return '';const s=JSON.stringify([d.sets,d.meals.map(m=>[m.id,m.text,m.slot]),d.sup,d.cardio,(d.notes&&d.notes.train)||'',d.sleep,d.stress]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
+function trvSig(k){const d=peek(k);if(!d)return '';const data=[d.sets,d.meals.map(m=>[m.id,m.text,m.slot]),d.sup,d.cardio,(d.notes&&d.notes.train)||'',d.sleep,d.stress],removed=Object.keys(d.removedExercises||{}).sort();if(removed.length)data.push(removed);const s=JSON.stringify(data);let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 async function aiTrain(k){
  const a=aiNow(),bk='train:'+k;if(!a||!DATE_RE.test(k)||aiBusy(bk))return;
  const j={kind:'train',bk,title:'Training review ('+md(k)+')',k,sig:trvSig(k)};
@@ -3586,7 +3623,7 @@ function exerciseNameEditor(k){
 const setDur=x=>x.s?Math.min(300,x.r||30):Math.min(120,(x.r||8)*3)+5;
 const lrst=(x,w)=>{const sh=!w&&x.rs&&x.ra<x.rs*.8;return `<div class="lrst${sh?' short':''}">rested <b>${fmt(x.ra)}</b>${sh?' · planned '+fmt(x.rs):''}</div>`};
 function logSheet(k){
- const dt=S.selDay,d=peek(dt),e=EX[k],nm=exName(k),a=(d&&d.sets[k])||[],plan=SES[planOf(dt)].ex||[],tgt=e&&plan.includes(k)?e.sets:0,K=esc(k),isTd=dt===TODAY;
+ const dt=S.selDay,d=peek(dt),e=EX[k],nm=exName(k),a=(d&&d.sets[k])||[],plan=workoutPlan(planOf(dt),d),tgt=e&&plan.includes(k)?e.sets:0,K=esc(k),isTd=dt===TODAY;
  const noW=(e&&e.bw)||isT(k),sec=isT(k)||(a.length?!!a[a.length-1].s:false),ls=lastSess(k,dt),rst=restStart(k,dt),rr=repRange(k);
  // 短版：跟搭档轮流做；第一组前：上次每组都到上限就提示加多少（保持日不加）
  const mate=tgt?pairOf(k,dt):null,mateOn=!!mate&&nSets(d,mate)<EX[mate].sets;
@@ -5524,7 +5561,7 @@ async function askSkin(k,key){
 
 /* ---------- 备份：离线版导出、导入；claude.ai 版复制全部记录带去离线版 ---------- */
 // 备份格式：{app:'kyrj',v:1,at,days:{日期:记录},set:设置,ph:{照片id:data URL}}
-const hasData=d=>!!d&&!!(d.meals.length||Object.keys(d.am).length||Object.keys(d.pm).length||Object.keys(d.sets).length||Object.keys(d.sup).length||d.cardio||d.sleep!=null||d.sl||d.stress!=null||Object.keys(d.notes).length||d.skin||(d.care&&d.care.length)||(d.chk&&d.chk.length));
+const hasData=d=>!!d&&!!(d.meals.length||Object.keys(d.am).length||Object.keys(d.pm).length||Object.keys(d.sets).length||Object.keys(d.removedExercises||{}).length||Object.keys(d.sup).length||d.cardio||d.sleep!=null||d.sl||d.stress!=null||Object.keys(d.notes).length||d.skin||(d.care&&d.care.length)||(d.chk&&d.chk.length));
 const phIds=days=>{const o=[];for(const k in days){const s=days[k]&&days[k].skin;if(s)for(const a in s.ph)if(s.ph[a])o.push(s.ph[a])}return o};
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';
 const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
@@ -5680,7 +5717,7 @@ function canon(v){
 const same=(a,b)=>canon(a)===canon(b);
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 // 合并到哪一层：1 表示里面每个 key 各自合并；meals、care 按每一条的 id 合并；其余整项取
-const DAYM={am:1,pm:1,sets:1,sup:1,notes:1,skin:{ph:1,pm:1,ai:1,reviews:1},meals:'id',care:'id',chk:'id'},SETM={w:1,ov:1,sup:1,supd:1,exNames:1};
+const DAYM={am:1,pm:1,sets:1,removedExercises:1,sup:1,notes:1,skin:{ph:1,pm:1,ai:1,reviews:1},meals:'id',care:'id',chk:'id'},SETM={w:1,ov:1,sup:1,supd:1,exNames:1};
 function m3(b,l,r,lw,sub){
  if(same(l,r))return l;if(same(l,b))return r;if(same(r,b))return l;
  if(sub==='id'&&Array.isArray(l)&&Array.isArray(r)&&l.concat(r).every(x=>x&&x.id!=null)){
@@ -6109,13 +6146,30 @@ const H={
  fjump:(b,v)=>{const el=document.getElementById(v);if(!el)return;if(el.tagName==='DETAILS'){el.open=true;if(v==='supall')S.supAll=true}el.scrollIntoView({behavior:'smooth',block:'start'})},
  insmetric:(b,v)=>{const box=$('#ins-stat');box.open=true;(document.getElementById('ins-row-'+v)||box).scrollIntoView({block:'center',behavior:'smooth'})},
  gosup:()=>{setFTab('sup');if(S.tab!=='food')location.hash='#food';else render();setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
- selday:(b,v)=>{S.selDay=v;render()},
+ selday:(b,v)=>{if(S.selDay!==v)S.workEdit=null;S.selDay=v;render()},
  tstrength:()=>{
   const dt=S.selDay;
   if(dt>TODAY||SES[planOf(dt)].ex||allSets(peek(dt))){H.fjump(null,'fold-work-details');return}
   sheet(tHd('Pick a strength workout')+['A','B'].map(k=>`<button type="button" class="tpick" data-act="swap" data-v="${k}" data-work-details="1"><b>${SES[k].n}</b><span>${esc(SES[k].ex.map(exName).join(' · '))}</span></button>`).join(''));
  },
- tlog:(b,v)=>{if(EX[v]||XKEY.test(v))openLog(v)},
+ tlog:(b,v)=>{if(exerciseKey(v)&&!peek(S.selDay)?.removedExercises?.[v])openLog(v)},
+ tedit:()=>{
+  const dt=S.selDay;if(dt>TODAY)return;
+  S.workEdit=S.workEdit===dt?null:dt;render();
+  $('#tday [data-act="tedit"]')?.focus({preventScroll:true});
+ },
+ tremove:(b,k)=>{
+  const dt=S.selDay;if(S.workEdit!==dt||!setWorkoutExerciseRemoved(dt,k,true))return;
+  render();
+  ($('#tday [data-act="tremove"]')||$('#tday [data-act="tedit"]'))?.focus({preventScroll:true});
+  toast(exName(k)+' removed from this workout',()=>{if(setWorkoutExerciseRemoved(dt,k,false))render()});
+ },
+ trestore:(b,k)=>{
+  if(!setWorkoutExerciseRemoved(S.selDay,k,false))return;
+  render();
+  ($('#tday [data-act="trestore"]')||$('#tday [data-act="tedit"]'))?.focus({preventScroll:true});
+  toast(exName(k)+' added back');
+ },
  trename:()=>toggleExerciseRename(),
  tchg:()=>sheet(chgSheet(S.selDay)),
  tcar:()=>sheet(carSheet(S.selDay)),
@@ -6132,9 +6186,9 @@ const H={
  swap:(b,v)=>{if(v==='P')delete S.set.ov[S.selDay];else S.set.ov[S.selDay]=v;save('settings');closeSheet(false);if(b.dataset.workDetails)$('#fold-work-details').open=true;render();if(b.dataset.workDetails)H.fjump(null,'fold-work-details')},
  tshort:()=>{const dt=S.selDay,o=S.set.sh||(S.set.sh={}),on=!o[dt];if(on)o[dt]=1;else delete o[dt];save('settings');closeSheet(false);render();toast(on?(planOf(dt)==='C'?'Short version: 20–25 min at a hard pace':'Short version: pairs in turns, about 30 min'):'Back to the full session')},
  addset:(b,v)=>{
-  const dt=S.selDay,li=b.closest('[data-box]')||b.closest('li');if(!li||(!EX[v]&&!XKEY.test(v)))return;
+  const dt=S.selDay,li=b.closest('[data-box]')||b.closest('li');if(!li||!exerciseKey(v)||peek(dt)?.removedExercises?.[v])return;
   const wi=li.querySelector('[data-pf="w"]'),ri=li.querySelector('[data-pf="r"]'),w=wi?numIn(wi.value,1000):null,r=ri?numIn(ri.value,3600):null;
-  const d=day(dt),tp=planOf(dt),plan=SES[tp].ex||[],e=EX[v],a=d.sets[v];
+  const d=day(dt),plan=workoutPlan(planOf(dt),d),e=EX[v],a=d.sets[v];
   if(!a&&Object.keys(d.sets).length>=30)return toast('You can log up to 30 exercises a day');
   if(a&&a.length>=30)return toast('You can log up to 30 sets per exercise');
   const allDone=()=>plan.length>0&&plan.every(k=>nSets(d,k)>=EX[k].sets),was=allDone(),sec=isT(v)||(a&&a.length?!!a[a.length-1].s:false);
@@ -6156,14 +6210,15 @@ const H={
  },
  delset:(b,v)=>{const i=Number(b.dataset.i),dt=S.selDay,d=peek(dt),a=d&&d.sets[v];if(!a||!a[i])return;
   const x=a.splice(i,1)[0];
-  if(!a.length){delete d.sets[v];if(!(SES[planOf(dt)].ex||[]).includes(v))(S.xtra[dt]||(S.xtra[dt]=[])).push(v)}
+  if(!a.length){delete d.sets[v];if(!workoutPlan(planOf(dt),d).includes(v)&&!S.xtra[dt]?.includes(v))(S.xtra[dt]??=[]).push(v)}
   save(dt);render();paintLog();
   toast('Deleted '+exName(v)+' set '+(i+1),()=>{const dd=day(dt),aa=dd.sets[v]||(dd.sets[v]=[]);aa.splice(Math.min(i,aa.length),0,x);save(dt);render();paintLog()})},
  addex:()=>{const el=$('#xname'),t=el?el.value.trim():'';if(!t){if(el)el.focus();return}
   const ks=nlNames(nlNorm(t));if(ks[0]==='c')return toast('For cardio, tap the cardio row or use Type it in');
   let k=ks.find(q=>EX[q]||/^x:/.test(q));if(!k){const n=nlNorm(t).replace(/[.\/\[\]*~`'"\\]/g,'').trim().slice(0,XNAME_MAX);if(!n)return;k='x:'+n}
   const dt=S.selDay,d=peek(dt);
-  if((SES[planOf(dt)].ex||[]).includes(k)||(d&&d.sets[k])||(S.xtra[dt]||[]).includes(k))toast(exName(k)+' is already on the list');
+  if(setWorkoutExerciseRemoved(dt,k,false))toast(exName(k)+' added back');
+  else if(workoutExerciseKeys(dt,workoutPlan(planOf(dt),d),d).includes(k))toast(exName(k)+' is already on the list');
   else(S.xtra[dt]||(S.xtra[dt]=[])).push(k);
   render();if(dt<=TODAY)openLog(k);else closeSheet(false)},
  nlparse:()=>{const el=$('#nltext'),t=el?el.value.trim():'';
@@ -6173,12 +6228,13 @@ const H={
  nlbar:(b,v)=>{const z=NLR,n=Number(v);if(!z||![10,15,20].includes(n))return;S.set.bar=n;save('settings');z.r=nlParse(z.t,nlOpt());sheet(nlSheet(z))},
  nlside:(b,v)=>{const z=NLR;if(!z)return;S.set.barSide=v==='1';save('settings');z.r=nlParse(z.t,nlOpt());sheet(nlSheet(z))},
  nlapply:()=>{const z=NLR;NLR=null;closeSheet(false);if(!z)return;
-  const dt=z.dt,d=day(dt),old={s:JSON.parse(JSON.stringify(d.sets)),c:d.cardio,n:d.notes.train};let n=0,cm=0,cut=false,ws=false;const det=[];
+  const dt=z.dt,d=day(dt),old={s:JSON.parse(JSON.stringify(d.sets)),c:d.cardio,n:d.notes.train};let n=0,cm=0,cut=false,ws=false;const det=[],restored=[];
   for(const x of z.r.items){
    if(x.k==='c'){cm+=x.cm;if(x.det)det.push('Cardio '+x.cm+' min: '+x.det);continue}
    if(!d.sets[x.k]&&Object.keys(d.sets).length>=30){cut=true;continue}
-   const a=d.sets[x.k]||(d.sets[x.k]=[]);
+   const a=d.sets[x.k]||(d.sets[x.k]=[]),before=a.length;
    for(const q of x.sets){if(a.length>=30){cut=true;break}a.push(Object.assign({},q));n++}
+   if(a.length>before&&d.removedExercises?.[x.k]){delete d.removedExercises[x.k];restored.push(x.k)}
    const lw=x.sets.filter(q=>q.w!=null).pop();if(lw&&S.set.w[x.k]!==lw.w){S.set.w[x.k]=lw.w;ws=true}
   }
   if(cm)d.cardio=Math.min(600,(d.cardio||0)+cm);
@@ -6186,7 +6242,7 @@ const H={
   if(det.length){const t=(d.notes.train||'').trim();d.notes.train=((t?t+'\n':'')+det.join('\n')).slice(0,500)}
   save(dt);if(ws)save('settings');render();
   NLT='';const el=$('#nltext');if(el)el.value='';
-  toast('Logged '+[n?plu(n,'set'):'',cm?cm+' min cardio':''].filter(Boolean).join(' and ')+(cut?" (some went over the limit and weren't saved)":''),()=>{const dd=day(dt);dd.sets=old.s;dd.cardio=old.c;if(old.n)dd.notes.train=old.n;else delete dd.notes.train;save(dt);render();if(el&&!el.value)el.value=z.t})},
+  toast('Logged '+[n?plu(n,'set'):'',cm?cm+' min cardio':''].filter(Boolean).join(' and ')+(cut?" (some went over the limit and weren't saved)":''),()=>{const dd=day(dt);dd.sets=old.s;dd.cardio=old.c;if(old.n)dd.notes.train=old.n;else delete dd.notes.train;for(const k of restored)(dd.removedExercises??={})[k]=1;save(dt);render();if(el&&!el.value)el.value=z.t})},
  cmin:(b,v)=>{const d=day(S.selDay);d.cardio=Number(v)||0;save(S.selDay);closeSheet(false);render();toast(d.cardio?'Cardio: '+d.cardio+' min':'Cardio cleared')},
  tskip:()=>stopTimer(),
  irr:()=>{S.set.irrUntil=add(TODAY,1);save('settings');render();toast('Just moisturise tonight and tomorrow night. Back to the plan the day after.')},

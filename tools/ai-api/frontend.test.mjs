@@ -603,6 +603,47 @@ test('renaming a custom exercise keeps its history, draft and running rest timer
   assert.equal(saved.length,1);
 });
 
+test('removing a planned exercise updates this workout and allows restoring it without losing sets', () => {
+  const k='2026-12-10',previous='2026-12-08',future='2026-12-11';
+  const rows=[{w:30,r:10,rs:90,t:1780000000},{w:30,r:10,ra:115,t:1780000130}];
+  const d={sets:{sq:[{},{},{}],row:rows,'x:lunge':[{},{}]},removedExercises:{},notes:{}};
+  const days={[k]:d,[previous]:{sets:{row:[{w:25,r:10}]},removedExercises:{}}};
+  const exercises=Object.fromEntries([['sq','Squat',3],['bp','Bench press',3],['row','Barbell row',3],['rdl','Romanian deadlift',2],['plank','Plank',2]].map(([id,n,sets])=>[id,{n,sets,reps:'6–10 reps'}]));
+  const saves=[];
+  const context=vm.createContext({
+    TODAY:k,DATE_RE:/^\d{4}-\d{2}-\d{2}$/, EX:exercises, SES:{A:{n:'Strength A',ex:Object.keys(exercises)}},
+    S:{xtra:{},workEdit:k,copen:new Set(),set:{sh:{[k]:1}}}, planOf:()=> 'A', peek:date=>days[date], day:date=>days[date], save:date=>saves.push(date),
+    nSets:(date,id)=>date?.sets?.[id]?.length||0, workSets:(_,a)=>a, exEval:()=>null, lastSess:()=>null, allSets:()=>5, tDur:()=>0, tReady:()=>({hold:false}),
+    exName:id=>exercises[id]?.n||'Lunge', esc:String, tRange:e=>e.reps, setsShort:()=> '25 × 10', setsShortW:()=>'', md:String, dow:()=>0, WD:['Thu'],
+    plu:(n,word)=>n+' '+word+(n===1?'':'s'), trvHTML:()=>'', ART:false,
+  });
+  const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+  vm.runInContext([
+    slice('const XKEY=', 'const XNAME_MAX='),
+    slice('function workoutPlan(', '// 计划外动作存的是原话'),
+    slice('const PAIR=', '// 有氧分钟'),
+    slice('const trow=', 'const TINFO='),
+  ].join('\n'),context);
+  assert.match(context.tDayHTML(k),/Remove Barbell row from this workout/);
+  assert.deepEqual(plain(context.setsDone(d,'A')),{done:7,total:13});
+  assert.equal(context.pairOf('bp',k),'row');
+  assert.equal(context.setWorkoutExerciseRemoved(future,'row',true),false);
+  assert.equal(context.setWorkoutExerciseRemoved(k,'row',true),true);
+  assert.equal(context.setWorkoutExerciseRemoved(k,'row',true),false);
+  assert.deepEqual(plain(context.setsDone(d,'A')),{done:5,total:10});
+  assert.deepEqual(plain(context.setsDone(days[previous],'A')),{done:1,total:13});
+  assert.equal(context.pairOf('bp',k),null);
+  assert.equal(d.sets.row,rows);
+  const hidden=context.tDayHTML(k);
+  assert.match(hidden,/5 of 10 sets done[\s\S]*Removed from this workout \(1\)[\s\S]*Restore Barbell row/);
+  assert.doesNotMatch(hidden,/<div class="n">Barbell row<|in turns[^<]+Barbell row/i);
+  assert.equal(context.setWorkoutExerciseRemoved(k,'row',false),true);
+  assert.equal(context.pairOf('bp',k),'row');
+  assert.deepEqual(plain(context.setsDone(d,'A')),{done:7,total:13});
+  assert.equal(d.sets.row,rows);
+  assert.deepEqual(saves,[k,k]);
+});
+
 test('workout shortcuts can log a selected day and only preview future sessions', () => {
   const start = html.indexOf('function workoutQuick(');
   const end = html.indexOf('const tRange=', start);
@@ -612,7 +653,7 @@ test('workout shortcuts can log a selected day and only preview future sessions'
     md: k => k, WD: ['Wed'], dow: () => 0, plu: (n, s) => n + ' ' + s,
     planOf: k => k === '2026-12-09' ? 'C' : 'A',
   });
-  vm.runInContext(html.slice(start, end), ctx);
+  vm.runInContext(html.slice(html.indexOf('function workoutPlan('),html.indexOf('function setsDone('))+html.slice(start, end), ctx);
   const today = ctx.workoutQuick('2026-12-09');
   assert.match(today, /data-act="tcar"[^>]*aria-label="Cardio. 20 min logged. Edit"/);
   assert.match(today, /data-act="tstrength"/);
