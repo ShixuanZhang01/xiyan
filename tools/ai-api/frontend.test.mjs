@@ -753,6 +753,87 @@ test('workout time keeps the historic estimate and prefers saved minutes without
   assert.deepEqual(saves,[date,date]);
 });
 
+test('daily review uses the night ending today and scores only areas with usable logs', () => {
+  const today='2026-12-11',yesterday='2026-12-10',days={[yesterday]:{sleep:10,am:{spf:true}}};
+  const agg={f:{n:2,sum:130,main:2,veg:1},pt:0,sets:0,craw:0,cdue:4,cdone:4};
+  const ctx=vm.createContext({
+    TODAY:today,HR:1,peek:dt=>days[dt],add:()=>yesterday,dayAgg:()=>agg,
+    planOf:()=> 'U',plu:(n,label)=>n+' '+label+(n===1?'':'s'),
+    durS:n=>n+' h',avgOf:a=>a.reduce((sum,n)=>sum+n,0)/a.length,LE8S:h=>h===8?100:40,
+    S:{set:{}}
+  });
+  vm.runInContext(html.slice(html.indexOf('function yesterdayReview('),html.indexOf('function renderYesterday(')),ctx);
+  assert.equal(ctx.yesterdayReview(),null);
+  days[today]={sleep:8};
+  const result=ctx.yesterdayReview();
+  assert.equal(result.k,yesterday);
+  assert.equal(result.score,88);
+  assert.equal(result.coverage,3);
+  assert.equal(result.parts.find(x=>x.name==='Exercise').score,null);
+  assert.equal(result.focus.action,'Add a veg side to your next main meal.');
+  delete days[yesterday];agg.f={n:0,sum:0,main:0,veg:0};
+  assert.equal(ctx.yesterdayReview().score,null);
+  assert.equal(ctx.yesterdayReview().coverage,1);
+});
+
+test('local meal calories require grams and an exact reference for every listed food', () => {
+  const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+  const ctx=vm.createContext({SRC:{}});
+  vm.runInContext([
+    slice('const AFCD_MEAL=', 'const FOOD_RULE='),
+    slice('function foodProfile(', 'function foodBalance('),
+    slice('const foodNumber=', 'function phoFromAI('),
+    slice('function portionEstimate(', 'function phoPrompt(')
+  ].join('\n'),ctx);
+  const estimate=ctx.portionEstimate('100 grams cooked white rice, 100 g hard-boiled egg');
+  assert.deepEqual(plain(ctx.foodEnergy(estimate)),[290,300]);
+  assert.equal(estimate.source,'text');
+  assert.equal(estimate.items[0].ref,'F007661');
+  assert.equal(ctx.portionEstimate('100 g cooked white rice + sauce'),null);
+  assert.equal(ctx.portionEstimate('cooked white rice + hard-boiled egg'),null);
+  assert.equal(ctx.portionEstimate('100 g rice with sauce'),null);
+});
+
+test('sync treats a rejected update as concurrent only when the remote head moved', async () => {
+  const rejection={gh:'http',st:422};
+  let head='old',error=rejection;
+  const paths=[];
+  const ctx=vm.createContext({
+    ghApi:async(path,method)=>{
+      paths.push(path);
+      if(method==='PATCH'&&error)throw error;
+      return {object:{sha:head}};
+    }
+  });
+  vm.runInContext(html.slice(html.indexOf('async function ghUpdateHead('),html.indexOf('// 一轮同步。')),ctx);
+  await assert.rejects(ctx.ghUpdateHead('/repos/test/logs','main','old','new'),e=>e===rejection);
+  head='other';
+  assert.equal(await ctx.ghUpdateHead('/repos/test/logs','main','old','new'),false);
+  error=null;
+  assert.equal(await ctx.ghUpdateHead('/repos/test/logs','main','old','new'),true);
+  assert.equal(paths.length,5);
+});
+
+test('backup status shows the current sync error and clears it after retry', () => {
+  const fields=Object.fromEntries(['#ghst','#backup-sync-detail','#backup-sync-error','#backup-sync-badge'].map(id=>[id,{}]));
+  const GH={run:null,show:false,err:'The token is wrong or has expired.'};
+  const status=[];
+  const ctx=vm.createContext({
+    GH,ART:false,S:{mode:'idb'},$:id=>fields[id],ghCfg:()=>({}),ghDirty:()=>false,
+    ghStatus:()=>GH.err||'Last synced today.',setSync:x=>status.push(x)
+  });
+  vm.runInContext(html.slice(html.indexOf('function ghShow('),html.indexOf("let GHSIG=")),ctx);
+  ctx.ghShow();
+  assert.equal(fields['#backup-sync-detail'].hidden,false);
+  assert.equal(fields['#backup-sync-error'].textContent,GH.err);
+  assert.equal(fields['#backup-sync-badge'].hidden,false);
+  GH.err='';
+  ctx.ghShow();
+  assert.equal(fields['#backup-sync-detail'].hidden,true);
+  assert.equal(fields['#backup-sync-badge'].hidden,true);
+  assert.deepEqual(status,["Didn't sync",'Synced']);
+});
+
 const foodSource = html.slice(html.indexOf('const AFCD_MEAL='), html.indexOf('let FTAB=null;'));
 function foodHarness(globals = {}) {
   const context = vm.createContext({ SRC: {}, METHODS: [], methN: x => x, ...globals });
@@ -970,6 +1051,22 @@ test('the supermarket catalogue pages by aisle and finds Australian and Chinese 
   assert.doesNotMatch(picker.innerHTML,/Chicken breast|data-act="basketcustom"/);
   vm.runInContext("cookDraft.query='snow chrysanthemum';rBasketPicker()",f);
   assert.match(picker.innerHTML,/data-act="basketcustom">Add “snow chrysanthemum”/);
+});
+
+test('Cook uses distinct pictures for similar foods and skips misleading art for the rest', () => {
+  const f=foodHarness();
+  for(const pair of [
+    ['Pumpkin','Cucumber'],['Tomato paste','Canned tomatoes'],['Chicken stock','Coconut milk'],
+    ['Almonds','Peanut butter'],['Chickpeas','Black beans'],['Beef mince','Lean beef mince'],
+    ['Chicken drumsticks','Chicken wings'],['Baby spinach','English spinach'],['Kale','Watercress']
+  ]){
+    const [first,second]=pair.map(f.cookFoodArt);
+    assert.match(first,/painted/);
+    assert.match(second,/painted/);
+    assert.notEqual(first,second);
+  }
+  assert.equal(f.cookFoodArt('Frozen cauliflower rice'),'');
+  assert.equal(f.cookFoodArt('Fresh papaya'),'');
 });
 
 test('the ingredient basket offers several ranked dishes without a provider', () => {
