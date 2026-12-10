@@ -685,6 +685,49 @@ test('scan shows English picks first and reveals Chinese only on request', async
   assert.match(results.innerHTML,/aria-expanded="false"[^>]*>Show Chinese translation/);
 });
 
+test('recipes rank by usable ingredients and training fit and filter Indian or incomplete recipes', () => {
+  const f=foodHarness({S:{copen:new Set()},esc:String,plu:(n,w)=>`${n} ${w}${n===1?'':'s'}`,R:ids=>`<button>${ids.join(',')}</button>`});
+  const stock=(i,amount)=>({stock:i,amount});
+  const dish={title:'Ginger chicken and brown rice',cuisine:'Chinese',minutes:25,servings:2,
+    ingredients:[stock(0,'300 g'),stock(1,'150 g'),stock(2,'100 g'),{name:'olive oil',amount:'1 tsp'}],
+    steps:['Cook the rice.','Cook the chicken through and wilt the spinach.']};
+  const alternate={...dish,title:'Chicken and broccoli skillet',cuisine:'Italian',ingredients:[stock(0,'300 g'),{stock:3,name:'broccoli',amount:'200 g'}]};
+  const result=f.normCook({inventory:[
+    {name:'chicken breast',source:'鸡胸肉'},{name:'brown rice',source:'糙米'},{name:'spinach',source:'菠菜'},{name:'broccoli',source:'西兰花'},
+  ],recipes:[alternate,{...dish,title:'Tandoori chicken',cuisine:'Indian-inspired'},{...dish,ingredients:[stock(0,'')]},dish]},'鸡胸肉 300g，糙米，菠菜',false);
+  const picks=f.rankCook(result.recipes,{mode:'after',focus:'strength'});
+  assert.deepEqual(plain(picks.map(p=>p.title)),['Ginger chicken and brown rice','Chicken and broccoli skillet']);
+  assert.equal(picks[0].used,3);
+  assert.equal(picks[0].buy.length,0);
+  assert.deepEqual(plain(picks[1].buy.map(i=>i.name)),['broccoli']);
+  assert.match(f.cookDishHTML(picks[0],0),/Best fit[\s\S]*25 min · 2 serves[\s\S]*Uses 3 ingredients[\s\S]*Check your pantry[\s\S]*1 tsp[\s\S]*How to make it[\s\S]*75°C[\s\S]*sportfuel/);
+});
+
+test('photo recipes propose dishes in one request and keep typed amounts editable', async () => {
+  const fields={'#cook-ingredients':{value:'300 g chicken'},'#cook-controls':{},'#cook-results':{}};
+  const calls=[];
+  const f=foodHarness({
+    SRC:Object.fromEntries(['ausfood','sportfuel','medrnd','fsanzcook'].map(k=>[k,[k,'','','source note']])),
+    aiNow:()=>({img:true}), $:id=>fields[id], S:{copen:new Set()}, esc:String, R:()=>'',plu:(n,w)=>n+' '+w,
+    TODAY:'2026-12-10',peek:()=>({cardio:25}),planOf:()=> 'C',isShort:()=>true,allSets:()=>0,
+    shrink:async(file,size)=>({file,size}),
+    aiJSON:async(prompt,images)=>{
+      calls.push({prompt,images});
+      assert.match(fields['#cook-results'].innerHTML,/Finding dishes/);
+      return {inventory:[{name:'chicken',source:'chicken'},{name:'carrot',origin:'photo'}],recipes:[{
+        title:'Roasted chicken with carrot',minutes:25,servings:2,
+        ingredients:[{stock:0,amount:'300 g'},{stock:1,amount:'1 large'}],steps:['Cut the carrot.','Roast both until cooked through.'],
+      }]};
+    },
+  });
+  await f.findCook('photo');
+  assert.equal(calls.length,1);
+  assert.deepEqual(plain(calls[0].images),[{file:'photo',size:1400}]);
+  assert.match(calls[0].prompt,/"focus":"hard-cardio"[\s\S]*"cardioMinutes":25/);
+  assert.equal(fields['#cook-ingredients'].value,'300 g chicken, carrot');
+  assert.match(fields['#cook-results'].innerHTML,/Check the ingredients[\s\S]*Best fit[\s\S]*Roasted chicken with carrot/);
+});
+
 test('meal reminder and quick log share the compact form and preserve their actions', () => {
   const meals = [], saves = [], routes = [];
   let photoClicks = 0, sheetHTML = '', sheetType = '';
