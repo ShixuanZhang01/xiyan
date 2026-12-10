@@ -192,7 +192,7 @@ test('one skin prompt pairs each angle with its own earlier photo and carries re
   const refs=['aadskin','nice','ausfood','sportfuel','medrnd','aadwork'];
   const context=vm.createContext({
     S:{days}, peek:k=>days[k],
-    add:()=> '2026-12-04', allSets:()=>0, planOf:()=> 'A', SES:{A:{n:'Strength A'}},
+    add:()=> '2026-12-04', allSets:()=>0, planOf:()=> 'A', workoutTitle:()=> 'Strength A',
     SRC:Object.fromEntries(refs.map(id=>[id,[id,'','','evidence note']])),
   });
   const ui=html.slice(html.indexOf('const SKIN_PLAN='),html.indexOf('/* ---------- 文字补充'));
@@ -620,9 +620,10 @@ test('removing a planned exercise updates this workout and allows restoring it w
   const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
   vm.runInContext([
     slice('const XKEY=', 'const XNAME_MAX='),
+    slice('const isWorkoutMinutes=', 'function normWorkoutPlan('),
     slice('function workoutPlan(', '// 计划外动作存的是原话'),
     slice('const PAIR=', '// 有氧分钟'),
-    slice('const trow=', 'const TINFO='),
+    slice('function tDur(', 'const TINFO='),
   ].join('\n'),context);
   assert.match(context.tDayHTML(k),/Remove Barbell row from this workout/);
   assert.deepEqual(plain(context.setsDone(d,'A')),{done:7,total:13});
@@ -650,7 +651,7 @@ test('workout shortcuts can log a selected day and only preview future sessions'
   const ctx = vm.createContext({
     TODAY: '2026-12-09', SES: { C: { n: 'Cardio' }, A: { n: 'Strength A', ex: ['sq'] } },
     peek: () => ({ cardio: 20 }), allSets: () => 1, setsDone: () => ({ done: 1, total: 3 }),
-    md: k => k, WD: ['Wed'], dow: () => 0, plu: (n, s) => n + ' ' + s,
+    md: k => k, WD: ['Wed'], dow: () => 0, esc: String, plu: (n, s) => n + ' ' + s,
     planOf: k => k === '2026-12-09' ? 'C' : 'A',
   });
   vm.runInContext(html.slice(html.indexOf('function workoutPlan('),html.indexOf('function setsDone('))+html.slice(start, end), ctx);
@@ -660,6 +661,96 @@ test('workout shortcuts can log a selected day and only preview future sessions'
   const future = ctx.workoutQuick('2026-12-10');
   assert.match(future, /data-act="fjump"[^>]*aria-label="Strength A. 1 exercise planned. View"/);
   assert.doesNotMatch(future, /data-act="(?:tcar|tstrength|tnl|tchg)"/);
+});
+
+test('choosing and editing a workout uses its own targets and keeps all recorded sets', () => {
+  const today = '2026-12-10', past = '2026-12-09', future = '2026-12-11';
+  const press = 'x:dumbbell press', logged = [{w:25,r:10},{w:25,r:12}];
+  const days = {
+    [today]: {sets: {[press]: logged, 'x:curl': [{r:10}]}, removedExercises: {sq:1,bp:1,row:1,rdl:1,plank:1}},
+    [past]: {sets: {[press]: logged}, removedExercises: {}}
+  };
+  const saves = [];
+  const ctx = vm.createContext({
+    TODAY:today, EX:Object.fromEntries([['sq',3],['bp',3],['row',3],['rdl',2],['plank',2]]
+      .map(([k,sets])=>[k,{sets,reps:'6–10 reps',rest:120}])),
+    S:{set:{ov:{[today]:'A'}},days}, DATE_RE:/^\d{4}-\d{2}-\d{2}$/,
+    peek:k=>days[k], day:k=>days[k]??={sets:{},removedExercises:{}}, save:k=>saves.push(k),
+    planBase:()=> 'A', nSets:(d,k)=>d?.sets[k]?.length||0, workSets:(_,a)=>a||[],
+    restBase:()=>90, isT:()=>false, isShort:()=>false,
+    allSets:d=>Object.values(d?.sets||{}).reduce((n,sets)=>n+sets.length,0),
+    WDL:['Thu'], WD:['Thu'], dow:()=>0, md:String, esc:String, exName:String,
+  });
+  const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+  vm.runInContext([
+    slice('const SES=', 'const ROT='),
+    slice('const repRange=', '// 下次加多少'),
+    slice('const XKEY=', 'const setNum='),
+    slice('function planOf(', '// 热身组'),
+    slice('function workoutPlan(', '// 计划外动作存的是原话'),
+    slice('function workoutQuick(', 'const tRange='),
+    slice('function workoutPlanDraft(', 'function workoutTargetRow('),
+    slice('function setWorkoutPlan(', 'function submitWorkoutPlan('),
+    slice('function trvPlanSig(', 'async function aiTrain(')
+  ].join('\n'),ctx);
+
+  assert.equal(ctx.planOf(today),'U');
+  assert.match(ctx.workoutQuick(today),/Suggested workout[\s\S]*Build from my log/);
+  delete days[today].removedExercises.row;
+  assert.equal(ctx.planOf(today),'A');
+  days[today].removedExercises.row=1;
+  assert.equal(ctx.planOf(past),'A');
+  assert.deepEqual(plain(ctx.setsDone(days[today],'U')),{done:0,total:0});
+  assert.equal(ctx.trvPlanChanged(today,{summary:'Old workout advice'}),true);
+  const draft=plain(ctx.workoutPlanDraft(today));
+  assert.deepEqual(draft.exercises[0],{k:press,sets:2,lo:10,hi:12});
+  assert.equal(ctx.setWorkoutPlan(today,{type:'X',name:' Chest & shoulders ',exercises:[draft.exercises[0]]}),true);
+  assert.equal(ctx.workoutTitle(ctx.planOf(today),days[today]),'Chest & shoulders');
+  assert.deepEqual(plain(ctx.setsDone(days[today],'X')),{done:2,total:2});
+  assert.equal(ctx.workoutTarget(days[today],press).reps,'10–12 reps');
+  const firstPlan=ctx.trvPlanSig(today);
+  draft.exercises[0].sets=3;
+  assert.equal(ctx.setWorkoutPlan(today,{type:'X',exercises:[draft.exercises[0]]}),true);
+  assert.deepEqual(plain(ctx.setsDone(days[today],'X')),{done:2,total:3});
+  assert.equal(ctx.trvPlanChanged(today,{planSig:firstPlan}),true);
+  assert.strictEqual(days[today].sets[press],logged);
+  assert.equal(days[today].sets['x:curl'].length,1);
+  assert.equal(ctx.setWorkoutPlan(future,{type:'C'}),true);
+  assert.equal(ctx.planOf(future),'C');
+  assert.equal(ctx.setWorkoutPlan(today,{type:'A'}),true);
+  assert.ok(ctx.workoutPlan('A',days[today]).includes('sq'));
+  assert.deepEqual(plain(ctx.setsDone(days[today],'A')),{done:0,total:13});
+  assert.strictEqual(days[today].sets[press],logged);
+  assert.deepEqual(saves,[today,today,future,today]);
+});
+
+test('workout time keeps the historic estimate and prefers saved minutes without changing cardio', () => {
+  const date='2026-12-10',older='2026-12-08',future='2026-12-11';
+  const records={
+    [date]:{sets:{sq:[{t:1796896800},{t:1796900640}]},cardio:20},
+    [older]:{sets:{},cardio:35}
+  };
+  const saves=[];
+  const ctx=vm.createContext({
+    TODAY:date,DATE_RE:/^\d{4}-\d{2}-\d{2}$/,
+    peek:dt=>records[dt],day:dt=>records[dt]??={sets:{}},save:dt=>saves.push(dt)
+  });
+  const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+  vm.runInContext(slice('const isWorkoutMinutes=', 'function normWorkoutPlan(')
+    +slice('function tDur(', 'const trow='),ctx);
+  const estimate={minutes:65,source:'sets'};
+  assert.deepEqual(plain(ctx.workoutDuration(records[date])),estimate);
+  assert.deepEqual(plain(ctx.workoutDuration(records[older])),{minutes:35,source:'cardio'});
+  assert.equal(ctx.saveWorkoutMinutes(date,70),true);
+  assert.deepEqual(plain(ctx.workoutDuration(plain(records[date]))),{minutes:70,source:'saved'});
+  assert.match(ctx.workoutDurationHTML({minutes:70,source:'saved'}),/work-time-value">70 <span>min/);
+  assert.equal(records[date].cardio,20);
+  assert.equal(ctx.saveWorkoutMinutes(date,null),true);
+  assert.deepEqual(plain(ctx.workoutDuration(records[date])),estimate);
+  assert.equal(ctx.saveWorkoutMinutes(date,0),false);
+  assert.equal(ctx.saveWorkoutMinutes(date,1.5),false);
+  assert.equal(ctx.saveWorkoutMinutes(future,65),false);
+  assert.deepEqual(saves,[date,date]);
 });
 
 const foodSource = html.slice(html.indexOf('const AFCD_MEAL='), html.indexOf('let FTAB=null;'));
