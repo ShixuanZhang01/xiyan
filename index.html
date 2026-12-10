@@ -598,8 +598,30 @@ textarea.note{min-height:64px}
  #ftabs button{flex-direction:column;justify-content:center;gap:3px;padding:7px 0;font-size:12px;line-height:1.2}
 }
 .log-options{margin-top:10px;border-top:1px solid var(--line);padding-top:7px}
-.meal-quick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:7px 0}
-.meal-quick .mini{margin:0}
+.meal-journal{padding:clamp(11px,3.5vw,20px)}
+.meal-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;min-height:clamp(115px,17vw,158px);padding:clamp(14px,4vw,26px);border-radius:17px;background:radial-gradient(ellipse at 83% 57%,#557b59,transparent 65%),#253e32;color:#fff8df}
+.meal-hero::before{content:'';position:absolute;z-index:-1;right:3%;top:50%;width:clamp(115px,26%,205px);aspect-ratio:1;transform:translateY(-50%);border:1px solid #f6dd8845;border-radius:50%;box-shadow:0 0 0 12px #f6dd8812,0 0 0 24px #f6dd880c}
+.meal-hero img{position:absolute;z-index:-1;right:2%;bottom:-8%;width:43%;height:116%;object-fit:contain;filter:drop-shadow(0 6px 10px #14281a88)}
+.meal-hero h2{max-width:55%;margin:0;color:inherit;font-size:clamp(27px,6.6vw,43px);line-height:1.04;letter-spacing:-.05em;text-wrap:balance}
+.meal-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.meal-slot{display:grid;justify-items:center;align-content:center;gap:4px;min-height:61px;padding:6px 1px;border:1px solid var(--line);border-radius:13px;background:var(--field);color:var(--ink);font-size:clamp(11px,3.1vw,14px);font-weight:720;line-height:1.15;cursor:pointer}
+.meal-slot span{font-size:23px;line-height:1.15}
+.meal-slot[aria-pressed="true"]{border-color:var(--emi);background:var(--soft);color:var(--emi);box-shadow:inset 0 -2px var(--emi)}
+.meal-journal #meal{display:block;min-height:74px;resize:vertical}
+.meal-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:9px}
+.meal-actions .btn{margin:0;padding:9px 6px;font-size:14px;line-height:1.2}
+.meal-actions .meal-camera:not(:disabled){border-color:var(--line);background:var(--soft)}
+.meal-actions .meal-camera span:first-child{margin-inline-end:3px}
+.meal-slot,.meal-actions .btn{transition:transform .14s,background-color .14s}
+.meal-slot:active,.meal-actions .btn:active:not(:disabled){transform:scale(.96)}
+.meal-tools{margin:8px 0}
+.meal-tools .mini{min-height:44px}
+.meal-journal .meal-extras{margin-top:12px}
+.meal-extras .meal-suboption{margin-top:4px}
+#fs-today h2{display:flex;align-items:center;gap:8px}
+.meal-ledger-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--soft);font-size:18px}
+.just-logged>summary{border-radius:10px;animation:meal-saved .65s ease-out}
+@keyframes meal-saved{from{background:var(--soft);transform:translateY(4px)}}
 .meal-estimate{padding:11px 12px;border-radius:12px;background:var(--soft);margin:9px 0}
 .meal-estimate p{margin:3px 0}
 .meal-estimate strong{font-variant-numeric:tabular-nums}
@@ -789,14 +811,22 @@ textarea.note{min-height:64px}
   <button type="button" role="tab" id="ft-sup" aria-controls="fp-sup" data-act="ftab" data-v="sup" aria-selected="false"><span class="ui" aria-hidden="true">💊</span>Supplements</button>
  </div>
  <div id="fp-meals" role="tabpanel" aria-labelledby="ft-meals">
- <div class="card" id="fs-log">
-  <h2>Log a meal</h2>
-  <textarea id="meal" maxlength="300" aria-label="What you ate" placeholder="e.g. chicken, half a bowl of rice and greens" style="margin-top:8px"></textarea>
+ <section class="card meal-journal" id="fs-log" aria-labelledby="meal-title">
+  <header class="meal-hero">
+   <img src="assets/meal-bowl.webp" alt="" width="430" height="356">
+   <h2 id="meal-title">Log a meal</h2>
+  </header>
+  <div class="meal-slots" id="slots" role="group" aria-label="Meal type"></div>
+  <textarea id="meal" maxlength="300" aria-label="What you ate" placeholder="What was on your plate?"></textarea>
   <input class="hide" type="file" id="mealphoto" accept="image/*" multiple>
+  <div class="meal-actions">
+   <button class="btn ghost meal-camera" id="meal-camera" type="button" data-act="pickmeal"><span aria-hidden="true">📷</span> <span>Take a photo</span></button>
+   <button class="btn em" type="button" data-act="addmeal">Save meal</button>
+  </div>
   <div id="mealpho"></div>
-  <button class="btn em" type="button" data-act="addmeal">Save meal</button>
-  <details class="mr log-options"><summary id="meal-options">Meal details</summary>
-  <div class="chips" id="slots"></div><span class="lab">How it was cooked</span>
+  <details class="mr log-options meal-extras" id="meal-extras"><summary>More options</summary>
+  <details class="mr meal-suboption"><summary>Cooking &amp; recent meals</summary>
+  <span class="lab">How it was cooked</span>
   <div class="chips" id="methods"></div>
   <div id="recent"></div></details>
   <details class="lbx" id="labbox">
@@ -838,8 +868,9 @@ textarea.note{min-height:64px}
    <button class="mini" type="button" data-act="labclear" style="margin-top:10px">Clear</button>
   </details>
   <details class="mr log-options"><summary>Log an earlier meal</summary><button type="button" class="mini" data-act="golate">Pick an earlier day</button></details>
- </div>
- <div class="card" id="fs-today"><h2>Eaten today</h2><div id="meals"></div></div>
+  </details>
+ </section>
+ <div class="card" id="fs-today"><h2><span class="meal-ledger-icon" aria-hidden="true">🍽️</span>Eaten today</h2><div id="meals"></div></div>
  <details class="card" id="fs-next"><summary>Ideas for your next meal</summary><div id="nextmeal"></div></details>
  <details class="card" id="fs-week"><summary>Food trends</summary><div id="foodweek"></div></details>
  <details class="card" id="chk-food"><summary>Check an idea before trying it</summary><p class="d" id="chkh-food"></p><label class="lab" for="chkq-food">What do you want to try?</label><textarea id="chkq-food" maxlength="600" placeholder="e.g. swapping sweetened yoghurt for plain"></textarea><button class="btn" type="button" id="chkb-food" data-act="chkadd" data-v="food">Check it</button><div id="chkl-food"></div></details>
@@ -1022,7 +1053,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-10k';
+const VER='2026-12-10l';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -2950,7 +2981,7 @@ async function estimateMeal(files=[]){
   if(edit!==mealDraftEdit)return;
   if(v.packaged===true){
    if(!typed&&typeof v.desc==='string')$('#meal').value=v.desc.trim().slice(0,300);
-   S.pho=null;$('#labbox').open=true;toast('Read the pack label for energy and a packaged-food rating');return;
+   S.pho=null;$('#meal-extras').open=true;$('#labbox').open=true;toast('Read the pack label for energy and a packaged-food rating');return;
   }
   const p=phoFromAI(v,a.n,photo?'photo':'text'),desc=typeof v.desc==='string'?v.desc.trim().slice(0,300):'';
   if(!p||(!typed&&!desc)){mealScanError="Couldn't identify the meal. Try a clearer photo or name the ingredients.";return}
@@ -2961,12 +2992,16 @@ async function estimateMeal(files=[]){
 }
 function rMealPho(){
  const el=$('#mealpho');if(!el)return;
- const a=aiNow(),p=S.pho,text=$('#meal').value.trim(),can=!!a&&!a.cc;
- const btn=S.busy.mpho?'<span class="d" role="status">Checking your meal…</span>':can?
-  (a.img?'<button class="mini" type="button" data-act="pickmeal">📷 Take a meal photo</button>':'')+(text?'<button class="mini" type="button" data-act="mealestimate">Estimate from text</button>':''):
-  '<button class="mini" type="button" data-act="gotab" data-v="set">Set up AI for photos</button>';
+ const a=aiNow(),p=S.pho,text=$('#meal').value.trim(),can=!!a&&!a.cc,canPhoto=can&&a.img;
+ const camera=$('#meal-camera');
+ camera.disabled=!!S.busy.mpho;
+ camera.dataset.act=canPhoto?'pickmeal':'gotab';
+ camera.dataset.v=canPhoto?'':'set';
+ camera.lastElementChild.textContent=canPhoto?'Take a photo':'Set up photos';
+ const tool=S.busy.mpho?'<p class="d meal-tools" role="status">Checking your meal…</p>':can&&text?
+  '<div class="meal-tools"><button class="mini" type="button" data-act="mealestimate">Estimate from text</button></div>':'';
  const profile=text?foodProfileOf({text,slot:S.slot||guessSlot(),ms:S.ms,pho:p}):null;
- el.innerHTML=`<div class="meal-quick">${btn}</div>${mealScanError?`<p class="d" role="status" style="color:var(--bad)">${esc(mealScanError)}</p>`:''}
+ el.innerHTML=`${tool}${mealScanError?`<p class="d" role="status" style="color:var(--bad)">${esc(mealScanError)}</p>`:''}
   ${p&&p.source!=='menu'?`<div class="meal-estimate">${phoBody(p,true)}${p.incomplete&&p.items.length&&p.items.every(i=>i.grams&&i.density)?'<button type="button" class="mini" data-act="mealcomplete">That’s everything I ate</button> ':''}<button type="button" class="mini" data-act="phoclear">Clear estimate</button></div>`:''}${foodBalanceHTML(profile)}`;
 }
 const MENU_CAP=24;
@@ -3557,6 +3592,11 @@ let STAB=null;
 const sTab=()=>STAB||(STAB=LS.get('stab')==='photo'?'photo':'care');
 const setSTab=v=>{STAB=v==='photo'?'photo':'care';LS.set('stab',STAB)};
 const SLOTI={早餐:'🥣',午餐:'🍱',晚餐:'🍲',加餐:'🍎'};
+function rMealSlots(){
+ const el=$('#slots'),cur=S.slot||guessSlot();
+ if(!el.childElementCount)el.innerHTML=SLOTS.map(slot=>`<button type="button" class="meal-slot" data-act="slot" data-v="${slot}"><span aria-hidden="true">${SLOTI[slot]}</span>${slotN(slot)}</button>`).join('');
+ for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===cur);
+}
 // 顶上的切换栏滑到屏幕顶就贴住，换成贴边的样子（上面再垫一条底色，挡住状态栏下面滑过去的内容）
 let FSTK=0;
 function fStuck(){for(const b of document.querySelectorAll('.utabs')){if(!b.offsetParent)continue;const t=parseFloat(getComputedStyle(b).top)||0;b.classList.toggle('stuck',scrollY>0&&b.getBoundingClientRect().top<=t+0.5)}}
@@ -3567,9 +3607,7 @@ function rFood(){
  if(ft==='menu'){rMenu();return}
  if(ft==='sup'){rChk('sup');$('#sups').innerHTML=supHTML();$('#saic').innerHTML=saiHTML();const bw=$('#bw');if(document.activeElement!==bw)bw.value=S.set.bw||'';return}
  rChk('food');
- const cur=S.slot||guessSlot();
- $('#meal-options').textContent=slotN(cur)+' · meal details';
- $('#slots').innerHTML=chipRow('slot',SLOTS,cur,x=>(SLOTI[x]?SLOTI[x]+' ':'')+slotN(x));
+ rMealSlots();
  $('#methods').innerHTML=METHODS.map(x=>`<button type="button" class="chip" data-act="method" data-v="${x}" aria-pressed="${S.ms.includes(x)}">${methN(x)}</button>`).join('');
  const rec=recentMeals();
  $('#recent').innerHTML=rec.length?`<span class="lab">Eaten lately (tap to fill in)</span><div class="chips">${rec.map(t=>`<button type="button" class="chip" data-act="recent" data-v="${esc(t)}">${esc(t.length>14?t.slice(0,14)+'…':t)}</button>`).join('')}</div>`:'';
@@ -6202,7 +6240,7 @@ const H={
  nplanok:(b,v)=>{if(!MISS)return;const lock=v==='lock'&&MISS.lock;finishNight(lock?MISS.lock:MISS.plan,MISS.at,0,lock?'lock':'plan')},
  nmissed:()=>{if(MISS)editSheet(ymd(new Date(MISS.at)),{b:MISS.lock||MISS.plan,w:MISS.at,end:true,note:freshNote(S.set.night,MISS.at)})},
  stress:(b,v)=>{const d=day(TODAY),n=Number(v);d.stress=d.stress===n?null:n;save(TODAY);render()},
- slot:(b,v)=>{S.slot=v;render()},
+ slot:(b,v)=>{if(SLOTS.includes(v)){S.slot=v;rMealSlots();rMealPho()}},
  method:(b,v)=>{const i=S.ms.indexOf(v);if(i<0)S.ms.push(v);else S.ms.splice(i,1);mealDraftChanged();render()},
  recent:(b,v)=>{const t=$('#meal');t.value=v;mealDraftChanged();t.focus()},
  mealestimate:()=>estimateMeal(),
@@ -6254,6 +6292,7 @@ const H={
   d.meals.push(m);S.open=m.id;$('#meal').value='';S.ms=[];S.slot=null;mealDraftChanged();
   if(L){S.lab=labBlank();labFill();$('#labpaste').value='';$('#labbox').open=false}
   save(TODAY);render();
+  $('#meals .meal[open]')?.classList.add('just-logged');
   mealSaved(m,L)},
  labparse:()=>{const s=$('#labpaste').value;if(!s.trim()){toast('Paste the text from the pack first');$('#labpaste').focus();return}const r=labParse(s);if(!r){toast("Couldn't find a nutrition panel or ingredients list. You can fill it in yourself");return}labApply(r);toast('Found '+plu(r.cnt,'value')+(r.ing?' and the ingredients':'')+'. Give it a quick check'+(S.lab.amt?'':', then add how much you had'))},
  labb:(b,v)=>{S.lab.b=v==='ml'?'ml':'g';if(S.lab.b==='ml'&&S.lab.cat==='f')S.lab.cat='d';rLab()},
