@@ -17,6 +17,8 @@ const skinBegin = html.indexOf('const skinCheckErrors=new Map();');
 const skinEnd = html.indexOf('\nfunction ccSkin(', skinBegin);
 assert.ok(skinBegin >= 0 && skinEnd > skinBegin, 'the photo analysis entry point must be present');
 const skinSource = html.slice(skinBegin, skinEnd);
+const shotSource = html.slice(html.indexOf('const ANG='), html.indexOf('const SPOTS='));
+const skinReviewSource = html.slice(html.indexOf('function skinGroupKey('), html.indexOf('/* ---------- 护肤：'));
 
 const key = 'test-personal-worker-secret-1234567890';
 const defaultConfig = () => ({
@@ -82,9 +84,9 @@ function harness(options = {}) {
       return options.fetch ? options.fetch(url, init, context) : response({ answer: { summary: 'A useful review' } });
     },
   });
-  vm.runInContext(aiSource + '\n' + weekSource + '\n' + skinSource + `
+  vm.runInContext(aiSource + '\n' + weekSource + '\n' + shotSource + '\n' + skinSource + '\n' + skinReviewSource + `
     globalThis.api = { AIP, aiCfg, aiWorkerURL, keyBad, aiNow, aiJSON, aiWorkerJSON,
-      aiFail, aiBusy, aiBusyT, CCQ, ccWait, ccRetire, ccSave, ccApply, aiWeek, aiSkin, skinCheckErrors };
+      aiFail, aiBusy, aiBusyT, CCQ, ccWait, ccRetire, ccSave, ccApply, aiWeek, aiSkin, scheduleSkinReview, skinCheckErrors };
   `, context, { filename: 'index-ai-functions.js' });
   return {
     api: context.api, context, storage, calls, toasts, applied, timers, set,
@@ -94,13 +96,13 @@ function harness(options = {}) {
   };
 }
 
-test('photo checks run in order, resize only analysis copies, and permit retry after a timeout', async () => {
+test('one request reviews each photo group, and a timeout releases the next review', async () => {
   const k = '2026-12-08';
   const prev = '2026-12-04';
   const base = '2026-12-01';
   const days = {
-    [k]: { skin: { ph: { left: 'latest-left', right: 'latest-right' }, ai: { left: { summary: 'Previous result' } } } },
-    [prev]: { skin: { ph: { left: 'previous-left', right: 'other-lighting' } } },
+    [k]: { skin: { ph: { left: 'latest-left', right: 'latest-right', front: 'evening' }, pm:{front:{d:'pm'}}, ai: { left: { summary: 'Previous result' } } } },
+    [prev]: { skin: { ph: { left: 'previous-left', right: 'other-lighting' }, pm:{right:{d:'am'}} } },
     [base]: { skin: { ph: { left: 'oldest-left' } } },
   };
   const resized = [];
@@ -109,37 +111,40 @@ test('photo checks run in order, resize only analysis copies, and permit retry a
   const h = harness({
     context: {
       S: { busy: {}, aiE: null, days, tab: 'skin' }, peek: date => days[date],
-      skinRefs: (_, a) => ({ prev: a === 'left' ? { k: prev, a } : null, mixed: a === 'right' }),
-      refShots: (date, a, rf) => [rf.prev, { k: date, a }].filter(Boolean),
-      shotLab: () => '', angN: angle => angle, sTab: () => 'photo',
+      sTab: () => 'photo',
       PH: { blob: async id => ({ id }) },
       shrink: async (photo, side, quality) => {
         resized.push({ id: photo.id, side, quality });
         return { dataURL: 'copy-of-' + photo.id };
       },
-      skinPrompt: (_, angle, rf) => `${angle} compare:${Boolean(rf.prev)}`,
     },
     fetch: async (_url, init) => JSON.parse(init.body).prompt.startsWith('left')
       ? leftResponse
       : response({ answer: { summary: 'Right photo reviewed' } }),
   });
-  const left = h.api.aiSkin(k, 'left');
-  const right = h.api.aiSkin(k, 'right');
+  vm.runInContext(`
+    skinPairImage = async (before, current) => ({dataURL: before.id + '|' + current.id});
+    skinPrompt = (_, pairs) => pairs.map(p => p.angle).join('+');
+  `, h.context);
+  h.api.scheduleSkinReview(k, 'any-any');
+  h.api.scheduleSkinReview(k, 'any-any');
+  assert.equal(h.timers.size, 1);
+  const left = h.api.aiSkin(k, 'any-any');
+  const right = h.api.aiSkin(k, 'pm-any');
   await new Promise(resolve => setImmediate(resolve));
-  assert.match(h.api.aiBusyT(h.api.aiNow(), 'skin:' + k + ':right'), /other photo/);
+  assert.match(h.api.aiBusyT(h.api.aiNow(), 'skin:' + k + ':pm-any'), /other photo/);
   assert.deepEqual(h.calls.map(call => JSON.parse(call.init.body)), [
-    { prompt: 'left compare:true', images: ['copy-of-previous-left', 'copy-of-latest-left'] },
+    { prompt: 'left+right', images: ['previous-left|latest-left', 'copy-of-latest-right'] },
   ]);
   releaseLeft(response({ error: { code: 'timeout' } }, 504));
   await Promise.all([left, right]);
-  assert.deepEqual(JSON.parse(h.calls[1].init.body), { prompt: 'right compare:false', images: ['copy-of-latest-right'] });
-  assert.deepEqual(resized, ['previous-left', 'latest-left', 'latest-right'].map(id => ({ id, side: 960, quality: .8 })));
+  assert.deepEqual(JSON.parse(h.calls[1].init.body), { prompt: 'front', images: ['copy-of-evening'] });
+  assert.deepEqual(resized, ['latest-right', 'evening'].map(id => ({ id, side: 960, quality: .8 })));
   assert.equal(days[k].skin.ai.left.summary, 'Previous result');
-  assert.match(h.api.skinCheckErrors.get('skin:' + k + ':left'), /took too long/);
-  assert.equal(h.api.aiBusy('skin:' + k + ':left'), false);
-  assert.equal(h.api.aiBusy('skin:' + k + ':right'), false);
-  assert.deepEqual(h.applied.map(x => x.job.ang), ['right']);
-  assert.equal(h.applied[0].job.compare,'conditions');
+  assert.match(h.api.skinCheckErrors.get('skin:' + k + ':any-any'), /took too long/);
+  assert.equal(h.api.aiBusy('skin:' + k + ':any-any'), false);
+  assert.equal(h.api.aiBusy('skin:' + k + ':pm-any'), false);
+  assert.deepEqual(h.applied.map(x => x.job.group), ['pm-any']);
 });
 
 test('skin feedback only reports a supported comparison and shows one sourced action per area', () => {
@@ -151,7 +156,7 @@ test('skin feedback only reports a supported comparison and shows one sourced ac
   });
   const ui = html.slice(html.indexOf('const SKIN_PLAN='),html.indexOf('/* ---------- 文字补充'));
   const util = html.slice(html.indexOf('const str='),html.indexOf('async function aiMeal('));
-  const store = html.slice(html.indexOf('function ccSkin('),html.indexOf('// 提问正文：'));
+  const store = html.slice(html.indexOf('function skinAdvice('),html.indexOf('// 提问正文：'));
   vm.runInContext(ui+util+store,context);
   const job = {k:'2026-12-10',ang:'left',pid:'current',cmp:['2026-12-08'],compare:'review',compareLabel:'Morning'};
   const response = {summary:'A few red spots are visible.',comparison_ok:true,vs:'The cluster near the chin looks smaller.',doctor:true,
@@ -173,36 +178,69 @@ test('skin feedback only reports a supported comparison and shows one sourced ac
   assert.equal(saved.length,3);
 });
 
-test('skin prompts use the nearest matching photo and send a compact log history', () => {
-  const skin = (id, lighting) => ({ph:{left:id}, lighting});
-  const record = (id, lighting, meals=[]) => ({skin:skin(id,lighting),meals,care:[],cardio:0});
+test('one skin prompt pairs each angle with its own earlier photo and carries recent logs', () => {
+  const record = (id, d, meals=[]) => ({skin:{ph:{left:id},pm:{left:{d}}},meals,care:[],cardio:0});
   const days={
-    '2026-12-01':record('old','morning',[{text:'Older meal'}]),
-    '2026-12-08':record('match','morning',[{text:'Salmon and rice'}]),
-    '2026-12-09':record('different','evening'),
-    '2026-12-10':record('current','morning'),
+    '2026-12-01':record('old','am',[{text:'Older meal'}]),
+    '2026-12-08':record('match','am',[{text:'Salmon and rice'}]),
+    '2026-12-09':record('different','pm'),
+    '2026-12-10':record('current','am'),
   };
+  const today=days['2026-12-10'].skin;
+  Object.assign(today.ph,{right:'new-right','left.2':'retake'});
+  Object.assign(today.pm,{right:{d:'am'},'left.2':{d:'am',t:'10:00'}});
   const refs=['aadskin','nice','ausfood','sportfuel','medrnd','aadwork'];
   const context=vm.createContext({
-    S:{days}, peek:k=>days[k], angOf:String, angN:String, allShots:()=>Object.keys(days).map(k=>({k,a:'left'})),
-    sameCond:(prev,_p,now)=>prev.lighting===now.lighting, shotLab:s=>s.lighting,
+    S:{days}, peek:k=>days[k],
     add:()=> '2026-12-04', allSets:()=>0, planOf:()=> 'A', SES:{A:{n:'Strength A'}},
     SRC:Object.fromEntries(refs.map(id=>[id,[id,'','','evidence note']])),
   });
   const ui=html.slice(html.indexOf('const SKIN_PLAN='),html.indexOf('/* ---------- 文字补充'));
   const util=html.slice(html.indexOf('const str='),html.indexOf('async function aiMeal('));
-  const prompt=html.slice(html.indexOf('function skinRefs('),html.indexOf('/* ---------- 护肤：'));
-  vm.runInContext(ui+util+prompt,context);
-  const reference=context.skinRefs('2026-12-10','left');
-  assert.equal(reference.prev.k,'2026-12-08');
-  const request=context.skinPrompt('2026-12-10','left',reference,true);
-  assert.match(request,/Photo 1 · 2026-12-08[\s\S]*Photo 2 · 2026-12-10/);
-  assert.match(request,/Salmon and rice[\s\S]*"comparison_ok":false/);
+  vm.runInContext(ui+util+shotSource+skinReviewSource,context);
+  const group=context.skinGroups('2026-12-10',today).get('am-any');
+  const pairs=context.skinReviewPairs('2026-12-10',group);
+  assert.equal(pairs[0].before.k,'2026-12-08');
+  assert.equal(pairs[0].current.pid,'retake');
+  assert.equal(pairs[1].before,null);
+  const request=context.skinPrompt('2026-12-10',pairs,true,true);
+  assert.match(request,/left view: image 1 has the 2026-12-08 photo in the left panel[\s\S]*right view: image 2 is current. No comparable earlier shot/);
+  assert.match(request,/Salmon and rice[\s\S]*"comparison"/);
   assert.doesNotMatch(request,/Older meal|IGA|Fitzpatrick/);
-  days['2026-12-10'].skin.lighting='different';
-  const unmatched=context.skinRefs('2026-12-10','left');
-  assert.deepEqual(plain(unmatched),{prev:null,mixed:true});
-  assert.match(context.skinPrompt('2026-12-10','left',unmatched,false),/no matching earlier shot[\s\S]*Overall, Compare with before, and Next steps/);
+  assert.match(context.skinPrompt('2026-12-10',pairs,false),/Photo 1 \(2026-12-08\) earlier, Photo 2 \(2026-12-10\) current[\s\S]*Photo 3[\s\S]*Overall, Compare with before, and Next steps/);
+});
+
+test('a grouped skin result renders one set of headings and rejects unsupported angles and stale photos', () => {
+  const k='2026-12-10',earlier='2026-12-08';
+  const days={
+    [k]:{skin:{ph:{left:'today-left',right:'today-right'},ai:{left:{summary:'Old per-photo reply'}}}},
+    [earlier]:{skin:{ph:{left:'previous-left'}}},
+  };
+  const context=vm.createContext({
+    S:{days,copen:new Set(),busy:{}}, peek:date=>days[date], save:()=>{},
+    DATE_RE:/^\d{4}-\d{2}-\d{2}$/, md:String, esc:String, byN:String, phImg:()=>'<img>',
+    skinCheckErrors:new Map(), aiBusy:()=>false, aiNow:()=>({img:true}), skv:String,
+    R:refs=>`<button>${refs.join(',')}</button>`, refIds:refs=>Array.isArray(refs)?refs:[],
+  });
+  const ui=html.slice(html.indexOf('const SKIN_PLAN='),html.indexOf('/* ---------- 文字补充'));
+  const util=html.slice(html.indexOf('const str='),html.indexOf('async function aiMeal('));
+  const store=html.slice(html.indexOf('function skinAdvice('),html.indexOf('// 提问正文：'));
+  const render=html.slice(html.indexOf('function skinEntry('),html.indexOf('function logHTML('));
+  vm.runInContext(ui+util+store+shotSource+skinReviewSource+render,context);
+  const s=days[k].skin,g=context.skinGroups(k,s).get('any-any');
+  const j={k,group:g.key,stamp:g.stamp,pairs:context.skinReviewPairs(k,g)};
+  const answer={summary:'Red spots stand out near the jaw.',comparison:{angles:['left'],text:'The left jaw looks less red than before.'},
+    advice:[{area:'skincare',do:'Leave the spots alone.',why:'Picking came up in your notes.',refs:['aadskin']}]};
+  assert.equal(context.ccSkin(answer,j,'AI'),true);
+  const markup=context.skinEntry(k),visible=markup.split('<summary>Earlier photo feedback</summary>')[0];
+  assert.equal((visible.match(/<h3>Overall<\/h3>/g)||[]).length,1);
+  assert.match(visible,/Red spots[\s\S]*left jaw looks less red[\s\S]*Leave the spots alone/);
+  assert.match(markup,/Earlier photo feedback<\/summary>[\s\S]*Old per-photo reply/);
+  assert.equal(context.ccSkin({...answer,comparison:{angles:['left','right'],text:'Both cheeks are better.'}},j,'AI'),true);
+  assert.doesNotMatch(context.aiSkinHTML(s.reviews[g.key],'j'),/Both cheeks/);
+  assert.equal(context.ccSkin({...answer,summary:'Review of left side skin photos.'},j,'AI'),false);
+  s.ph.right='new-right';
+  assert.equal(context.ccSkin(answer,j,'AI'),false);
 });
 
 test('every executable inline script parses as JavaScript', () => {
