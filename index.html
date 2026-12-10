@@ -408,6 +408,7 @@ body.timing .updp{bottom:calc(155px + env(safe-area-inset-bottom,0px))}
 #profile-status{margin:8px 0 0}
 #profile-backup #bak{margin-top:8px}
 #backup-sync-badge{color:var(--bad);font-weight:700}
+#backup-sync-badge[hidden]{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
 .toast.on{display:flex}
 .toast button{background:transparent;border:0;color:var(--em);font-weight:800;cursor:pointer;min-height:36px}
@@ -1126,7 +1127,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-10n';
+const VER='2026-12-10o';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
