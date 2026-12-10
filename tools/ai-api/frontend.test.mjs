@@ -109,15 +109,15 @@ test('photo checks run in order, resize only analysis copies, and permit retry a
   const h = harness({
     context: {
       S: { busy: {}, aiE: null, days, tab: 'skin' }, peek: date => days[date],
-      skinRefs: (_, a) => ({ base: { k: base, a }, prev: { k: prev, a }, mixed: a === 'right' }),
-      refShots: (date, a, rf) => [rf.base, rf.prev, { k: date, a }].filter(Boolean),
+      skinRefs: (_, a) => ({ prev: a === 'left' ? { k: prev, a } : null, mixed: a === 'right' }),
+      refShots: (date, a, rf) => [rf.prev, { k: date, a }].filter(Boolean),
       shotLab: () => '', angN: angle => angle, sTab: () => 'photo',
       PH: { blob: async id => ({ id }) },
       shrink: async (photo, side, quality) => {
         resized.push({ id: photo.id, side, quality });
         return { dataURL: 'copy-of-' + photo.id };
       },
-      skinWorkerPrompt: (_, angle, rf) => `${angle} compare:${Boolean(rf.prev)}`,
+      skinPrompt: (_, angle, rf) => `${angle} compare:${Boolean(rf.prev)}`,
     },
     fetch: async (_url, init) => JSON.parse(init.body).prompt.startsWith('left')
       ? leftResponse
@@ -139,6 +139,70 @@ test('photo checks run in order, resize only analysis copies, and permit retry a
   assert.equal(h.api.aiBusy('skin:' + k + ':left'), false);
   assert.equal(h.api.aiBusy('skin:' + k + ':right'), false);
   assert.deepEqual(h.applied.map(x => x.job.ang), ['right']);
+  assert.equal(h.applied[0].job.compare,'conditions');
+});
+
+test('skin feedback only reports a supported comparison and shows one sourced action per area', () => {
+  const day = {skin:{ph:{left:'current'},ai:{}}},saved = [];
+  const context = vm.createContext({
+    S:{copen:new Set()}, peek:()=>day, save:key=>saved.push(key),
+    DATE_RE:/^\d{4}-\d{2}-\d{2}$/, md:String, esc:String, byN:String,
+    R:refs=>`<button>${refs.join(',')}</button>`, refIds:refs=>Array.isArray(refs)?refs:[], skv:String,
+  });
+  const ui = html.slice(html.indexOf('const SKIN_PLAN='),html.indexOf('/* ---------- 文字补充'));
+  const util = html.slice(html.indexOf('const str='),html.indexOf('async function aiMeal('));
+  const store = html.slice(html.indexOf('function ccSkin('),html.indexOf('// 提问正文：'));
+  vm.runInContext(ui+util+store,context);
+  const job = {k:'2026-12-10',ang:'left',pid:'current',cmp:['2026-12-08'],compare:'review',compareLabel:'Morning'};
+  const response = {summary:'A few red spots are visible.',comparison_ok:true,vs:'The cluster near the chin looks smaller.',doctor:true,
+    advice:[{area:'skincare',do:'Leave the spots alone.',why:'You mentioned picking yesterday.',refs:['aadskin','sportfuel']},
+      {area:'food',do:'Add beans to the rice bowl.',refs:['ausfood']},
+      {area:'skincare',do:'Duplicate',refs:['nice']}, {area:'training',do:'Unsupported',refs:['nice']}]};
+  assert.equal(context.ccSkin(response,job,'AI'),true);
+  const markup = context.aiSkinHTML(day.skin.ai.left,'new');
+  assert.match(markup,/Overall[\s\S]*red spots[\s\S]*Compare with before[\s\S]*cluster near the chin[\s\S]*2026-12-08 · Morning[\s\S]*Next steps/);
+  assert.match(markup,/skin-feedback-risk.*dermatologist/);
+  assert.match(markup,/Leave the spots alone.*aadskin/);
+  assert.match(markup,/Add beans to the rice bowl.*ausfood/);
+  assert.doesNotMatch(markup,/Duplicate|Unsupported|sportfuel|IGA/);
+  assert.equal(context.ccSkin({...response,comparison_ok:false,photo_quality:'Different lighting.'},job,'AI'),true);
+  assert.doesNotMatch(context.aiSkinHTML(day.skin.ai.left,'new2'),/cluster near the chin|Compared with 2026/);
+  assert.equal(context.ccSkin(response,{...job,compare:'conditions',cmp:[]},'AI'),true);
+  assert.match(context.aiSkinHTML(day.skin.ai.left,'new3'),/Earlier shots were taken differently/);
+  assert.equal(context.ccSkin(response,{...job,pid:'replaced'},'AI'),false);
+  assert.equal(saved.length,3);
+});
+
+test('skin prompts use the nearest matching photo and send a compact log history', () => {
+  const skin = (id, lighting) => ({ph:{left:id}, lighting});
+  const record = (id, lighting, meals=[]) => ({skin:skin(id,lighting),meals,care:[],cardio:0});
+  const days={
+    '2026-12-01':record('old','morning',[{text:'Older meal'}]),
+    '2026-12-08':record('match','morning',[{text:'Salmon and rice'}]),
+    '2026-12-09':record('different','evening'),
+    '2026-12-10':record('current','morning'),
+  };
+  const refs=['aadskin','nice','ausfood','sportfuel','medrnd','aadwork'];
+  const context=vm.createContext({
+    S:{days}, peek:k=>days[k], angOf:String, angN:String, allShots:()=>Object.keys(days).map(k=>({k,a:'left'})),
+    sameCond:(prev,_p,now)=>prev.lighting===now.lighting, shotLab:s=>s.lighting,
+    add:()=> '2026-12-04', allSets:()=>0, planOf:()=> 'A', SES:{A:{n:'Strength A'}},
+    SRC:Object.fromEntries(refs.map(id=>[id,[id,'','','evidence note']])),
+  });
+  const ui=html.slice(html.indexOf('const SKIN_PLAN='),html.indexOf('/* ---------- 文字补充'));
+  const util=html.slice(html.indexOf('const str='),html.indexOf('async function aiMeal('));
+  const prompt=html.slice(html.indexOf('function skinRefs('),html.indexOf('/* ---------- 护肤：'));
+  vm.runInContext(ui+util+prompt,context);
+  const reference=context.skinRefs('2026-12-10','left');
+  assert.equal(reference.prev.k,'2026-12-08');
+  const request=context.skinPrompt('2026-12-10','left',reference,true);
+  assert.match(request,/Photo 1 · 2026-12-08[\s\S]*Photo 2 · 2026-12-10/);
+  assert.match(request,/Salmon and rice[\s\S]*"comparison_ok":false/);
+  assert.doesNotMatch(request,/Older meal|IGA|Fitzpatrick/);
+  days['2026-12-10'].skin.lighting='different';
+  const unmatched=context.skinRefs('2026-12-10','left');
+  assert.deepEqual(plain(unmatched),{prev:null,mixed:true});
+  assert.match(context.skinPrompt('2026-12-10','left',unmatched,false),/no matching earlier shot[\s\S]*Overall, Compare with before, and Next steps/);
 });
 
 test('every executable inline script parses as JavaScript', () => {
