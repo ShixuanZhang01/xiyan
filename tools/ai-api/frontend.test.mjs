@@ -728,6 +728,47 @@ test('photo recipes propose dishes in one request and keep typed amounts editabl
   assert.match(fields['#cook-results'].innerHTML,/Check the ingredients[\s\S]*Best fit[\s\S]*Roasted chicken with carrot/);
 });
 
+test('the ingredient basket offers several ranked dishes without a provider', () => {
+  const fields={'#basket-picker':{},'#cook-controls':{},'#cook-results':{}};
+  const f=foodHarness({
+    aiNow:()=>null,$:id=>fields[id],S:{copen:new Set()},esc:String,R:()=>'',plu:(n,w)=>n+' '+w,
+    TODAY:'2026-12-10',peek:()=>null,planOf:()=> 'R',isShort:()=>false,allSets:()=>0,
+  });
+  vm.runInContext("for (const item of ['Salmon','Chicken breast','Brown rice','Broccoli']) cookDraft.basket.add(item);showBasketDishes()",f);
+  assert.match(fields['#basket-picker'].innerHTML,/Ingredient categories[\s\S]*aria-label="Salmon" aria-pressed="true"/);
+  const result=fields['#cook-results'].innerHTML;
+  assert.match(result,/Cook from your basket[\s\S]*Best fit[\s\S]*Lemon salmon, greens and rice[\s\S]*Soy chicken and spinach rice bowls/);
+  assert.match(result,/In your basket[\s\S]*How to make it[\s\S]*class="cook-step-icon" aria-hidden="true">🍲/);
+  assert.doesNotMatch(result,/You have|Finding dishes/);
+});
+
+test('More ideas preserves existing dishes and adds distinct results', async () => {
+  const fields={'#cook-ingredients':{value:'salmon and spinach'},'#cook-controls':{},'#cook-results':{}};
+  const calls=[];
+  const dish=title=>({title,cuisine:'Mediterranean',minutes:20,servings:2,
+    ingredients:[{stock:0,amount:'300 g'},{stock:1,amount:'100 g'}],steps:['Roast the salmon.','Wilt the spinach.']});
+  const variants=['Lemon salmon','Salmon rice bowls','Salmon tray bake','Salmon wraps','Salmon toast'];
+  const f=foodHarness({
+    SRC:Object.fromEntries(['ausfood','sportfuel','medrnd','fsanzcook'].map(k=>[k,[k,'','','source note']])),
+    aiNow:()=>({img:true}),$:id=>fields[id],S:{copen:new Set()},esc:String,R:()=>'',plu:(n,w)=>n+' '+w,
+    TODAY:'2026-12-10',peek:()=>null,planOf:()=> 'R',isShort:()=>false,allSets:()=>0,
+    aiJSON:async prompt=>{
+      calls.push(prompt);
+      if(calls.length>1)assert.match(fields['#cook-results'].innerHTML,/Lemon salmon[\s\S]*Looking for more ideas/);
+      const titles=calls.length===1?variants:['lemon salmon','Salmon and spinach frittata'];
+      return {inventory:[{name:'salmon'},{name:'spinach'}],recipes:titles.map(dish)};
+    },
+  });
+  await f.findCook();
+  assert.equal((fields['#cook-results'].innerHTML.match(/class="cook-dish/g)||[]).length,5);
+  await f.findCook(null,{more:true});
+  assert.match(calls[1],/Already suggested titles.*Salmon toast/);
+  const result=fields['#cook-results'].innerHTML;
+  assert.equal((result.match(/class="cook-dish/g)||[]).length,6);
+  assert.match(result,/Salmon and spinach frittata/);
+  assert.equal((result.match(/<strong>Lemon salmon<\/strong>/gi)||[]).length,1);
+});
+
 test('Cook has a dedicated Food tab, with its own render path and saved selection', () => {
   const keys=['meals','cook','menu','sup'];
   const panels=Object.fromEntries(keys.map(k=>[k,{}]));
