@@ -558,6 +558,27 @@ test('the weekly skin chart distinguishes zero new spots from a missing count', 
   assert.equal(markup.match(/class="missing"/g).length, 6);
 });
 
+test('the Insights chart preserves zeroes and gaps at both date ranges', () => {
+ const source = html.slice(html.indexOf('const INS_SERIES='), html.indexOf('function reviewRefPapers('));
+ const TODAY = '2026-12-11';
+ const S = { tdom:'spots', trange:7 };
+ const ctx = vm.createContext({
+  TODAY,S,md:String,
+  add:(k,n)=>new Date(Date.parse(k)+n*86400000).toISOString().slice(0,10),
+ });
+ vm.runInContext(source,ctx);
+ const G = k=>({sp:k===TODAY?0:k==='2026-12-03'?3:null});
+ let markup = ctx.insightTrend(G,{});
+ assert.match(markup,/ins-column zero[^>]*aria-label="2026-12-11, 0 spots"/);
+ assert.equal(markup.match(/ins-column missing/g).length,6);
+ assert.doesNotMatch(markup,/2026-12-03, 3 spots/);
+ S.trange=28;
+ markup = ctx.insightTrend(G,{});
+ assert.match(markup,/aria-label="2026-12-03, 3 spots"/);
+ assert.equal(markup.match(/ins-column missing/g).length,26);
+ assert.doesNotMatch(markup,/No entries in this period/);
+});
+
 test('renaming a custom exercise keeps its history, draft and running rest timer', () => {
   const k='x:dumbell prea', other='x:lat raise';
   const sets=[{w:25,r:7,wu:1,ra:183,rs:90,t:1780000000},{w:30,r:14,ra:180,rs:90,t:1780000210}];
@@ -1067,6 +1088,18 @@ test('Cook uses distinct pictures for similar foods and skips misleading art for
   }
   assert.equal(f.cookFoodArt('Frozen cauliflower rice'),'');
   assert.equal(f.cookFoodArt('Fresh papaya'),'');
+});
+
+test('Cook uses a different supplemental atlas tile for each new ingredient', () => {
+  const f=foodHarness();
+  const names = vm.runInContext('COOK_PAINTED_MORE',f);
+  assert.equal(names.length,48);
+  const pictures=names.map(name=>f.cookFoodArt(name));
+  assert.ok(pictures.every(picture=>picture.includes('painted more')));
+  assert.equal(new Set(pictures).size,48);
+  for(const name of ['Rump steak','Romanesco','Lamb backstrap','Choy sum']) assert.match(f.cookFoodArt(name),/painted more/);
+  const worker=readFileSync(new URL('../../sw.js',import.meta.url),'utf8');
+  assert.match(worker,/const CORE = .*'assets\/cook-food-more\.webp'.*'cook-visuals\.js'/);
 });
 
 test('the ingredient basket offers several ranked dishes without a provider', () => {

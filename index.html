@@ -379,12 +379,11 @@ details.card>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30
 details.card[open]>summary{margin-bottom:6px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:0 -8px 24px -22px var(--ink)}
 @supports (backdrop-filter:blur(1px)){.tabs{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px) saturate(1.2)}}
-.tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:clamp(11px,3.15vw,13px);font-weight:700}
+.tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px min(8px,2vw);gap:2px}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;color:var(--mut);text-decoration:none;font-size:clamp(11px,3.15vw,13px);font-weight:700}
 .tabs a.alert::after{content:"";position:absolute;top:9px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:var(--bad);border:1px solid var(--card)}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabs a[aria-current=page]{color:var(--emi)}
-.tabs a[aria-current=page] svg{background:var(--soft);box-shadow:0 0 0 4px var(--soft);border-radius:6px}
+.tabs a[aria-current=page]{color:var(--emi);background:color-mix(in srgb,var(--tint) 28%,var(--card));border-radius:15px}
 .timer{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom,0px));z-index:19;padding:0 max(12px,env(safe-area-inset-left,0px));display:none}
 .timer.on{display:block}
 .tbox{max-width:640px;margin:0 auto 8px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
@@ -396,12 +395,31 @@ details.card[open]>summary{margin-bottom:6px}
 .updp{position:fixed;z-index:22;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));min-height:40px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--lift)}
 body.timing .updp{bottom:calc(155px + env(safe-area-inset-bottom,0px))}
 .updp[hidden]{display:none}
-.profile-title{font-size:clamp(26px,7vw,35px);margin:2px 0 12px;letter-spacing:-.035em}
-.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.profile-avatar{display:grid;place-items:center;width:70px;height:70px;flex:none;overflow:hidden;border-radius:50%;background:var(--soft);color:var(--emi);font-size:27px;font-weight:800}
+.profile-title{font-size:clamp(30px,7vw,42px);margin:2px 0 13px;letter-spacing:-.05em}
+.profile-identity{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--tint) 38%,transparent),transparent 60%),var(--card)}
+.profile-head{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+.profile-name{margin:0 0 3px;font-size:21px;font-weight:780;line-height:1.1;overflow-wrap:anywhere;letter-spacing:-.025em}
+.profile-avatar{display:grid;place-items:center;width:68px;height:68px;flex:none;overflow:hidden;border:2px solid var(--card);border-radius:50%;background:linear-gradient(145deg,var(--tint),var(--soft));color:var(--emi);font-size:27px;font-weight:800;box-shadow:0 0 0 1px var(--line)}
 .profile-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-avatar [hidden]{display:none}
-.profile-head .mini{margin:0;min-height:44px}
+.profile-photo-actions{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px}
+.profile-photo-actions .mini{margin:0;min-height:32px;padding:4px 7px;font-size:12px}
+.profile-photo-actions button[hidden]{display:none}
+.profile-group-title{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:16px 3px 7px}
+.profile-settings{padding:2px 12px}
+.profile-settings details+details{border-top:1px solid var(--line)}
+.profile-settings details[hidden]+details{border-top:0}
+.profile-settings details>summary,.profile-edit>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;padding:7px 0;list-style:none;cursor:pointer}
+.profile-edit{border-top:1px solid var(--line)}
+.profile-edit>summary{grid-template-columns:minmax(0,1fr) auto;min-height:44px;padding-bottom:1px}
+.profile-settings details>summary::-webkit-details-marker,.profile-edit>summary::-webkit-details-marker{display:none}
+.profile-settings details>summary::after,.profile-edit>summary::after{content:'›';justify-self:end;color:var(--emi);font-size:23px;line-height:1}
+.profile-settings details[open]>summary::after,.profile-edit[open]>summary::after{transform:rotate(90deg)}
+.profile-settings details>div{padding:2px 0 9px}
+.profile-setting-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:var(--soft);font-size:17px}
+#fold-ai .profile-setting-icon{background:color-mix(in srgb,var(--pkw) 28%,var(--card))}
+#profile-backup .profile-setting-icon{background:color-mix(in srgb,#e0ad67 22%,var(--card))}
+.profile-settings .pv{display:block;margin:2px 0 0;overflow-wrap:anywhere;font-size:12px}
 .profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .profile-fields>label:first-child{grid-column:1/-1}
 .profile-fields input,.profile-fields select{width:100%;min-height:44px;margin-top:4px}
@@ -510,25 +528,24 @@ textarea.note{min-height:64px}
 .tfl .na{border:1px solid var(--line);color:var(--mut)}
 .lbv{margin:8px 0 4px;padding:12px;border-radius:12px;background:var(--soft)}
 .lbv .list .it{padding:8px 0}
-.ins-overview{background:var(--soft)}
+.ins-overview{background:radial-gradient(ellipse at 98% 0%,color-mix(in srgb,var(--tint) 28%,transparent),transparent 55%),linear-gradient(145deg,var(--card),var(--soft));border-color:color-mix(in srgb,var(--emi) 16%,var(--line))}
 .ins-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ins-head h2{letter-spacing:-.035em}
 .ins-range{font-size:13px;color:var(--mut);margin:2px 0 0}
-.ins-score{display:flex;align-items:center;gap:14px;margin:13px 0}
+.ins-score{display:flex;align-items:center;gap:14px;margin:17px 0}
 .ins-ring{width:80px;height:80px;flex:0 0 80px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--emi) var(--score),var(--line) 0);padding:6px}
 .ins-ring-core{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center}
 .ins-ring-core strong{font-size:32px;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .ins-ring-core small,.ins-score .d{color:var(--mut);font-size:13px}
 .ins-score .d{margin:1px 0 0}
 .ins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ins-metric{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer}
+.ins-metric{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 10px;text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.ins-metric:hover,.ins-metric:focus-visible{border-color:var(--emi)}
 .ins-metric .ins-tile-head{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:700;line-height:1.2}
 .ins-tile-head small{margin-left:auto;font-size:12px;color:var(--mut)}
 .ins-metric .ins-sticker{font-size:17px;background:var(--soft);padding:2px 3px;border-radius:5px}
-.ins-metric b{display:block;font-size:16px;line-height:1.25;margin:4px 0 0;font-variant-numeric:tabular-nums}
-.ins-tile-bars{display:flex;align-items:end;gap:4px;height:18px;margin-top:6px}
-.ins-tile-bars i{flex:1;height:var(--tile-height);min-height:2px;max-width:10px;border-radius:4px;background:var(--tint)}
-.ins-tile-bars i.missing{background:var(--line)}
-.ins-metric[data-v="care"] .ins-tile-bars i:not(.missing){background:var(--pkw)}
+.ins-metric b{display:block;font-size:15px;line-height:1.25;margin:5px 0 1px;font-variant-numeric:tabular-nums}
+.ins-metric b.empty{color:var(--mut);font-weight:550}
 .ins-outcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,126px);gap:8px 12px;align-items:end;padding:10px;margin-top:12px;border-radius:12px;background:var(--card)}
 .ins-outcome h3{font-size:14px;margin:0 0 3px}
 .ins-outcome strong{font-size:13px;font-variant-numeric:tabular-nums}
@@ -558,6 +575,45 @@ textarea.note{min-height:64px}
 .ins-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ins-controls .btn{width:auto;margin:0}
 .ins-status{margin-top:6px}
+.ins-status:empty{display:none}
+.ins-trend{scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
+.ins-chart-options{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ins-chart-options select{flex:1;min-width:0;width:auto;max-width:240px;min-height:42px;padding:7px 28px 7px 10px;font-size:14px}
+.ins-periods{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--field)}
+.ins-periods button{min-height:34px;min-width:48px;padding:5px 8px;border:0;border-radius:8px;color:var(--mut);background:transparent;font-size:13px;font-weight:700;white-space:nowrap}
+.ins-periods button[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 1px 4px #16241b20}
+.ins-plot-panel{margin:0;padding:12px 10px 11px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--soft) 45%,var(--card));--series:#397458}
+.ins-plot-panel[data-series="sleep"]{--series:#6d6199}
+.ins-plot-panel[data-series="spots"]{--series:#a5575d}
+.ins-plot-panel[data-series="train"],.ins-plot-panel[data-series="sets"]{--series:#356b93}
+.ins-plot-panel figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 2px 12px}
+.ins-chart-number{font-size:19px;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.ins-plot-wrap{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 6px}
+.ins-y{height:144px;display:flex;flex-direction:column;justify-content:space-between;align-items:end;color:var(--mut);font-size:10px;line-height:1}
+.ins-y span:first-child{transform:translateY(-30%)}
+.ins-y span:last-child{transform:translateY(30%)}
+.ins-plot{position:relative;height:144px;border-bottom:1px solid var(--mut);background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.ins-bars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--days),minmax(0,1fr));align-items:stretch}
+.ins-column{position:relative;min-width:0;display:grid;align-items:end;justify-items:center;padding:0;border:0;background:transparent;color:inherit}
+button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mix(in srgb,var(--series) 12%,transparent)}
+.ins-column:focus-visible{outline-offset:-2px;z-index:1}
+.ins-column i{display:block;width:min(64%,28px);height:var(--height);background:linear-gradient(0deg,var(--series),color-mix(in srgb,var(--series) 75%,#fff));border-radius:6px 6px 1px 1px}
+.ins-column.zero i{width:6px;height:6px;border:1px solid var(--series);border-radius:50%;background:var(--card);transform:translateY(50%)}
+.ins-x{grid-column:2;display:grid;grid-template-columns:repeat(var(--days),minmax(0,1fr));margin-top:7px;color:var(--mut);font-size:10px;text-align:center;line-height:1.1}
+.ins-x span{white-space:nowrap;justify-self:center}
+.ins-empty-chart{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:12px}
+.ins-empty-chart b{background:var(--card);border-radius:8px;padding:8px 10px;color:var(--mut);font-size:13px;text-align:center}
+.ins-plot-key{margin:10px 2px 0;font-size:12px;color:var(--mut)}
+.ins-ai-card{background:linear-gradient(155deg,color-mix(in srgb,var(--pkw) 14%,var(--card)),var(--card) 48%);border-color:color-mix(in srgb,var(--pkw) 30%,var(--line))}
+.ins-ai-card h2 .heading-icon{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:7px;border-radius:12px;background:color-mix(in srgb,var(--pkw) 28%,var(--card))}
+.ins-disclosures{padding-top:12px;padding-bottom:8px}
+.ins-disclosures h2{font-size:17px;margin-bottom:4px}
+.ins-disclosures>details+details{border-top:1px solid var(--line)}
+.ins-disclosures>details>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 0;list-style:none;font-size:14px;font-weight:650;cursor:pointer}
+.ins-disclosures>details>summary::-webkit-details-marker{display:none}
+.ins-disclosures>details>summary::after{content:'+';color:var(--emi);font-size:20px;line-height:1}
+.ins-disclosures>details[open]>summary::after{content:'−'}
+.ins-disclosures>details>div{padding-bottom:10px}
 .skin-feedback{margin:12px 0;padding:12px;border-radius:17px;background:var(--field);border:1px solid var(--line)}
 .skin-feedback.fresh{animation:photo-feedback-in .28s ease-out both}
 @keyframes photo-feedback-in{from{opacity:0;transform:translateY(5px)}}
@@ -722,6 +778,15 @@ textarea.note{min-height:64px}
 .basket-mark{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:19px;height:19px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--emi);font-size:13px}
 .cook-food-art{display:inline-grid;place-items:center;width:51px;height:51px;font-size:36px;line-height:1;filter:drop-shadow(0 2px 2px #4422122b);pointer-events:none}
 .cook-food-art.painted{background-image:url('assets/cook-food-atlas.webp');background-size:800% 800%;background-repeat:no-repeat}
+.cook-food-art.painted.more{background-image:url('assets/cook-food-more.webp');background-size:800% 600%}
+.cook-food-art.schematic{object-fit:contain;filter:none}
+.cook-food-art.shelf-label{width:35px;height:38px;align-self:center;margin:7px 0 6px;border-radius:6px;border:1px solid #b7a38a;background:repeating-linear-gradient(90deg,#ead9bf 0 3px,#f6e8d2 3px 5px) left bottom / 100% 7px no-repeat,linear-gradient(145deg,#fdf4e4,#e8d5b8);color:#5d4e3b;font-size:13px;font-weight:800}
+.cook-plate{margin:10px 0;overflow:hidden;border:1px solid #dfd3bf;border-radius:15px;background:radial-gradient(ellipse at 44% 26%,#fff8e9,#eddcc0 72%,#e2caaa)}
+.cook-plate canvas{display:block;width:100%;height:auto;max-height:270px;object-fit:contain}
+.cook-plate figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:6px 10px;background:#fffaf0;color:#473e31;font-size:12px}
+.cook-plate figcaption b,.cook-plate figcaption span{display:block}
+.cook-plate .mini{flex:none;background:#fffaf0;color:#302921}
+.cook-plate .plate-note{padding:8px 12px;margin:0}
 .basket-token .cook-food-art{width:34px;height:34px;font-size:26px}
 .basket-token.new-pick{animation:basket-pop .3s ease-out both}
 @keyframes basket-pop{0%{transform:scale(.75) rotate(-8deg);opacity:.45}70%{transform:scale(1.05) rotate(3deg)}100%{transform:none;opacity:1}}
@@ -1052,24 +1117,28 @@ textarea.note{min-height:64px}
 
 <section class="view" id="v-ins">
  <div class="card ins-overview" id="ins-week"></div>
- <div class="card" id="ins-ai"></div>
- <details class="card" id="ins-trend" data-co="ins:trend" data-lz="1"><summary>Trends over time</summary><div id="ins-chart"></div></details>
- <details class="card" id="ins-stat"><summary>Your logs in numbers</summary><div id="ins-data"></div></details>
- <details class="card" id="ins-find" data-co="ins:stats" data-lz="1"><summary>Look for patterns</summary><div id="stats"></div></details>
- <details class="card" id="ins-notes" data-co="ins:notes" data-lz="1"><summary>Recent notes</summary><div id="notes"></div></details>
- <details class="card" id="fold-how"><summary>How your score adds up</summary><div id="howsc"></div></details>
+ <section class="card ins-trend" id="ins-trend" aria-labelledby="ins-trend-title"><h2 id="ins-trend-title">Trends over time</h2><div id="ins-chart"></div></section>
+ <div class="card ins-ai-card" id="ins-ai"></div>
+ <section class="card ins-disclosures" aria-labelledby="ins-logs-title"><h2 id="ins-logs-title">Logs &amp; details</h2>
+  <details id="ins-stat" data-co="ins:stat" data-lz="1"><summary>Your logs in numbers</summary><div id="ins-data"></div></details>
+  <details id="ins-find" data-co="ins:stats" data-lz="1"><summary>Patterns in your logs</summary><div id="stats"></div></details>
+  <details id="ins-notes" data-co="ins:notes" data-lz="1"><summary>Recent notes</summary><div id="notes"></div></details>
+  <details id="fold-how" data-co="ins:how" data-lz="1"><summary>How your score adds up</summary><div id="howsc"></div></details>
+ </section>
 </section>
 
 <section class="view" id="v-set" aria-labelledby="profile-title">
  <h1 class="profile-title" id="profile-title">Profile</h1>
- <div class="card">
+ <div class="card profile-identity">
   <div class="profile-head">
    <div class="profile-avatar"><img id="profile-avatar" alt="Your profile photo" hidden><span id="profile-initial" aria-hidden="true">👤</span></div>
-   <div class="row"><input class="hide" type="file" id="profile-file" accept="image/*" aria-label="Profile photo">
-    <button class="mini" type="button" id="profile-photo-choice" data-act="profilephoto">Add photo</button>
-    <button class="mini" type="button" id="profile-photo-remove" data-act="profileremove" hidden>Remove</button></div>
+   <div><p id="profile-name" class="profile-name">Your profile</p>
+    <div class="profile-photo-actions"><input class="hide" type="file" id="profile-file" accept="image/*" aria-label="Profile photo">
+     <button class="mini" type="button" id="profile-photo-choice" data-act="profilephoto">Add photo</button>
+     <button class="mini" type="button" id="profile-photo-remove" data-act="profileremove" hidden>Remove</button></div>
+   </div>
   </div>
-  <form id="profile-form">
+  <details class="profile-edit"><summary>Edit personal details</summary><form id="profile-form">
    <div class="profile-fields">
     <label class="lab" for="profile-nick">Nickname<input id="profile-nick" name="nick" type="text" maxlength="40" autocomplete="nickname"></label>
     <label class="lab" for="profile-age">Age<input id="profile-age" name="age" type="number" min="1" max="125" step="1" inputmode="numeric"></label>
@@ -1078,12 +1147,18 @@ textarea.note{min-height:64px}
     <label class="lab" for="profile-height">Height (cm)<input id="profile-height" name="height" type="number" min="30" max="250" step="0.1" inputmode="decimal"></label>
    </div>
    <button class="btn em" type="submit">Save profile</button>
-  </form>
+  </form></details>
   <p class="d" id="profile-status" role="status" hidden></p>
  </div>
- <details class="card" id="fold-ai"><summary>AI analysis<span class="pv" id="aisum"></span></summary><div id="aicfg"></div></details>
- <details class="card" id="fold-gh" hidden><summary>Sync your phone and computer<span class="pv" id="ghsum"></span></summary><div id="ghc"></div></details>
- <details class="card" id="profile-backup"><summary>Backups<span class="pv" id="backup-sync-badge" hidden>Sync failed</span></summary><div id="bak"></div></details>
+ <h2 class="profile-group-title">App preferences</h2>
+ <div class="card profile-settings">
+  <details id="fold-ai"><summary><span class="profile-setting-icon" aria-hidden="true">✨</span><span>AI analysis<span class="pv" id="aisum"></span></span></summary><div id="aicfg"></div></details>
+ </div>
+ <h2 class="profile-group-title">Your data</h2>
+ <div class="card profile-settings">
+  <details id="fold-gh" hidden><summary><span class="profile-setting-icon" aria-hidden="true">🔄</span><span>Device sync<span class="pv" id="ghsum"></span></span></summary><div id="ghc"></div></details>
+  <details id="profile-backup"><summary><span class="profile-setting-icon" aria-hidden="true">🗂️</span><span>Backups<span class="pv" id="backup-sync-badge" hidden>Sync failed</span></span></summary><div id="bak"></div></details>
+ </div>
  <details class="card" id="inst" hidden></details>
  <p class="foot">Not medical advice. If you get nodules or cysts, start scarring, or see no improvement after 12 weeks of proper treatment, see a dermatologist.<br><span id="footx">To use it like a phone app: open this page in your phone's browser, sign in to Claude, tap "Add to Home Screen", and open it from that icon from then on.</span></p>
 </section>
@@ -1104,6 +1179,7 @@ textarea.note{min-height:64px}
  <a href="#profile" id="n-set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2"/></svg>Profile</a>
 </div></nav>
 
+<script src="cook-visuals.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1127,7 +1203,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-10o';
+const VER='2026-12-11a';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -1933,7 +2009,7 @@ const IRR=['无','轻','明显'];
 const IRRN={无:'None',轻:'Mild',明显:'Bad'},irrN=k=>IRRN[k]||k;
 
 /* ---------- 状态和存储 ---------- */
-const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},supd:{},sh:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null,cedit:null,copen:new Set(),cmore:30,tdom:'all',lab:labBlank(),pho:null};
+const S={mode:'boot',col:null,assets:null,sample:null,img:false,days:{},set:{w:{},ov:{},sup:{},supd:{},sh:{},night:{u:0,st:'idle',iv:[]}},tab:'today',slot:null,ms:[],open:null,selDay:null,sk:{ang:'front',spots:null,irr:null,blob:null,url:null,day:null},cmp:{ang:'front',a:null,b:null},dirty:new Set(),pend:{},xtra:{},busy:{},aiP:null,aiE:null,cedit:null,copen:new Set(),cmore:30,tdom:'',trange:7,lab:labBlank(),pho:null};
 const LS={get(k){try{return JSON.parse(localStorage.getItem('kyrj:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kyrj:'+k,JSON.stringify(v));return true}catch(e){return false}},rm(k){try{localStorage.removeItem('kyrj:'+k)}catch(e){}}};
 const blank=dt=>({type:'day',date:dt,meals:[],care:[],am:{},pm:{},sets:{},removedExercises:{},sup:{},cardio:0,sleep:null,sl:null,stress:null,notes:{},skin:null});
 const NOTEK={day:'Day',train:'Training',care:'Skincare'};
@@ -2626,20 +2702,6 @@ const HOW=[
  ['Not scored',"Stress is a state, and breakouts and photos are results. They're tracked separately so you can see whether they line up with your habits (under Stats).",['chiu']],
  ['Today',"Today’s completed logs count toward the weekly score. There’s no penalty for something you haven’t done yet today. For earlier days, an exercise or skincare step without a log is treated as incomplete. The score needs at least three days of logs.",[]]
 ];
-// 折线图：最近 28 天，每个点是截至那天的 7 天得分（0–100）
-function lineSVG(ser,lab){
- const W=320,H=150,L=30,RR=10,TT=12,B=24,pw=W-L-RR,ph=H-TT-B,n=ser.length;
- const X=i=>L+pw*i/(n-1),Y=v=>TT+ph*(1-v/100);
- let g='';
- for(const v of [0,50,80,100])g+=`<line class="gl${v===80?' hi':''}" x1="${L}" x2="${W-RR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
- for(let i=n-1;i>=0;i-=7)g+=`<text class="ax" x="${X(i)}" y="${H-6}" text-anchor="${i===n-1?'end':'middle'}">${i===n-1?'Today':mdS(ser[i].k)}</text>`;
- let d='',pen=false,dots='';
- ser.forEach((p,i)=>{if(p.v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1);pen=true;
-  const a=ser[i-1],b=ser[i+1];if((!a||a.v==null)&&(!b||b.v==null)&&i<n-1)dots+=`<circle class="pt" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.5"/>`});
- const last=ser[n-1];
- if(last.v!=null)dots+=`<circle class="pt" cx="${X(n-1)}" cy="${Y(last.v).toFixed(1)}" r="4"/><text class="vl" x="${X(n-1)-7}" y="${(Y(last.v)-8).toFixed(1)}" text-anchor="end">${last.v}</text>`;
- return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}">${g}${d?`<path class="ln" d="${d}"/>`:''}${dots}</svg>`;
-}
 /* ---------- 统计分析：记录完整度、前后对比（95% 区间）、习惯和冒痘的关系（Spearman + 置换检验） ---------- */
 // t 分布的 97.5% 分位数，自由度 1–30；更大的用近似值
 const T975=[12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086,2.080,2.074,2.069,2.064,2.060,2.056,2.052,2.048,2.045,2.042];
@@ -2897,6 +2959,7 @@ function saveProfile(form){
 }
 function rSet(){
  const form=$('#profile-form'),p=S.set.profile||{};
+ $('#profile-name').textContent=p.nick||'Your profile';
  if(!form.dataset.dirty){
   for(const k of ['nick','age','gender','height'])form.elements[k].value=p[k]??'';
   form.elements.weight.value=S.set.bw??'';
@@ -3481,16 +3544,35 @@ const COOK_PAINTED=[
  'Chicken thighs','Chicken drumsticks','Chicken tenderloins','Chicken wings','Whole chicken','Chicken mince','Turkey mince','Turkey breast',
  'Duck breast','Duck legs','Quail','Beef mince','Lean beef mince','Tuna','Barramundi','Mesclun',
 ].map(name=>name?compactMenu(name):null);
+const COOK_PAINTED_MORE=[
+ 'Rump steak','Sirloin steak','Scotch fillet','Eye fillet','Porterhouse steak','Skirt steak','Flank steak','Beef brisket',
+ 'Diced beef','Beef stir-fry strips','Beef short ribs','Beef cheeks','Beef sausages','Kangaroo steak','Kangaroo mince','Veal schnitzel',
+ 'Capsicum','Bok choy','Eggplant','Mushrooms','Endive','Radicchio','Baby bok choy','Choy sum',
+ 'Chinese broccoli','Wombok','Tat soi','Mustard greens','Cavolo nero','Broccolini','Cauliflower','Romanesco',
+ 'Veal mince','Lamb mince','Lamb loin chops','Lamb cutlets','Lamb leg','Lamb shoulder','Lamb shanks','Lamb backstrap',
+ 'Pork mince','Pork loin chops','Pork belly','Prawns','Frozen mixed vegetables','Frozen peas','Frozen spinach','Frozen dumplings',
+].map(compactMenu);
 const COOK_EXACT_EMOJI=new Map(Object.entries({
- Capsicum:'🫑','Bok choy':'🥬',Eggplant:'🍆',Mushrooms:'🍄‍🟫',Prawns:'🦐',
  Bananas:'🍌',Apples:'🍎',Oranges:'🍊',Blueberries:'🫐',Strawberries:'🍓',Pears:'🍐',Mango:'🥭',Kiwifruit:'🥝',Grapes:'🍇',Watermelon:'🍉',Avocado:'🥑',
  Milk:'🥛','Unsalted butter':'🧈','Baby potatoes':'🥔','Sweet corn':'🌽','Brown onions':'🧅'
 }).map(([name,emoji])=>[compactMenu(name),emoji]));
+const cookArtCache=new Map();
 function cookFoodArt(name){
- const key=compactMenu(name),tile=COOK_PAINTED.indexOf(key);
- if(tile<0){const emoji=COOK_EXACT_EMOJI.get(key);return emoji?`<span class="cook-food-art" aria-hidden="true">${emoji}</span>`:''}
- const x=(tile%8)*100/7,y=Math.floor(tile/8)*100/7;
- return `<span class="cook-food-art painted" aria-hidden="true" style="background-position:${x}% ${y}%"></span>`;
+ const key=compactMenu(name),more=COOK_PAINTED_MORE.indexOf(key),tile=more>=0?more:COOK_PAINTED.indexOf(key);
+ if(tile>=0){
+  const x=(tile%8)*100/7,y=Math.floor(tile/8)*100/(more>=0?5:7);
+  return `<span class="cook-food-art painted${more>=0?' more':''}" aria-hidden="true" style="background-position:${x}% ${y}%"></span>`;
+ }
+ const emoji=COOK_EXACT_EMOJI.get(key);
+ if(emoji)return `<span class="cook-food-art" aria-hidden="true">${emoji}</span>`;
+ if(!COOK_INGREDIENT_BY_NAME.has(key)||typeof CookVisuals==='undefined')return '';
+ if(!cookArtCache.has(key)){
+  if(cookArtCache.size>=96)cookArtCache.delete(cookArtCache.keys().next().value);
+  const art=CookVisuals.ingredientArt(name);
+  cookArtCache.set(key,art?`<img class="cook-food-art schematic" alt="" src="${art}">`:
+   `<span class="cook-food-art shelf-label" aria-hidden="true">${esc(name.match(/[\p{L}\p{N}]+/gu)?.slice(0,2).map(w=>w[0]).join('').toUpperCase()||'')}</span>`);
+ }
+ return cookArtCache.get(key);
 }
 const BASKET_DISHES=[
  {title:'Lemon salmon, greens and rice',cuisine:'Mediterranean-style',minutes:30,
@@ -3661,6 +3743,23 @@ function cookStepIcon(step){
  if(/\b(?:toss|mix|stir|whisk|combine)\b/i.test(step))return '🥣';
  return '🔪';
 }
+function cookPlateHTML(d){
+ const scene=esc(JSON.stringify({title:d.title,ingredients:d.ingredients.filter(x=>!x.optional).map(x=>x.name)}));
+ return `<figure class="cook-plate" hidden>
+  <canvas width="640" height="346" role="img" aria-label="${esc('Simulated plating of '+d.title)}" data-cook-scene="${scene}"></canvas>
+  <figcaption><div><b>3D preview</b><span>Illustrated serving</span></div><button type="button" class="mini" data-act="turnplate">↻ Turn plate</button></figcaption>
+ </figure>`;
+}
+function renderCookPlates(scope){
+ if(typeof CookVisuals==='undefined')return;
+ for(const canvas of scope.querySelectorAll('[data-cook-scene]')){
+  if(canvas.dataset.drawn||canvas.closest('details:not([open])'))continue;
+  const scene=JSON.parse(canvas.dataset.cookScene);
+  const drawn=CookVisuals.drawPlate(canvas,scene,Number(canvas.dataset.turn)||0);
+  canvas.dataset.drawn='1';
+  canvas.parentElement.hidden=!drawn;
+ }
+}
 function cookDishHTML(d,i,basket=false){
  const line=[d.cuisine,d.minutes+' min',plu(d.servings,'serve')].filter(Boolean).join(' · ');
  const visible=i===0?2:1,benefit=b=>`<p class="d">${esc(b.text)}${R(b.refs)}</p>`;
@@ -3668,11 +3767,12 @@ function cookDishHTML(d,i,basket=false){
  const art=cookFoodArt(d.ingredients.find(x=>x.state==='have'&&!x.optional)?.name||'');
  return `<article class="cook-dish${i===0?' best':''}"><details data-co="${esc('cook:'+d.title)}"${S.copen.has('cook:'+d.title)?' open':''}>
  <summary${art?'':' class="plain"'}>${art}<span>${i===0?'<span class="cook-match">Best fit</span>':''}<strong>${esc(d.title)}</strong><span class="d">${esc(line)}</span><span class="d">Uses ${plu(d.used,'ingredient')} ${basket?'from your basket':'you have'}${d.buy.length?` · <span class="cook-need">Need ${d.buy.length} more</span>`:''}</span></span></summary>
+ ${i>0?cookPlateHTML(d):''}
  ${group(basket?'In your basket':'You have',d.ingredients.filter(x=>x.state==='have'))}${group('Check your pantry',d.ingredients.filter(x=>x.state==='pantry'))}${group('To add',d.ingredients.filter(x=>x.state==='buy'))}
  <h3>How to make it</h3><ol class="cook-steps">${d.steps.map(x=>`<li><span class="cook-step-icon" aria-hidden="true">${cookStepIcon(x)}</span>${esc(x)}</li>`).join('')}</ol>
  ${d.foodSafety?`<p class="d">Using raw poultry or mince? Check for at least 75°C in the centre.${R(['fsanzcook'])}</p>`:''}
  ${d.benefits.slice(visible).map(benefit).join('')}
- </details>${d.benefits.slice(0,visible).map(benefit).join('')}</article>`;
+ </details>${i===0?cookPlateHTML(d):''}${d.benefits.slice(0,visible).map(benefit).join('')}</article>`;
 }
 function basketMatches(aisle,query){
  const phrase=ingredientWords(query);
@@ -3760,6 +3860,7 @@ function rCook(newPick){
  ${picks.length?picks.slice(0,res.limit).map((d,i)=>cookDishHTML(d,i,res.basket)).join(''):cookDraft.busy?'':'<p class="d" role="status">No recipe found for this basket yet. Try adding a main ingredient.</p>'}
  ${res.basket&&!picks.length&&!can?'<button class="mini" type="button" data-act="gotab" data-v="set">Set up AI for more recipes</button>':''}
  ${status}${more?`<div class="cook-controls"><button class="mini" type="button" data-act="morecook"${cookDraft.busy?' disabled':''}>More ideas</button></div>`:''}`;
+ renderCookPlates(out);
 }
 function showBasketDishes(){
  if(cookDraft.busy||!cookDraft.basket.size)return;
@@ -4639,18 +4740,16 @@ function rSkinRec(){
 const insightDate=k=>typeof k==='string'&&DATE_RE.test(k)?md(k):'';
 const insightScoreParts=w=>w.parts.filter(([,score])=>score!=null).map(([name])=>name).join(',');
 const spotRate=r=>r.spotDays?(r.spots/r.spotDays).toFixed(1):'—';
-function insightMetricHTML(w,recent,G){
+function insightMetricHTML(w,recent,trainingMinutes){
  const vals={
-  Food:['food','🥗','Food',recent.meals?plu(recent.meals,'meal'):'No meals logged','Meals per day',(d,k)=>peek(k)?.meals?.length||null],
-  Exercise:['train','💪','Training',recent.strength?plu(recent.strength,'strength day'):recent.cardio?Math.round(recent.cardio)+' min cardio':'No workouts logged',
-   recent.cardio?'Cardio minutes per day':'Working sets per day',d=>recent.cardio?(d.craw||null):(d.sets||null)],
-  Skincare:['care','🧴','Skincare',recent.careDays?plu(recent.careDays,'day')+' logged':'No routines logged','Days with skincare logged',d=>d.care||d.cdone?1:null],
-  Sleep:['sleep','🌙','Sleep',recent.sleepDays?(recent.sleep/recent.sleepDays).toFixed(1)+' h average':'No sleep logged','Hours slept per day',d=>d.sl??null]
+  Food:['food','🥗','Food',recent.meals?plu(recent.meals,'meal'):''],
+  Exercise:['train','💪','Training',trainingMinutes?trainingMinutes+' min logged':recent.strength?plu(recent.strength,'strength day'):recent.cardio?Math.round(recent.cardio)+' min cardio':''],
+  Skincare:['care','🧴','Skincare',recent.careDays?plu(recent.careDays,'day')+' logged':''],
+  Sleep:['sleep','🌙','Sleep',recent.sleepDays?(recent.sleep/recent.sleepDays).toFixed(1)+' h average':'']
  };
  return w.parts.map(([name,score])=>{
-  const [key,icon,title,value,unit,get]=vals[name],bars=w.days.map(k=>get(G(k),k)),max=Math.max(...bars,1);
-  const chart=bars.some(n=>n!=null)?`<span class="ins-tile-bars" aria-hidden="true" title="${unit}">${bars.map(n=>`<i class="${n==null?'missing':''}" style="--tile-height:${n==null?0:n/max*100}%"></i>`).join('')}</span>`:'';
-  return `<button type="button" class="ins-metric" data-act="insmetric" data-v="${key}" aria-label="${title}. ${value}. ${score==null?'':'Habit score '+score+' out of 100. '}See logs."><span class="ins-tile-head"><span class="ins-sticker" aria-hidden="true">${icon}</span>${title}<small>${score==null?'›':score+'/100'}</small></span><b>${value}</b>${chart}</button>`;
+  const [key,icon,title,value]=vals[name],label=value||'No entries';
+  return `<button type="button" class="ins-metric" data-act="insmetric" data-v="${key}" aria-label="${title}. ${label}. ${score==null?'':'Habit score '+score+' out of 100. '}View trend."><span class="ins-tile-head"><span class="ins-sticker" aria-hidden="true">${icon}</span>${title}<small aria-hidden="true">›</small></span><b${value?'':' class="empty"'}>${label}</b></button>`;
  }).join('');
 }
 function insightOverview({w,p,recent,previous},G){
@@ -4659,6 +4758,7 @@ function insightOverview({w,p,recent,previous},G){
   w.ok&&p.ok?'Different areas scored last week':w.ok?'No earlier score to compare':'Log enough in 2 areas to get a score.';
  const skin=recent.spotDays?'About '+spotRate(recent)+' new spots per check':'No spot counts yet';
  const checks=recent.spotDays?plu(recent.spotDays,'check')+(previous.spotDays?' · week before ~'+spotRate(previous)+' ('+plu(previous.spotDays,'check')+')':''):'Log new spots in your daily check-in.';
+ const times=w.days.map(k=>peek(k)?.workMinutes).filter(Number.isFinite),trainingMinutes=times.reduce((sum,n)=>sum+n,0);
  const bars=recent.spotDays?`<ol class="ins-skin-bars" aria-label="New spots logged each day">${w.days.map(k=>{
   const n=G(k).sp,raw=peek(k)?.skin?.spots;
   return `<li class="${n==null?'missing':''}" aria-label="${md(k)} · ${n==null?'no count logged':esc(raw)+' new spots'}" title="${md(k)} · ${n==null?'no count logged':esc(raw)+' new spots'}"><span class="bar-slot" aria-hidden="true"><i class="bar" style="--spots:${n==null?0:n/7*100}%"></i></span><span aria-hidden="true">${WD[dow(k)].slice(0,2)}</span></li>`;
@@ -4666,7 +4766,7 @@ function insightOverview({w,p,recent,previous},G){
  return `<div class="ins-head"><div><h2>Your week</h2><p class="ins-range">${md(w.s)}–${md(w.e)} · ${w.logged}/7 days logged</p></div><button type="button" class="mini" data-act="fjump" data-v="ins-stat">See logs</button></div>
   <div class="ins-score"><div class="ins-ring" style="--score:${w.total??0}%"><div class="ins-ring-core"><strong>${w.total??'—'}</strong>${w.ok?'<small>/100</small>':''}</div></div>
   <div><b>Habit score</b><p class="d">${change}</p></div></div>
-  <div class="ins-grid">${insightMetricHTML(w,recent,G)}</div>
+  <div class="ins-grid">${insightMetricHTML(w,recent,trainingMinutes)}</div>
   <div class="ins-outcome${bars?'':' no-chart'}"><div><h3>Skin check-in</h3><strong>${skin}</strong><p class="d">${checks}</p></div>${bars}${recent.spotDays>0&&recent.spotDays<7?'<p class="d ins-skin-note">A dash means no check that day.</p>':''}</div>`;
 }
 function insightData({recent,previous,all,context}){
@@ -4683,17 +4783,44 @@ function insightData({recent,previous,all,context}){
   ${rows.map(([label,get,id])=>`<tr${id?` id="ins-row-${id}"`:''}><th scope="row">${label}</th>${[recent,previous,all].map(r=>`<td>${get(r)}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div><p class="d">Brackets show how many logs went into each average. A range like 1–2 spots counts as about 1.5.</p>`;
 }
+const INS_SERIES={
+ food:{label:'Meals logged',unit:'meals',step:1,read:(d,k)=>peek(k)?.meals?.length||null},
+ train:{label:'Workout time',unit:'min',step:5,read:(d,k)=>workoutDuration(peek(k))?.minutes??null},
+ sets:{label:'Working sets',unit:'sets',step:2,read:d=>d.sets||null},
+ care:{label:'Skincare check-ins',unit:'check-ins',step:1,read:d=>d.care||(d.cdone?1:null)},
+ sleep:{label:'Sleep',unit:'h',step:1,read:d=>d.sl},
+ spots:{label:'New spots',unit:'spots',step:1,read:d=>d.sp},
+ all:{label:'Habit score',unit:'pts',step:25,read:(d,k,w,G)=>{
+  const score=k===TODAY?w:weekly(k,G);
+  return insightScoreParts(score)===insightScoreParts(w)?score.total:null;
+ }}
+};
 function insightTrend(G,w){
- const key=DOMS.some(([k])=>k===S.tdom)?S.tdom:'all',name=key==='all'?'Overall':DOMS.find(([k])=>k===key)[1];
- const ser=Array.from({length:28},(_,i)=>{
-  const k=add(TODAY,i-27),score=i===27?w:weekly(k,G);
-  return {k,v:key==='all'?(insightScoreParts(score)===insightScoreParts(w)?score.total:null):score.parts.find(([n])=>n===name)[1]};
- });
- const choices=[['all','Overall'],...DOMS];
- return `<div class="seg" role="group" aria-label="Score to chart">${choices.map(([k,n])=>`<button type="button" data-act="tdom" data-v="${k}" aria-pressed="${k===key}">${n==='Exercise'?'Training':n}</button>`).join('')}</div>
-  ${ser.some(x=>x.v!=null)?lineSVG(ser,name+' habit score, last 28 days'):'<p class="d">No comparable scores yet.</p>'}
-  <p class="d">Each point uses the preceding 7 days. The overall line includes periods that score the same areas as today.</p>
-  ${trendHTML(G)}<div class="row"><button type="button" class="mini" data-act="goskin">Open skin photos</button></div>`;
+ const days=S.trange===28?28:7;
+ const dates=Array.from({length:days},(_,i)=>add(TODAY,i-days+1));
+ const key=Object.hasOwn(INS_SERIES,S.tdom)?S.tdom:
+  Object.keys(INS_SERIES).find(k=>k!=='all'&&dates.some(date=>Number.isFinite(INS_SERIES[k].read(G(date),date))))||'food';
+ const {label,unit,step,read}=INS_SERIES[key];
+ const values=dates.map(k=>{const n=read(G(k),k,w,G);return Number.isFinite(n)&&n>=0?n:null});
+ const top=key==='all'?100:Math.max(4,Math.ceil(Math.max(...values)/(step*4))*4)*step;
+ const recorded=values.filter(n=>n!=null).length,latest=values.findLastIndex(n=>n!=null);
+ const format=n=>Number.isInteger(n)?n:n.toFixed(1);
+ const dateLabels=new Set(days===7?[0,1,2,3,4,5,6]:[1,7,14,21,26]);
+ const labels=Array.from({length:5},(_,i)=>`<span>${top*(4-i)/4}</span>`).join('');
+ const bars=values.map((n,i)=>n==null?'<span class="ins-column missing" aria-hidden="true"></span>':
+  `<button type="button" class="ins-column${n===0?' zero':''}" data-act="inspoint" data-v="${i}" aria-pressed="${i===latest}" data-date="${md(dates[i])}" data-value="${format(n)} ${unit}" aria-label="${md(dates[i])}, ${format(n)} ${unit}"><i aria-hidden="true" style="--height:${n/top*100}%"></i></button>`).join('');
+ const foot=key==='all'?'Each bar uses the preceding 7 days and compares the same areas.':
+  key==='spots'?'Blank days have no count. A dot represents zero.':
+  key==='train'?'Includes estimated time from logged sets when available.':'Blank days have no entry for this measure.';
+ return `<div class="ins-chart-options"><select id="ins-series" aria-label="Chart measure">${Object.entries(INS_SERIES).map(([k,m])=>`<option value="${k}"${key===k?' selected':''}>${m.label}</option>`).join('')}</select>
+  <div class="ins-periods" role="group" aria-label="Date range">${[7,28].map(n=>`<button type="button" data-act="insrange" data-v="${n}" aria-pressed="${days===n}">${n} days</button>`).join('')}</div></div>
+  <figure class="ins-plot-panel" data-series="${key}" style="--days:${days}" aria-label="${label} by date">
+   <figcaption><strong class="ins-chart-number" id="ins-point-value" aria-live="polite">${latest>=0?format(values[latest])+' '+unit:label}</strong><span class="ins-range" id="ins-point-date">${latest>=0?md(dates[latest])+' · '+recorded+'/'+days+' days with data':md(dates[0])+'–'+md(TODAY)}</span></figcaption>
+   <div class="ins-plot-wrap"><div class="ins-y" aria-hidden="true">${labels}</div><div class="ins-plot"><div class="ins-bars">${bars}</div>
+    ${recorded?'':'<div class="ins-empty-chart"><b>No entries in this period</b></div>'}</div>
+    <div class="ins-x" aria-hidden="true">${dates.map((k,i)=>dateLabels.has(i)?`<span style="grid-column:${i+1}">${md(k)}</span>`:'').join('')}</div>
+   </div><p class="ins-plot-key">${foot}</p>
+  </figure>`;
 }
 function reviewRefPapers(action,rv){
  const ids=Array.isArray(action.refs)?action.refs:[];
@@ -4731,18 +4858,18 @@ function insightReview(s){
    `<button type="button" class="btn" data-act="aiweek">${rv?'Update my check-in':'Get my next steps'}</button>`:
    '<button type="button" class="btn" data-act="gotab" data-v="set">Set up AI</button><button type="button" class="mini" data-act="askweek">Copy review prompt</button>'}
   </div>`:'';
- return `<h2><span class="heading-icon" aria-hidden="true">✨</span>AI check-in</h2>${results||`<p class="d">${all.logDays?'See what stands out and what’s worth trying next.':'Log a meal, workout or skin check to get started.'}</p>`}${evidence}${buttons}
+ return `<h2><span class="heading-icon" aria-hidden="true">✨</span>AI check-in</h2>${results||`<p class="d">${all.logDays?'Get a short review and a next step based on your logs.':'Log a meal, workout or skin check to get started.'}</p>`}${evidence}${buttons}
   <div class="ins-status" role="status">${status?`<p class="d">${esc(status)}</p>`:''}${reviewError?`<p class="d" style="color:var(--bad)">${esc(reviewError)}</p>`:''}</div>`;
 }
 function rIns(){
  const G=aggMemo(),s=reviewSnapshot(G);
  $('#ins-week').innerHTML=insightOverview(s,G);
  $('#ins-ai').innerHTML=insightReview(s);
- $('#ins-data').innerHTML=insightData(s);
- if($('#ins-trend').open)$('#ins-chart').innerHTML=insightTrend(G,s.w);
+ if($('#ins-stat').open)$('#ins-data').innerHTML=insightData(s);
+ $('#ins-chart').innerHTML=insightTrend(G,s.w);
  if($('#ins-find').open)$('#stats').innerHTML=statHTML(G);
  if($('#ins-notes').open)$('#notes').innerHTML=notesHTML();
- $('#howsc').innerHTML=`<ul class="list">${HOW.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}${R(x[2])}</p></div></li>`).join('')}</ul>`;
+ if($('#fold-how').open)$('#howsc').innerHTML=`<ul class="list">${HOW.map(x=>`<li class="it n"><span class="dot"></span><div><p class="t">${x[0]}</p><p class="d">${x[1]}${R(x[2])}</p></div></li>`).join('')}</ul>`;
 }
 function render(){
  const f={today:rToday,food:rFood,train:rTrain,skin:rSkin,ins:rIns,set:rSet}[S.tab];
@@ -6751,7 +6878,18 @@ const H={
  profilephoto:()=>$('#profile-file').click(),
  profileremove:()=>{LS.rm('profile-avatar');renderAvatar();profileStatus('Photo removed.')},
  fjump:(b,v)=>{const el=document.getElementById(v);if(!el)return;if(el.tagName==='DETAILS'){el.open=true;if(v==='supall')S.supAll=true}el.scrollIntoView({behavior:'smooth',block:'start'})},
- insmetric:(b,v)=>{const box=$('#ins-stat');box.open=true;(document.getElementById('ins-row-'+v)||box).scrollIntoView({block:'center',behavior:'smooth'})},
+ insmetric:(b,v)=>{
+  S.tdom=v==='train'&&!Array.from({length:S.trange},(_,i)=>workoutDuration(peek(add(TODAY,-i)))).some(Boolean)?'sets':v;
+  render();$('#ins-series').focus({preventScroll:true});$('#ins-trend').scrollIntoView({block:'start'});
+ },
+ insrange:(b,v)=>{
+  S.tdom=$('#ins-series').value;S.trange=Number(v);render();$(`[data-act="insrange"][data-v="${v}"]`)?.focus({preventScroll:true});
+ },
+ inspoint:b=>{
+  b.parentElement.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');
+  $('#ins-point-value').textContent=b.dataset.value;$('#ins-point-date').textContent=b.dataset.date;
+ },
+ turnplate:b=>{const figure=b.closest('figure'),canvas=figure.querySelector('canvas');canvas.dataset.turn=String(((Number(canvas.dataset.turn)||0)+35)%360);delete canvas.dataset.drawn;renderCookPlates(figure)},
  gosup:()=>{setFTab('sup');if(S.tab!=='food')location.hash='#food';else render();setTimeout(()=>{const c=$('#saicard');if(c)c.scrollIntoView({block:'start'})},80)},
  selday:(b,v)=>{if(S.selDay!==v)S.workEdit=null;S.selDay=v;render()},
  tstrength:()=>{
@@ -6911,7 +7049,6 @@ const H={
   finally{delete S.busy.aitest;render()}},
  aidel:()=>{const c=aiCfg(),p=S.aiP!=null?S.aiP:c.p;if(!AIP[p]||!c.keys[p])return;delete c.keys[p];delete c.models[p];delete c.endpoints[p];if(c.p===p)c.p='';aiPut(c);if(S.aiE&&S.aiE.p===p)S.aiE=null;render();toast('Deleted the '+AIP[p].n+' key')},
  aiweek:()=>aiWeek(),
- tdom:(b,v)=>{S.tdom=v;render()},
  askweek:()=>{const s=reviewSnapshot();if(s.all.logDays)copyText(weekPrompt(s,{areas:{}},false),'Review prompt copied. Paste it into your usual AI app.')},
  cang:(b,v)=>{S.cmp={ang:v,a:null,b:null};render()},
  askai:(b,v)=>{const d=peek(TODAY),m=d&&d.meals.find(x=>x.id===v);if(m)copyText(mealPrompt(m,d,false),'Question copied. Open your usual AI app (ChatGPT, DeepSeek, Doubao…) and paste it in')},
@@ -6957,6 +7094,7 @@ document.addEventListener('change',e=>{
  else if(t.id==='labphoto')labPhoto(t);
  else if(t.id==='mealphoto')mealPhoto(t);
  else if(t.id==='menuphoto')menuPhoto(t);
+ else if(t.id==='ins-series'){S.tdom=t.value;render();$('#ins-series')?.focus({preventScroll:true})}
  else if(t.id==='cook-photo'){const f=t.files?.[0];t.value='';if(f)findCook(f)}
  else if(t.dataset&&t.dataset.foodgrams!=null){
   const item=S.pho?.items[Number(t.dataset.foodgrams)],amount=num0(t.value,3000);
@@ -6983,7 +7121,7 @@ $('#pane').addEventListener('submit',e=>{
 // 「可以考虑的补剂」自己点开后，点「我在吃」重画也保持展开（只认手点的，页面画出来时自动展开的不算）
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('summary');if(m&&m.parentElement&&m.parentElement.id==='supall')S.supAll=!m.parentElement.open},true);
 // 照片对比、全部记录、趋势收起时不画，点开再画（toggle 不冒泡，在捕获阶段接）
-document.addEventListener('toggle',e=>{const t=e.target,id=t&&t.id;if(id==='fold-cmp'||id==='fold-log'||id==='fold-trend'||id==='fold-care'){render();return}const co=t&&t.dataset&&t.dataset.co;if(co){if(t.open)S.copen.add(co);else S.copen.delete(co);if(t.open&&t.dataset.lz)render()}},true);
+document.addEventListener('toggle',e=>{const t=e.target,id=t&&t.id;if(id==='fold-cmp'||id==='fold-log'||id==='fold-trend'||id==='fold-care'){render();return}const co=t&&t.dataset&&t.dataset.co;if(co){if(t.open)S.copen.add(co);else S.copen.delete(co);if(t.open&&co.startsWith('cook:'))renderCookPlates(t);if(t.open&&t.dataset.lz)render()}},true);
 addEventListener('keydown',e=>{
  const shell=$('#sheet');
  if(e.key==='Escape'&&shell.classList.contains('on')){closeSheet(false);render()}
