@@ -5,6 +5,7 @@
  const modes=['plate','bowl','salad','pasta','soup','wrap','toast','glass'];
  const cuts=['whole','halved','sliced','diced','shredded','fillet','florets','mixed'];
  const cooking=['raw','roasted','seared','steamed','grilled','simmered','stir-fried'];
+ const layouts=['plated','mixed','layered'],placements=['base','mixed','side','topping'];
  const clean=s=>String(s??'').trim().toLowerCase();
  function inferredStyle(title){
   const styles=[['soup',/\bsoup|broth|stew\b/i],['glass',/smoothie|shake/i],['wrap',/\bwraps?|tacos?|lettuce cups/i],
@@ -25,12 +26,18 @@
   const plating=dish.plating||{};
   const mode=modes.includes(plating.style)?plating.style:inferredStyle(title);
   const method=cooking.includes(plating.method)?plating.method:inferredCook(dish.steps||[],title);
-  const info=new Map((plating.parts||[]).map(part=>[part.index,part.cut]));
+  const info=new Map((plating.parts||[]).map(part=>[part.index,part]));
+  const mixed=/\bstir[- ]?fr(?:y|ied)|fried rice/i.test(title),
+   layering=/rice bowls?|over rice|on toast/i.test(title)||(mode==='bowl'&&dish.ingredients.some(x=>/\brice\b/i.test(x.name)));
+  const layout=layering&&!/fried rice/i.test(title)?'layered':mixed?'mixed':
+   layouts.includes(plating.layout)?plating.layout:['salad','pasta'].includes(mode)?'mixed':mode==='toast'?'layered':'plated';
   const omitted=[];
   const parts=dish.ingredients.flatMap(({name,amount,optional},index)=>{
    if(optional)return [];
    const label=clean(name);
-   const visual=/\b(?:spring onion|scallion)s?\b/.test(label)?['pod','#659651']:
+   const visual=/^(?:soy sauce|ginger|garlic|chilli flakes|water|sesame oil|olive oil|stock|broth)$/i.test(label)?null:
+    /\b(?:spring onion|scallion)s?\b/.test(label)?['pod','#659651']:
+    /\bchicken\b/.test(label)&&!/mince|ground/.test(label)?['chicken','#d19b62']:
     /\bpasta|penne|rigatoni\b/.test(label)?['pasta','#d39848']:
     /\b(?:green beans|asparagus|snow peas)\b/.test(label)?['pod','#4b812c']:
     /\b(?:baby )?potatoes?\b/.test(label)&&!/sweet/.test(label)?['potato','#c88e45']:
@@ -50,10 +57,13 @@
     return [];
    }
    const [shape,color]=visual;
-   const cut=info.get(index);
-   return [{name,shape,color,cut:cuts.includes(cut)?cut:'',amount:String(amount||'')}];
+   const {cut,placement}=info.get(index)||{};
+   const band=layout==='layered'&&['grain','bread'].includes(shape)?'base':
+    shape==='wedge'?'side':(mixed&&placement==='base'&&shape!=='grain')?'mixed':
+    placements.includes(placement)?placement:layout==='mixed'?'mixed':layout==='layered'?'topping':'side';
+   return [{name,shape,color,cut:cuts.includes(cut)?cut:'',placement:band,amount:String(amount||'')}];
   });
-  return {title,mode,method,parts,omitted};
+  return {title,mode,method,layout,parts,omitted};
  }
 
  function rng(seed){
@@ -158,17 +168,21 @@
     6,25,rgb('#f6db71'),MATERIAL.citrus,side===0);
   }
  }
- function placeFood(vertices,part,x,y,z,turn,rnd,method,small,scale){
+ function placeFood(vertices,part,x,y,z,turn,rnd,method,small,scale,layout){
   const c=rgb(part.color),cin=part.shape==='fillet'&&!/tuna/i.test(part.name);
   if(cin){fillet(vertices,x,y,z,turn,part,method);return}
   if(part.shape==='wedge'){wedge(vertices,x,y,z,turn,c);return}
   const grain=part.shape==='grain',pasta=part.shape==='pasta';
-  const roughCount={grain:170,noodles:20,pasta:32,potato:8,pod:15,leaf:10,floret:11,roast:5,cube:8,bean:38,fruit:8,slice:8,oval:4,curl:7,bread:2,flakes:16,cream:4};
+  const roughCount={grain:220,noodles:24,pasta:35,potato:8,pod:15,leaf:12,floret:11,chicken:11,roast:5,cube:8,bean:38,fruit:8,slice:8,oval:4,curl:7,bread:2,flakes:16,cream:4};
   const count=Math.max(2,Math.round((roughCount[part.shape]||8)*(small?.64:1)*scale));
+  if(grain&&part.placement==='base'){
+   ellipsoid(vertices,x,y+.10,z,1.34,.27,1.12,turn,c,MATERIAL.grain,22,.13);
+  }
   for(let i=0;i<count;i++){
    const t=rnd()*TAU,r=Math.sqrt(rnd()),a=turn+rnd()*TAU;
-   const spread=(small?.66:.86)*Math.sqrt(scale),px=x+r*Math.cos(t)*spread,pz=z+r*Math.sin(t)*spread*.8;
-   const py=y+(1-r)*(grain?.29:.16)+rnd()*.045;
+   const spread=(part.placement==='base'?1.28:part.placement==='mixed'?1.32:part.placement==='topping'?.58:small?.66:.86)*Math.sqrt(scale);
+   const px=x+r*Math.cos(t)*spread,pz=z+r*Math.sin(t)*spread*.8;
+   const py=y+(1-r)*(grain?.32:.16)+(grain&&part.placement==='base'?.19:0)+rnd()*.07;
    const tint=c.map(v=>Math.min(1,v*(.84+rnd()*.24)));
    const s=(.86+rnd()*.27)*(small?.86:1);
    switch(part.shape){
@@ -184,8 +198,13 @@
     case 'noodles':noodle(vertices,px,py,pz,a,tint,.034*s);break;
     case 'pasta':ellipsoid(vertices,px,py+.07,pz,.22*s,.075*s,.068*s,a,tint,MATERIAL.grain,12);break;
     case 'cube':roundedCube(vertices,px,py,pz,.27*s,a,tint);break;
-    case 'grain':ellipsoid(vertices,px,py,pz,.087*s,.024*s,.039*s,a,tint,MATERIAL.grain,8);break;
+    case 'grain':ellipsoid(vertices,px,py,pz,.094*s,.029*s,.044*s,a,tint,MATERIAL.grain,9);break;
     case 'bean':ellipsoid(vertices,px,py+.03,pz,.115*s,.065*s,.088*s,a,tint,MATERIAL.grain,11);break;
+    case 'chicken':{
+     const strips=part.cut!=='diced'&&(part.cut==='sliced'||layout!=='plated');
+     ellipsoid(vertices,px,py+.16,pz,(strips?.36:.44)*s,(strips?.10:.17)*s,(strips?.17:.27)*s,a,tint,MATERIAL.roast,18,.095);
+     break;
+    }
     case 'roast':ellipsoid(vertices,px,py+.19,pz,.5*s,.18*s,.28*s,a,tint,MATERIAL.roast,18,.13);break;
     case 'bread':ellipsoid(vertices,x+(i-.5)*.34,y+.065,z,.61*s,.14,.46*s,turn,tint,MATERIAL.roast,20,.12);break;
     case 'cream':ellipsoid(vertices,px,py+.03,pz,.29*s,.102*s,.23*s,a,tint,MATERIAL.liquid,15);break;
@@ -197,7 +216,7 @@
   }
  }
  function makeMesh(scene){
-  const vertices=[],mode=scene.mode,base=rgb('#efe5d5'),bottom=mode==='soup'?.42:.17,shadows=new Float32Array(30);
+  const vertices=[],mode=scene.mode,base=rgb(mode==='bowl'?'#e7eadf':mode==='pasta'?'#ece4d9':'#efe5d5'),bottom=mode==='soup'?.42:.17,shadows=new Float32Array(30);
   const bowl=['bowl','salad','soup'].includes(mode);
   surface(vertices,(u,v)=>[(u-.5)*34,-.12,(v-.5)*34],1,1,rgb('#cbb398'),MATERIAL.table,true);
   if(mode==='glass'){
@@ -214,15 +233,18 @@
     surface(vertices,transform(x,.5,0,-.18,(u,v)=>{const a=(u-.05)*TAU*.86;return [.53*Math.sin(a),.42*Math.cos(a),-1.16+2.3*v]}),36,9,rgb('#dbb27b'),MATERIAL.roast,true);
    }
   }
-  const rnd=rng(scene.title),n=scene.parts.length;
-  scene.parts.slice(0,10).forEach((part,i)=>{
+  const rnd=rng(scene.title+scene.parts.map(p=>p.name).join('|'));
+  const order={base:0,mixed:1,topping:2,side:3};
+  const parts=scene.parts.slice(0,10).sort((a,b)=>order[a.placement]-order[b.placement]);
+  const n=parts.length,hasBase=parts.some(p=>p.placement==='base');
+  parts.forEach((part,i)=>{
    const angle=.38+i*TAU/n,compact=bowl||n>4||mode==='wrap',bulk=part.shape==='fillet'?1.06:part.shape==='wedge'?.84:.97;
-   const radius=n===1?0:(compact?.88:1.02)*bulk;
+   const radius=n===1||part.placement==='base'?0:part.placement==='mixed'?.23:part.placement==='topping'?.61:(compact?.91:1.12)*bulk;
    const quantity=Number(part.amount.match(/\b(\d+)\s*g\b/i)?.[1]||180);
    const scale=Math.max(.65,Math.min(1.22,.64+quantity/360));
    const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
    shadows.set([x,z,part.shape==='wedge'?.54:part.shape==='fillet'?1.02:.73],i*3);
-   placeFood(vertices,part,x,bottom,z,angle+1,rnd,scene.method,compact,scale);
+   placeFood(vertices,part,x,bottom+(hasBase&&part.placement==='topping'?.35:0),z,angle+1,rnd,scene.method,compact,scale,scene.layout);
   });
   return {vertices:new Float32Array(vertices),shadows};
  }

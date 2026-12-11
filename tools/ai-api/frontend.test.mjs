@@ -20,10 +20,10 @@ const skinSource = html.slice(skinBegin, skinEnd);
 const shotSource = html.slice(html.indexOf('const ANG='), html.indexOf('const SPOTS='));
 const skinReviewSource = html.slice(html.indexOf('function skinGroupKey('), html.indexOf('/* ---------- 护肤：'));
 
-const key = 'test-personal-worker-secret-1234567890';
+const key = '0'.repeat(32);
 const defaultConfig = () => ({
   p: 'cloudflare', keys: { cloudflare: key }, models: {},
-  endpoints: { cloudflare: 'https://xiyan-ai.example.workers.dev' },
+  endpoints: { cloudflare: 'https://ai.example.invalid' },
 });
 const plain = value => JSON.parse(JSON.stringify(value));
 const response = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
@@ -256,16 +256,16 @@ test('every executable inline script parses as JavaScript', () => {
 test('Worker URL accepts HTTPS origins and local development, with one fixed analysis path', () => {
   const h = harness();
   const accepted = new Map([
-    ['https://ai.example.workers.dev/', 'https://ai.example.workers.dev'],
-    [' https://ai.example.workers.dev/analyze/ ', 'https://ai.example.workers.dev'],
+    ['https://ai.example.invalid/', 'https://ai.example.invalid'],
+    [' https://ai.example.invalid/analyze/ ', 'https://ai.example.invalid'],
     ['http://localhost:8787/analyze', 'http://localhost:8787'],
     ['http://127.0.0.1:8787/', 'http://127.0.0.1:8787'],
     ['http://[::1]:8787/', 'http://[::1]:8787'],
   ]);
   for (const [url, expected] of accepted) assert.equal(h.api.aiWorkerURL(url), expected, url);
   for (const url of ['', 'not a URL', 'http://remote.example/', 'javascript:alert(1)',
-    'https://user:password@ai.example/', 'https://ai.example/?token=secret',
-    'https://ai.example/#secret', 'https://ai.example/other', 'https://ai.example/analyze/other']) {
+    'https://user@ai.example.invalid/', 'https://ai.example.invalid/?debug=1',
+    'https://ai.example.invalid/#fragment', 'https://ai.example.invalid/other', 'https://ai.example.invalid/analyze/other']) {
     assert.equal(h.api.aiWorkerURL(url), '', url);
   }
 });
@@ -287,7 +287,7 @@ test('text analysis sends the personal key to POST /analyze and returns the answ
   assert.deepEqual(plain(answer), { summary: 'A useful review' });
   assert.equal(h.calls.length, 1);
   const { url, init } = h.calls[0];
-  assert.equal(url, 'https://xiyan-ai.example.workers.dev/analyze');
+  assert.equal(url, 'https://ai.example.invalid/analyze');
   assert.equal(init.method, 'POST');
   assert.equal(init.headers.authorization, 'Bearer ' + key);
   assert.equal(init.credentials, 'omit');
@@ -804,7 +804,7 @@ test('local meal calories require grams and an exact reference for every listed 
     slice('const AFCD_MEAL=', 'const FOOD_RULE='),
     slice('function foodProfile(', 'function foodBalance('),
     slice('const foodNumber=', 'function phoFromAI('),
-    slice('function portionEstimate(', 'function phoPrompt(')
+    slice('function measuredFoods(', 'function phoPrompt(')
   ].join('\n'),ctx);
   const estimate=ctx.portionEstimate('100 grams cooked white rice, 100 g hard-boiled egg');
   assert.deepEqual(plain(ctx.foodEnergy(estimate)),[290,300]);
@@ -1220,33 +1220,42 @@ test('Cook has a dedicated Food tab, with its own render path and saved selectio
   assert.doesNotMatch(html.slice(html.indexOf('<div id="fp-meals"'),html.indexOf('<div id="fp-cook"')),/cook-ingredients/);
 });
 
-test('meal reminder and quick log share the compact form and preserve their actions', () => {
-  const meals = [], saves = [], routes = [];
-  let photoClicks = 0, sheetHTML = '', sheetType = '';
-  const fields = {'#mqslot':{value:'加餐'}, '#mq':{value:'Yoghurt and berries'}, '#mealphoto':{click:()=>{photoClicks++}}};
-  const context = vm.createContext({
-    SLOTS:['早餐','午餐','晚餐','加餐'], slotN:s=>({'早餐':'Breakfast','午餐':'Lunch','晚餐':'Dinner','加餐':'Snack'})[s],
-    TODAY:'2026-12-09', S:{}, guessSlot:()=>'午餐', aiNow:()=>({img:true}), esc:String,
-    recentMeals:()=>['Salmon and greens','Yoghurt and fruit'],
-    sheet:(s,type)=>{sheetHTML=s;sheetType=type}, $:id=>fields[id], hm:()=>'13:00', day:()=>({meals}),
-    save:k=>saves.push(k), closeSheet:()=>{}, mqFood:log=>routes.push(log), mealSaved:()=>{},
-  });
-  const mealForm = html.slice(html.indexOf('function mqHTML('),html.indexOf('function mqFood('));
-  const handlers = html.slice(html.indexOf('const H={'),html.indexOf("document.addEventListener('click',e=>{const b=e.target.closest('[data-act]')"));
-  vm.runInContext(mealForm+handlers+'\nH.todaymeal();H.mqlog(null,"午餐");',context);
-  assert.equal(sheetType,'meal');
-  assert.match(sheetHTML,/Log a meal[\s\S]*<option value="午餐" selected>Lunch[\s\S]*Save meal/);
-  assert.doesNotMatch(sheetHTML,/Skip lunch|Remind me later|Use recent meal/);
-  assert.deepEqual(meals.map(({slot,text})=>[slot,text]),[['加餐','Yoghurt and berries']]);
-  assert.deepEqual(saves,['2026-12-09']);
-  assert.deepEqual(routes,[true]);
-  const reminder = context.mqHTML('午餐');
-  assert.match(reminder,/Lunch time[\s\S]*Use recent meal: Salmon and greens[\s\S]*Save meal[\s\S]*Take a photo[\s\S]*Remind me later[\s\S]*Skip lunch/);
-  assert.doesNotMatch(reminder,/Yoghurt and fruit|id="mqslot"/);
-  vm.runInContext('H.mqpho(null,"午餐")',context);
-  assert.equal(context.S.slot,'加餐');
-  assert.equal(photoClicks,1);
-  assert.deepEqual(routes,[true,false]);
+test('meal rhythm learns later lunches and keeps breakfast reminders optional', () => {
+  const f=vm.createContext({});
+  vm.runInContext(readFileSync(new URL('../../meal-rhythm.js',import.meta.url),'utf8'),f);
+  const days=Object.fromEntries(['2026-12-07','2026-12-08','2026-12-09','2026-12-10'].map((d,i)=>
+    [d,{meals:[{slot:'午餐',t:['15:33','15:41','15:52','15:45'][i]},{slot:'晚餐',t:'20:10'}]}]));
+  const rhythm=f.MealRhythm.profile(days,'2026-12-11','auto');
+  const morning=new Date(2026,11,11,8,30);
+  assert.equal(f.MealRhythm.check(rhythm,[],{},morning),null);
+  assert.equal(f.MealRhythm.profile(days,'2026-12-11','on').windows[0].remind,true);
+  const lunch=new Date(2026,11,11,15,44);
+  assert.equal(f.MealRhythm.assign(rhythm,[],15*60+44).slot,'午餐');
+  assert.equal(f.MealRhythm.check(rhythm,[],{},lunch).time,15*60+45);
+  assert.equal(f.MealRhythm.check(rhythm,[{slot:'午餐',t:'15:37'}],{},lunch),null);
+  assert.equal(f.MealRhythm.check(rhythm,[],{'午餐':{skip:true}},lunch),null);
+  const waiting=f.MealRhythm.check(rhythm,[],{'午餐':{waiting:true,until:lunch.getTime()+1000}},lunch);
+  assert.equal(waiting.waiting,true);
+  assert.equal(waiting.longer,false);
+  assert.match(html,/<button[^>]+id="meal-check"[^>]*>Analyze with AI/);
+  assert.match(html,/<details class="meal-context"><summary>Meal time and reminders/);
+});
+
+test('3D uses different dishes and food placement for stir-fries and rice bowls', () => {
+  const ctx=vm.createContext({});
+  for(const file of ['cook-visuals.js','cook-plate-3d.js']){
+    vm.runInContext(readFileSync(new URL('../../'+file,import.meta.url),'utf8'),ctx);
+  }
+  const ingredients=[{name:'Chicken breast',amount:'280 g'},{name:'Baby spinach',amount:'100 g'},{name:'Jasmine rice',amount:'150 g'},{name:'Soy sauce',amount:'1 tsp'}];
+  const make=title=>ctx.CookPlate3D.recipeScene({title,ingredients,steps:['Stir-fry the chicken and spinach.']});
+  const fried=make('Chicken and spinach stir-fry'),bowl=make('Soy chicken and spinach rice bowls');
+  assert.equal(fried.layout,'mixed');
+  assert.equal(bowl.layout,'layered');
+  assert.equal(fried.parts[0].shape,'chicken');
+  assert.equal(fried.parts[0].placement,'mixed');
+  assert.equal(bowl.parts[2].placement,'base');
+  assert.equal(bowl.parts[0].placement,'topping');
+  assert.ok(bowl.parts.every(x=>x.name!=='Soy sauce'));
 });
 
 test('one evidence button opens the group of valid source identifiers', () => {
