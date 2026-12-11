@@ -158,42 +158,6 @@
   });
  }
 
- function drawPlate(canvas, scene, rotation = 0) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return false;
-  const {width, height} = canvas;
-  const angle = rotation * Math.PI / 180, sin = Math.sin(angle), cos = Math.cos(angle);
-  const random = randomFor(scene.title + scene.ingredients.join('|'));
-  const project = (x, y, z = 0) => [x*cos-y*sin, (x*sin+y*cos)*.65-z];
-  const pieces = scene.ingredients.map(ingredientForm).filter(Boolean).slice(0,10);
-  if (!pieces.length) return false;
-  const bowl = /bowl|soup|stew|porridge/i.test(scene.title);
-  ctx.clearRect(0,0,width,height);
-  ctx.save();
-  const scale = Math.min(width/400,height/230);
-  ctx.translate(width/2,height*.56);
-  ctx.scale(scale,scale);
-  const shadow = ctx.createRadialGradient(12,22,27,12,22,157);
-  shadow.addColorStop(0,'#70533e80'); shadow.addColorStop(1,'#70533e00');
-  ellipse(ctx,12,19,160,94,0,shadow);
-  ellipse(ctx,0,bowl?17:8,bowl?116:140,bowl?72:89,0,clay(ctx,-32,-8,138,'#c7b98c'));
-  ellipse(ctx,0,0,142,93,0,clay(ctx,-18,-25,148,'#f3ead3'));
-  ellipse(ctx,0,-1,136,88,0,'#e8d6af');
-  ellipse(ctx,0,-2,134,86,0,'#f8efd9');
-  ellipse(ctx,0,0,bowl?119:108,bowl?77:70,0,clay(ctx,-20,-23,103,bowl?'#dbc695':'#e9dac0'));
-  ellipse(ctx,0,1,bowl?112:104,bowl?72:68,0,clay(ctx,-5,-7,97,'#f1e5cb'));
-  const parts = pieces.flatMap(([shape,color],i) => {
-   const turn = i * (TAU/pieces.length) - Math.PI*.76;
-   const offset = pieces.length === 1 ? 0 : pieces.length < 4 ? 44 : 50;
-   const spread = shape==='grain'?7:0;
-   return pile(shape,color,Math.cos(turn)*offset,Math.sin(turn)*offset,spread+9+60/Math.sqrt(pieces.length),random);
-  });
-  parts.sort((a,b) => project(a.x,a.y)[1] - project(b.x,b.y)[1]);
-  parts.forEach(part => drawPart(ctx,project,part,angle));
-  ctx.restore();
-  return true;
- }
-
  function ingredientArt(name) {
   const form = ingredientForm(name);
   if (!form) return '';
@@ -209,5 +173,5 @@
   return canvas.toDataURL('image/png');
  }
 
- globalThis.CookVisuals = { drawPlate, ingredientArt };
+ globalThis.CookVisuals = { ingredientForm, ingredientArt };
 })();

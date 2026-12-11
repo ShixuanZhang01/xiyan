@@ -876,6 +876,34 @@ test('meal energy uses verified per-100-g values, portion ranges, and no mislead
   assert.equal(fried.items[0].ref, null);
 });
 
+test('Meal sends measured text and photos to AI and keeps exact AFCD portions for measured text', async () => {
+  const fields = {'#meal':{value:'200 g cooked white rice'}};
+  const S = {busy:{},ms:[],pho:null};
+  const requests=[];
+  const f=foodHarness({
+    S,$:id=>fields[id],aiNow:()=>({n:'AI',img:true}),
+    aiJSON:async(prompt,images)=>{
+      requests.push({prompt,images});
+      return {desc:'Plain cooked white rice',incomplete:false,assessment:'Rice provides carbohydrates.',
+        profile:{kind:'side',plant:false,protein:false,fibre:false,discretionary:false,carb:true},
+        items:[{name:'Plain cooked white rice',afcd:'F007661',gramsLo:75,gramsHi:150}]};
+    },
+    shrink:async file=>({file}),rMealPho:()=>{},render:()=>{},
+  });
+  // The real render helper exits early without visible fields.
+  await f.estimateMeal();
+  assert.match(requests[0].prompt,/200 g cooked white rice/);
+  assert.deepEqual(plain(S.pho.items[0].grams),[200,200]);
+  assert.equal(S.pho.assessment,'Rice provides carbohydrates.');
+  fields['#meal'].value='';
+  await f.estimateMeal(['meal-photo']);
+  assert.deepEqual(plain(requests[1].images),[{file:'meal-photo'}]);
+  assert.match(requests[1].prompt,/different views of ONE meal/);
+  assert.deepEqual(plain(S.pho.items[0].grams),[75,150]);
+  assert.equal(S.pho.source,'photo');
+  assert.equal(S.pho.profile.carb,true);
+});
+
 test('meal balance separates unknown components and snacks from complete main meals', () => {
   const f = foodHarness();
   const main = f.foodProfile({kind:'main',plant:true,protein:true,fibre:false,discretionary:null});
@@ -1018,6 +1046,33 @@ test('recipes rank by usable ingredients and training fit and filter Indian or i
   assert.equal(picks[0].buy.length,0);
   assert.deepEqual(plain(picks[1].buy.map(i=>i.name)),['broccoli']);
   assert.match(f.cookDishHTML(picks[0],0),/Best fit[\s\S]*25 min · 2 serves[\s\S]*Uses 3 ingredients[\s\S]*Check your pantry[\s\S]*1 tsp[\s\S]*How to make it[\s\S]*75°C[\s\S]*sportfuel/);
+});
+
+test('Cook only credits selected ingredients and carries the AI pick and cut into the 3D scene', () => {
+  const f=foodHarness();
+  const basket=['Barramundi','Baby potatoes','Green beans'];
+  const result=f.normCook({
+    inventory:[...basket.map(name=>({name,source:name})),{name:'Bell peppers',source:'peppers'}],recommended:0,
+    reason:'Fits the basket and includes fish and greens.',
+    recipes:[{title:'Roast barramundi and potatoes',cuisine:'Australian',minutes:35,servings:2,
+      ingredients:[{stock:0,amount:'300 g'},{stock:1,amount:'350 g'},{stock:2,amount:'180 g'},{stock:3,name:'Bell peppers',amount:'100 g'}],
+      steps:['Halve and roast the potatoes.','Roast the fish with the vegetables.'],
+      plating:{style:'plate',method:'roasted',parts:[{index:1,cut:'halved'},{index:9,cut:'whole'}]}}]
+  },basket.join(', '),false,basket);
+  const dish=result.recipes[0];
+  assert.equal(dish.used,3);
+  assert.equal(dish.ingredients[3].state,'buy');
+  assert.match(dish.aiReason,/fits the basket/i);
+  assert.deepEqual(plain(dish.plating.parts),[{index:1,cut:'halved'}]);
+  const ctx=vm.createContext({});
+  for(const file of ['cook-visuals.js','cook-plate-3d.js']){
+    vm.runInContext(readFileSync(new URL('../../'+file,import.meta.url),'utf8'),ctx);
+  }
+  const scene=ctx.CookPlate3D.recipeScene(dish);
+  assert.equal(scene.method,'roasted');
+  assert.deepEqual(plain(scene.parts.map(p=>[p.shape,p.cut])),[['fillet',''],['potato','halved'],['pod',''],['slice','']]);
+  const worker=readFileSync(new URL('../../sw.js',import.meta.url),'utf8');
+  assert.match(worker,/const CORE = .*'cook-plate-3d\.js'/);
 });
 
 test('photo recipes propose dishes in one request and keep typed amounts editable', async () => {
