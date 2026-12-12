@@ -1,0 +1,72 @@
+/* Shared controls and flexible layouts for small phones and larger displays. */
+html,body,button,textarea,input,select {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+:root {--type-caption:13px;--type-text:15px;--type-section:19px;--type-title:25px}
+main :is(h1,.tti,.profile-title,.meal-hero h2,.cook-hero h2) {font-size:var(--type-title);letter-spacing:-.035em}
+main h2 {font-size:var(--type-section)}
+main :is(.sub,.d) {font-size:var(--type-caption)}
+main .btn:disabled,main .btn.em:disabled {background:var(--field);color:var(--mut);box-shadow:none;border:1px solid var(--line);opacity:.72}
+#meal-camera {background:var(--soft);color:var(--emi)}
+.meal-actions:has(#meal-check:disabled) #meal-camera:not(:disabled),#skinc:has(#saveskin[hidden]) #photobtn {background:var(--primary);color:var(--on-primary);border-color:transparent}
+#meal-camera svg {vertical-align:middle}
+#reuse-care,#repeat-meal {text-align:left;margin:6px 0;overflow-wrap:anywhere}
+.skin-composer:has(#cnote:not(:placeholder-shown)) #reuse-care {display:none}
+.brand-line,.brand-line>span {display:flex;align-items:center;justify-content:space-between}
+.brand-line>span {font-weight:730;letter-spacing:-.6px;font-size:20px;color:var(--emi);gap:4px}
+.brand-line svg {width:27px}
+#fp-sup .ujump {margin:8px 0 14px;padding:0;flex-wrap:wrap;gap:6px}
+#fp-sup .ujump button {flex:1 0 auto;font-size:13px;padding:5px 9px;min-height:38px}
+.sup-info summary {font-size:14px;color:var(--emi);padding:6px 0;cursor:pointer}
+#v-train .days-frame {display:flex;gap:5px;align-items:center;margin:12px -9px 4px}
+#v-train #tstrip {margin:0;padding:0;scroll-padding-inline:0;gap:6px;scroll-snap-type:x mandatory;flex:1;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+#tstrip .tdy {min-width:0;flex:0 0 calc((100% - 24px)/5);scroll-snap-align:start}
+.day-step {border:0;background:transparent;min-width:26px;font-size:25px;line-height:1;min-height:52px;color:var(--emi);padding:1px}
+.ins-glyph {display:inline-flex;color:var(--emi)}
+.ins-glyph svg,.trend-empty svg {width:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trend-empty {display:grid;justify-items:center;gap:8px;padding:20px 12px;color:var(--mut);font-size:14px;text-align:center}
+.trend-empty svg {width:42px;color:var(--emi)}
+.ins-plot-panel:has(.trend-empty) figcaption,.ins-plot-panel .ins-plot-wrap[hidden] {display:none}
+#lag-list .lag-row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lag-row small {display:block;color:var(--mut)}
+.lag-row b {white-space:nowrap;color:var(--emi)}
+.ui-line {display:inline-block;vertical-align:middle;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+h2>.ui-line {color:var(--emi);margin-right:7px}
+#quick-log summary {list-style:none;display:flex;align-items:center;justify-content:space-between}
+#quick-log summary::-webkit-details-marker {display:none}
+#quick-log summary:after {content:'+';font-size:20px}
+#quick-log[open] summary:after {content:'−'}
+#v-food .meal-weights input {border-radius:10px;padding:8px 10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+.balance-description {margin-top:6px;font-size:14px;color:var(--emi)}
+.photo-guide {position:relative;display:grid;place-items:center;overflow:hidden}
+.photo-guide::before,.photo-guide::after {content:"";position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 0 1px #000)}
+.photo-guide::before {inset:8% 19% 8%;border-radius:48%;border:1px dashed #fff9}
+.photo-guide::after {top:41%;width:78%;border-top:1px dashed #fff9}
+#quick-log summary {font-size:16px;font-weight:650;color:var(--emi);cursor:pointer}
+#quick-log :is(p,textarea,input,button) {margin-top:10px}
+#quick-log input[type=file] {width:100%;font-size:13px;margin-bottom:4px}
+#quick-log label[for=quick-images] {display:none}
+#quick-result label {display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14px;overflow-wrap:anywhere}
+#quick-result label input {flex:none;width:20px;height:20px;margin:0;accent-color:var(--emi)}
+@media (max-width:365px) {
+ #ftabs button,.utabs [role=tab] {padding-inline:3px;font-size:12px}
+ #tstrip .tdy {flex-basis:calc((100% - 18px)/4)}
+ #v-train #tstrip .tdy {padding-inline:2px}
+}
+@media (min-width:1024px) {
+ main>.wrap {max-width:min(1160px,92vw)}
+ main .view.on:is(#v-ins,#v-set,#v-train),#v-food.on :is(#fp-meals,#fp-menu,#fp-sup):not([hidden]),#sp-care:not([hidden]),#sp-photo:not([hidden]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px 22px}
+ main .view.on:is(#v-ins,#v-set,#v-train)>.card,main [role=tabpanel]>.card {margin-block:0}
+ #ins-week,#ins-ai,#fs-log,.skin-composer,#skinc,.work-start,#supcard,.profile-identity {grid-column:1;grid-row:span 3}
+ #ins-trend,#fs-today,#care-today,#fold-work-details,.profile-settings {grid-column:2}
+ #yesterday-review,.brand-line,#fp-sup .ujump {grid-column:1/-1}
+ #v-set .profile-group-title {grid-column:2;grid-row:2}
+ #v-set .profile-identity {grid-row:2/5}
+ #fp-cook:not([hidden]) {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+ #fp-cook>.cook-hero,#fp-cook>.cook-entry,#note-book,#cook-basket {grid-column:1}
+ #cook-output {grid-column:2;grid-row:1/6;position:sticky;top:80px;max-height:calc(100dvh - 166px);overflow:auto;overscroll-behavior:contain}
+ #fp-cook:has(#cook-results:empty):has(#cook-note-picks:empty) {display:block}
+ #fp-cook>.cook-basket .basket-items {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #fp-cook>.cook-entry {margin-bottom:14px}
+ #cook-output:has(.note-discover) #cook-results .cook-result-head button {display:none}
+ #ins-trend,#ins-ai {margin-top:0}
+ #v-train .tstrip .tdy {flex-basis:calc((100% - 36px)/7)}
+}
