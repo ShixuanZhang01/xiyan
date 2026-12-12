@@ -858,6 +858,7 @@ test('backup status shows the current sync error and clears it after retry', () 
 const foodSource = html.slice(html.indexOf('const AFCD_MEAL='), html.indexOf('let FTAB=null;'));
 function foodHarness(globals = {}) {
   const context = vm.createContext({ SRC: {}, METHODS: [], methN: x => x, LS: new Map(), ...globals });
+  vm.runInContext(readFileSync(new URL('../../day-guide.js',import.meta.url),'utf8'),context);
   vm.runInContext(foodSource, context);
   return context;
 }
@@ -992,7 +993,7 @@ test('a long screenshot keeps its readable parts and rechecks mains once when ne
   assert.equal(requests.length,2);
   assert.match(requests[0].prompt,/read mains first/i);
   assert.match(requests[1].prompt,/up to 8 readable meal-sized mains/i);
-  assert.match(results.innerHTML,/Top picks[\s\S]*Crispy skin salmon[\s\S]*Estimated meal balance 8–10\/10/);
+  assert.match(results.innerHTML,/Top picks[\s\S]*Crispy skin salmon[\s\S]*Estimated meal balance [\s\S]*?4–5\/5/);
   assert.doesNotMatch(results.innerHTML,/脆皮三文鱼/);
   vm.runInContext('menuDraft.showTranslation=true;rMenu()',f);
   assert.match(results.innerHTML,/Chinese translation[\s\S]*牛油果酱配莎莎酱[\s\S]*脆皮三文鱼/);

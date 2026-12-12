@@ -1,4 +1,23 @@
-/* Imported posts have their own visual hierarchy, separate from illustrations. */
+/* Recipe sources and one-time, device-only connection. */
+#cook-note-picks.live-picks {min-height:calc(100vh - 178px);min-height:calc(100svh - 178px)}
+#cook-note-picks.live-picks .note-photo img {display:block;max-height:min(82vw,430px);background:var(--field)}
+#cook-note-picks.live-picks .note-lead {margin-top:10px}
+#note-live {scroll-margin-top:calc(env(safe-area-inset-top,0px) + 88px)}
+#note-live summary {flex-wrap:wrap}
+#note-live [hidden] {display:none!important}
+#note-live-badge {font-size:12px;color:var(--mut);font-weight:500}
+#note-live-guide a {display:inline-block;color:var(--green);padding:6px 0}
+#note-live-config label {display:block;font-size:13px;margin:7px 0}
+#note-live-config>div,#cook-note-picks .live-line {display:flex;gap:10px;align-items:center;justify-content:space-between}
+#note-live-key {border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:16px;flex:1;min-width:0;min-height:42px;padding:8px 10px;border-radius:12px}
+#note-live-connect,#cook-note-picks .live-line [data-live-setup] {background:var(--primary);color:var(--on-primary);border:none}
+#cook-note-picks .live-line {font-size:14px;line-height:1.45;margin:8px 0 14px;color:var(--mut)}
+#cook-note-picks .live-line button {flex-shrink:0;min-height:40px}
+#cook-note-picks .live-line[role=status]:not(:has(button)) {padding:16px;border-radius:16px;background:var(--card)}
+#cook-note-picks .live-line[role=status]:not(:has(button)):after {content:'';width:18px;height:18px;flex-shrink:0;border:2px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:recipe-check .9s linear infinite}
+@keyframes recipe-check {to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#cook-note-picks .live-line[role=status]:after {animation:none!important}}
+@media (max-width:370px){#note-live summary {gap:5px}#note-live-badge{display:none}}
 #cook-output,#note-add,#note-book {scroll-margin-top:calc(env(safe-area-inset-top,0px) + 88px)}
 #fp-cook :is(.note-book,.note-dish,.note-discover) {background:var(--card);border:1px solid var(--hairline);border-radius:18px;box-shadow:var(--paper-shadow);overflow-wrap:anywhere;margin-bottom:14px}
 #fp-cook .note-book {padding:12px 15px}

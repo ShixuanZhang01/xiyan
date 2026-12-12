@@ -1,0 +1,35 @@
+/* The five-position scale uses the same nutrition rubric everywhere. */
+body .xy-rating,body .meal-review-grid .xy-rating,body .note-stats .xy-rating{display:inline-flex;align-items:center;flex-wrap:wrap;column-gap:7px;row-gap:2px;line-height:1.25;color:inherit;padding:0;margin:0;background:none;vertical-align:middle;font-variant-numeric:tabular-nums;font-size:inherit}
+.xy-rating b{font-weight:700;white-space:nowrap}
+.xy-rating .xy-stars{display:inline-block;background:linear-gradient(to right,#bd7215 var(--known),#e8b872 var(--known),#e8b872 var(--possible),var(--line) var(--possible));-webkit-background-clip:text;background-clip:text;color:transparent;font:normal 18px/1.3 Arial,sans-serif;letter-spacing:1px;white-space:nowrap}
+body .meal-review-grid .xy-rating{display:flex;flex-direction:column;align-items:flex-start;font-size:18px}
+#meal-edit-hint:not([hidden]){padding:9px 12px;border-left:3px solid var(--primary);margin:5px 0 10px;color:var(--ink);background:var(--soft);border-radius:0 12px 12px 0;font-size:14px;line-height:1.5}
+#meal-edit-hint[hidden]{display:none}
+.meal-weights>p{margin:0}
+#fp-cook .note-stats .xy-stars{font-size:15px}
+#work-pick .xy-goal,#work-pick .xy-goal>div {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#work-pick .xy-goal{justify-content:space-between;margin:12px 0 6px}
+#work-pick .xy-goal>div{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:3px}
+.xy-goal>div button{background:none;border:0;color:var(--mut);font-weight:600;font-size:14px;padding:7px 10px;min-height:38px;border-radius:13px}
+.xy-goal>div button[aria-pressed=true],.xy-goal>.mini{color:var(--on-primary);background:var(--primary)}
+.xy-goal>.mini{min-height:42px;border:none}
+.xy-hint,.xy-why{font-size:14px;line-height:1.48;margin:6px 0 12px;color:var(--mut)}
+.xy-why{color:var(--ink)}
+#work-pick .work-opts:has(>.work-tile:only-child){grid-template-columns:1fr}
+.xy-buddy{text-align:center;line-height:0;margin:0 auto 6px;pointer-events:none}
+.xy-buddy svg{display:inline-block;max-height:10svh}
+.xy-buddy .xy-hop{animation:xy-sway 2.4s ease-in-out infinite;transform-origin:58px 60px}
+.xy-buddy.training .xy-hop{animation:xy-lift 1.65s ease-in-out infinite}
+.xy-buddy.sleep .xy-hop{animation:xy-snooze 4s ease-in-out infinite}
+@keyframes xy-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3px)}}
+@keyframes xy-lift{0%,100%{transform:scale(1.04,.94)}40%,65%{transform:translateY(-4px)}}
+@keyframes xy-snooze{50%{transform:scale(1.03,.92)}}
+#timer:not(.timing-front) :is(#rest-tip,.xy-extend),#rest-tip:empty{display:none}
+#timer.timing-front .tbox{max-height:calc(100dvh - 32px);overflow:auto}
+#timer.timing-front .rest-actions{flex-wrap:wrap;gap:6px}
+#timer.timing-front .rest-mascot:has(.xy-buddy){display:block;height:auto;margin:0}
+#timer .xy-buddy svg{height:60px}
+#rest-tip{font-size:14px;line-height:1.5;margin:10px 0 5px;max-width:32ch}
+@media (prefers-reduced-motion:reduce){.xy-buddy .xy-hop{animation:none!important}}
+@media (forced-colors:active){.xy-stars{display:none!important}}
+@media (max-height:520px){.pane>.xy-buddy,#rest-mascot>.xy-buddy{display:none}}
