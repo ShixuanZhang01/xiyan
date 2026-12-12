@@ -1,0 +1,65 @@
+/* Imported posts have their own visual hierarchy, separate from illustrations. */
+#cook-output,#note-add,#note-book {scroll-margin-top:calc(env(safe-area-inset-top,0px) + 88px)}
+#fp-cook :is(.note-book,.note-dish,.note-discover) {background:var(--card);border:1px solid var(--hairline);border-radius:18px;box-shadow:var(--paper-shadow);overflow-wrap:anywhere;margin-bottom:14px}
+#fp-cook .note-book {padding:12px 15px}
+#fp-cook .note-book summary,#fp-cook .note-method summary {display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;font-weight:650;font-size:15px;min-height:36px}
+#fp-cook :is(.note-book,.note-method) summary::-webkit-details-marker {display:none}
+#fp-cook :is(.note-book,.note-method) summary:after {content:'';margin-left:auto;width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0;flex-shrink:0}
+#fp-cook :is(.note-book,.note-book details,.note-method)[open]>summary:after {transform:rotate(225deg)}
+#fp-cook :is(.note-brand,.note-kicker) {color:var(--terracotta);font-size:12px;font-weight:680}
+#fp-cook .note-brand {background:var(--pk);border-radius:8px;padding:5px 8px}
+#note-count {color:var(--mut);font-size:13px}
+#fp-cook :is(.note-book,.note-discover,.note-dish) .d {font-size:13px;line-height:1.5;color:var(--mut);margin:6px 0}
+#fp-cook :is(.note-row,.note-row a,.note-discover>div,#note-target,#note-target label) {display:flex;gap:10px;align-items:center;justify-content:space-between}
+#fp-cook .note-row {padding:8px 0;border-bottom:1px solid var(--hairline)}
+#fp-cook .note-row a {color:inherit;font-size:15px;text-decoration:none}
+.note-method img,.note-method .note-original {display:block;max-width:100%;height:auto;white-space:pre-line;padding:8px 0}
+#fp-cook .note-dish:not(.note-lead) .note-method img {width:100%;height:auto;object-fit:contain}
+.note-feedback {padding:11px 13px;margin:12px 0;background:var(--soft);color:var(--ink);font-size:14px;border-radius:12px}
+#fp-cook .note-feedback strong,#fp-cook .note-feedback a {display:block;color:var(--emi);font-size:13px}
+#fp-cook .note-feedback a {margin-top:8px;text-decoration:underline}
+#note-sync:not([hidden]) {display:flex;justify-content:space-between;gap:10px;align-items:center}
+#note-sync button {flex-shrink:0}
+#fp-cook .note-row a {margin-right:auto;flex-wrap:wrap}
+.note-row img,#note-preview img {border-radius:10px;width:60px;height:56px;object-fit:cover;display:block}
+#fp-cook .note-row button {font-size:12px;padding:10px 3px;background:none;border:0;color:var(--terracotta)}
+#note-add,#note-scan {color:var(--emi);margin-top:10px;border-top:1px solid var(--hairline);padding-top:8px}
+#note-form fieldset {padding:0;border:0;margin:0;min-width:0}
+#note-form label,#note-target label {display:block;margin:12px 0 6px;font-size:14px;font-weight:600;color:var(--ink)}
+#note-form input,#note-form textarea,#note-target input {display:block;width:100%;padding:10px;margin-top:6px;background:var(--field);border:1px solid var(--line);border-radius:10px;font-size:16px;line-height:1.4;min-height:42px;font-weight:400;color:var(--ink);font-family:inherit}
+#note-form input[type=file] {font-size:13px;padding:9px 5px}
+#note-preview {float:right}
+#note-form small {display:block;color:var(--mut);font-weight:400}
+#note-message:not(:empty) {font-size:14px;color:var(--terracotta);margin:10px 0}
+#note-target {margin:0 0 12px}
+#note-target label {margin:0;flex:1;font-weight:500}
+#note-target input {width:84px;margin:0}
+#fp-cook .note-discover {padding:13px 16px}
+#fp-cook .note-discover strong {font-size:17px;letter-spacing:-.4px}
+#fp-cook .note-dish {overflow:hidden}
+#fp-cook .note-dish a {color:inherit;text-decoration:none}
+#fp-cook .note-photo {display:block;line-height:0;background:var(--field)}
+#fp-cook .note-photo img {width:100%;height:auto;max-height:min(75vw,420px);object-fit:contain}
+#fp-cook .note-body {padding:15px 16px}
+#fp-cook .note-dish:not(.note-lead) .note-photo {float:right;margin:14px 14px 6px 8px;border-radius:12px;overflow:hidden}
+#fp-cook .note-dish:not(.note-lead) img {width:84px;height:84px;object-fit:cover}
+#fp-cook .note-body h3 {font-size:20px;color:var(--ink);margin:4px 0 10px;line-height:1.22;font-weight:670;letter-spacing:-.45px}
+#fp-cook .note-lead h3 {font-size:25px}
+#fp-cook .note-body p {font-size:14px;margin:8px 0 0}
+.note-stats {display:flex;flex-wrap:wrap;gap:6px}
+.note-stats span {font-size:13px;font-weight:600;color:var(--emi);background:var(--soft);padding:5px 9px;border-radius:9px}
+#fp-cook .note-method {clear:both;margin-top:12px;padding:6px 0;border-top:1px solid var(--line);color:var(--emi)}
+#fp-cook .note-method ol {padding-left:20px;font-size:15px;color:var(--ink)}
+#fp-cook .note-method li {margin:9px 0}
+#fp-cook .note-method a {text-decoration:underline;font-size:14px}
+#fp-cook .note-query {display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;font-size:15px;line-height:1.3;font-weight:590;color:var(--emi);padding:11px 0;min-height:44px;border-top:1px solid var(--hairline)}
+#fp-cook .note-discover .note-query:last-child {padding-bottom:2px}
+#fp-cook .note-log,#note-more {width:100%;margin:6px 0;min-height:44px}
+#fp-cook .note-log:not(:disabled) {background:var(--primary);color:var(--on-primary);border:0}
+#note-more[aria-expanded=true]::after {content:' ↑'}
+#note-more[aria-expanded=false]::after {content:' ↓'}
+#fp-cook #cook-output [hidden] {display:none!important}
+#fp-cook .cook-result-head {flex-wrap:wrap;gap:4px 10px;align-items:center}
+#fp-cook .cook-result-head h2 {font-size:21px;line-height:1.25;text-transform:none;letter-spacing:-.55px}
+#fp-cook .cook-result-head button {flex-shrink:0}
+@media (max-width:375px) {#fp-cook .note-discover>div {flex-wrap:wrap}#fp-cook .note-book {padding:11px}}
