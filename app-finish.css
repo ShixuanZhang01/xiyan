@@ -1,0 +1,321 @@
+/* The existing high-specificity dark theme overrides the daylight palette. */
+:root {
+  --bg:#f8f5f0;
+  --card:#fff;
+  --ink:#34312e;
+  --mut:#716c66;
+  --line:#e8e2da;
+  --field:#faf8f5;
+  --soft:#edf2e9;
+  --emi:#526c51;
+  --em:#96b392;
+  --primary:#546f53;
+  --on-primary:#fff;
+  --pk:#f9ede6;
+  --pki:#9d5237;
+  --pkw:#c5886f;
+  --clay:var(--pkw);
+  --terracotta:var(--pki);
+  --hairline:color-mix(in srgb,var(--line) 48%,transparent);
+  --paper-shadow:0 1px 3px #5c493508,0 4px 16px -8px #5c493512;
+  --gutter:clamp(14px,4.3vw,22px);
+}
+body {
+  font-family:"Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.53;
+  background:var(--bg);
+}
+main {padding-top:calc(env(safe-area-inset-top,0px) + clamp(10px,2vw,20px))}
+.card {
+  border-color:var(--hairline);
+  box-shadow:var(--paper-shadow);
+  border-radius:17px;
+  margin-block-end:14px;
+}
+main h2,.pane h2 {letter-spacing:-.018em;font-size:19px;font-weight:650}
+main :where(h2,h3) {text-wrap:balance}
+main :is(.sub,.d),.pane .d {line-height:1.52}
+main :is(.skin-composer,#skinc,.ins-head,#supcard,#fp-menu) h2:first-child,
+.tti,.profile-title {
+  font-size:clamp(21px,5.7vw,26px);
+  letter-spacing:-.025em;
+  font-weight:670;
+  line-height:1.18;
+}
+.btn {font-weight:610;border-radius:28px}
+.btn.ghost {background:var(--card)}
+.pane {border-start-start-radius:24px;border-start-end-radius:24px}
+.sheet:not(.reminder-sheet) {background:var(--veil)}
+.sheet:not(.reminder-sheet) .pane {box-shadow:0 -18px 42px -18px #12231c40}
+main :where(input,textarea)::placeholder {color:var(--mut);opacity:1}
+textarea:focus-visible,main select:focus-visible {
+  outline-offset:1px;
+  background:var(--card);
+}
+
+/* Keep the 63px bar aligned with the basket button and minimised timer. */
+.tabs {
+  border-top:1px solid var(--line);
+  box-shadow:none;
+  background:var(--bg);
+  backdrop-filter:none;
+}
+.tabs .wrap {
+  padding:6px 10px;
+  gap:4px;
+}
+.tabs a {
+  min-height:50px;
+  border-radius:14px;
+  gap:4px;
+  font-size:clamp(11px,3.1vw,13px);
+  line-height:1.25;
+  font-weight:475;
+  color:var(--mut);
+  -webkit-tap-highlight-color:transparent;
+}
+.tabs svg {width:23px;height:23px;stroke-width:1.6}
+.tabs a[aria-current=page] {
+  color:var(--emi);
+  background:color-mix(in srgb,var(--em) 14%,var(--bg));
+  font-weight:650;
+}
+.tabs a[aria-current=page] svg {stroke-width:1.9}
+.tabs a.alert::after {background:var(--terracotta);border-color:var(--bg);top:6px}
+.tabs a:focus-visible {outline-offset:-2px}
+
+/* Food and Skin both provide short, labelled secondary navigation. */
+#stabs,#ftabs {
+  display:grid;
+  gap:2px;
+  padding-block:4px;
+  background:var(--card);
+  border-color:var(--hairline);
+  box-shadow:var(--paper-shadow);
+}
+#stabs {grid-template-columns:1fr 1fr}
+#ftabs {grid-template-columns:repeat(3,1fr) 1.55fr}
+#stabs:not(.stuck),#ftabs:not(.stuck) {padding-inline:4px;border-radius:16px}
+#stabs.stuck,#ftabs.stuck {border-bottom-color:var(--line);box-shadow:none}
+#stabs button,#ftabs button {
+  justify-content:center;
+  min-height:44px;
+  padding:5px 0;
+  border-radius:13px;
+  font-size:clamp(12px,3.45vw,15px);
+  letter-spacing:-.015em;
+  line-height:1.2;
+  font-weight:510;
+}
+.utabs .ui,.utabs button[aria-selected=true]::after {display:none}
+#stabs button[aria-selected=true],#ftabs button[aria-selected=true] {
+  background:var(--soft);
+  color:var(--emi);
+  font-weight:650;
+}
+#stabs button[aria-selected=true] {background:var(--pk);color:var(--pki)}
+
+/* Journal. The bowl and title share the top edge of the writing surface. */
+.meal-journal {padding:var(--gutter)}
+.meal-hero {
+  min-height:clamp(86px,23vw,132px);
+  padding:8px 0;
+  color:var(--ink);
+  background:transparent;
+  border-radius:0;
+}
+.meal-hero h2 {max-width:62%;font-size:clamp(22px,6.1vw,30px);letter-spacing:-.027em}
+.meal-hero p {color:var(--terracotta);font-size:14px}
+.meal-hero p:empty {display:none}
+.meal-hero img {width:36%;height:92%;right:0;bottom:5%;filter:drop-shadow(0 4px 3px #62473322)}
+.meal-hero::before {display:none}
+.meal-compose {margin-top:var(--gutter)}
+.meal-journal #meal,.skin-composer #cnote {
+  min-height:90px;
+  border-color:var(--hairline);
+  border-radius:15px;
+  padding:13px 14px;
+}
+.meal-actions {gap:10px;margin-top:12px}
+.meal-actions .meal-camera:not(:disabled) {background:var(--pk);color:var(--terracotta);border-color:transparent}
+.meal-journal .meal-extras {padding-top:3px;margin-bottom:-8px}
+.meal-journal .meal-extras>summary {display:flex;min-height:44px;justify-content:space-between}
+.meal-checkin:not([hidden]) {margin-top:14px}
+.meal-journal .meal-checkin {padding:0;background:none}
+.meal-journal .meal-checkin h3 {font-size:19px}
+.meal-journal .meal-checkin p {font-size:14px}
+.meal-journal .meal-checkin .row {margin-top:12px}
+.meal-journal .meal-checkin .row button {min-height:44px;flex:1 0 auto}
+.meal-review-grid>div {background:var(--card);border-color:var(--hairline)}
+.meal-review-grid strong {color:var(--emi)}
+.meal-ledger-icon {border-radius:50%}
+.mt .tx {font-weight:540}
+
+/* Keep the date strip aligned with the workout scroll offset. */
+.tth {gap:6px 16px}
+.twk {font-size:13px;font-variant-numeric:tabular-nums}
+.tstrip {gap:6px;padding-block:4px}
+.tdy {flex-basis:54px;height:72px;gap:3px;border-color:transparent;background:var(--field)}
+.tdy small {font-size:11px;font-weight:560}
+.tdy b {font-size:22px;letter-spacing:-.02em;font-weight:650}
+.tdy.past {opacity:1;color:var(--mut)}
+.tdy[aria-pressed=true] {background:var(--primary);border-color:var(--primary)}
+.tdy[aria-pressed=true] b,.tdy[aria-pressed=true] small,.tdy[aria-pressed=true] i.ok {color:var(--on-primary)}
+.tdy[aria-pressed=true] i.w {background:var(--on-primary)}
+.tdy[aria-pressed=true] i.c {border-color:var(--on-primary)}
+.work-day-name {margin-top:13px;font-weight:550}
+.work-suggestion {
+  padding:16px;
+  background:var(--field);
+  border:0;
+  border-radius:15px;
+}
+.work-suggestion .work-kicker {color:var(--terracotta);font-size:13px;font-weight:560}
+.work-suggestion h3 {font-size:22px;letter-spacing:-.02em;font-weight:660}
+.work-suggestion .d {font-size:14px}
+.work-suggestion .work-choice {margin-top:16px}
+.work-choice .btn {min-height:46px}
+.work-choice .btn.em {background:var(--primary);color:var(--on-primary)}
+.work-tile {border-color:transparent;background:var(--field)}
+.work-tile.active-plan {background:var(--soft);border-inline-start:0}
+.work-tile .work-go {font-weight:610}
+.work-start .tfoot button {border-color:var(--hairline);color:var(--emi)}
+.tdh {align-items:center}
+.tdh h3,.trow .n {font-weight:660;line-height:1.26;letter-spacing:-.015em}
+.trow .l,.trow .s {font-variant-numeric:tabular-nums}
+.trow .s {font-size:13px}
+.tact:not(.done,.part,.remove,.opt) {background:var(--soft);border-color:transparent;color:var(--emi)}
+.work-time-card {border:0;padding:15px}
+.work-time-value {letter-spacing:-.04em}
+
+/* Skin, weekly scores and account. */
+.skin-composer,#skinc {
+  background:var(--card);
+  padding:var(--gutter);
+}
+.skin-composer h2 {margin-bottom:16px}
+.skin-routine-status:empty {display:none}
+.skin-routine-status {padding:11px 12px;background:var(--pk)}
+.skin-routine-status .routine-line {font-size:15px;font-weight:600}
+.skin-routine-status .mr summary {color:var(--pki)}
+.skin-feedback {border:0}
+.skin-feedback h3 {color:var(--pki)}
+.skin-feedback-icon {background:var(--pk)}
+.skin-feedback-row {padding-block:12px}
+#skinc #photobtn {padding:16px;background:var(--pk);color:var(--pki);border:0}
+.yesterday-card {padding:var(--gutter);background:var(--card)}
+.yesterday-head {
+  margin-bottom:14px;
+  padding-block:6px;
+}
+.yesterday-head p {font-size:13px}
+.yesterday-score {font-size:clamp(39px,11vw,54px);font-weight:620;letter-spacing:-.04em;color:var(--emi)}
+.yesterday-score small {font-weight:480;letter-spacing:0;color:var(--mut)}
+.yesterday-next {background:var(--field);padding:12px;color:var(--terracotta);font-size:15px}
+.yesterday-card>.mr {margin-bottom:-8px}
+.ins-overview,.ins-ai-card,.profile-identity {background:var(--card);border-color:var(--hairline)}
+.ins-grid {gap:10px}
+.ins-ring {padding:6px;background:conic-gradient(var(--em) var(--score),var(--field) 0)}
+.ins-ring-core strong {font-weight:620}
+.ins-score b {letter-spacing:-.02em;font-size:17px;font-weight:630}
+.ins-metric,.ins-outcome {border:1px solid var(--hairline);background:var(--field);padding:12px;border-radius:13px}
+.ins-metric b {font-weight:600}
+.ins-metric b.empty {font-weight:450}
+.ins-metric .ins-sticker {padding:4px;border-radius:8px}
+.ins-metric[data-v="care"] .ins-sticker {background:var(--pk)}
+.ins-metric[data-v="sleep"] .ins-sticker {background:var(--wash-ins)}
+.ins-metric[data-v="food"] .ins-sticker {background:var(--wash-food)}
+.ins-chart-options select {font-size:16px;max-width:none;flex:1 1 144px}
+.ins-periods button {cursor:pointer}
+.ins-plot-panel {border-color:var(--hairline)}
+.profile-title {margin:5px 3px 16px}
+.profile-head {gap:16px;padding-block:4px}
+.profile-avatar {width:74px;height:74px}
+.profile-name {font-weight:650}
+.profile-photo-actions .mini {border-radius:24px;min-height:36px;padding-inline:12px;color:var(--emi);font-weight:550}
+.profile-settings {padding:3px 16px}
+.profile-settings details>summary {min-height:68px;font-weight:585;gap:13px}
+.profile-setting-icon {width:39px;height:39px;border-radius:13px}
+.profile-edit>summary {font-weight:550;font-size:15px}
+
+/* Secondary actions share one disclosure pattern; labels remain visible. */
+.skin-routine-group>h2,.ins-disclosures>h2,.profile-group-title {
+  font-size:16px;
+  line-height:1.35;
+  letter-spacing:-.01em;
+  text-transform:none;
+  color:var(--ink);
+  font-weight:650;
+}
+.profile-group-title {margin:22px 3px 9px}
+.skin-routine-group,.ins-disclosures {padding-block:17px 6px}
+.skin-routine-group>details>summary,.ins-disclosures>details>summary {
+  font-size:15px;
+  min-height:50px;
+  font-weight:490;
+  letter-spacing:-.01em;
+}
+#v-train>details.card,#sp-photo>details.card,.sleep-tools {
+  padding-block:7px;
+}
+#v-train>details.card>summary,#sp-photo>details.card>summary,.sleep-tools>summary {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  list-style:none;
+  font-weight:600;
+  font-size:16px;
+  letter-spacing:-.015em;
+  min-height:46px;
+}
+#v-train>details.card>summary::-webkit-details-marker,#sp-photo>details.card>summary::-webkit-details-marker {display:none}
+#v-train>details.card[open],#sp-photo>details.card[open],.sleep-tools[open] {padding-bottom:16px}
+#v-train>details.card:not(#fold-work-details),#sp-photo>details.card {
+  background:transparent;
+  border:0;
+  border-radius:0;
+  margin-bottom:0;
+  box-shadow:none;
+  padding:4px 6px;
+}
+#v-train>details.card:not(#fold-work-details)+details.card,#sp-photo>details.card+details.card {border-top:1px solid var(--line)}
+#v-train>details.card:not(#fold-work-details)>summary,#sp-photo>details.card>summary {font-weight:490;font-size:15px}
+.work-time-pill {margin-inline-start:auto;white-space:nowrap}
+:is(.ins-disclosures,.skin-routine-group,.profile-settings,#v-train,#sp-photo)>details>summary::after,
+.sleep-tools>summary::after,.profile-edit>summary::after {
+  content:"";
+  flex:none;
+  width:8px;
+  height:8px;
+  border:solid var(--mut);
+  border-width:0 1.7px 1.7px 0;
+  margin-inline: auto 4px;
+  transform:rotate(-45deg);
+}
+:is(.ins-disclosures,.skin-routine-group,.profile-settings,#v-train,#sp-photo)>details[open]>summary::after,
+.sleep-tools[open]>summary::after,.profile-edit[open]>summary::after {
+  content:"";
+  transform:rotate(45deg);
+}
+.sleep-tools>summary::after,#fold-work-details:has(.work-time-pill:not([hidden]))>summary::after {margin-inline-start:2px}
+
+@media (max-width:360px) {
+  #ftabs {grid-template-columns:repeat(3,1fr) minmax(92px,1.55fr)}
+  .ins-grid {gap:6px}
+  .ins-metric {padding:9px 7px}
+  .work-suggestion {padding:12px}
+  .work-choice {gap:6px}
+  .work-choice .btn {font-size:13px}
+  .trow {column-gap:6px;grid-template-columns:48px minmax(0,1fr) auto}
+}
+@media (hover:hover) {
+  .tabs a:not([aria-current]):hover {background:var(--soft);color:var(--emi)}
+  .utabs button:not([aria-selected=true]):hover {background:var(--field)}
+  .btn:enabled:hover {filter:brightness(.95)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tabs a,.utabs button,.tdy {transition:background-color .16s ease,color .16s ease}
+}
+@media (forced-colors:active) {
+  .tabs a[aria-current=page],.utabs button[aria-selected=true],.tdy[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-4px}
+}

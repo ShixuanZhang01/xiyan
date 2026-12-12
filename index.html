@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f8f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191e1b" media="(prefers-color-scheme: dark)">
 <title>熄炎</title>
 <script>
@@ -741,12 +741,11 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 .cook-entry textarea{min-height:68px}
 .cook-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .cook-controls .btn,.cook-controls .mini{width:auto;min-height:44px;margin:0;padding:8px 14px}
-.cook-results{margin-top:10px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 76px)}
-.cook-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;min-height:clamp(155px,23vw,218px);padding:clamp(18px,4vw,34px);border:1px solid #53362a;border-radius:24px;background:radial-gradient(ellipse 59% 120% at 92% 55%,#986646 0%,transparent 80%),#492c24;color:#fff5e3;margin-bottom:10px}
-.cook-hero::after{content:'';position:absolute;z-index:-1;right:-6%;top:-50%;width:51%;aspect-ratio:1;border:1px solid #fff5e33c;border-radius:50%;box-shadow:0 0 0 16px #fff5e314,0 0 0 33px #fff5e314}
-.cook-hero img{position:absolute;z-index:-1;right:clamp(5px,3vw,32px);bottom:-8%;width:clamp(124px,30%,214px);height:112%;object-fit:contain;transform:rotate(7deg);filter:drop-shadow(0 10px 13px #23120848)}
-.cook-hero h2{color:inherit;max-width:65%;margin:0;font-size:clamp(28px,6vw,52px);line-height:1.01;letter-spacing:-.045em}
-.cook-hero p{max-width:62%;margin:8px 0 0;color:#ffe6ca;font-size:clamp(13px,3.6vw,17px);line-height:1.4}
+.cook-results{margin-top:10px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 61px)}
+.cook-hero{position:relative;display:grid;align-content:center;min-height:106px;padding:6px 25% 10px 3px;margin-bottom:8px}
+.cook-hero img{position:absolute;right:8px;bottom:3px;width:23%;height:104px;object-fit:contain;transform:rotate(6deg);filter:drop-shadow(0 5px 5px #43271112)}
+#cook-basket-title{margin:0;font-size:clamp(24px,6.9vw,33px);line-height:1.12;letter-spacing:-.035em;font-weight:690}
+.cook-hero p{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.45}
 .cook-entry{padding-block:8px}
 .cook-entry>summary,.basket-moods>summary{min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-weight:750}
 .cook-entry>summary::-webkit-details-marker,.basket-moods>summary::-webkit-details-marker{display:none}
@@ -768,7 +767,7 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 .basket-stock[hidden]{display:none}
 .basket-token{position:relative;flex:0 0 66px;display:grid;justify-items:center;gap:1px;padding:3px 3px 4px;min-height:60px;border-radius:11px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
 .basket-token.plain{align-content:center}
-.basket-token small{font-size:10px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.basket-token small{font-size:11px;line-height:1.15;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;width:100%}
 .basket-remove{position:absolute;right:3px;top:1px;color:var(--mut);font-size:12px;font-weight:750;line-height:1}
 .basket-aisles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 8px}
 .basket-aisle{display:grid;justify-items:center;align-content:center;gap:3px;padding:5px 1px;min-height:49px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mut);font-size:clamp(10.5px,3.2vw,14px);font-weight:700;line-height:1.12;cursor:pointer}
@@ -806,18 +805,22 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 .cook-food-art.painted.more{background-image:url('assets/cook-food-more.webp');background-size:800% 600%}
 .cook-food-art.schematic{object-fit:contain;filter:none}
 .cook-food-art.shelf-label{width:35px;height:38px;align-self:center;margin:7px 0 6px;border-radius:6px;border:1px solid #b7a38a;background:repeating-linear-gradient(90deg,#ead9bf 0 3px,#f6e8d2 3px 5px) left bottom / 100% 7px no-repeat,linear-gradient(145deg,#fdf4e4,#e8d5b8);color:#5d4e3b;font-size:13px;font-weight:800}
-.cook-plate{margin:11px 0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--card)}
+.cook-plate{margin:6px 0 12px;overflow:hidden;border:0;border-radius:16px;background:var(--bg)}
 .cook-plate[hidden],.cook-plate canvas[hidden],.cook-plate-actions[hidden]{display:none}
-.cook-plate canvas{display:block;width:100%;height:auto;background:#bea489;touch-action:pan-y pinch-zoom;cursor:grab}
+.cook-plate canvas{display:block;width:100%;height:auto;background:transparent;touch-action:pan-y pinch-zoom;cursor:grab}
 .cook-plate canvas:active{cursor:grabbing}
 .cook-plate canvas:focus-visible{outline:3px solid var(--emi);outline-offset:-4px}
-.cook-plate figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:9px 10px;color:var(--mut);font-size:12px}
-.cook-plate figcaption strong{display:block;color:var(--ink);font-size:13px}
-.cook-plate-actions{display:flex;gap:6px}
-.cook-plate .mini{flex:none;min-height:44px;margin:0;padding:6px 10px;border-radius:100px;background:var(--field);color:var(--ink);font-size:13px}
-.cook-plate .mini[aria-pressed=true]{color:var(--emi);border-color:var(--emi);background:var(--soft)}
+.cook-plate figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px 4px 12px;color:var(--mut);font-size:12px}
+.cook-plate-actions{display:flex;gap:3px}
+.cook-plate .mini{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0;min-width:44px;min-height:44px;padding:6px 9px;border-radius:24px;background:var(--card);color:var(--ink);font-size:13px;border:0}
+.cook-plate .mini svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cook-plate .mini[aria-pressed=true]{color:var(--emi);background:var(--soft)}
+.cook-plate .mini[aria-pressed=true] .zoom-plus{display:none}
 .cook-plate-parts{margin:0;padding:0 10px 8px;font-size:12px;color:var(--mut)}
-.cook-pick-reason{margin:7px 0;color:var(--ink);font-size:13px}
+.cook-pick-reason{margin:7px 0;color:var(--ink);font-size:14px}
+@media(max-width:385px){.cook-plate .mini{font-size:12px;padding-inline:7px}.cook-plate figcaption{padding-inline:5px}}
+
+.basket-token{grid-template-rows:36px auto;align-items:center;min-height:73px}
 .basket-token .cook-food-art{width:34px;height:34px;font-size:26px}
 .basket-token.new-pick{animation:basket-pop .3s ease-out both}
 @keyframes basket-pop{0%{transform:scale(.75) rotate(-8deg);opacity:.45}70%{transform:scale(1.05) rotate(3deg)}100%{transform:none;opacity:1}}
@@ -831,30 +834,67 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 .basket-source{margin-top:9px;font-size:12px;color:var(--mut)}
 .basket-source>summary{cursor:pointer}
 .basket-source p{margin:4px 0 0}
-.cook-dish{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:9px;background:var(--field)}
-.cook-dish.best{background:var(--soft);border-inline-start:3px solid var(--emi)}
-.cook-dish summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;min-height:44px;list-style:none;cursor:pointer}
-.cook-dish summary.plain{grid-template-columns:minmax(0,1fr) auto}
-.cook-dish summary .cook-food-art{width:44px;height:44px;font-size:28px}
+.cook-results{padding-bottom:24px}
+.cook-dish{border-radius:18px;padding:14px;margin-top:11px;background:var(--card);box-shadow:var(--paper-shadow);overflow-wrap:anywhere}
+.cook-dish.best{margin-top:18px;padding:0 3px 12px;border:0;box-shadow:none;background:transparent}
+.cook-dish summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;list-style:none;cursor:pointer}
 .cook-dish summary::-webkit-details-marker{display:none}
-.cook-dish summary::after{content:'›';font-size:22px;color:var(--emi)}
-.cook-dish details[open]>summary::after{transform:rotate(90deg)}
-.cook-dish .d{font-size:13px;margin:2px 0}
-.cook-dish summary .d{display:block}
-.cook-dish .cook-match{display:block;font-size:12px;color:var(--emi);font-weight:750}
-.cook-dish h3{font-size:15px;margin:12px 0 4px}
-.cook-dish ul,.cook-dish ol{margin:0;padding-inline-start:21px}
-.cook-dish li{margin:3px 0}
-.cook-dish .cook-steps{display:grid;gap:6px;padding-inline-start:23px}
-.cook-steps li{padding:6px 8px;border-radius:9px;background:var(--card)}
-.cook-step-icon{display:inline-block;min-width:1.6em;margin-inline-end:4px}
-.cook-need{color:var(--warn);font-size:13px;font-weight:700}
-.cook-ready{color:var(--emi);font-weight:700}
+.cook-dish summary::after{content:'';width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);color:var(--mut);margin:0 4px 3px}
+.cook-dish details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.cook-dish summary:has(canvas:not([hidden]))::after,.cook-dish [open] [data-cook-thumb]{display:none}
+.cook-dish [open] summary:has(canvas:not([hidden]))::after{display:block}
+.cook-dish [data-cook-thumb]{width:30%;max-width:132px;height:auto;flex:none;border-radius:14px}
+.cook-dish [data-cook-thumb]:not([data-done]){background:var(--field)}
+.cook-dish .d{font-size:13px;margin:5px 0}
+.cook-caption,.cook-caption>strong,.cook-caption .d,.cook-match{display:block}
+.cook-caption>strong{font-size:17px;font-weight:670;line-height:1.26;letter-spacing:-.022em}
+.best .cook-caption>strong{font-size:clamp(23px,6vw,31px);font-weight:690}
+.cook-match{color:var(--terracotta);font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin:2px 0 6px}
+.cook-need,.cook-ready,.cook-summary{font-size:13px;font-weight:540}
+.cook-ready{color:var(--emi)}
+.cook-need{color:var(--terracotta)}
+.cook-summary{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;color:var(--mut);margin:10px 0}
+.cook-dish.best summary{background:var(--primary);color:var(--on-primary);border-radius:26px;justify-content:center;min-height:48px;font-weight:630;margin-top:15px}
+.cook-dish.best summary::after{color:currentColor}
+.cook-dish.best [open] summary{background:var(--card);color:var(--emi)}
+.cook-dish h3{font-size:16px;font-weight:670;margin:20px 0 9px}
+.cook-dish .cook-steps,.cook-amounts{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.cook-amounts li,.cook-scale{display:flex;align-items:center;gap:10px;background:var(--field);padding:11px 14px;border-radius:12px;font-size:14px}
+.best .cook-amounts li,.best .cook-scale{background:var(--card)}
+.cook-amounts li::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--em)}
+.cook-amounts strong{margin-left:auto;text-align:right;font-weight:560;max-width:52%}
+.cook-scale{margin:15px 0 0;gap:4px;font-size:16px;font-weight:600;padding:6px 9px 6px 14px}
+.cook-scale span{margin-right:auto}
+.cook-scale output{width:30px;text-align:center;font-variant-numeric:tabular-nums}
+.cook-scale button{width:44px;height:44px;border-radius:50%;font-size:21px;line-height:1;border:none;background:var(--bg);cursor:pointer}
+.cook-scale button:disabled{opacity:.38}
+.cook-dish .cook-steps{counter-reset:step;gap:14px;margin:12px 0 18px}
+.cook-steps li{display:flex;align-items:baseline;gap:12px;font-size:15px;line-height:1.55;counter-increment:step}
+.cook-steps li::before{content:counter(step);flex:none;display:inline-grid;place-items:center;width:26px;height:26px;color:var(--terracotta);background:var(--pk);border-radius:50%;font-size:13px;font-weight:700}
+.cook-step-icon{display:none}
 .cook-result-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
 .cook-result-head h2,.cook-result-head .mini{margin:0}
+.cook-result-head .mini{min-height:44px;padding:4px;border:0;color:var(--terracotta);background:transparent;font-size:14px}
 .cook-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-.cook-filters .mini{margin:0;min-height:44px;border-radius:100px}
-.cook-filters .mini[aria-pressed=true]{color:var(--on-primary);background:var(--primary);border-color:var(--primary)}
+.cook-filters .mini{margin:0;min-height:44px;border-radius:30px;background:var(--card);border-color:var(--hairline);font-size:14px}
+.cook-filters .mini[aria-pressed=true]{color:var(--terracotta);background:var(--pk);border-color:var(--clay)}
+.basket-submit{bottom:calc(65px + env(safe-area-inset-bottom,0px));border-radius:32px}
+.cook-basket{padding:0;border:none;background:none;box-shadow:none}
+#cook-basket{border:0;box-shadow:none}
+.basket-tray{background:var(--card);border-color:var(--hairline);box-shadow:var(--paper-shadow);padding:12px 14px}
+.basket-bar .mini{color:var(--terracotta);border:none;background:var(--pk);border-radius:25px;padding:7px 12px}
+.basket-choice{padding:12px 4px 10px;gap:7px;min-height:107px;font-size:clamp(12px,3.35vw,15px);font-weight:560;border-color:var(--hairline);border-radius:15px;align-content:start;box-shadow:var(--paper-shadow)}
+.basket-choice::before{display:none}
+.basket-choice .cook-food-art{width:clamp(55px,16vw,78px);height:clamp(55px,16vw,78px)}
+.basket-choice .basket-mark{background:var(--field);border:none}
+.basket-search input{border:1px solid var(--hairline);background:var(--card);border-radius:14px;min-height:48px;padding-left:15px}
+.basket-aisle{font-weight:540;color:var(--mut)}
+.basket-aisle[aria-pressed=true]{background:var(--card);box-shadow:var(--paper-shadow)}
+.basket-aisle .cook-food-art{width:25px;height:25px;font-size:20px}
+.basket-items{gap:9px}
+@media(min-width:540px){.basket-choice .cook-food-art{width:58px;height:58px}.basket-choice{font-size:13px}.basket-items{gap:8px}}
+@media(max-width:360px){.basket-items{gap:6px}.basket-choice{padding-inline:2px}.basket-choice .basket-mark{right:4px;top:4px}}
+
 .menu-picks{display:grid;gap:8px;margin:10px 0}
 .menu-pick{background:var(--soft);border-radius:12px;padding:12px}
 .menu-pick:first-child{border-inline-start:3px solid var(--emi)}
@@ -915,6 +955,7 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 #skinc #photobtn{margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="app-finish.css">
 </head>
 <body>
 <span class="vh" id="sync" role="status">Connecting…</span>
@@ -1227,6 +1268,7 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 
 <script src="cook-visuals.js"></script>
 <script src="cook-plate-3d.js"></script>
+<script src="cook-servings.js"></script>
 <script src="meal-rhythm.js"></script>
 <script>
 {
@@ -1251,7 +1293,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-12b';
+const VER='2026-12-12c';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -3491,7 +3533,7 @@ const savedBasket=LS.get('cook-basket');
 const cookDraft={busy:false,result:null,error:'',aisle:'Protein',mood:'balanced',filter:'all',
  basket:new Set(Array.isArray(savedBasket)?savedBasket.filter(name=>typeof name==='string'&&name.trim()&&name.length<=70):[]),
  query:'',visible:BASKET_PAGE};
-const COOK_AISLE_ICON={Protein:'🥚',Vegetables:'🥦',Fruit:'🍓',Carbs:'🍚',Dairy:'🥛',Flavour:'🍋',Pantry:'🥫',Frozen:'🧊'};
+const COOK_AISLE_ICON={Protein:'Eggs',Vegetables:'Broccoli',Fruit:'Strawberries',Carbs:'Brown rice',Dairy:'Milk',Flavour:'Lemon',Pantry:'Canned tomatoes',Frozen:'Frozen peas'};
 const COOK_STAPLES={
  Protein:['Chicken breast','Salmon','Barramundi','Prawns','Tuna','Eggs','Firm tofu','Lean beef mince','Chickpeas','Lentils','Black beans','Edamame'],
  Vegetables:['Baby spinach','Broccoli','Carrots','Capsicum','Zucchini','Cherry tomatoes','Cucumber','Bok choy','Green beans','Pumpkin','Eggplant','Mushrooms'],
@@ -3622,6 +3664,14 @@ function cookFoodArt(name){
   const x=(tile%8)*100/7,y=Math.floor(tile/8)*100/(more>=0?5:7);
   return `<span class="cook-food-art painted${more>=0?' more':''}" aria-hidden="true" style="background-position:${x}% ${y}%"></span>`;
  }
+ if(key===compactMenu('Spring onions'))return `<svg class="cook-food-art" aria-hidden="true" viewBox="0 0 64 64">
+  <g transform="rotate(40 32 32)">
+   <path fill="#427029" d="M27 42Q18 17 20 3Q26 7 30 37L30 0Q35 5 34 34Q37 7 44 4L37 42Z"/>
+   <path fill="#76a43a" d="M27 42Q14 19 14 7Q20 10 29 33L25 4Q30 9 32 37Q32 12 37 3L35 39Q44 13 49 13L38 41Z"/>
+   <path fill="#b3d467" d="m24 34 4-2 3 11 1-15 3 2v9l3-8 3 1-6 18-6 1Z"/>
+   <path fill="#eee6c4" stroke="#cbb575" stroke-width=".6" d="M25 37q4 0 5 2l2 11q4 13-4 11-6-1-2-10Zm9-2 5 1-3 15q3 10-4 7-3-2 0-9Z"/>
+   <path d="M27 41q2 11 0 16m8-17-1 12" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="1.8"/>
+  </g></svg>`;
  const emoji=COOK_EXACT_EMOJI.get(key);
  if(emoji)return `<span class="cook-food-art" aria-hidden="true">${emoji}</span>`;
  if(!COOK_INGREDIENT_BY_NAME.has(key)||typeof CookVisuals==='undefined')return '';
@@ -3634,6 +3684,12 @@ function cookFoodArt(name){
  return cookArtCache.get(key);
 }
 const BASKET_DISHES=[
+ {title:'Prawns with soft scrambled eggs',cuisine:'Cantonese-inspired',minutes:15,
+  ingredients:[['Prawns','220 g peeled'],['Eggs','4'],['Spring onions','2'],['Olive oil','2 tsp']],
+  steps:['Slice the spring onions, keeping the greens separate. Beat the eggs.','Heat the oil and cook the prawns with the spring onion whites until opaque and cooked through.','Lower the heat and pour in the eggs. Gently fold into large soft curds until set.','Scatter over the spring onion greens and serve.']},
+ {title:'Tomato egg drop soup',cuisine:'Chinese',minutes:20,
+  ingredients:[['Field tomatoes','3'],['Eggs','2'],['Vegetable stock','650 mL'],['Spring onions','1'],['Olive oil','1 tsp']],
+  steps:['Chop the tomatoes, slice the spring onions and beat the eggs in a small bowl.','Cook the tomatoes in oil until they soften. Pour in the stock and simmer for 8 minutes.','Slowly drizzle the beaten eggs into the simmering soup, stirring gently until set. Top with spring onions.']},
  {title:'Lemon salmon, greens and rice',cuisine:'Mediterranean-style',minutes:30,
   ingredients:[['Salmon','2 × 150 g fillets'],['Brown rice','120 g dry'],['Broccoli','220 g'],['Lemon','1'],['Olive oil','2 tsp']],
   steps:['Cook the brown rice according to the packet.', 'Toss the broccoli with half the oil and roast at 200°C for 12 minutes.', 'Brush the salmon with the remaining oil, add to the tray and roast until cooked through. Serve with the rice and lemon.']},
@@ -3818,11 +3874,46 @@ function cookServingHTML(d){
  if(typeof CookPlate3D==='undefined')return '';
  const scene=CookPlate3D.recipeScene(d),hasModel=scene.parts.length>0;
  return `<figure class="cook-plate" data-cook-serving${hasModel?' hidden':''}>
-  ${hasModel?`<canvas width="630" height="420" role="img" tabindex="0" aria-label="${esc('Simulated plating of '+d.title+'. Use left or right arrow to turn.')}" data-cook-scene="${esc(JSON.stringify(scene))}"></canvas>`:''}
-  <figcaption><div><strong>3D serving preview</strong><span data-cook-plating-status>${hasModel?'Drag to turn · Approximate plating':'No 3D model for the main ingredients yet'}</span></div>
-   ${hasModel?'<div class="cook-plate-actions"><button type="button" class="mini" data-act="turnplate">↻ Turn</button><button type="button" class="mini" data-act="plateview" aria-pressed="false">Overhead</button></div>':''}</figcaption>
+  ${hasModel?`<canvas width="840" height="600" role="img" tabindex="0" aria-label="${esc('3D illustration of '+d.title+'. Drag or use left and right arrows to turn.')}" data-cook-scene="${esc(JSON.stringify(scene))}"></canvas>`:''}
+  <figcaption><span data-cook-plating-status>${hasModel?'3D preview':'No 3D model for these ingredients yet'}</span>
+   ${hasModel?`<div class="cook-plate-actions">
+    <button type="button" class="mini" data-act="turnplate" aria-label="Rotate dish"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6 3 10l4 4M3 10h12a6 6 0 0 1 0 12H9" transform="translate(0 -2)"/></svg>Turn</button>
+    <button type="button" class="mini" data-act="plateview" aria-pressed="false">Overhead</button>
+    <button type="button" class="mini" data-act="platezoom" aria-pressed="false" aria-label="Close-up"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg></button>
+   </div>`:''}</figcaption>
   ${scene.omitted.length&&hasModel?`<p class="cook-plate-parts">Also in the recipe: ${esc(scene.omitted.join(', '))}</p>`:''}
  </figure>`;
+}
+// Use the exact same recipe for list art. Render below-the-fold thumbnails
+// one at a time, and leave the main thread free while the basket changes.
+const cookedThumbs=new Map();
+const pendingCookThumbs=new Set();
+function queueCookThumb(tile){
+ const draw=()=>{
+  if(!tile.isConnected||tile.dataset.done||!tile.getClientRects().length)return;
+  const key=tile.closest('[data-recipe]').querySelector('[data-cook-scene]')?.dataset.cookScene;
+  if(!key){tile.hidden=true;return}
+  try{
+   const ctx=tile.getContext('2d');
+   if(cookedThumbs.has(key))ctx.drawImage(cookedThumbs.get(key),0,0);
+   else{
+    const off=document.createElement('canvas');off.width=tile.width;off.height=tile.height;
+    if(!CookPlate3D.draw(off,JSON.parse(key),{zoom:1.13})){tile.hidden=true;return}
+    if(cookedThumbs.size>=15)cookedThumbs.delete(cookedThumbs.keys().next().value);
+    cookedThumbs.set(key,off);
+    ctx.drawImage(off,0,0);
+   }
+   tile.dataset.done='1';
+  }catch{tile.hidden=true}
+ };
+ const later=()=>window.requestIdleCallback?window.requestIdleCallback(draw,{timeout:1500}):setTimeout(draw,60);
+ if(!window.IntersectionObserver){later();return}
+ const observer=new IntersectionObserver(entries=>{
+  if(!tile.isConnected||entries.some(e=>e.isIntersecting)){
+   observer.disconnect();pendingCookThumbs.delete(observer);if(tile.isConnected)later();
+  }
+ },{rootMargin:'140px'});
+ pendingCookThumbs.add(observer);observer.observe(tile);
 }
 function renderCookPlates(scope){
  if(typeof CookPlate3D==='undefined')return;
@@ -3831,6 +3922,9 @@ function renderCookPlates(scope){
   let drawn=false;
   try{
    const scene=JSON.parse(canvas.dataset.cookScene);
+   const width=canvas.closest('article').clientWidth;
+   canvas.width=Math.min(1260,Math.max(700,Math.round(width*Math.min(3,window.devicePixelRatio||1))));
+   canvas.height=Math.round(canvas.width*5/7);
    drawn=CookPlate3D.draw(canvas,scene);
    if(drawn)CookPlate3D.attach(canvas,scene);
   }catch(error){console.warn('Cook 3D preview:',error.message)}
@@ -3843,24 +3937,35 @@ function renderCookPlates(scope){
    figure.querySelector('[data-cook-plating-status]').textContent='3D rendering is unavailable on this device';
   }
  }
+ for(const tile of scope.querySelectorAll('[data-cook-thumb]:not([data-queued])')){
+  tile.dataset.queued='1';queueCookThumb(tile);
+ }
 }
 function cookDishHTML(d,i,basket=false){
  const line=[d.cuisine,d.minutes+' min',plu(d.servings,'serve')].filter(Boolean).join(' · ');
- const visible=i===0?2:1,benefit=b=>`<p class="d">${esc(b.text)}${R(b.refs)}</p>`;
- const group=(name,items)=>items.length?`<h3>${name}</h3><ul>${items.map(x=>`<li><strong>${esc(x.amount)}</strong> ${esc(x.name)}${x.optional?' <span class="d">(optional)</span>':''}</li>`).join('')}</ul>`:'';
- const art=cookFoodArt(d.ingredients.find(x=>x.state==='have'&&!x.optional)?.name||'');
+ const group=(name,items)=>items.length?`<h3>${name}</h3><ul class="cook-amounts">${items.map(x=>`<li><span>${esc(x.name)}${x.optional?' <small>(optional)</small>':''}</span><strong data-amount="${esc(x.amount)}">${esc(x.amount)}</strong></li>`).join('')}</ul>`:'';
  const needs=d.buy.slice(0,3).map(x=>x.name).join(', '),more=d.buy.length-3;
  const pantry=d.ingredients.some(x=>x.state==='pantry'&&!x.optional);
  const match=d.buy.length?`<span class="cook-need">Need ${esc(needs)}${more>0?` +${more} more`:''}</span>`:
-  `<span class="cook-ready">${pantry?'Basket matches · Check pantry staples':'Ready to cook'}</span>`;
- return `<article class="cook-dish${i===0?' best':''}"><details data-co="${esc('cook:'+d.title)}"${S.copen.has('cook:'+d.title)?' open':''}>
- <summary${art?'':' class="plain"'}>${art}<span>${i===0?'<span class="cook-match">Best fit</span>':''}<strong>${esc(d.title)}</strong><span class="d">${esc(line)}</span><span class="d">Uses ${plu(d.used,'ingredient')} ${basket?'from your basket':'you have'}</span><span class="d">${match}</span></span></summary>
- ${i>0?cookServingHTML(d):''}
- ${group(basket?'In your basket':'You have',d.ingredients.filter(x=>x.state==='have'))}${group('Check your pantry',d.ingredients.filter(x=>x.state==='pantry'))}${group('To add',d.ingredients.filter(x=>x.state==='buy'))}
- <h3>How to make it</h3><ol class="cook-steps">${d.steps.map(x=>`<li><span class="cook-step-icon" aria-hidden="true">${cookStepIcon(x)}</span>${esc(x)}</li>`).join('')}</ol>
- ${d.foodSafety?`<p class="d">Using raw poultry or mince? Check for at least 75°C in the centre.${R(['fsanzcook'])}</p>`:''}
- ${d.benefits.slice(visible).map(benefit).join('')}
- </details>${i===0&&d.aiReason?`<p class="cook-pick-reason">${esc(d.aiReason)}</p>`:''}${i===0?cookServingHTML(d):''}${d.benefits.slice(0,visible).map(benefit).join('')}</article>`;
+  `<span class="cook-ready">${pantry?'Check pantry staples':'Ready to cook'}</span>`;
+ const caption=`<span class="cook-caption">${i===0?`<span class="cook-match">Best fit${d.aiReason?' · AI pick':''}</span>`:''}<strong>${esc(d.title)}</strong><span class="d">${esc(line)}</span></span>`;
+ const recipe=`<div class="cook-scale"><span>Servings</span>
+  <button type="button" data-act="lessserve" aria-label="Fewer servings"${d.servings===1?' disabled':''}>−</button>
+  <output data-portions aria-live="polite">${d.servings}</output>
+  <button type="button" data-act="moreserve" aria-label="More servings"${d.servings===8?' disabled':''}>+</button></div>
+  ${group(basket?'In your basket':'You have',d.ingredients.filter(x=>x.state==='have'))}${group('Check your pantry',d.ingredients.filter(x=>x.state==='pantry'))}${group('To add',d.ingredients.filter(x=>x.state==='buy'))}
+  <h3>How to make it</h3><ol class="cook-steps">${d.steps.map(x=>`<li><span class="cook-step-icon" aria-hidden="true">${cookStepIcon(x)}</span>${esc(x)}</li>`).join('')}</ol>
+  ${d.foodSafety?`<p class="d">Using raw poultry or mince? Check for at least 75°C in the centre.${R(['fsanzcook'])}</p>`:''}
+  ${d.benefits.map(b=>`<p class="d">${esc(b.text)}${R(b.refs)}</p>`).join('')}`;
+ const open=`data-co="${esc('cook:'+d.title)}"${S.copen.has('cook:'+d.title)?' open':''}`;
+ const preview=cookServingHTML(d);
+ const used=`Uses ${plu(d.used,'ingredient')} ${basket?'from your basket':'you have'}`;
+ const body=i===0?`${caption}${preview}<div class="cook-summary"><span>${used}</span>${match}</div>
+  ${d.aiReason?`<p class="cook-pick-reason">${esc(d.aiReason)}</p>`:''}
+  <details ${open}><summary>Ingredients &amp; method</summary>${recipe}</details>`:
+  `<details ${open}><summary><span>${caption}${match}</span>${preview?'<canvas width="248" height="220" data-cook-thumb aria-hidden="true"></canvas>':''}</summary>
+   ${preview}<p class="d">${used}</p>${recipe}</details>`;
+ return `<article class="cook-dish${i===0?' best':''}" data-recipe data-serves="${d.servings}">${body}</article>`;
 }
 function basketMatches(aisle,query){
  const phrase=ingredientWords(query);
@@ -3882,7 +3987,7 @@ function rBasketPicker(){
  const {aisle,basket,query,visible}=cookDraft,searching=!!ingredientWords(query);
  const matches=basketMatches(aisle,query),custom=customBasketName(query,matches,basket);
  const more=matches.length-visible;
- picker.innerHTML=`<div class="basket-aisles" role="group" aria-label="Ingredient categories">${Object.keys(COOK_AISLES).map(k=>`<button class="basket-aisle" type="button" data-act="basketaisle" data-v="${k}" aria-pressed="${!searching&&aisle===k}"><span aria-hidden="true">${COOK_AISLE_ICON[k]}</span>${k}</button>`).join('')}</div>
+ picker.innerHTML=`<div class="basket-aisles" role="group" aria-label="Ingredient categories">${Object.keys(COOK_AISLES).map(k=>`<button class="basket-aisle" type="button" data-act="basketaisle" data-v="${k}" aria-pressed="${!searching&&aisle===k}">${cookFoodArt(COOK_AISLE_ICON[k])}${k}</button>`).join('')}</div>
  <p class="basket-catalog-count" role="status">${searching?plu(matches.length,'match','matches'):plu(matches.length,'ingredient')}</p>
  ${matches.length?`<div class="basket-items" role="group" aria-label="${searching?'Search results':aisle+' ingredients'}">${matches.slice(0,visible).map(({name,aisle})=>{
   const art=cookFoodArt(name);
@@ -3941,6 +4046,8 @@ function rCook(newPick){
   '<button class="mini" type="button" data-act="gotab" data-v="set">Set up AI for recipe ideas</button>';
  rBasket(newPick);
  const out=$('#cook-results'),res=cookDraft.result;
+ for(const observer of pendingCookThumbs)observer.disconnect();
+ pendingCookThumbs.clear();
  const status=cookDraft.busy?`<p class="d" role="status">${res?'Looking for more ideas…':'Finding dishes for your ingredients…'}</p>`:
   cookDraft.error?`<p class="d" role="status" style="color:var(--bad)">${esc(cookDraft.error)}</p>`:'';
  if(!res){out.innerHTML=status;return}
@@ -7080,6 +7187,13 @@ const H={
  inspoint:b=>{
   b.parentElement.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');
   $('#ins-point-value').textContent=b.dataset.value;$('#ins-point-date').textContent=b.dataset.date;
+ },
+ lessserve:b=>CookServings.adjust(b,-1),
+ moreserve:b=>CookServings.adjust(b,1),
+ platezoom:b=>{
+  const zoom=b.getAttribute('aria-pressed')!=='true';
+  b.setAttribute('aria-pressed',String(zoom));
+  CookPlate3D.zoom(b.closest('figure').querySelector('canvas'),zoom);
  },
  turnplate:b=>CookPlate3D.turn(b.closest('figure').querySelector('canvas')),
  plateview:b=>{
