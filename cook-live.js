@@ -121,7 +121,10 @@
    basket:['Pick a main ingredient from the catalogue.','请在食材库里选择一种主料。'],
    image:['The post photos couldn’t be opened.','没能读取笔记原图。'],
    storage:['Couldn’t save the recipe on this device.','无法在本机保存菜谱。'],
-   empty:['No matching photo recipe with clear steps this time.','这次没找到食材匹配、成品图和做法都清楚的笔记。']
+   empty:['No Xiaohongshu match','小红书暂无匹配'],
+   method:['No verified cover and steps on Xiaohongshu.','没有可核对成品图和步骤的小红书笔记。'],
+   mismatch:['Xiaohongshu recipes need too many extras.','小红书菜谱还缺较多主料。'],
+   unsaved:['No new matching posts to save.','没有可新增的匹配笔记。']
   };
   return lang(...(messages[code]||messages.network));
  }
@@ -129,9 +132,10 @@
   let active=null,phase='',selected='',connecting=false;
   const token=()=>str(app.LS.get(key),181);
   const connected=()=>!!token();
-  const terms=()=>CookSearch.basket([...app.draft.basket],app.catalog);
+  let round=0;
+  const terms=()=>CookSearch.pair([...app.draft.basket],app.catalog,round);
   const update=(value,id='')=>{phase=value;selected=id;app.refresh()};
-  function cancel(){active?.abort();active=null;phase='';selected=''}
+  function cancel(){round=0;active?.abort();active=null;phase='';selected=''}
   const settings=$('note-live');
   const setup=$('note-live-config');
   const input=$('note-live-key');
@@ -139,7 +143,7 @@
    $('note-live-badge').textContent=connected()?lang('Connected','已连接'):lang('Set up once','首次设置');
    setup.hidden=connected();
    $('note-live-off').hidden=!connected();
-   $('note-live-info').textContent=lang('When you tap See dishes, Apify gets ingredient keywords. Your AI checks up to two public posts and their photos. The best match saves here and syncs if private sync is on.','点“看推荐”时只把食材关键词发给 Apify。你的 AI 会对比最多两篇公开笔记和配图，最佳匹配会保存到本机，已开启私密同步时也会同步。');
+   $('note-live-info').textContent=lang('See dishes looks up a pair of ingredients via Apify. Your AI checks up to two posts. A matching post saves here and syncs privately if enabled. Other photo recipes come from HowToCook and TheMealDB.','看推荐时，Apify 仅收到食材关键词。AI 核对至多两篇笔记，选中的笔记自动保存，按设置私密同步。其他图文菜谱由 HowToCook 和 TheMealDB 提供。');
   }
   const connect=$('note-live-connect'),msg=$('note-live-msg'),off=$('note-live-off');
   settings.innerHTML='<summary><span class="note-brand">'+lang('Xiaohongshu','小红书')+'</span>'+lang('Auto-match','自动配菜')+'<span id="note-live-badge"></span></summary>'+
@@ -178,28 +182,29 @@
   }
   function panel(){
    const busy=!!active;
-   const label=busy?phase==='search'?lang('Finding photo recipes…','正在查找图文菜谱…'):lang('Checking ingredients and portions…','正在核对食材和份量…'):
+   const label=busy?phase==='search'?lang('Checking Xiaohongshu…','正在查找小红书笔记…'):lang('Checking ingredients and portions…','正在核对食材和份量…'):
     phase&&phase!=='ok'&&phase!=='cache'?explain(phase):'';
-   if(!connected())return '<div class="live-line"><span>'+lang('Match posts, photos and steps automatically.','自动匹配小红书菜品、原图和做法。')+'</span><button type="button" data-live-setup class="mini">'+lang('Connect once','首次连接')+'</button></div>';
-   const retry=busy?'':'<button type="button" class="mini" data-live-again>'+lang('Search again','重新搜索')+'</button>';
+   if(!connected())return '<div class="live-line"><span>'+lang('Also search Xiaohongshu','同时搜小红书')+'</span><button type="button" data-live-setup class="mini">'+lang('Connect','连接')+'</button></div>';
+   const retry=busy?'':'<button type="button" class="mini" data-live-again>'+lang('Retry Xiaohongshu','再搜小红书')+'</button>';
    return '<div class="live-line" role="status"><span>'+app.esc(label||lang('Xiaohongshu','小红书'))+'</span>'+retry+'</div>';
   }
   function start(force=false){
    if(!connected())return false;
    if(active)return true;
+   round=force?round+1:0;
    const query=terms(),ai=app.aiNow();
-   if(!query){update('basket');return true}
+   if(!query){update('basket');app.noResult?.();return true}
    if(!force){
     const cached=app.ranked().find(m=>m.note.searchTerms===query&&m.note.steps.length&&Date.now()-m.note.savedAt<86400000);
     if(cached){update('cache',cached.note.id);return true}
    }
-   if(!ai?.img||ai.cc){update('ai');return true}
+   if(!ai?.img||ai.cc){update('ai');app.noResult?.();return true}
    const ac=new AbortController();
    active=ac;update('search');
    run(query,ai,ac.signal).then(id=>{
     if(active===ac){active=null;update('ok',id)}
    },err=>{
-    if(active===ac){active=null;update(typeof err?.code==='string'?err.code:'network')}
+    if(active===ac){active=null;update(typeof err?.code==='string'?err.code:'network');app.noResult?.()}
    });
    return true;
   }
@@ -227,11 +232,11 @@
    }
    current();
    if(!checked)fail('image');
-   const matches=app.rank(candidates).filter(m=>m.need.length<=m.have.length&&
-    (m.have.length>=2||!m.need.length||names.length===1));
+   if(!candidates.length)fail('method');
+   const matches=app.rank(candidates).filter(m=>m.have.length&&m.need.length<=m.have.length);
    const merit=m=>m.score+(m.note.energy?1:0)+Math.min(2,Math.log10(1+(m.note.likes||0)+2*(m.note.saves||0)+.25*(m.note.comments||0))*.35);
    matches.sort((a,b)=>Number(!!a.need.length)-Number(!!b.need.length)||merit(b)-merit(a));
-   if(!matches.length)fail('empty');
+   if(!matches.length)fail('mismatch');
    // Do not overwrite a user's edits or resurrect a deleted recipe.
    for(const {note} of matches){
     current();
@@ -239,7 +244,7 @@
      if(await app.store(note,signal))return note.id;
     }catch{fail('storage')}
    }
-   fail('empty');
+   fail('unsaved');
   }
   return {start,bind,panel,cancel,connected,unpin:()=>{selected=''},state:()=>({phase,selected,busy:!!active})};
  }

@@ -1141,6 +1141,7 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
   </section>
   <div class="cook-results" id="cook-output">
    <div id="cook-note-picks"></div>
+   <section id="photo-options" hidden></section>
    <button type="button" class="mini" id="note-more" aria-controls="cook-results" hidden>More recipes &amp; 3D previews</button>
    <div id="cook-results"></div>
   </div>
@@ -1347,6 +1348,8 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 <script src="cook-library.js"></script>
 <script src="cook-sync.js"></script>
 <script src="day-guide.js"></script>
+<script src="cook-index.js"></script>
+<script src="cook-sources.js"></script>
 <script src="cook-live.js"></script>
 <script src="cook-notes.js"></script>
 <script src="meal-rhythm.js"></script>
@@ -1375,7 +1378,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-13a';
+const VER='2026-12-13b';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -4237,6 +4240,7 @@ function showBasketDishes(){
  if(typeof CookNotes!=='undefined'&&CookNotes.autoMatch?.()){
   ($('#cook-output')||$('#cook-results')).scrollIntoView?.({block:'start'});return
  }
+ if(typeof CookNotes!=='undefined')rCook();
  if(a&&!a.cc&&!(typeof CookNotes!=='undefined'&&CookNotes.hasMatch())){findCook(null,{basket:true,fallback:suggested});return}
  rCook();($('#cook-output')||$('#cook-results')).scrollIntoView?.({block:'start'});
 }
@@ -7846,9 +7850,10 @@ if(typeof DailyTools!=='undefined')DailyTools.init({
  }
 });
 if(typeof CookNotes!=='undefined')CookNotes.init({
- catalog:COOK_INGREDIENTS,ingredientWords,esc,LS,aiNow,aiJSON,aiFail,shrink,foodRule:FOOD_RULE,
+ catalog:COOK_INGREDIENTS,displayIngredient,ingredientWords,esc,LS,aiNow,aiJSON,aiFail,shrink,foodRule:FOOD_RULE,
  foodEnergy,foodBalance,foodBand,stars:DayGuide.stars,ask,phoFromAI,menuProfile,isPantry:name=>RECIPE_PANTRY.test(name),
- draft:cookDraft,refresh:rCook,find:showBasketDishes,draw:renderCookPlates,log:logCookServing,toast,changed:()=>{ghSaved();ghShow()}
+ draft:cookDraft,refresh:rCook,find:showBasketDishes,
+ fallback:()=>{const a=aiNow(),r=cookDraft.result;if(a&&!a.cc&&r?.basket&&!cookDraft.busy)findCook(null,{basket:true,fallback:r.recipes})},draw:renderCookPlates,log:logCookServing,toast,changed:()=>{ghSaved();ghShow()}
 });
 route();
 boot();

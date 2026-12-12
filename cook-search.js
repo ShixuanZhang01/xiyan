@@ -38,7 +38,7 @@
   'Beef mince':'牛肉末','Diced beef':'牛肉块','Beef stir-fry strips':'牛肉丝',
   'Sirloin steak':'西冷牛排','Scotch fillet':'肋眼牛排','Eye fillet':'菲力牛排',
   'Pork loin chops':'猪排','Lamb cutlets':'羊排','Crab meat':'蟹肉','Free-range eggs':'鸡蛋',
-  'English spinach':'菠菜','Baby bok choy':'小白菜','Bok choy':'上海青','Baby kale':'羽衣甘蓝',
+  'English spinach':'菠菜','Baby bok choy':'小白菜',Cauliflower:'花菜','Little gem lettuce':'生菜','Bok choy':'上海青','Baby kale':'羽衣甘蓝',
   'Field tomatoes':'番茄','Truss tomatoes':'番茄','Cherry tomatoes':'小番茄','Swiss brown mushrooms':'褐菇',
   'Mixed mushrooms':'杂菌','Butternut pumpkin':'奶油南瓜','White onions':'白洋葱',
   Pears:'梨子',Apricots:'杏子','Honey Gold mango':'芒果',Penne:'通心意面',Fusilli:'螺旋意面',Fettuccine:'意式宽面',
@@ -61,6 +61,23 @@
    if(terms.size===3)break;
   }
   return [...terms].join(' ');
+ }
+ // A search is for a dish, not a shopping list. Prefer one protein with
+ // a vegetable, starch or egg. A retry can use a different pairing.
+ function pair(items,catalog,round=0){
+  const rows=new Map(catalog.map(row=>[row.name,row])),terms=[];
+  for(const name of items){
+   const row=rows.get(name),word=row&&basket([name],[row]);
+   if(!word||terms.some(t=>t.word===word))continue;
+   const part=row.aisle==='Protein'&&!/eggs?/i.test(name)?0:row.aisle==='Vegetables'||/eggs?/i.test(name)?1:2;
+   terms.push({name,word,part});
+  }
+  terms.sort((a,b)=>a.part-b.part);
+  if(!terms.length)return '';
+  const first=terms[0],sides=terms.slice(1).filter(t=>first.part!==0||t.part!==0);
+  if(!sides.length)return first.word;
+  const other=sides[round%(sides.length+1)];
+  return other?basket([first.name,other.name],catalog):first.word;
  }
  function clean(value){
   if(typeof value!=='string'||value.length>90||/[\p{C}]/u.test(value))return '';
@@ -113,5 +130,5 @@
   }
   return 'https://www.xiaohongshu.com/'+note[1].toLowerCase()+'/'+note[2]+(retained.length?'?'+retained.join('&'):'');
  }
- globalThis.CookSearch={query,url,noteURL,basket};
+ globalThis.CookSearch={query,url,noteURL,basket,pair};
 })();

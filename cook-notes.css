@@ -1,5 +1,36 @@
 /* Recipe sources and one-time, device-only connection. */
-#cook-note-picks.live-picks {min-height:calc(100vh - 178px);min-height:calc(100svh - 178px)}
+/* Results occupy only their content, even on a failed social search. */
+#photo-options{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 88px);margin:8px 0 14px}
+#photo-options .photo-feature,#photo-options .photo-others button{border-radius:21px;background:var(--card);box-shadow:var(--paper-shadow);border:1px solid var(--hairline);overflow:hidden;color:var(--ink)}
+#photo-options .photo-hero{position:relative;background:var(--field)}
+#photo-options .photo-hero img{width:100%;height:clamp(195px,65vw,405px);display:block;object-fit:cover;object-position:center 48%}
+#photo-options .photo-hero span{position:absolute;bottom:12px;left:14px;padding:5px 10px;border-radius:18px;background:rgba(22,32,24,.82);color:white;font-size:12px;font-weight:600}
+#photo-options .photo-unavailable{padding:13px 16px 0;background:none}
+#photo-options .photo-unavailable span{position:static}
+.photo-copy{padding:15px 17px}
+#photo-options h3{font-size:clamp(22px,5.7vw,28px);line-height:1.16;letter-spacing:-.55px;margin:0 0 9px;font-weight:690}
+#photo-options p,#photo-options .photo-use,#photo-options .photo-ai{font-size:14px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
+#photo-options .photo-use{font-weight:600;color:var(--emi)}
+#photo-options .photo-copy .d{font-size:13px}
+#photo-options .photo-ai:not(:empty){margin:13px 0;padding:11px 13px;border-radius:14px;background:var(--soft)}
+#photo-options .photo-ai .note-stats>span{font-size:15px;padding:0}
+#photo-options .photo-ai .note-stats{justify-content:space-between}
+#photo-options .photo-method{margin:10px 0 5px;padding:7px 0;border-top:1px solid var(--hairline)}
+#photo-options summary{font-size:15px;color:var(--emi);font-weight:620;cursor:pointer;padding:7px 0}
+#photo-options ol,#photo-options ul{font-size:15px;padding-left:20px}
+#photo-options li{margin:5px 0;line-height:1.52;overflow-wrap:anywhere}
+#photo-options a{color:var(--emi);text-decoration:underline;text-underline-offset:3px}
+#photo-options .photo-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px}
+#photo-options .photo-links a{padding:8px 0}
+#photo-options h4{font-size:18px;margin:18px 2px 10px}
+#photo-options .photo-others button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:12px 14px;gap:12px;margin:9px 0;border-radius:16px}
+#photo-options .photo-others img{border-radius:13px;flex:none;width:77px;height:77px;object-fit:cover}
+#photo-options .photo-others strong{display:block;font-size:16px;line-height:1.22}
+#photo-options .photo-others small{display:block;margin-top:5px;color:var(--mut);font-size:13px;line-height:1.4}
+#fp-cook .basket-token{flex-basis:84px}
+#fp-cook .basket-token small{overflow-wrap:normal;font-size:11.5px}
+@media(min-width:810px){#photo-options{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}#photo-options .photo-hero img{height:295px}#photo-options h4{margin-top:4px}#photo-options .photo-feature:only-child{grid-column:1/-1}}
+@media(max-width:385px){#cook-note-picks .live-line{gap:6px;font-size:13px}#cook-note-picks .live-line button{font-size:12px;max-width:40%}}
 #cook-note-picks.live-picks .note-photo img {display:block;max-height:min(82vw,430px);background:var(--field)}
 #cook-note-picks.live-picks .note-lead {margin-top:10px}
 #note-live {scroll-margin-top:calc(env(safe-area-inset-top,0px) + 88px)}
