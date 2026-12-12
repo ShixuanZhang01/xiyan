@@ -1,22 +1,25 @@
 /* Recipe meshes and materials, generated locally from the ingredient list. */
 (() => {
  const TAU=Math.PI*2;
- const MATERIAL={plain:0,skin:1,flesh:2,roast:3,greens:4,citrus:5,skinPotato:6,ceramic:7,table:8,grain:9,cutPotato:10,liquid:11};
+ const MATERIAL={plain:0,skin:1,flesh:2,roast:3,greens:4,citrus:5,skinPotato:6,ceramic:7,table:8,grain:9,cutPotato:10,liquid:11,glaze:12};
  const modes=['plate','bowl','salad','pasta','soup','wrap','toast','glass'];
  const cuts=['whole','halved','sliced','diced','shredded','fillet','florets','mixed'];
  const cooking=['raw','roasted','seared','steamed','grilled','simmered','stir-fried'];
  const layouts=['plated','mixed','layered'],placements=['base','mixed','side','topping'];
  const clean=s=>String(s??'').trim().toLowerCase();
  function inferredStyle(title){
-  const styles=[['soup',/\bsoup|broth|stew\b/i],['glass',/smoothie|shake/i],['wrap',/\bwraps?|tacos?|lettuce cups/i],
-   ['toast',/toast|sourdough/i],['salad',/salad/i],['bowl',/bowls?|porridge|fried rice/i],['pasta',/pasta|noodles|soba|udon/i]];
+  const styles=[['soup',/\b(?:soup|broth|stew)\b/i],['glass',/smoothie|shake/i],['bowl',/bowls?|porridge|fried rice/i],
+   ['wrap',/\b(?:wraps?|tacos?|lettuce cups)\b/i],['toast',/toast|sourdough/i],['salad',/salad/i],['pasta',/pasta|penne|spaghetti|noodles|soba|udon/i]];
   return styles.find(([,pattern])=>pattern.test(title))?.[0]||'plate';
  }
  function inferredCook(steps,title){
   const text=title+' '+steps.join(' ');
+  const fry=/stir[- ]?fr(?:y|ied)|toss over heat/i;
+  if(fry.test(title))return 'stir-fried';
+  if(/roast|bake|oven/i.test(title))return 'roasted';
+  if(fry.test(text))return 'stir-fried';
   if(/steam|poach/i.test(text))return 'steamed';
   if(/roast|bake|oven/i.test(text))return 'roasted';
-  if(/stir.fry|toss over heat/i.test(text))return 'stir-fried';
   if(/grill|chargrill/i.test(text))return 'grilled';
   if(/pan.fry|sear|brown in|fry the/i.test(text))return 'seared';
   return /simmer|stew/i.test(text)?'simmered':'raw';
@@ -31,6 +34,9 @@
    layering=/rice bowls?|over rice|on toast/i.test(title)||(mode==='bowl'&&dish.ingredients.some(x=>/\brice\b/i.test(x.name)));
   const layout=layering&&!/fried rice/i.test(title)?'layered':mixed?'mixed':
    layouts.includes(plating.layout)?plating.layout:['salad','pasta'].includes(mode)?'mixed':mode==='toast'?'layered':'plated';
+  const names=dish.ingredients.filter(part=>!part.optional).map(part=>clean(part.name));
+  const glaze=['stir-fried','seared','grilled'].includes(method)&&names.some(name=>/soy sauce|teriyaki|oyster sauce|miso|gochujang|honey/.test(name));
+  const servings=Math.max(1,Math.min(8,Number(dish.servings)||2));
   const omitted=[];
   const parts=dish.ingredients.flatMap(({name,amount,optional},index)=>{
    if(optional)return [];
@@ -38,7 +44,11 @@
    const visual=/^(?:soy sauce|ginger|garlic|chilli flakes|water|sesame oil|olive oil|stock|broth)$/i.test(label)?null:
     /\b(?:spring onion|scallion)s?\b/.test(label)?['pod','#659651']:
     /\bchicken\b/.test(label)&&!/mince|ground/.test(label)?['chicken','#d19b62']:
-    /\bpasta|penne|rigatoni\b/.test(label)?['pasta','#d39848']:
+    /\b(?:pasta|penne|rigatoni|macaroni|fusilli)\b/.test(label)?['pasta','#e6b562']:
+    /\b(?:spaghetti|linguine|fettuccine|tagliatelle)\b/.test(label)?['noodles','#e6bc68']:
+    /\bcarrots?\b/.test(label)?['carrot','#df6d28']:
+    /\b(?:mushrooms?|shiitake|portobellos?|enoki)\b/.test(label)?['mushroom','#997757']:
+    /\b(?:capsicums?|bell peppers?)\b/.test(label)?['pepper',/green/.test(label)?'#62913d':/yellow/.test(label)?'#dda530':'#cc5236']:
     /\b(?:green beans|asparagus|snow peas)\b/.test(label)?['pod','#4b812c']:
     /\b(?:baby )?potatoes?\b/.test(label)&&!/sweet/.test(label)?['potato','#c88e45']:
     /\b(?:sweet potato|pumpkin|butternut)\b/.test(label)?['potato','#d68031']:
@@ -48,7 +58,7 @@
     /\b(?:mango|peach|banana)\b/.test(label)?['fruit','#efb63f']:
     /\b(?:lime|lemon)\b/.test(label)?['wedge',label.includes('lime')?'#94a338':'#eeb936']:
     /\b(?:strawberr\w*|raspberr\w*|blueberr\w*|grapes)\b/.test(label)?['bean',label.includes('blue')?'#48547d':'#bf4d48']:
-    /\b(?:capsicums?|bell peppers?|eggplants?|zucchinis?|cucumbers?|avocados?|tomatoes?)\b/.test(label)?['slice',/tomato|capsicum|bell pepper/.test(label)?'#bb4e31':label.includes('eggplant')?'#593f52':'#7fa356']:
+    /\b(?:eggplants?|zucchinis?|cucumbers?|avocados?|tomatoes?)\b/.test(label)?['slice',/tomato/.test(label)?'#bb4e31':label.includes('eggplant')?'#593f52':'#7fa356']:
     /\b(?:choy sum|bok choy)\b/.test(label)?['leaf','#46863e']:
     /\b(?:toast|sourdough|wholegrain bread|wholemeal wraps?|tortillas?)\b/.test(label)?['bread','#d7a361']:
     CookVisuals.ingredientForm(name);
@@ -59,11 +69,11 @@
    const [shape,color]=visual;
    const {cut,placement}=info.get(index)||{};
    const band=layout==='layered'&&['grain','bread'].includes(shape)?'base':
-    shape==='wedge'?'side':(mixed&&placement==='base'&&shape!=='grain')?'mixed':
+    shape==='wedge'?'side':mixed?'mixed':
     placements.includes(placement)?placement:layout==='mixed'?'mixed':layout==='layered'?'topping':'side';
    return [{name,shape,color,cut:cuts.includes(cut)?cut:'',placement:band,amount:String(amount||'')}];
   });
-  return {title,mode,method,layout,parts,omitted};
+  return {title,mode,method,layout,glaze,servings,parts,omitted};
  }
 
  function rng(seed){
@@ -103,7 +113,7 @@
   surface(vertices,transform(x,y,z,turn,(u,v)=>{
    const a=u*TAU,p=v*Math.PI,r=Math.sin(p),warp=1+texture*(Math.cos(3*a+p)+.5*Math.sin(7*a-2*p));
    return [rx*Math.cos(a)*r*warp,ry*Math.cos(p),rz*Math.sin(a)*r*warp];
-  }),detail,Math.max(6,detail/2),c,m);
+  }),detail,Math.max(6,Math.ceil(detail/2)),c,m);
  }
  function lathe(vertices,outline,c,m){
   surface(vertices,(u,v)=>{
@@ -113,14 +123,14 @@
   },72,outline.length-1,c,m,true);
  }
  function fillet(vertices,x,y,z,turn,part,method){
-  const salmon=clean(part.name).includes('salmon'),base=rgb(salmon?'#e48960':'#f0d8ae'),skin=rgb(salmon?'#696250':'#696159');
+  const salmon=clean(part.name).includes('salmon'),base=rgb(salmon?'#ed976f':'#f4dfbc'),skin=rgb(salmon?'#75614b':'#82705a');
   const cooked=method!=='steamed'&&method!=='simmered';
-  const skinSide=u=>Math.cos(u*TAU)>.5&&cooked;
+  const skinSide=u=>Math.cos(u*TAU)<-.14&&cooked;
   surface(vertices,transform(x,y,z,turn,(u,v)=>{
    const a=TAU*u,tip=Math.pow(Math.max(.0001,Math.sin(Math.PI*v)),.46),width=tip*(1.18-.57*v);
    const flank=.83+.18*Math.cos(3*a+v*7)+.045*Math.sin(11*a-8*v);
    return [(v-.5)*2.55, .29+Math.cos(a)*width*.27*flank, Math.sin(a)*width*.71*flank+.13*Math.sin(v*6)];
-  }),48,54,(u)=>skinSide(u)?skin:base,(u)=>skinSide(u)?MATERIAL.skin:MATERIAL.flesh);
+  }),36,39,(u)=>skinSide(u)?skin:base,(u)=>skinSide(u)?MATERIAL.skin:MATERIAL.flesh);
  }
  function potato(vertices,x,y,z,size,turn,color,cut=true){
   const flesh=rgb(clean(color).startsWith('#d6')?'#e6a14d':'#ebbf73'),skin=rgb(color);
@@ -136,6 +146,30 @@
    return [Math.cos(winding)*(r+Math.cos(a)*thick),.09+.16*(1-v)+.035*Math.sin(winding*2)+Math.sin(a)*thick,Math.sin(winding)*(r+Math.cos(a)*thick)];
   }),8,38,c,MATERIAL.grain,true);
  }
+ function penne(vertices,x,y,z,turn,c,size){
+  surface(vertices,transform(x,y,z,turn,(u,v)=>{
+   const a=u*TAU,p=v*TAU;
+   const wall=.071+.016*Math.sin(p)+.004*Math.cos(a*12);
+   const length=Math.atan(30*Math.cos(p))/Math.atan(30);
+   return [size*(length*.225+Math.cos(a)*.04),size*(.105+wall*Math.sin(a)),size*wall*Math.cos(a)];
+  }),16,20,c,MATERIAL.grain,true);
+ }
+ function carrot(vertices,x,y,z,turn,c,size,shredded){
+  surface(vertices,transform(x,y,z,turn,(u,v)=>{
+   const a=u*TAU,p=v*Math.PI,r=Math.sin(p)**.4,edge=1+.075*Math.sin(a*5);
+   return [Math.cos(a)*r*edge*size*(shredded?.28:.16),size*(.051+Math.cos(p)*(shredded?.035:.05)),Math.sin(a)*r*edge*size*(shredded?.053:.13)];
+  }),12,8,c,MATERIAL.plain);
+ }
+ function mushroom(vertices,x,y,z,a,c,size){
+  ellipsoid(vertices,x,y+.065*size,z,.071*size,.10*size,.067*size,a,rgb('#dfbf9c'),MATERIAL.flesh,10);
+  ellipsoid(vertices,x,y+.158*size,z,.202*size,.092*size,.16*size,a,c,MATERIAL.roast,15,.09);
+ }
+ function pepper(vertices,x,y,z,turn,c,size){
+  surface(vertices,transform(x,y,z,turn,(u,v)=>{
+   const a=(v-.5)*2.45,p=TAU*u,r=.25+.041*Math.cos(p);
+   return [r*Math.sin(a)*size,(.07+.044*Math.sin(p)+.02*Math.cos(a*3))*size,(r*Math.cos(a)-.13)*size];
+  }),9,16,c,MATERIAL.glaze,true);
+ }
  function curvePod(vertices,x,y,z,turn,size,c,shell=false){
   surface(vertices,transform(x,y,z,turn,(u,v)=>{
    const a=u*TAU,curve=v*(shell?3.7:1.34)-.55;
@@ -150,12 +184,12 @@
    return [(v-.33)*size,.07+size*(.12*Math.sin(v*5)+.08*Math.abs(a)*Math.sin(23*v)),w*a*size*(.29+.06*Math.cos(v*34))];
   }),15,22,c,MATERIAL.greens);
  }
- function roundedCube(vertices,x,y,z,size,turn,c){
+ function roundedCube(vertices,x,y,z,size,turn,c,material=MATERIAL.roast){
   const pow=(v)=>Math.sign(v)*Math.pow(Math.abs(v),.46);
   surface(vertices,transform(x,y,z,turn,(u,v)=>{
    const a=u*TAU,p=v*Math.PI,r=pow(Math.sin(p));
    return [pow(Math.cos(a))*r*size,.62*size*(1+pow(Math.cos(p))),pow(Math.sin(a))*r*size];
-  }),16,12,c,MATERIAL.roast);
+  }),16,12,c,material);
  }
  function wedge(vertices,x,y,z,turn,c){
   const shape=transform(x,y,z,turn,(u,v)=>{
@@ -168,22 +202,24 @@
     6,25,rgb('#f6db71'),MATERIAL.citrus,side===0);
   }
  }
- function placeFood(vertices,part,x,y,z,turn,rnd,method,small,scale,layout){
+ function placeFood(vertices,part,x,y,z,turn,rnd,scene,small,scale){
+  const {method,layout,glaze}=scene;
   const c=rgb(part.color),cin=part.shape==='fillet'&&!/tuna/i.test(part.name);
   if(cin){fillet(vertices,x,y,z,turn,part,method);return}
   if(part.shape==='wedge'){wedge(vertices,x,y,z,turn,c);return}
-  const grain=part.shape==='grain',pasta=part.shape==='pasta';
-  const roughCount={grain:220,noodles:24,pasta:35,potato:8,pod:15,leaf:12,floret:11,chicken:11,roast:5,cube:8,bean:38,fruit:8,slice:8,oval:4,curl:7,bread:2,flakes:16,cream:4};
+  const grain=part.shape==='grain',mixed=part.placement==='mixed';
+  const grainBed=grain&&(mixed||part.placement==='base');
+  const roughCount={grain:280,noodles:40,pasta:47,potato:8,pod:15,leaf:17,floret:9,chicken:14,roast:5,cube:12,bean:38,fruit:8,slice:8,oval:4,curl:8,bread:2,flakes:16,cream:4,carrot:18,mushroom:10,pepper:16};
   const count=Math.max(2,Math.round((roughCount[part.shape]||8)*(small?.64:1)*scale));
-  if(grain&&part.placement==='base'){
-   ellipsoid(vertices,x,y+.10,z,1.34,.27,1.12,turn,c,MATERIAL.grain,22,.13);
+  if(grainBed){
+   ellipsoid(vertices,x,y+.03,z,mixed?1.39:1.43,mixed?.22:.26,mixed?1.07:1.15,turn,c,MATERIAL.grain,22,.12);
   }
   for(let i=0;i<count;i++){
-   const t=rnd()*TAU,r=Math.sqrt(rnd()),a=turn+rnd()*TAU;
-   const spread=(part.placement==='base'?1.28:part.placement==='mixed'?1.32:part.placement==='topping'?.58:small?.66:.86)*Math.sqrt(scale);
+   const t=grainBed?i*2.399963+rnd()*.24:rnd()*TAU,r=Math.sqrt(grainBed?(i+rnd())/count:rnd()),a=turn+rnd()*TAU;
+   const spread=(part.placement==='base'?1.41:mixed?1.54:part.placement==='topping'?.66:small?.77:.9)*Math.sqrt(scale);
    const px=x+r*Math.cos(t)*spread,pz=z+r*Math.sin(t)*spread*.8;
-   const py=y+(1-r)*(grain?.32:.16)+(grain&&part.placement==='base'?.19:0)+rnd()*.07;
-   const tint=c.map(v=>Math.min(1,v*(.84+rnd()*.24)));
+   const py=y+(grainBed?.06+.25*Math.sqrt(1-r*r):(1-r)*(mixed?.21:.10))+rnd()*.042;
+   const tint=c.map((v,channel)=>Math.min(1,v*(.86+rnd()*.25)*(glaze&&part.shape==='chicken'?[.94,.81,.72][channel]:1)));
    const s=(.86+rnd()*.27)*(small?.86:1);
    switch(part.shape){
     case 'potato':potato(vertices,px,py,pz,.36*s,a,part.color,part.cut!=='whole');break;
@@ -192,31 +228,35 @@
     case 'leaf':leaf(vertices,px,py,pz,a,.86*s,tint);break;
     case 'floret':{
      ellipsoid(vertices,px,py+.08,pz,.086,.18,.095,a,rgb('#7f9448'),MATERIAL.greens,9);
-     for(let j=0;j<8;j++){const t=j*TAU/8;ellipsoid(vertices,px+.16*Math.cos(t),py+.23+.075*Math.sin(t*3),pz+.14*Math.sin(t),.127*s,.126*s,.127*s,a,tint,MATERIAL.greens,9,.18)}
+     for(let j=0;j<7;j++){const t=j*TAU/7;ellipsoid(vertices,px+.14*Math.cos(t)*s,py+(.23+.069*Math.sin(t*3))*s,pz+.12*Math.sin(t)*s,.128*s,.119*s,.127*s,a,tint,MATERIAL.greens,8,.18)}
      break;
     }
     case 'noodles':noodle(vertices,px,py,pz,a,tint,.034*s);break;
-    case 'pasta':ellipsoid(vertices,px,py+.07,pz,.22*s,.075*s,.068*s,a,tint,MATERIAL.grain,12);break;
+    case 'pasta':penne(vertices,px,py,pz,a,tint,s);break;
+    case 'carrot':carrot(vertices,px,py,pz,a,tint,s,part.cut==='shredded');break;
+    case 'mushroom':mushroom(vertices,px,py,pz,a,tint,s);break;
+    case 'pepper':pepper(vertices,px,py,pz,a,tint,s);break;
     case 'cube':roundedCube(vertices,px,py,pz,.27*s,a,tint);break;
-    case 'grain':ellipsoid(vertices,px,py,pz,.094*s,.029*s,.044*s,a,tint,MATERIAL.grain,9);break;
+    case 'grain':ellipsoid(vertices,px,py,pz,.091*s,.028*s,.041*s,a,tint,MATERIAL.grain,7);break;
     case 'bean':ellipsoid(vertices,px,py+.03,pz,.115*s,.065*s,.088*s,a,tint,MATERIAL.grain,11);break;
     case 'chicken':{
      const strips=part.cut!=='diced'&&(part.cut==='sliced'||layout!=='plated');
-     ellipsoid(vertices,px,py+.16,pz,(strips?.36:.44)*s,(strips?.10:.17)*s,(strips?.17:.27)*s,a,tint,MATERIAL.roast,18,.095);
+     if(part.cut==='diced')roundedCube(vertices,px,py,pz,.17*s,a,tint,glaze?MATERIAL.glaze:MATERIAL.roast);
+     else ellipsoid(vertices,px,py+.12,pz,(strips?.37:.43)*s,(strips?.092:.14)*s,(strips?.15:.24)*s,a,tint,glaze?MATERIAL.glaze:MATERIAL.roast,15,.13);
      break;
     }
     case 'roast':ellipsoid(vertices,px,py+.19,pz,.5*s,.18*s,.28*s,a,tint,MATERIAL.roast,18,.13);break;
     case 'bread':ellipsoid(vertices,x+(i-.5)*.34,y+.065,z,.61*s,.14,.46*s,turn,tint,MATERIAL.roast,20,.12);break;
     case 'cream':ellipsoid(vertices,px,py+.03,pz,.29*s,.102*s,.23*s,a,tint,MATERIAL.liquid,15);break;
     case 'slice':ellipsoid(vertices,px,py+.045,pz,.259*s,.052,.20*s,a,tint,MATERIAL.greens,16);break;
-    case 'fruit':roundedCube(vertices,px,py,pz,.2*s,a,tint);break;
+    case 'fruit':roundedCube(vertices,px,py,pz,.2*s,a,tint,MATERIAL.plain);break;
     case 'flakes':ellipsoid(vertices,px,py+.04,pz,.16*s,.074*s,.12*s,a,tint,MATERIAL.flesh,10,.21);break;
     default:ellipsoid(vertices,px,py+.07,pz,.23*s,.088,.16*s,a,tint,MATERIAL.plain,13);
    }
   }
  }
  function makeMesh(scene){
-  const vertices=[],mode=scene.mode,base=rgb(mode==='bowl'?'#e7eadf':mode==='pasta'?'#ece4d9':'#efe5d5'),bottom=mode==='soup'?.42:.17,shadows=new Float32Array(30);
+  const vertices=[],mode=scene.mode,base=rgb(mode==='bowl'?'#e0e6d7':mode==='pasta'?'#e5e9ea':'#f2e8da'),bottom=mode==='soup'?.42:.16,shadows=new Float32Array(30);
   const bowl=['bowl','salad','soup'].includes(mode);
   surface(vertices,(u,v)=>[(u-.5)*34,-.12,(v-.5)*34],1,1,rgb('#cbb398'),MATERIAL.table,true);
   if(mode==='glass'){
@@ -233,18 +273,20 @@
     surface(vertices,transform(x,.5,0,-.18,(u,v)=>{const a=(u-.05)*TAU*.86;return [.53*Math.sin(a),.42*Math.cos(a),-1.16+2.3*v]}),36,9,rgb('#dbb27b'),MATERIAL.roast,true);
    }
   }
-  const rnd=rng(scene.title+scene.parts.map(p=>p.name).join('|'));
   const order={base:0,mixed:1,topping:2,side:3};
   const parts=scene.parts.slice(0,10).sort((a,b)=>order[a.placement]-order[b.placement]);
   const n=parts.length,hasBase=parts.some(p=>p.placement==='base');
+  const hero=parts.find(part=>part.shape==='fillet'&&part.placement==='side');
   parts.forEach((part,i)=>{
    const angle=.38+i*TAU/n,compact=bowl||n>4||mode==='wrap',bulk=part.shape==='fillet'?1.06:part.shape==='wedge'?.84:.97;
-   const radius=n===1||part.placement==='base'?0:part.placement==='mixed'?.23:part.placement==='topping'?.61:(compact?.91:1.12)*bulk;
-   const quantity=Number(part.amount.match(/\b(\d+)\s*g\b/i)?.[1]||180);
-   const scale=Math.max(.65,Math.min(1.22,.64+quantity/360));
+   const radius=n===1||part.placement==='base'?0:part.placement==='mixed'?.21:part===hero?.69:part.placement==='topping'?.66:(compact?.99:1.18)*bulk;
+   const amount=part.amount.match(/(?:(\d+)\s*(?:x|×)\s*)?(\d+(?:\.\d+)?)\s*(kg|g)\b/i);
+   const grams=amount?(Number(amount[1])||1)*Number(amount[2])*(amount[3].toLowerCase()==='kg'?1000:1)/scene.servings:90;
+   const scale=Math.max(.66,Math.min(1.26,.67+grams/260));
    const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
    shadows.set([x,z,part.shape==='wedge'?.54:part.shape==='fillet'?1.02:.73],i*3);
-   placeFood(vertices,part,x,bottom+(hasBase&&part.placement==='topping'?.35:0),z,angle+1,rnd,scene.method,compact,scale,scene.layout);
+   const rnd=rng(scene.title+'|'+part.name+'|'+i);
+   placeFood(vertices,part,x,bottom+(hasBase&&part.placement==='topping'?.29:0),z,angle+1,rnd,scene,compact,scale);
   });
   return {vertices:new Float32Array(vertices),shadows};
  }
@@ -301,6 +343,8 @@
    } else if(mat<10.5&&mat>9.5){
     float gold=smoothstep(.32,.75,coarse*.68+n*.32);
     col=mix(col*(.95+.2*n),vec3(.52,.22,.065),gold*.52);gloss=.56;bump=.22;
+   } else if(mat>11.5){
+    col*=.75+.36*coarse+.2*n;gloss=.84;bump=.12;
    } else if(mat>10.5){
     col*=.96+.12*coarse;gloss=.7;
    }
@@ -355,7 +399,7 @@
   renderer={canvas,gl,uniforms,lastKey:null};
   return renderer;
  }
- function draw(canvas,scene,degrees=0){
+ function draw(canvas,scene,{angle=0,elevation=41}={}){
   if(!scene.parts.length)return false;
   const engine=webRenderer();
   const image=canvas.getContext('2d');
@@ -371,12 +415,14 @@
   if(engine.lastKey!==key){
    gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW);engine.lastKey=key;
   }
-  const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-  const eye=scene.mode==='glass'?[0,3.3,7.5]:[0,5.6,6.64];
+  const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a),pitch=elevation*Math.PI/180;
+  const distance=scene.mode==='glass'?6.1:9.12;
+  const target=[0,scene.mode==='glass'?.82:.33,0];
+  const eye=[0,target[1]+Math.sin(pitch)*distance,Math.cos(pitch)*distance];
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.clearColor(.76,.67,.56,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(uniforms.camera,false,camera(eye,[0,.25,0]));
-  gl.uniformMatrix4fv(uniforms.projection,false,projection(.49,canvas.width/canvas.height));
+  gl.uniformMatrix4fv(uniforms.camera,false,camera(eye,target));
+  gl.uniformMatrix4fv(uniforms.projection,false,projection(.56,canvas.width/canvas.height));
   gl.uniformMatrix3fv(uniforms.spin,false,[c,0,s,0,1,0,-s,0,c]);
   gl.uniform3fv(uniforms.eye,eye);
   gl.uniform3fv(uniforms['foodShadows[0]'],mesh.shadows);
@@ -384,22 +430,60 @@
   image.drawImage(engine.canvas,0,0);
   return true;
  }
- function turn(canvas,scene){
-  const state=canvasStates.get(canvas)||{angle:0,target:0,frame:0};
-  canvasStates.set(canvas,state);cancelAnimationFrame(state.frame);
-  const initial=state.angle,start=performance.now();
-  state.target+=38;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-   state.angle=state.target;draw(canvas,scene,state.angle);return;
-  }
+ function moveView(canvas,angle,elevation){
+  const state=canvasStates.get(canvas);
+  if(!state)return;
+  cancelAnimationFrame(state.frame);
+  const from=state.angle,low=state.elevation,start=performance.now();
+  state.targetAngle=angle;state.targetElevation=elevation;
   const step=now=>{
-   if(!canvas.isConnected)return;
-   const t=Math.min(1,(now-start)/340);
-   state.angle=initial+(state.target-initial)*(1-Math.pow(1-t,3));
-   draw(canvas,scene,state.angle);
+   if(!canvas.isConnected||!canvas.getClientRects().length)return;
+   const t=Math.min(1,(now-start)/320),progress=1-(1-t)**3;
+   state.angle=from+(angle-from)*progress;
+   state.elevation=low+(elevation-low)*progress;
+   draw(canvas,state.scene,state);
    if(t<1)state.frame=requestAnimationFrame(step);
   };
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){step(start+320);return}
   state.frame=requestAnimationFrame(step);
  }
- globalThis.CookPlate3D={recipeScene,draw,turn};
+ function turn(canvas,direction=1){
+  const state=canvasStates.get(canvas);
+  if(state)moveView(canvas,state.targetAngle+direction*45,state.targetElevation);
+ }
+ function view(canvas,above){
+  const state=canvasStates.get(canvas);
+  if(state)moveView(canvas,state.targetAngle,above?78:41);
+ }
+ function attach(canvas,scene){
+  if(canvasStates.has(canvas))return;
+  const state={scene,angle:0,targetAngle:0,elevation:41,targetElevation:41,frame:0};
+  canvasStates.set(canvas,state);
+  let drag=null;
+  canvas.addEventListener('pointerdown',event=>{
+   if(drag||!event.isPrimary||event.button!==0)return;
+   drag={id:event.pointerId,x:event.clientX,y:event.clientY,angle:state.angle,active:false};
+  });
+  canvas.addEventListener('pointermove',event=>{
+   if(drag?.id!==event.pointerId)return;
+   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+   if(!drag.active){
+    if(Math.abs(dx)<5||Math.abs(dx)<=Math.abs(dy))return;
+    canvas.setPointerCapture(event.pointerId);drag.active=true;
+    state.elevation=state.targetElevation;
+   }
+   state.targetAngle=drag.angle+dx*240/Math.max(200,canvas.clientWidth);
+   cancelAnimationFrame(state.frame);
+   state.frame=requestAnimationFrame(()=>{
+    state.angle=state.targetAngle;draw(canvas,scene,state);
+   });
+  });
+  const stop=event=>{if(drag?.id===event.pointerId)drag=null};
+  for(const type of ['pointerup','pointercancel','lostpointercapture','pointerleave'])canvas.addEventListener(type,stop);
+  canvas.addEventListener('keydown',event=>{
+   if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+   event.preventDefault();turn(canvas,event.key==='ArrowLeft'?-1:1);
+  });
+ }
+ globalThis.CookPlate3D={recipeScene,draw,attach,turn,view};
 })();

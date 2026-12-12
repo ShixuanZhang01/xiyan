@@ -857,7 +857,7 @@ test('backup status shows the current sync error and clears it after retry', () 
 
 const foodSource = html.slice(html.indexOf('const AFCD_MEAL='), html.indexOf('let FTAB=null;'));
 function foodHarness(globals = {}) {
-  const context = vm.createContext({ SRC: {}, METHODS: [], methN: x => x, ...globals });
+  const context = vm.createContext({ SRC: {}, METHODS: [], methN: x => x, LS: new Map(), ...globals });
   vm.runInContext(foodSource, context);
   return context;
 }
@@ -1070,7 +1070,7 @@ test('Cook only credits selected ingredients and carries the AI pick and cut int
   }
   const scene=ctx.CookPlate3D.recipeScene(dish);
   assert.equal(scene.method,'roasted');
-  assert.deepEqual(plain(scene.parts.map(p=>[p.shape,p.cut])),[['fillet',''],['potato','halved'],['pod',''],['slice','']]);
+  assert.deepEqual(plain(scene.parts.map(p=>[p.shape,p.cut])),[['fillet',''],['potato','halved'],['pod',''],['pepper','']]);
   const worker=readFileSync(new URL('../../sw.js',import.meta.url),'utf8');
   assert.match(worker,/const CORE = .*'cook-plate-3d\.js'/);
 });
@@ -1163,12 +1163,16 @@ test('the ingredient basket offers several ranked dishes without a provider', ()
     aiNow:()=>null,$:id=>fields[id],S:{copen:new Set()},esc:String,R:()=>'',plu:(n,w)=>n+' '+w,
     TODAY:'2026-12-10',peek:()=>null,planOf:()=> 'R',isShort:()=>false,allSets:()=>0,
   });
-  vm.runInContext("for (const item of ['Salmon','Chicken breast','Brown rice','Broccoli']) cookDraft.basket.add(item);showBasketDishes()",f);
+  vm.runInContext("for (const item of ['Salmon','Chicken breast','Brown rice','Broccoli','Lemon']) cookDraft.basket.add(item);showBasketDishes()",f);
   assert.match(fields['#basket-picker'].innerHTML,/Ingredient categories[\s\S]*aria-label="Salmon" aria-pressed="true"/);
   const result=fields['#cook-results'].innerHTML;
   assert.match(result,/Cook from your basket[\s\S]*Best fit[\s\S]*Lemon salmon, greens and rice[\s\S]*Soy chicken and spinach rice bowls/);
   assert.match(result,/In your basket[\s\S]*How to make it[\s\S]*class="cook-step-icon" aria-hidden="true">🍲/);
   assert.doesNotMatch(result,/You have|Finding dishes/);
+  assert.match(result,/No extras · [1-9][\s\S]*Need Baby spinach/);
+  vm.runInContext("cookDraft.filter='ready';rCook()",f);
+  assert.match(fields['#cook-results'].innerHTML,/Lemon salmon, greens and rice/);
+  assert.doesNotMatch(fields['#cook-results'].innerHTML,/Soy chicken and spinach rice bowls|class="cook-need"/);
   const shelf=vm.runInContext('BASKET_DISHES.flatMap(d=>d.ingredients).filter(([name])=>!COOK_INGREDIENT_BY_NAME.has(compactMenu(name)))',f);
   assert.deepEqual(plain(shelf),[]);
   const extra=plain(f.basketDishes(new Set(['Shiitake mushrooms','Soba noodles','Frozen edamame'])));
@@ -1244,18 +1248,28 @@ test('meal rhythm learns later lunches and keeps breakfast reminders optional', 
 test('3D uses different dishes and food placement for stir-fries and rice bowls', () => {
   const ctx=vm.createContext({});
   for(const file of ['cook-visuals.js','cook-plate-3d.js']){
-    vm.runInContext(readFileSync(new URL('../../'+file,import.meta.url),'utf8'),ctx);
+    const source=readFileSync(new URL('../../'+file,import.meta.url),'utf8');
+    vm.runInContext(source.replace('globalThis.CookPlate3D={','globalThis.CookPlate3D={makeMesh,'),ctx);
   }
   const ingredients=[{name:'Chicken breast',amount:'280 g'},{name:'Baby spinach',amount:'100 g'},{name:'Jasmine rice',amount:'150 g'},{name:'Soy sauce',amount:'1 tsp'}];
   const make=title=>ctx.CookPlate3D.recipeScene({title,ingredients,steps:['Stir-fry the chicken and spinach.']});
   const fried=make('Chicken and spinach stir-fry'),bowl=make('Soy chicken and spinach rice bowls');
   assert.equal(fried.layout,'mixed');
+  assert.equal(fried.glaze,true);
   assert.equal(bowl.layout,'layered');
   assert.equal(fried.parts[0].shape,'chicken');
   assert.equal(fried.parts[0].placement,'mixed');
   assert.equal(bowl.parts[2].placement,'base');
   assert.equal(bowl.parts[0].placement,'topping');
   assert.ok(bowl.parts.every(x=>x.name!=='Soy sauce'));
+  const pasta=ctx.CookPlate3D.recipeScene({title:'Penne with mushrooms and carrots',
+    ingredients:['Penne','Mushrooms','Carrots'].map(name=>({name,amount:'150 g'})),steps:['Toss the pasta.']});
+  assert.equal(pasta.mode,'pasta');
+  assert.deepEqual(plain(pasta.parts.map(p=>[p.shape,p.placement])),[['pasta','mixed'],['mushroom','mixed'],['carrot','mixed']]);
+  for(const scene of [fried,bowl,pasta]){
+    const {vertices}=ctx.CookPlate3D.makeMesh(scene);
+    assert.ok(vertices.length>0&&vertices.every(Number.isFinite));
+  }
 });
 
 test('one evidence button opens the group of valid source identifiers', () => {
