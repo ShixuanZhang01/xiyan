@@ -49,8 +49,8 @@
     const distance=target>0&&lo>0&&hi>=lo?Math.max(lo-target,target-hi,0):null;
     const fit=distance==null?0:Math.max(0,1-distance/target)*4/(1+(hi-lo)/target);
     const quality=(note.balance?.min||0)+fit;
-    return [{note,have,need,pantry,distance,score:coverage*18+Math.min(5,have.length)*4-need.length*3+quality}];
-   }).sort((a,b)=>Number(!!a.need.length)-Number(!!b.need.length)||b.score-a.score);
+    return [{note,have,need,pantry,distance,score:coverage*10+Math.min(6,have.length)*10-need.length*4+quality}];
+   }).sort((a,b)=>b.score-a.score);
   };
  }
  function readEstimate(v,api,provider){
@@ -76,7 +76,8 @@
  const photos=new Map();
  const basket=()=>[...app.draft.basket];
  const target=()=>Number(app.LS.get('cook-note-kcal'))||0;
- const ranked=()=>match(records,basket(),target());
+ const fitsCuisine=n=>!app.draft.cuisine||app.draft.cuisine==='any'||CookCuisine.accepts(app.draft.cuisine,CookCuisine.noteStyle(n));
+ const ranked=()=>match(records.filter(fitsCuisine),basket(),target());
  function balanceFor(ingredients,steps,title,profile){
   const rows=ingredients.map(lookup);
   const p=app.menuProfile(title,rows.map(r=>r.name).join(', '),profile||{});
@@ -107,8 +108,10 @@
   return '<a class="'+cls+'" href="'+app.esc(n.url)+'"'+external+'>'+inside+'</a>';
  }
  function search(d,standalone=false){
-  if(!app||!CookSearch.url(d))return '';
-  return '<a class="note-query" href="'+app.esc(CookSearch.url(d))+'"'+external+'><span>'+app.esc(standalone?'Find on Xiaohongshu':d.byBasket?'Search by ingredients':d.title)+'</span> ↗</a>';
+  if(!app)return '';
+  const url=CookSearch.url(d,app.draft.cuisine);
+  if(!url)return '';
+  return '<a class="note-query" href="'+app.esc(url)+'"'+external+'><span>'+app.esc(standalone?'Find on Xiaohongshu':d.byBasket?'Search by ingredients':d.title)+'</span> ↗</a>';
  }
  function shelf(){
   $('note-count').textContent=records.length||'';
@@ -135,7 +138,7 @@
   const esc=app.esc;
   const match=have.length+' / '+(have.length+need.length)+' main ingredients';
   return '<article class="note-dish'+(lead?' note-lead':'')+'">'+link(n,photo(n),'note-photo')+
-   '<div class="note-body"><span class="note-kicker">'+(n.searchTerms?(lead?local('Top match','首选'):local('Matched recipe','匹配菜谱')):lead?'Best saved match':'Saved recipe')+' · '+local('Xiaohongshu','小红书')+(n.author?' · '+esc(n.author):'')+'</span>'+
+   '<div class="note-body"><span class="note-kicker">'+(n.searchTerms&&n.id===live?.state().selected&&live?.state().phase==='ok'?(lead?local('Top match','首选'):local('Matched recipe','匹配菜谱')):lead?'Best saved match':'Saved recipe')+' · '+local('Xiaohongshu','小红书')+(n.author?' · '+esc(n.author):'')+'</span>'+
    '<h3>'+link(n,esc(n.title)+' ↗')+'</h3><div class="note-stats"><span>'+energyText(n.energy)+'</span><span>'+
    (n.balance?local('Balance ','均衡 ')+app.stars(n.balance):'Balance unknown')+'</span></div>'+
    (n.flavour?'<p>'+local('Likely flavour · ','预计口味 · ')+esc(n.flavour)+'</p>':'')+
@@ -157,7 +160,7 @@
   if(!picks){
    live?.cancel();sources?.reset();hasPhotos=false;box.classList.remove('live-picks');box.replaceChildren();lastKey='';other.hidden=false;more.hidden=true;return;
   }
-  const list=ranked().filter(m=>m.need.length<=m.have.length),terms=CookSearch.basket(basket(),app.catalog);
+  const list=ranked().filter(m=>m.need.length<=m.have.length&&m.have.length>0),terms=CookSearch.basket(basket(),app.catalog);
   const current=live?.state(),online=live?.connected();
   if(current?.selected&&!current.busy){
    const at=list.findIndex(m=>m.note.id===current.selected);
@@ -165,7 +168,7 @@
   }
   const saved=!!list.length&&!current?.busy;
   hasPhotos=!!sources?.show({wait:!!current?.busy,featured:saved});
-  const key=JSON.stringify([online,current,hasPhotos,app.draft.mood,basket(),list.map(m=>m.note.id),target(),picks.slice(0,3).map(d=>d.title),app.draft.busy,ready]);
+  const key=JSON.stringify([online,current,hasPhotos,app.draft.mood,app.draft.cuisine,basket(),list.map(m=>m.note.id),target(),picks.slice(0,3).map(d=>d.title),app.draft.busy,ready]);
   if(key===lastKey)return;
   const lead=saved||hasPhotos;
   if(!lead)other.hidden=false;
@@ -174,7 +177,8 @@
   more.setAttribute('aria-expanded',String(!other.hidden));
   lastKey=key;
   const links=[...new Set([...picks.slice(0,2).map(d=>search(d)),search({title:terms,byBasket:true})].filter(Boolean))];
-  const label=online||hasPhotos?local('From your basket','按食材推荐'):list.length?'Your picks':!ready?'Checking your recipes…':'Find a recipe';
+  const style=app.draft.cuisine!=='any'&&globalThis.CookCuisine?.name(app.draft.cuisine,document.documentElement.lang.startsWith('zh'));
+  const label=style|| (online||hasPhotos?local('From your basket','按食材推荐'):list.length?'Your picks':!ready?'Checking your recipes…':'Find a recipe');
   const before=[...box.querySelectorAll('details[open]')].map(d=>d.closest('.note-dish')?.querySelector('a')?.href);
   const featured=online&&current.selected&&list.some(m=>m.note.id===current.selected);
   const controls='<form id="note-target"><label>Calories per serving <input type="number" min="1" max="12000" inputmode="numeric" placeholder="Any" value="'+(target()||'')+'"></label><button type="submit" class="mini">Apply</button></form>';
@@ -284,7 +288,7 @@
   if(typeof CookLive!=='undefined')live=CookLive.install({...api,ranked,
    noResult:()=>{if(!hasPhotos&&!ranked().some(m=>m.need.length<=m.have.length))api.fallback?.()},
    energy:(v,provider)=>readEstimate(v,app,provider),balance:balanceFor,
-   rank:notes=>match(notes,basket(),target()),
+   rank:notes=>match(notes.filter(fitsCuisine),basket(),target()),
    store:async(note,signal)=>{
     if(signal.aborted)return false;
     const copy={...note,savedAt:Date.now()};

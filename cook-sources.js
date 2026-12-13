@@ -18,7 +18,13 @@
 ["香煎五花肉","Crisp pork belly lettuce wraps","meat_dish","香煎五花肉.jpg","Pork belly 1 strip|Lettuce 1 head|Oil 5 ml|Soy sauce 8 g|Salt 1 g|MSG 1 g|Cooking wine 10 g|Ginger 2 slices|Garlic 2 cloves","Slice pork thinly. Marinate with soy sauce, wine, ginger, garlic and seasonings for 10 minutes.|Wash the lettuce and dry the leaves.|Pan-fry pork on both sides until browned and cooked through. Wrap in the leaves.","五花肉切薄片，加酱油、料酒、姜蒜和调料腌 10 分钟。|生菜洗净沥干。|肉片两面煎至焦黄熟透，用生菜包着吃。"],
 ["白灼虾","Ginger poached prawns","aquatic","白灼虾.webp","Prawns 250 g|Onion 1|Garlic 5 cloves|Spring onion 1|Ginger 1 piece|Oil 10–15 ml|Cooking wine 20 ml|Soy sauce 10–15 ml|Sesame seeds|Black vinegar 10 ml|Oyster sauce 10 ml","Line the pan with sliced onion and ginger. Arrange the prawns on top.|Add cooking wine. Cover and cook gently until the prawns are opaque throughout.|Serve with a garlic, spring onion, sesame, soy and vinegar dip.","锅底铺洋葱和姜片，放虾。|加料酒盖盖焖至虾肉完全熟透。|用葱蒜、芝麻、生抽和醋调蘸汁。"],
 ["清蒸鲈鱼","Steamed sea bass with ginger","aquatic","清蒸鲈鱼.jpg","Sea bass 1 whole|Spring onions 3|Ginger 1 piece|Oil 10–15 ml|Soy sauce 10–15 ml|Cooking wine 10–15 ml|Salt 5–10 g","Score the cleaned fish. Season it and tuck in ginger and spring onions.|Steam over boiling water until cooked through.|Add fresh shredded spring onions, soy sauce and hot oil.","鱼身划刀，调味后放姜和葱。|水开上锅蒸至熟透。|换新鲜葱丝，淋蒸鱼豉油和热油。"],
-["虎皮青椒","Blistered green peppers","vegetable_dish","虎皮青椒.jpg","Green peppers 5|Garlic 3 cloves|Oil 20 ml|Sugar 15 g|Soy sauce 15 ml|Vinegar 15 ml|Salt 4 g","Cut the peppers lengthwise. Mix soy sauce, vinegar, sugar and salt.|Press the peppers against the pan until the skins blister.|Fry with garlic and toss in the dressing.","青椒纵切，生抽、醋、糖和盐调成汁。|用锅铲压着煎出虎皮。|加蒜末炒香，淋汁炒匀。"]
+["虎皮青椒","Blistered green peppers","vegetable_dish","虎皮青椒.jpg","Green peppers 5|Garlic 3 cloves|Oil 20 ml|Sugar 15 g|Soy sauce 15 ml|Vinegar 15 ml|Salt 4 g","Cut the peppers lengthwise. Mix soy sauce, vinegar, sugar and salt.|Press the peppers against the pan until the skins blister.|Fry with garlic and toss in the dressing.","青椒纵切，生抽、醋、糖和盐调成汁。|用锅铲压着煎出虎皮。|加蒜末炒香，淋汁炒匀。"],
+["宫保鸡丁","Kung pao chicken","meat_dish","宫保鸡丁.jpg","Chicken breast 350 g|Peanuts 150 g|Spring onions 180 g|Ginger 10 g|Chilli 10 g|Soy sauce 10 g|Dark soy sauce 5 g|Sichuan pepper 5 g|Sugar 2 g|Cooking wine 15 g|Cornstarch 15 g|Salt 2 g|Oil 20 g","Dice the chicken and marinate in the fridge with dark soy, salt, wine, starch and a little spring onion and ginger infusion.|Toast the chillies and peppercorns. Stir-fry the chicken until cooked through.|Toss with the spring onion, spices, soy, sugar and roasted peanuts.","鸡胸肉切丁，加老抽、盐、料酒、淀粉和少许葱姜水腌好后冷藏。|干辣椒、花椒煸香，鸡丁下锅炒熟。|下葱段和香料，以生抽、糖调味，拌入熟花生。"],
+["地三鲜","Di san xian · eggplant, potatoes and peppers","vegetable_dish","地三鲜.jpg","Eggplant 200 g|Potatoes 150 g|Green peppers 3|Spring onions 5 g|Ginger 5 g|Garlic 15 g|Oil 165 ml|Soy sauce 10 ml|Doubanjiang 15 ml|Sugar 10 g|Cornstarch 8 g|Water 80 ml","Fry the potato, eggplant and peppers separately and drain.|Soften the aromatics in a little oil and stir in the bean paste.|Mix soy, sugar, starch and water. Thicken in the pan and toss with the vegetables.","土豆、茄子、青椒分别炸好，沥油。|留少量油炒香葱姜蒜和豆瓣酱。|生抽、糖、水和淀粉调汁，下锅收浓，倒回三样蔬菜翻匀。"],
+["湖南家常红烧肉","Hunan braised pork belly","meat_dish","湖南家常红烧肉.jpeg","Pork belly 500 g|Oil 10 g|Ginger 3 slices|Star anise 3|Chilli|Cinnamon 1 piece|Bay leaf 5|Rock sugar 6 pieces|Soy sauce 5 g|Dark soy sauce 2 g|Cooking wine 20 g|Salt 2 g","Blanch the pork with ginger and cut into cubes.|Caramelise the sugar in oil, coat the pork, then add spices, soy sauces and wine.|Cover with hot water, simmer until tender and reduce the glaze.","五花肉加姜焯水后切块。|小火炒糖色，加入肉块裹匀，下香料、辣椒、酱油和料酒。|加热水没过肉，小火焖至软糯，再收汁。"],
+["徽派红烧肉","Anhui braised pork belly","meat_dish","1.jpeg","Pork belly 300 g|Sugar 100 g|Oil 200 ml|Soy sauce 10 ml|Oyster sauce 5 ml|Dark soy sauce 5 ml|Ginger 2 slices|Garlic 3 cloves|Cooking wine 100 ml|Spring onion 1|Five spice 10 g|Salt 10 g","Brown the pork cubes in oil and lift them out.|Caramelise the sugar in a little oil and coat the pork. Add aromatics, cooking wine, five spice and water.|Simmer covered, add both soy sauces and oyster sauce, then cook until tender and glossy.","五花肉切块煎香后捞起。|另起锅炒糖色，放肉、葱姜蒜、料酒、五香粉和水。|加盖焖煮，再放生抽、老抽、蚝油，焖透收汁。"],
+["韩式拌饭","Bibimbap · Korean beef and vegetable rice","staple","韩式拌饭.png","Rice 400 g cooked|Egg 1|Thinly sliced beef 60 g|Bean sprouts 80 g|Mushrooms 50 g|Carrot 0.25|Zucchini 50 g|Gochujang 10 ml|Lemon-lime soda 20 ml|Sesame seeds 10 g|Sesame oil 5 ml|Soy sauce 5 ml","Slice and sauté the vegetables. Poach the beef until cooked and fry the egg.|Top warm rice with the vegetables, beef and egg.|Stir the chilli paste, soy, soda, sesame seeds and oil together and mix through the bowl.","蔬菜切丝炒软，肥牛片煮熟，鸡蛋煎好。|碗中盛米饭，铺上蔬菜、牛肉和煎蛋。|韩式辣酱加生抽、汽水、芝麻和香油调匀，拌入饭里。"],
+["日式咖喱饭","Japanese chicken curry rice","staple","成品.jpg","Chicken breast 1000 g|Onion 2|Potatoes 2|Carrot 1|Garlic 3 cloves|Japanese curry roux 115 g|Rice|Oil","Brown diced chicken with garlic. Add carrot, onion and potato in turn.|Cover with water, bring to a boil and simmer for 15 minutes.|Off the heat dissolve the roux, then stir over low heat until thick and the chicken is cooked through. Spoon over rice.","蒜末和鸡肉丁炒香，依次加入胡萝卜、洋葱、土豆。|倒水没过食材，煮开后炖约一刻钟。|离火搅入咖喱块，再小火搅煮到浓稠、鸡肉熟透，淋在米饭上。"]
  ];
  const names=new Map();
  for(const line of [
@@ -28,7 +34,7 @@
   'spinach|baby spinach|english spinach|spinach leaves|baby spinach leaves','bok choy|baby bok choy|pak choi|pak choy',
   'lettuce|little gem lettuce|romaine lettuce|cos lettuce|iceberg lettuce|butter lettuce|little gem lettuces',
   'tomato|tomatoes|field tomatoes|truss tomatoes|plum tomatoes','bell pepper|capsicum|bell peppers|red pepper|red peppers|green peppers|red capsicum|green pepper',
-  'zucchini|courgettes|courgette','eggplant|aubergine|aubergines','carrot|carrots','mushrooms|white mushrooms|chestnut mushrooms|button mushrooms',
+  'zucchini|courgettes|courgette','eggplant|egg plants|aubergine|aubergines','carrot|carrots','mushrooms|white mushrooms|chestnut mushrooms|button mushrooms',
   'potatoes|potato|baby potatoes|white potatoes|new potatoes','sweet potato|sweet potatoes',
   'barramundi|sea bass|seabass','beef steak|steak|rump steak|sirloin steak|ribeye steak|scotch fillet|eye fillet|porterhouse steak',
   'beef mince|lean beef mince|ground beef|minced beef','salmon|salmon fillet|salmon fillets|salmon steaks',
@@ -37,11 +43,11 @@
   'bread|white bread|wholegrain bread|wholemeal bread','rice|white rice|jasmine rice|long grain rice','pasta|wholemeal pasta',
   'banana|bananas','avocado|avocados','berries|mixed berries','milk|whole milk|reduced fat milk','greek yogurt|greek yoghurt',
   'cucumber|cucumbers','apples|apple','blueberries|blueberry','strawberries|strawberry','parmesan|parmesan cheese','cheddar|cheddar cheese',
-  'broccoli|broccoli florets','cauliflower|cauliflower florets','brown rice|wholegrain rice','pork belly|pork belly slices'
+  'broccoli|broccoli florets','cauliflower|cauliflower florets','brown rice|wholegrain rice','pork belly|pork belly slices','bean sprouts|beansprouts|mung bean sprouts','thinly sliced beef|beef hot pot slices','gochujang|gochujang paste','peanuts|roasted peanuts','penne|penne rigate|penne pasta'
  ])for(const w of line.split('|'))names.set(w,line.split('|')[0]);
  const norm=s=>String(s??'').toLowerCase().trim().replace(/[-_]/g,' ').replace(/\s+/g,' ').replace(/^(?:fresh|frozen|chopped) /,'');
  const canonical=s=>names.get(norm(s))||norm(s);
- const pantry=/^(?:(?:sea |table |kosher )?salt|(?:black |white |ground )?pepper|(?:warm |cold |hot |boiling )?water|sugar|brown sugar|caster sugar|honey|msg|cornstarch|corn flour|cornflour|garlic(?: clove[s]?)?|ginger(?: paste)?|ground cumin|cumin|(?:red |green )?chilli|chillies|chili|paprika|thyme|oregano|cinnamon|coriander|bay leaf|sesame seeds|spring onions|cooking wine|.+ vinegar|vinegar|oil|.+ oil|(?:dark |light )?soy sauce|oyster sauce|fish sauce|chicken stock powder|capers|hoisin sauce|chilli sauce|lemon juice|butter|salt and pepper|peppercorns|sichuan pepper)$/i;
+ const pantry=/^(?:(?:sea |table |kosher )?salt|(?:black |white |ground )?pepper|(?:warm |cold |hot |boiling )?water|sugar|brown sugar|caster sugar|honey|msg|cornstarch|corn flour|cornflour|garlic(?: clove[s]?)?|ginger(?: paste)?|ground cumin|cumin|(?:red |green )?chilli|chillies|chili|paprika|thyme|oregano|cinnamon|coriander|bay leaf|sesame seeds|spring onions|cooking wine|.+ vinegar|vinegar|oil|.+ oil|(?:dark |light )?soy sauce|oyster sauce|fish sauce|chicken stock powder|capers|hoisin sauce|chilli sauce|lemon juice|butter|salt and pepper|peppercorns|sichuan pepper|doubanjiang|star anise|rock sugar|five spice)$/i;
  const isPantry=s=>pantry.test(canonical(s));
  const zh=()=>document.documentElement.lang.startsWith('zh');
  const tr=(en,cn)=>zh()?cn:en;
@@ -63,10 +69,12 @@
   return [...cn,...db].map(d=>({...d,core:[...new Set(d.ingredients.map(canonical).filter(n=>!pantry.test(n)))]}));
  }
  // Match the food itself, not substrings (chicken stock is not chicken).
- function ranked(rows,basket,mood){
+ function ranked(rows,basket,mood,cuisine='any'){
   const have=new Map([...basket].map(n=>[canonical(n),n]));
   const matches=[];
+  const recent=[...have.keys()].filter(k=>!isPantry(k)).at(-1);
   for(const d of rows){
+   if(cuisine!=='any'&&!CookCuisine.accepts(cuisine,CookCuisine.style(d)))continue;
    const used=d.core.filter(k=>have.has(k));
    if(!used.length)continue;
    if(used.every(k=>/^(?:milk|onion|flour|plain flour|bread crumbs)$/.test(k))&&!used.includes(d.core[0]))continue;
@@ -75,12 +83,13 @@
    const protein=used.some(k=>/chicken|prawn|salmon|meat|steak|tofu|eggs|tuna|pork|beef|sea bass|fish|chickpeas|beans/.test(k));
    const veg=used.some(k=>/broccoli|cauliflower|spinach|lettuce|tomato|cucumber|pepper|zucchini|choy|carrot|eggplant|kale|mushroom|green beans/.test(k));
    const staples=d.ingredients.filter(n=>isPantry(n)&&!have.has(canonical(n))&&!/water/.test(n));
-   const score=used.length*6+12*used.length/d.core.length-need.length*3-Math.min(2,staples.length*.15)
+   // An extra ingredient is worthwhile when it brings several foods from this basket together.
+   const score=used.length*11+(used.includes(recent)?3:0)+8*used.length/d.core.length-need.length*4-Math.min(2,staples.length*.15)
     +(protein?mood==='after'?5:2:0)+(veg?mood==='plants'?6:1:0)+(veg&&protein?3:0)
     +(mood==='quick'&&d.ingredients.length<7?2:0)+(have.has(d.core[0])?1:0)+(used.some(n=>norm(d.english).includes(n.replace(/s$/,'')))?3:0);
    matches.push({...d,used:used.map(n=>have.get(n)),need,staples,score});
   }
-  return matches.sort((a,b)=>Number(!!a.need.length)-Number(!!b.need.length)||b.score-a.score);
+  return matches.sort((a,b)=>b.score-a.score||a.need.length-b.need.length);
  }
  function detail(d,row){
   if(!row||String(row.idMeal)!==d.id||row.strMeal?.trim()!==d.title||typeof row.strInstructions!=='string')return null;
@@ -126,6 +135,7 @@
   const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+esc(label)+' ↗</a>';
   const pic=(d,thumb=false)=>'<img src="'+esc(d.photo)+'" alt="'+(thumb?'':esc(d.title))+'" referrerpolicy="no-referrer" decoding="async" '+(thumb?'loading="lazy"':'fetchpriority="high"')+'>';
   const translations=new Map(Object.entries({
+   'gochujang':'韩式辣酱','lemon-lime soda':'柠檬汽水','thinly sliced beef':'肥牛片','japanese curry roux':'日式咖喱块','doubanjiang':'豆瓣酱','rock sugar':'冰糖','star anise':'八角','rice':'米饭','bean sprouts':'豆芽','peanuts':'花生','five spice':'五香粉',
    'sichuan pepper oil':'花椒油','black vinegar':'香醋','vinegar':'醋','sugar':'糖','ginger':'姜','oil':'食用油','salt':'盐','cooking wine':'料酒','garlic':'蒜','chilli':'辣椒','soy sauce':'生抽','dark soy sauce':'老抽','sesame oil':'香油','oyster sauce':'蚝油','chicken stock powder':'鸡精','msg':'味精','warm water':'温水','water':'水','cornstarch':'淀粉','tofu':'豆腐','onion':'洋葱','onions':'洋葱','tomatoes':'番茄','tomato':'番茄','spring onion':'小葱','spring onions':'小葱','egg':'鸡蛋','eggs':'鸡蛋','eggplant':'茄子','zucchini':'西葫芦','chicken breast':'鸡胸肉','choy sum':'菜心','beef steak':'牛排','prawns':'虾','sea bass':'鲈鱼','pork belly':'五花肉','lettuce':'生菜','spinach':'菠菜','green peppers':'青椒','chicken thighs':'鸡腿肉','dried shiitake':'干香菇','potatoes':'土豆','chicken stock':'鸡汤','butter':'黄油','sesame seeds':'芝麻','vegetable oil':'植物油','balsamic vinegar':'意大利黑醋','olive oil':'橄榄油','honey':'蜂蜜'
   }));
   function label(n){
@@ -139,11 +149,11 @@
   function reset(){if(root)stop();signature='';list=[]}
   function show({wait=false,featured=false}={}){
    if(!root)return false;
-   const basket=[...app.draft.basket],key=JSON.stringify([basket,app.draft.mood,zh()]);
+   const basket=[...app.draft.basket],key=JSON.stringify([basket,app.draft.mood,app.draft.cuisine,zh()]);
    if(key!==signature){
     reset();signature=key;
     rows??=catalogue();
-    list=ranked(rows,basket,app.draft.mood);
+    list=ranked(rows,basket,app.draft.mood,app.draft.cuisine);
    }
    if(!list.length)return false;
    if(featured&&!current?.picked){stop();return false}
@@ -155,30 +165,52 @@
    stop();
    const ctx=current={d,wait,picked,controller:new AbortController(),analysing:false,done:false};
    root.hidden=false;
-   const options=list.filter(r=>r.id!==d.id).slice(0,3);
-   root.innerHTML='<article class="photo-feature"><div class="photo-hero">'+pic(d)+'<span>'+esc(d.source)+'</span></div>'+
+   const remaining=list.filter(r=>r.id!==d.id);
+   const combination=row=>row.used.slice().sort().join('|');
+   const options=[],seen=new Set([combination(d)]);
+   for(const row of remaining)if(!seen.has(combination(row))){options.push(row);seen.add(combination(row));if(options.length===3)break}
+   for(const row of remaining)if(!options.includes(row))options.push(row);
+   const option=(r,i)=>'<button type="button" data-photo-choice="'+i+'"><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.source+' · '+tr('Uses ','用到 ')+showNames(r.used)+' · '+pill(r))+'</small></span>'+pic(r,true)+'</button>';
+   const extra=()=>tr('Show more recipes','查看更多菜谱');
+   const other=[...app.draft.basket].filter(n=>!d.used.includes(n)&&!isPantry(n));
+   const style=globalThis.CookCuisine?.name(CookCuisine.style(d),zh())||d.area;
+   const tag=[d.source,style].filter(Boolean).join(' · ');
+   root.innerHTML='<article class="photo-feature"><div class="photo-hero">'+pic(d)+'<span>'+esc(tag)+'</span></div>'+
     '<div class="photo-copy"><h3>'+esc(d.title)+'</h3><div class="photo-use">'+esc(tr('Uses ','用到 ')+showNames(d.used,' · '))+'</div>'+
     '<p class="photo-missing">'+esc(pill(d))+'</p>'+
+    (other.length?'<p class="d">'+esc(tr('Also in your basket · ','这道菜没用到 · ')+showNames(other))+'</p>':'')+
     (d.staples.length?'<p class="d">'+esc(tr('Check your pantry · ','调味及配料 · ')+showNames(d.staples))+'</p>':'')+
     '<div class="photo-ai" aria-live="polite"></div><div class="photo-method"></div>'+
     '<button type="button" class="mini note-log" data-photo-log>'+tr('Log one serving','记录一份')+'</button>'+
-    '<div class="photo-links">'+link(d.url,d.source)+link('https://www.tiktok.com/search?q='+encodeURIComponent(d.english+' recipe'),tr('Search TikTok','搜 TikTok 做法'))+'</div></div></article>'+
-    (options.length?'<div class="photo-others"><h4>'+tr('More with what you have','还可以做')+'</h4>'+options.map((r,i)=>
-     '<button type="button" data-photo-choice="'+i+'"><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.source+' · '+pill(r))+'</small></span>'+pic(r,true)+'</button>').join('')+'</div>':'');
+    '<div class="photo-links">'+link(d.url,d.source)+link('https://www.tiktok.com/search?q='+encodeURIComponent([app.draft.cuisine!=='any'&&globalThis.CookCuisine?.name(app.draft.cuisine),d.english,'recipe'].filter(Boolean).join(' ')),tr('Search TikTok','搜 TikTok 做法'))+'</div></div></article>'+
+    (options.length?'<div class="photo-others"><h4>'+tr('More with what you have','还可以做')+'</h4>'+options.slice(0,3).map(option).join('')+
+     (options.length>3?'<button type="button" class="mini" data-photo-more>'+extra()+'</button>':'')+'</div>':'');
    ctx.ai=root.querySelector('.photo-ai');ctx.method=root.querySelector('.photo-method');
    ctx.log=root.querySelector('[data-photo-log]');
    ctx.log.onclick=()=>{ctx.picked=true;app.log({...ctx.d,...ctx.analysis},ctx.log)};
-   for(const img of root.querySelectorAll('img')){
-    img.onerror=()=>{
-     if(current!==ctx)return;
-     if(img.src.endsWith('.jpg/medium')){img.src=img.src.slice(0,-7);return}
-     img.hidden=true;
-     if(img.closest('.photo-hero'))img.parentElement.classList.add('photo-unavailable');
+   function bindOptions(){
+    for(const img of root.querySelectorAll('img')){
+     img.onerror=()=>{
+      if(current!==ctx)return;
+      if(img.src.endsWith('.jpg/medium')){img.src=img.src.slice(0,-7);return}
+      img.hidden=true;
+      if(img.closest('.photo-hero'))img.parentElement.classList.add('photo-unavailable');
+     };
+    }
+    for(const b of root.querySelectorAll('[data-photo-choice]'))b.onclick=()=>{
+     choose(options[Number(b.dataset.photoChoice)],false,true);
+     root.scrollIntoView({block:'start'});
     };
    }
-   for(const b of root.querySelectorAll('[data-photo-choice]'))b.onclick=()=>{
-    choose(options[Number(b.dataset.photoChoice)],false,true);
-    root.scrollIntoView({block:'start'});
+   bindOptions();
+   const more=root.querySelector('[data-photo-more]');
+   let visible=3;
+   if(more)more.onclick=()=>{
+    const batch=options.slice(visible,visible+4);
+    more.insertAdjacentHTML('beforebegin',batch.map((r,i)=>option(r,visible+i)).join(''));
+    visible+=batch.length;
+    if(visible>=options.length)more.remove();
+    bindOptions();
    };
    load(ctx);
   }

@@ -98,8 +98,8 @@
   // Keep unfamiliar dish names intact rather than guessing a similar dish.
   return title.length<=64&&/^\p{L}[\p{L}\p{M} ,&-]*\p{L}$/u.test(title)&&!/\p{Script=Han}/u.test(title)?title:'';
  }
- function url(dish){
-  const name=query(dish);
+ function url(dish,cuisine='any'){
+  const name=cuisine==='any'?query(dish):CookCuisine.search(query(dish),cuisine);
   return name?'https://www.xiaohongshu.com/search_result/?keyword='+encodeURIComponent(name+' 做法'):'';
  }
  function noteURL(value){

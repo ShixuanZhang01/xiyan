@@ -12,7 +12,7 @@
   if(n.deleted===true)return true;
   if(!n.url||CookSearch.noteURL(n.url)!==n.url||new URL(n.url).pathname.split('/').pop()!==id||
    !str(n.title,96)||!n.title||!list(n.ingredients,40,1200)||!n.ingredients.length||!list(n.steps,100,5000)||
-   !str(n.author??'',64)||!str(n.assumption??'',240)||!str(n.searchTerms??'',64)||
+   !str(n.author??'',64)||!str(n.assumption??'',240)||!str(n.searchTerms??'',64)||!str(n.cuisine??'',32)||
    !str(n.post||'',4000)||!str(n.advice||'',800)||!str(n.reason||'',800))return false;
   if(n.energy!=null&&(!Array.isArray(n.energy)||n.energy.length!==2||!n.energy.every(Number.isFinite)||
    n.energy[0]<=0||n.energy[1]>12000||n.energy[0]>n.energy[1]))return false;
@@ -63,7 +63,7 @@
       photos.push(new Blob([bytes],{type:'image/jpeg'}));
      }
      for(const key of ['title','url','ingredients','steps','balance','energy','source','post','advice','reason'])note[key]=data[key];
-     for(const key of ['author','assumption','searchTerms','flavour','likes','saves','comments','profile'])if(data[key]!=null)note[key]=data[key];
+     for(const key of ['author','assumption','searchTerms','cuisine','flavour','likes','saves','comments','profile'])if(data[key]!=null)note[key]=data[key];
      note.cover=photos[0];note.pages=photos.slice(1);
     }
     if(await receive(note,n?.savedAt)){state.set(id,note);updated=true}
