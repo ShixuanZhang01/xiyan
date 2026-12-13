@@ -13,6 +13,58 @@ const product = {name:'Test serum', ingredients:'Aqua, Niacinamide, Glycerin', c
 const lit = {state:'ok', papers:[{pmid:'12345678', title:'Topical niacinamide and skin barrier', year:2025, abstract:'A review.'}]};
 const today = '2026-12-13';
 
+test('A group shot keeps front labels separate and never infers the missing formulas',()=>{
+  const api=setup();
+  const items=api.candidates({products:[
+    {name:'First',location:'left',ingredients:'Not visible',complete:true},
+    {name:'Second #1',type:'serum',location:'middle',ingredients:['Niacinamide 5%'],complete:false},
+    {name:'Third',location:'right',ingredients:'Aqua, Glycerin',complete:true,panelMatched:true}
+  ]});
+  assert.deepEqual(items.map(x=>x.name).join('|'),'First|Second #1|Third');
+  assert.equal(api.label(items[0]),null);
+  assert.equal(items[0].complete,false);
+  assert.equal(items[1].ingredients,'Niacinamide 5%');
+  assert.equal(items[1].complete,false);
+  assert.equal(api.label(items[2]).complete,true);
+  assert.doesNotMatch(JSON.stringify(items[2]),/Niacinamide/);
+});
+
+test('Unassigned full panels and mismatches do not give a complete label for the selected item',()=>{
+  const api=setup();
+  const items=api.candidates({products:[product,{name:'Other box'}]});
+  assert.equal(api.label(items[0]),null);
+  assert.equal(api.candidates({mismatch:true,products:[product]}).length,0);
+  assert.equal(api.candidates({products:[{...product,panelMatched:false}]})[0].complete,false);
+  assert.equal(api.candidates({products:[{},null,{location:'left'}]}).length,0);
+});
+
+test('Recognise legacy single answers and ingredient lists. Long answers remain partial',()=>{
+  const api=setup();
+  assert.equal(api.candidates(product)[0].complete,true);
+  assert.equal(api.candidates([{ingredients:'Aqua'}],true)[0].name,'未命名产品');
+  assert.equal(api.candidates({...product,ingredients:'A'.repeat(2500)})[0].complete,false);
+  assert.equal(api.candidates({products:Array(12).fill({name:'item'})}).length,8);
+});
+
+test('Extra photo request names only the chosen item, and preserves user corrections as data',()=>{
+  const api=setup();
+  const input='Ingredient list\nAqua, niacinamide';
+  const prompt=api.readPrompt(input,true,'Box 2');
+  assert.match(prompt,/mismatch/);
+  assert.deepEqual(JSON.parse(prompt.split('Data ').at(-1)),{chosen:'Box 2',input});
+  assert.doesNotMatch(prompt,/If several products are present/);
+});
+
+test('Front label percentages can be cited as printed without admitting unrelated ingredient names',()=>{
+  const api=setup();
+  const raw={decision:'unknown',daily:'unknown',review:false,why:'Partial',personal:'Unknown',overlap:'Unknown',usage:'Read the panel',evidence:'Missing',
+    ingredients:[{name:'Niacinamide 5%',effect:'On label'},{name:'Niacin',effect:'Absent'},{name:'Niacinamide 10%',effect:'Wrong concentration'}]};
+  const result=api.assessment(raw,{...product,ingredients:'Niacinamide 5%',complete:false},'home',lit);
+  assert.equal(result.ingredients.length,1);
+  assert.equal(result.ingredients[0].name,'Niacinamide 5%');
+});
+
+
 test('A product name is insufficient. Incomplete or overlong labels cannot be marked complete', () => {
   const api = setup();
   assert.equal(api.label({name:'Box'}),null);

@@ -25,6 +25,17 @@
 .prod-thumb span{color:white;background:#000a;position:absolute;top:4px;right:4px;border-radius:50%;width:21px;height:21px;line-height:19px;font-size:18px}
 #skin-products .lab{display:block;margin:14px 0 5px;color:var(--ink)}
 #skin-products :is(input,textarea){min-width:0;width:100%;font-size:16px;border-radius:12px}
+.prod-picker,.prod-front{scroll-margin-top:calc(90px + env(safe-area-inset-top));margin:12px 0}
+#skin-products .prod-picker h3{margin:0;font-size:18px}
+.prod-picker .d{margin:4px 0 10px}
+#skin-products [data-product=choose],.prod-chosen{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);width:100%;text-align:left;white-space:normal;font-size:15px}
+#skin-products [data-product=choose]>span:first-child,.prod-chosen strong{min-width:0;overflow-wrap:anywhere}
+#skin-products [data-product=choose]>span+span{color:var(--emi);font-weight:650;font-size:13px;flex-shrink:0}
+#skin-products .prod-picker small,#skin-products .prod-front small{display:block;color:var(--mut);margin-top:4px;line-height:1.4;font-size:13px;font-weight:450}
+#skin-products .prod-picker>.mini{margin-top:8px}
+#skin-products .prod-front{padding:13px 14px;border-radius:14px;background:var(--field);color:var(--ink);font-size:15px}
+#skin-products .prod-front p{line-height:1.45;margin:6px 0 0;font-size:14px}
+#skin-products [data-product=photo].prod-needed{background:var(--primary);color:var(--on-primary)}
 #skin-products textarea{min-height:84px}
 #skin-products .product-privacy{font-size:12px;margin:10px 0 14px}
 #skin-products button:disabled{opacity:.53;cursor:default}
