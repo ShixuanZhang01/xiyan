@@ -14,7 +14,7 @@ function block(start,end){
 function editor(){
  const input={value:'',focus(){}};
  const ctx=vm.createContext({
-  input, S:{days:{},set:{},ms:[],slot:null,pho:null},
+  input, S:{days:{},set:{},busy:{},ms:[],slot:null,pho:null},
   $:s=>s==='#meal'?input:s==='#fs-today'?{scrollIntoView(){}}:null,
   guessSlot:()=>'午餐',xyText:en=>en,labFromDraft:()=>null,
   render(){},mealSaved(){},save:k=>ctx.writes.push(k),writes:[],
@@ -25,9 +25,9 @@ function editor(){
  const run=code=>vm.runInContext(code,ctx);
  run(read('meal-rhythm.js'));
  run(block('const pad=n=>','let TODAY=ymd').replace(/const hm=.*;/,"const hm=()=>'15:41';")+
-  "let TODAY='2026-12-13',mealPhotoContext=[],mealPhotoDraft='';"+
+  "let TODAY='2026-12-13',mealPhotoContext=[],mealPhotoDraft='',mealWriting=false,labelPhotos=[],mealDraftEdit=0;const keepMealPhotos=async()=>['p123'],releaseMealPhotos=()=>{};"+
   block('let MQ=null,mealCompose','function mqState()')+
-  'const actions={'+block('addmeal:()=>','labparse:')+block('delmeal:(b,v)','aimeal:')+'};');
+  'const actions={'+block('addmeal:async()=>','labparse:')+block('delmeal:(b,v)','aimeal:')+'};');
  return {run,ctx,input};
 }
 
@@ -45,13 +45,14 @@ test('Browsing history is read-only, newest first and skips empty days',()=>{
  assert.deepEqual(ctx.writes,[]);
 });
 
-test('A past meal retains a photo estimate but does not inherit the current time',()=>{
+test('A past meal retains a photo estimate but does not inherit the current time',async()=>{
  const {run,ctx,input}=editor();
  input.value='two drumsticks';
- run("mealDraftTime=hm();S.slot='午餐';mealPhotoContext=['photo'];S.pho={by:'ai',source:'photo'};setMealDay('2026-12-12');actions.addmeal()");
+ await run("mealDraftTime=hm();S.slot='午餐';mealPhotoContext=['photo'];S.pho={by:'ai',source:'photo'};setMealDay('2026-12-12');actions.addmeal()");
  const meal=ctx.S.days['2026-12-12'].meals[0];
  assert.equal(meal.text,'two drumsticks');
  assert.equal(meal.pho.source,'photo');
+ assert.deepEqual(Array.from(meal.photos),['p123']);
  assert.equal(meal.slot,'正餐');
  assert.equal(meal.t,'');
  assert.equal(ctx.S.days['2026-12-13'],undefined);
