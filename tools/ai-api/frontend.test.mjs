@@ -1076,29 +1076,25 @@ test('Cook only credits selected ingredients and carries the AI pick and cut int
   assert.match(worker,/const CORE = .*'cook-plate-3d\.js'/);
 });
 
-test('photo recipes propose dishes in one request and keep typed amounts editable', async () => {
-  const fields={'#cook-ingredients':{value:'300 g chicken'},'#cook-controls':{},'#cook-results':{}};
+test('scanning adds catalogue foods only. No generated dishes or search until the user submits',async()=>{
+  const fields={'#cook-ingredients':{value:'300 g Salmon'},'#cook-controls':{},'#cook-results':{},'#cook-entry-status':{}};
   const calls=[];
   const f=foodHarness({
-    SRC:Object.fromEntries(['ausfood','sportfuel','medrnd','fsanzcook'].map(k=>[k,[k,'','','source note']])),
-    aiNow:()=>({img:true}), $:id=>fields[id], S:{copen:new Set()}, esc:String, R:()=>'',plu:(n,w)=>n+' '+w,
-    TODAY:'2026-12-10',peek:()=>({cardio:25}),planOf:()=> 'C',isShort:()=>true,allSets:()=>0,
+    aiNow:()=>({img:true}),$:id=>fields[id],esc:String,plu:(n,w)=>n+' '+w,
     shrink:async(file,size)=>({file,size}),
     aiJSON:async(prompt,images)=>{
       calls.push({prompt,images});
-      assert.match(fields['#cook-results'].innerHTML,/Finding dishes/);
-      return {inventory:[{name:'chicken',source:'chicken'},{name:'carrot',origin:'photo'}],recipes:[{
-        title:'Roasted chicken with carrot',minutes:25,servings:2,
-        ingredients:[{stock:0,amount:'300 g'},{stock:1,amount:'1 large'}],steps:['Cut the carrot.','Roast both until cooked through.'],
-      }]};
-    },
+      assert.match(fields['#cook-entry-status'].textContent,/Identifying ingredients/);
+      return {ingredients:['Carrots','https://example.org'],recipes:[{title:'Invented roast'}]};
+    }
   });
   await f.findCook('photo');
   assert.equal(calls.length,1);
   assert.deepEqual(plain(calls[0].images),[{file:'photo',size:1400}]);
-  assert.match(calls[0].prompt,/"focus":"hard-cardio"[\s\S]*"cardioMinutes":25/);
-  assert.equal(fields['#cook-ingredients'].value,'300 g chicken, carrot');
-  assert.match(fields['#cook-results'].innerHTML,/Check the ingredients[\s\S]*Best fit[\s\S]*Roasted chicken with carrot/);
+  assert.doesNotMatch(calls[0].prompt,/cardioMinutes|health|workout/);
+  assert.deepEqual(plain(vm.runInContext('[...cookDraft.basket]',f)),['Salmon','Carrots']);
+  assert.equal(fields['#cook-ingredients'].value,'300 g Salmon');
+  assert.equal(fields['#cook-results'].innerHTML,'');
 });
 
 test('the supermarket catalogue pages by aisle and finds Australian and Chinese ingredient names', () => {
@@ -1158,7 +1154,7 @@ test('Cook uses a different supplemental atlas tile for each new ingredient', ()
   assert.match(worker,/const CORE = .*'assets\/cook-food-more\.webp'.*'cook-visuals\.js'/);
 });
 
-test('the ingredient basket offers several ranked dishes without a provider', () => {
+test('a missing search module cannot silently switch to local recipes',()=>{
   const fields={'#basket-picker':{},'#cook-controls':{},'#cook-results':{}};
   const f=foodHarness({
     aiNow:()=>null,$:id=>fields[id],S:{copen:new Set()},esc:String,R:()=>'',plu:(n,w)=>n+' '+w,
@@ -1167,13 +1163,9 @@ test('the ingredient basket offers several ranked dishes without a provider', ()
   vm.runInContext("for (const item of ['Salmon','Chicken breast','Brown rice','Broccoli','Lemon']) cookDraft.basket.add(item);showBasketDishes()",f);
   assert.match(fields['#basket-picker'].innerHTML,/Ingredient categories[\s\S]*aria-label="Salmon" aria-pressed="true"/);
   const result=fields['#cook-results'].innerHTML;
-  assert.match(result,/Cook from your basket[\s\S]*Best fit[\s\S]*Lemon salmon, greens and rice[\s\S]*Soy chicken and spinach rice bowls/);
-  assert.match(result,/In your basket[\s\S]*How to make it[\s\S]*class="cook-step-icon" aria-hidden="true">🍲/);
-  assert.doesNotMatch(result,/You have|Finding dishes/);
-  assert.match(result,/No extras · [1-9][\s\S]*Need Baby spinach/);
-  vm.runInContext("cookDraft.filter='ready';rCook()",f);
-  assert.match(fields['#cook-results'].innerHTML,/Lemon salmon, greens and rice/);
-  assert.doesNotMatch(fields['#cook-results'].innerHTML,/Soy chicken and spinach rice bowls|class="cook-need"/);
+  assert.equal(result,'');
+  assert.match(fields['#cook-results'].textContent,/Xiaohongshu search/);
+  assert.deepEqual(plain(vm.runInContext('cookDraft.result',f)),{basket:true});
   const shelf=vm.runInContext('BASKET_DISHES.flatMap(d=>d.ingredients).filter(([name])=>!COOK_INGREDIENT_BY_NAME.has(compactMenu(name)))',f);
   assert.deepEqual(plain(shelf),[]);
   const extra=plain(f.basketDishes(new Set(['Shiitake mushrooms','Soba noodles','Frozen edamame'])));
@@ -1181,33 +1173,19 @@ test('the ingredient basket offers several ranked dishes without a provider', ()
   assert.deepEqual(plain(f.basketDishes(new Set(['Olive oil']))),[]);
 });
 
-test('More ideas preserves existing dishes and adds distinct results', async () => {
-  const fields={'#cook-ingredients':{value:'salmon and spinach'},'#cook-controls':{},'#cook-results':{}};
-  const calls=[];
-  const dish=title=>({title,cuisine:'Mediterranean',minutes:20,servings:2,
-    ingredients:[{stock:0,amount:'300 g'},{stock:1,amount:'100 g'}],steps:['Roast the salmon.','Wilt the spinach.']});
-  const variants=['Lemon salmon','Salmon rice bowls','Salmon tray bake','Salmon wraps','Salmon toast'];
-  const f=foodHarness({
-    SRC:Object.fromEntries(['ausfood','sportfuel','medrnd','fsanzcook'].map(k=>[k,[k,'','','source note']])),
-    aiNow:()=>({img:true}),$:id=>fields[id],S:{copen:new Set()},esc:String,R:()=>'',plu:(n,w)=>n+' '+w,
-    TODAY:'2026-12-10',peek:()=>null,planOf:()=> 'R',isShort:()=>false,allSets:()=>0,
-    aiJSON:async prompt=>{
-      calls.push(prompt);
-      if(calls.length>1)assert.match(fields['#cook-results'].innerHTML,/Lemon salmon[\s\S]*Looking for more ideas/);
-      const titles=calls.length===1?variants:['lemon salmon','Salmon and spinach frittata'];
-      return {inventory:[{name:'salmon'},{name:'spinach'}],recipes:titles.map(dish)};
-    },
-  });
+test('typed basket uses only local known names, then only the Xiaohongshu pipeline',async()=>{
+  const fields={'#cook-ingredients':{value:'Salmon and Broccoli'},'#cook-controls':{},'#cook-results':{innerHTML:'stale'}};
+  let searches=0,aiCalls=0;
+  const f=foodHarness({$:id=>fields[id],aiNow:()=>({img:true}),aiJSON:()=>{aiCalls++},esc:String,
+    CookNotes:{autoMatch:()=>{searches++;return false},render:()=>{}}});
   await f.findCook();
-  assert.equal((fields['#cook-results'].innerHTML.match(/class="cook-dish/g)||[]).length,5);
-  await f.findCook(null,{more:true});
-  assert.match(calls[1],/Already suggested titles.*Salmon toast/);
-  const result=fields['#cook-results'].innerHTML;
-  assert.equal((result.match(/class="cook-dish/g)||[]).length,6);
-  assert.match(result,/Salmon and spinach frittata/);
-  assert.equal((result.match(/<strong>Lemon salmon<\/strong>/gi)||[]).length,1);
+  assert.equal(searches,0);
+  assert.deepEqual(plain(vm.runInContext('[...cookDraft.basket]',f)),['Salmon','Broccoli']);
+  f.showBasketDishes();
+  assert.equal(searches,1);
+  assert.equal(fields['#cook-results'].innerHTML,'');
+  assert.equal(aiCalls,0);
 });
-
 test('Cook has a dedicated Food tab, with its own render path and saved selection', () => {
   const keys=['meals','cook','menu','sup'];
   const panels=Object.fromEntries(keys.map(k=>[k,{}]));

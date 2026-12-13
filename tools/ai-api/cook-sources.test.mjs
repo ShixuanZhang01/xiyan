@@ -73,12 +73,17 @@ test('pantry condiments and lettuce varieties no longer disqualify a social reci
  assert.equal(result.have.length,2);
  assert.equal(result.need.length,0);
 });
-test('the phone keeps a fallback above the fold and includes the index in its offline cache',()=>{
+test('the phone loads and caches only the Xiaohongshu recipe pipeline',()=>{
  const sw=read('sw.js');
- assert.doesNotMatch(read('cook-notes.css'),/live-picks\s*\{min-height/);
- for(const name of ['cook-index.js','cook-sources.js']){
-  assert.ok(sw.includes("'"+name+"'"));
-  assert.ok(html.includes('src="'+name+'"'));
+ for(const file of ['cook-index.js','cook-sources.js']){
+  assert.ok(!sw.includes("'"+file+"'"));
+  assert.ok(!html.includes('src="'+file+'"'));
  }
- assert.ok(html.includes('id="photo-options"'));
+ for(const file of ['cook-search.js','cook-notes.js','cook-live.js']){
+  assert.ok(sw.includes("'"+file+"'"));
+  assert.ok(html.includes('src="'+file+'"'));
+  assert.doesNotMatch(read(file),/HowToCook|TheMealDB|CookSources|api\.fallback|noResult|tiktok\.com/i);
+ }
+ assert.doesNotMatch(html,/id="(?:photo-options|note-more)"|fallback:.*findCook/);
+ assert.match(html,/Search Xiaohongshu/);
 });

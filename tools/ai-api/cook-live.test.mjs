@@ -14,6 +14,7 @@ function setup(account=free,rows=[row]){
   document:{documentElement:{lang:'en'}},
   fetch:async (href,options)=>{
    calls.push({href,options});
+   if(href==='https://sns-img.xhscdn.com/second')return new Response('mock-image',{headers:{'content-type':'image/jpeg'}});
    return new Response(JSON.stringify(href.endsWith('/users/me')?{data:account}:rows),{headers:{'content-type':'application/json'}});
   }});
  for(const file of ['cook-search.js','cook-live.js','day-guide.js']){
@@ -77,6 +78,46 @@ test('require a matching photo post, a safe CDN and a verified method',()=>{
  assert.equal(make({}).comments,17);
  assert.equal(make({}).id,id);
 });
+test('the selected dish image comes from the same checked post, even if it is not first',()=>{
+ const {live}=setup();
+ const note=live.normalise([{...row,images:[{url:'https://sns-img.xhscdn.com/dish-two'}]}],'虾仁')[0];
+ const recipe={finishedDish:true,dishImage:2,ingredients:['Prawns','Eggs'],steps:['Cook together'],reason:'Includes protein.'};
+ const media={cover:'collage',pages:['finished','step']};
+ const api={balance:()=>({min:4,max:6}),energy:()=>[175,250]};
+ const make=dishImage=>live.recipe(note,media,{...recipe,dishImage},api,'test','虾仁');
+ assert.equal(make(2).cover,'finished');
+ assert.deepEqual([...make(2).pages],['collage','step']);
+ assert.equal(make(2).url,note.url);
+ for(const index of [undefined,0,-1,1.5,4,'2'])assert.equal(make(index),null);
+});
+test('unreadable photos still allow a direct post link but cannot count as verified recipes',()=>{
+ const {live}=setup();
+ const input=[{...row,coverUrl:'https://other.invalid/pic'}];
+ assert.equal(live.normalise(input,'虾仁').length,0);
+ const [item]=live.normalise(input,'虾仁',true);
+ assert.equal(item.usable,false);
+ assert.equal(item.url,url);
+ assert.equal(item.media.length,0);
+ assert.equal(live.normalise([{...row,url:'https://other.invalid'}],'虾仁',true).length,0);
+});
+test('only try same-post CDN previews when originals cannot be read',async()=>{
+ const {live,calls}=setup();
+ const entry=live.normalise([{...row,images:[{url:row.coverUrl,previewUrl:'https://sns-img.xhscdn.com/second'},{previewUrl:'https://example.org/not-a-post'}]}],'虾仁')[0];
+ const image=await live.photos(entry,{shrink:f=>f},new AbortController().signal);
+ assert.equal(await image.cover.text(),'mock-image');
+ assert.deepEqual(calls.map(c=>c.href),[row.coverUrl,'https://sns-img.xhscdn.com/second']);
+});
+test('a broken cover may use a different readable photo from that post only',async()=>{
+ const {live,calls}=setup();
+ const entry=live.normalise([{...row,images:[{url:'https://example.org/no.jpg',urlDefault:'https://sns-img.xhscdn.com/second'}]}],'虾仁')[0];
+ assert.equal(entry.media.length,2);
+ const media=await live.photos(entry,{shrink:f=>f},new AbortController().signal);
+ assert.equal(await media.cover.text(),'mock-image');
+ assert.equal(media.pages.length,0);
+ assert.equal(calls.length,2);
+ assert.ok(calls.every(c=>new URL(c.href).hostname==='sns-img.xhscdn.com'&&!c.options.headers));
+});
+
 test('show half stars and uncertainty without changing the stored score',()=>{
  const {guide}=setup(),score={min:6,max:9};
  assert.equal(guide.value(score),'3–4.5');

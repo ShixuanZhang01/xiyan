@@ -26,12 +26,12 @@
   const row=catalogue(api);
   function core(name){
    const r=row(name);
-   if(globalThis.CookSources?.isPantry(r.name))return false;
+   if(globalThis.CookSearch?.isPantry(r.name))return false;
    return !!r.name&&r.aisle!=='Flavour'&&!api.isPantry(r.name)&&
     !/^(?:盐|水|油|糖|食用油|料酒|生抽|老抽|葱|姜|蒜|胡椒粉|salt|oil|pepper|table salt|garlic|sugar|stock)$|\b(?:oil|sauce|vinegar|stock|seasoning|spices?)$/i.test(r.name);
   }
   return (notes,basket,target=0)=>{
-   const canonical=n=>globalThis.CookSources?.canonical(n)||n;
+   const canonical=n=>globalThis.CookSearch?.canonical(n)||n;
    const selected=new Set([...basket].map(n=>canonical(row(n).name)));
    return notes.flatMap(note=>{
     const seen=new Set(),have=[],need=[],pantry=[];
@@ -72,7 +72,7 @@
  }
 
  const local=(en,zh)=>document.documentElement.lang.startsWith('zh')?zh:en;
- let live,sources,hasPhotos=false,app,lookup,match,records=[],estimate=null,coverURL='',lastKey='',ready=false,pending=false;
+ let live,app,lookup,match,records=[],estimate=null,coverURL='',lastKey='',ready=false,pending=false;
  const photos=new Map();
  const basket=()=>[...app.draft.basket];
  const target=()=>Number(app.LS.get('cook-note-kcal'))||0;
@@ -126,85 +126,76 @@
  }
  function details(n){
   const esc=app.esc;
-  return '<details class="note-method"><summary>Ingredients &amp; method</summary><p>'+esc(n.ingredients.join(' · '))+'</p>'+
+  return '<details class="note-method"><summary>'+local('Ingredients &amp; method','食材与做法')+'</summary><p>'+esc(n.ingredients.join(' · '))+'</p>'+
    (n.steps.length?'<ol>'+n.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>':'<p>Follow the method in the original post.</p>')+
    (n.balance?'<p class="d">Xiyan balance · '+esc(n.balance.why.join(', ')||'Limited evidence')+'. A range reflects uncertain ingredients.</p>':'')+
    (n.energy&&!n.searchTerms?'<p class="d">'+(n.source==='ai'?'Estimated by AI from listed quantities.':'Calories entered manually.')+'</p>':'')+
    (n.post?'<p class="note-original">'+esc(n.post)+'</p>':'')+
    (n.pages||[]).map((page,i)=>photo({id:n.id+'-'+i,cover:page,title:'Method '+(i+1)})).join('')+
-   link(n,'Open original post ↗')+'</details>';
+   link(n,local('Open on Xiaohongshu ↗','打开小红书原笔记 ↗'))+'</details>';
  }
  function card({note:n,have,need,pantry,distance},lead){
   const esc=app.esc;
-  const match=have.length+' / '+(have.length+need.length)+' main ingredients';
+  const match=local('Uses ','用到 ')+have.map(s=>app.displayIngredient(s)).join(' · ');
   return '<article class="note-dish'+(lead?' note-lead':'')+'">'+link(n,photo(n),'note-photo')+
-   '<div class="note-body"><span class="note-kicker">'+(n.searchTerms&&n.id===live?.state().selected&&live?.state().phase==='ok'?(lead?local('Top match','首选'):local('Matched recipe','匹配菜谱')):lead?'Best saved match':'Saved recipe')+' · '+local('Xiaohongshu','小红书')+(n.author?' · '+esc(n.author):'')+'</span>'+
+   '<div class="note-body"><span class="note-kicker">'+(n.searchTerms&&n.id===live?.state().selected&&live?.state().phase==='ok'?(lead?local('Top match','首选'):local('Matched recipe','匹配菜谱')):lead?local('Saved match','历史匹配'):local('Saved recipe','已存菜谱'))+' · '+local('Xiaohongshu','小红书')+(n.author?' · '+esc(n.author):'')+'</span>'+
    '<h3>'+link(n,esc(n.title)+' ↗')+'</h3><div class="note-stats"><span>'+energyText(n.energy)+'</span><span>'+
    (n.balance?local('Balance ','均衡 ')+app.stars(n.balance):'Balance unknown')+'</span></div>'+
    (n.flavour?'<p>'+local('Likely flavour · ','预计口味 · ')+esc(n.flavour)+'</p>':'')+
    (n.likes!=null||n.saves!=null||n.comments!=null?'<p class="d">'+esc([n.likes!=null?n.likes+local(' likes',' 赞'):'',n.saves!=null?n.saves+local(' saves',' 收藏'):'',n.comments!=null?n.comments+local(' comments',' 评论'):''].filter(Boolean).join(' · '))+'</p>':'')+
-   '<p>'+esc(match)+(need.length?' · Need '+esc(need.join(', ')):' · All on hand')+'</p>'+
+   '<p>'+esc(match)+(need.length?local(' · Need ',' · 还缺 ')+esc(need.map(s=>app.displayIngredient(s)).join(', ')):local(' · All on hand',' · 主料齐全'))+'</p>'+
    (pantry.length?'<p class="d">Check seasonings · '+esc(pantry.join(', '))+'</p>':'')+
    (distance===0?'<p class="d">Your calorie preference is in range.</p>':'')+
    (n.searchTerms?'<p class="d">'+(n.energy?local('AI estimate per serving','AI 估算每份热量')+(n.assumption?' · '+esc(n.assumption):''):local('Not enough detail to estimate a serving.','份量信息不足，暂无法估算热量。'))+'</p>':'')+
-   feedback(n)+details(n)+'<a class="note-query" href="https://www.tiktok.com/search?q='+encodeURIComponent(n.title+' recipe')+'"'+external+'>'+local('Search TikTok','搜 TikTok 做法')+' ↗</a></div></article>';
+   feedback(n)+details(n)+'</div></article>';
  }
 
- function render(picks){
+ function render(show){
   if(!app)return;
-  const box=$('cook-note-picks'),other=$('cook-results'),more=$('note-more');
+  const box=$('cook-note-picks');
   const ai=app.aiNow();
   const enabled=!!ai&&!ai.cc;
   $('note-read').disabled=!enabled;
   $('note-privacy').textContent=enabled?'Send the recipe text'+(ai.img?' and selected photos':' only')+' to '+ai.n+'. Check the result before saving.':'Set up AI in Profile or type the recipe below.';
-  if(!picks){
-   live?.cancel();sources?.reset();hasPhotos=false;box.classList.remove('live-picks');box.replaceChildren();lastKey='';other.hidden=false;more.hidden=true;return;
+  if(!show){
+   live?.cancel();box.classList.remove('live-picks');box.replaceChildren();lastKey='';return;
   }
-  const list=ranked().filter(m=>m.need.length<=m.have.length&&m.have.length>0),terms=CookSearch.basket(basket(),app.catalog);
-  const current=live?.state(),online=live?.connected();
-  if(current?.selected&&!current.busy){
+  const current=live?.state(),online=!!live?.connected();
+  // Only a post with its own saved photo, URL and cooking steps can lead the feed.
+  const query=current?.query||CookCuisine.search(CookSearch.pair(basket().reverse(),app.catalog),app.draft.cuisine||'any');
+  const list=live?.matches(query)||[];
+  if(current?.selected){
    const at=list.findIndex(m=>m.note.id===current.selected);
    if(at>0)list.unshift(...list.splice(at,1));
   }
-  const saved=!!list.length&&!current?.busy;
-  hasPhotos=!!sources?.show({wait:!!current?.busy,featured:saved});
-  const key=JSON.stringify([online,current,hasPhotos,app.draft.mood,app.draft.cuisine,basket(),list.map(m=>m.note.id),target(),picks.slice(0,3).map(d=>d.title),app.draft.busy,ready]);
+  const key=JSON.stringify([online,current,app.draft.mood,app.draft.cuisine,basket(),list.map(m=>m.note.id),target(),ready]);
   if(key===lastKey)return;
-  const lead=saved||hasPhotos;
-  if(!lead)other.hidden=false;
-  else if(!lastKey||more.hidden||current?.busy||box.querySelectorAll('.note-dish').length!==list.length)other.hidden=true;
-  more.hidden=!lead||!picks.length;
-  more.setAttribute('aria-expanded',String(!other.hidden));
   lastKey=key;
-  const links=[...new Set([...picks.slice(0,2).map(d=>search(d)),search({title:terms,byBasket:true})].filter(Boolean))];
   const style=app.draft.cuisine!=='any'&&globalThis.CookCuisine?.name(app.draft.cuisine,document.documentElement.lang.startsWith('zh'));
-  const label=style|| (online||hasPhotos?local('From your basket','按食材推荐'):list.length?'Your picks':!ready?'Checking your recipes…':'Find a recipe');
-  const before=[...box.querySelectorAll('details[open]')].map(d=>d.closest('.note-dish')?.querySelector('a')?.href);
-  const featured=online&&current.selected&&list.some(m=>m.note.id===current.selected);
-  const controls='<form id="note-target"><label>Calories per serving <input type="number" min="1" max="12000" inputmode="numeric" placeholder="Any" value="'+(target()||'')+'"></label><button type="submit" class="mini">Apply</button></form>';
-  box.classList.toggle('live-picks',!!online);
-  box.innerHTML='<div class="cook-result-head"><h2>'+label+'</h2><button type="button" class="mini" data-act="basketedit">'+local('Edit basket','修改食材')+'</button></div>'+
-   (featured?'':live?.panel()||'')+
-   (list.length&&!current?.busy?(featured?'':controls)+
-    list.map((m,i)=>card(m,i===0)).join(''):'')+
-   (featured?controls+live.panel():'')+
-   (online||hasPhotos?'':'<section class="note-discover"><div><strong>'+local('Other ways to browse','其他查看方式')+'</strong><button type="button" class="mini" id="note-import">＋ Import</button></div>'+
-   '<p class="d">'+local('Open a search in Xiaohongshu.','打开小红书查看搜索结果。')+'</p>'+
-   links.join('')+'</section>');
+  const label=style||local('Xiaohongshu recipes','小红书菜谱');
+  const before=[...box.querySelectorAll('.note-dish details[open]')].map(d=>d.closest('.note-dish').querySelector('a').href);
+  const controls='<form id="note-target"><label>'+local('Calories per serving','每份热量')+' <input type="number" min="1" max="12000" inputmode="numeric" placeholder="'+local('Any','不限')+'" value="'+(target()||'')+'"></label><button type="submit" class="mini">'+local('Apply','应用')+'</button></form>';
+  const url=query&&CookSearch.url({title:query});
+  const original=url?'<a class="note-query" href="'+app.esc(url)+'"'+external+'>'+local('Search on Xiaohongshu','去小红书搜')+' · '+app.esc(query)+' ↗</a>':'';
+  const extra=!query&&current?.phase!=='basket'?'<p class="d">'+local('Choose a main ingredient from the list to search.','请在食材库里选一种主料。')+'</p>':'';
+  box.classList.add('live-picks');
+  box.innerHTML='<div class="cook-result-head"><h2>'+app.esc(label)+'</h2><button type="button" class="mini" data-act="basketedit">'+local('Edit basket','修改食材')+'</button></div>'+
+   (live?.panel()||'<p class="d">'+local('Live search unavailable.','暂时无法在线检索。')+'</p>')+
+   list.map((m,i)=>card(m,i===0)).join('')+
+   (list.length?controls:'')+
+   (current?.busy?'':'<div class="note-direct">'+original+extra+'</div>');
   live?.bind(box);
   box.querySelectorAll('.note-dish').forEach((el,i)=>{
    if(before.includes(el.querySelector('a').href))el.querySelector('details').open=true;
    const button=document.createElement('button');
-   button.type='button';button.className='mini note-log';button.textContent='Log one serving';
+   button.type='button';button.className='mini note-log';button.textContent=local('Log one serving','记录一份');
    button.onclick=()=>app.log(list[i].note,button);
    el.querySelector('.note-body').append(button);
   });
-  if($('note-import'))$('note-import').onclick=()=>{ $('note-book').open=$('note-add').open=true;
-   $('note-link').focus({preventScroll:true});$('note-add').scrollIntoView({block:'start'}) };
   if($('note-target'))$('note-target').onsubmit=e=>{
    e.preventDefault();
    if(!app.LS.set('cook-note-kcal',Number(e.target.querySelector('input').value)))return app.toast('Couldn’t save your preference.');
-   live?.unpin();render(picks);
+   live?.unpin();render(true);
   };
  }
  function clearEstimate(){
@@ -270,8 +261,7 @@
    $('note-add').open=false;
   }catch{message('Couldn’t save. Check your browser storage or choose a smaller photo.');return}
   finally{lock.disabled=false}
-  if(basket().length&&!app.draft.result?.basket&&!app.draft.busy)app.find();
-  else app.refresh();
+  app.refresh();
   if(app.draft.result?.basket&&ranked().length)$('cook-output').scrollIntoView({block:'start'});
  }
  async function reload(){
@@ -283,17 +273,14 @@
  }
  async function init(api){
   app=api;lookup=catalogue(api);match=createMatcher(api);
-  if(typeof CookSources!=='undefined')sources=CookSources.install({...api,
-   energy:(v,provider)=>readEstimate(v,app,provider),balance:balanceFor});
   if(typeof CookLive!=='undefined')live=CookLive.install({...api,ranked,
-   noResult:()=>{if(!hasPhotos&&!ranked().some(m=>m.need.length<=m.have.length))api.fallback?.()},
    energy:(v,provider)=>readEstimate(v,app,provider),balance:balanceFor,
    rank:notes=>match(notes.filter(fitsCuisine),basket(),target()),
    store:async(note,signal)=>{
     if(signal.aborted)return false;
     const copy={...note,savedAt:Date.now()};
     const saved=await CookLibrary.receive(copy,undefined);
-    if(!saved)return ranked().some(m=>m.note.id===note.id&&m.note.searchTerms===note.searchTerms&&m.note.steps.length);
+    if(!saved)return ranked().some(m=>m.note.id===note.id&&m.note.source==='ai'&&m.note.searchTerms===note.searchTerms&&m.note.steps.length&&new URL(m.note.url).pathname.split('/').pop()===note.id);
     clearPhoto(copy.id);records=[copy,...records.filter(n=>n.id!==copy.id)];shelf();
     lastKey='';pending=true;app.changed();return true;
    }
@@ -302,11 +289,6 @@
   $('note-form').oninput=e=>{if(e.target.id!=='note-kcal')clearEstimate();message('')};
   $('note-cover').onchange=preview;
   $('note-read').onclick=scan;
-  $('note-more').onclick=()=>{
-   const other=$('cook-results');other.hidden=!other.hidden;
-   $('note-more').setAttribute('aria-expanded',String(!other.hidden));
-   if(!other.hidden)app.draw(other);
-  };
   $('note-link').addEventListener('change',()=>{
    const pasted=$('note-link').value;
    if(!CookSearch.noteURL(pasted)||$('note-copy').value.trim())return;
@@ -357,5 +339,5 @@
  }
  globalThis.CookNotes={init,reload,render,autoMatch:()=>live?.start(),dirty:()=>pending,markSynced:async signature=>{
   pending=signature!==CookSync.digest(await CookLibrary.snapshot());
- },createMatcher,readEstimate,prompt,search,hasMatch:()=>hasPhotos||!!app&&ranked().some(m=>m.need.length<=m.have.length)};
+ },createMatcher,readEstimate,prompt,search,busy:()=>!!live?.state().busy};
 })();

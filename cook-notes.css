@@ -1,7 +1,5 @@
 /* Recipe sources and one-time, device-only connection. */
 /* Results occupy only their content, even on a failed social search. */
-#photo-options{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 88px);margin:8px 0 14px}
-#photo-options .photo-feature,#photo-options .photo-others button{border-radius:21px;background:var(--card);box-shadow:var(--paper-shadow);border:1px solid var(--hairline);overflow:hidden;color:var(--ink)}
 .cook-cuisines{display:flex;gap:10px;margin:12px 0 4px;scroll-margin-top:100px}
 .cook-cuisines label{flex:1;min-width:0;color:var(--mut);font-weight:600;font-size:13px}
 .cook-cuisines label[hidden]{display:none}
@@ -11,34 +9,8 @@
 #cook-note-picks .live-line button{max-width:40%;white-space:normal}
 #cook-note-picks .live-line .live-results a{display:block;padding:8px 0;color:var(--emi);overflow-wrap:anywhere}
 #cook-note-picks .live-line .live-results{margin-top:4px}
-#photo-options .photo-hero{position:relative;background:var(--field)}
-#photo-options .photo-hero img{width:100%;height:clamp(195px,65vw,405px);display:block;object-fit:cover;object-position:center 48%}
-#photo-options .photo-hero span{position:absolute;bottom:12px;left:14px;padding:5px 10px;border-radius:18px;background:rgba(22,32,24,.82);color:white;font-size:12px;font-weight:600}
-#photo-options .photo-unavailable{padding:13px 16px 0;background:none}
-#photo-options .photo-unavailable span{position:static}
-.photo-copy{padding:15px 17px}
-#photo-options h3{font-size:clamp(22px,5.7vw,28px);line-height:1.16;letter-spacing:-.55px;margin:0 0 9px;font-weight:690}
-#photo-options p,#photo-options .photo-use,#photo-options .photo-ai{font-size:14px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
-#photo-options .photo-use{font-weight:600;color:var(--emi)}
-#photo-options .photo-copy .d{font-size:13px}
-#photo-options .photo-ai:not(:empty){margin:13px 0;padding:11px 13px;border-radius:14px;background:var(--soft)}
-#photo-options .photo-ai .note-stats>span{font-size:15px;padding:0}
-#photo-options .photo-ai .note-stats{justify-content:space-between}
-#photo-options .photo-method{margin:10px 0 5px;padding:7px 0;border-top:1px solid var(--hairline)}
-#photo-options summary{font-size:15px;color:var(--emi);font-weight:620;cursor:pointer;padding:7px 0}
-#photo-options ol,#photo-options ul{font-size:15px;padding-left:20px}
-#photo-options li{margin:5px 0;line-height:1.52;overflow-wrap:anywhere}
-#photo-options a{color:var(--emi);text-decoration:underline;text-underline-offset:3px}
-#photo-options .photo-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px}
-#photo-options .photo-links a{padding:8px 0}
-#photo-options h4{font-size:18px;margin:18px 2px 10px}
-#photo-options .photo-others button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:12px 14px;gap:12px;margin:9px 0;border-radius:16px}
-#photo-options .photo-others img{border-radius:13px;flex:none;width:77px;height:77px;object-fit:cover}
-#photo-options .photo-others strong{display:block;font-size:16px;line-height:1.22}
-#photo-options .photo-others small{display:block;margin-top:5px;color:var(--mut);font-size:13px;line-height:1.4}
 #fp-cook .basket-token{flex-basis:84px}
 #fp-cook .basket-token small{overflow-wrap:normal;font-size:11.5px}
-@media(min-width:810px){#photo-options{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}#photo-options .photo-hero img{height:295px}#photo-options h4{margin-top:4px}#photo-options .photo-feature:only-child{grid-column:1/-1}}
 @media(max-width:385px){#cook-note-picks .live-line{gap:6px;font-size:13px}#cook-note-picks .live-line button{font-size:12px;max-width:40%}}
 #cook-note-picks.live-picks .note-photo img {display:block;max-height:min(82vw,430px);background:var(--field)}
 #cook-note-picks.live-picks .note-lead {margin-top:10px}
@@ -113,10 +85,17 @@
 #fp-cook .note-method a {text-decoration:underline;font-size:14px}
 #fp-cook .note-query {display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;font-size:15px;line-height:1.3;font-weight:590;color:var(--emi);padding:11px 0;min-height:44px;border-top:1px solid var(--hairline)}
 #fp-cook .note-discover .note-query:last-child {padding-bottom:2px}
-#fp-cook .note-log,#note-more {width:100%;margin:6px 0;min-height:44px}
+#fp-cook .note-log {width:100%;margin:6px 0;min-height:44px}
 #fp-cook .note-log:not(:disabled) {background:var(--primary);color:var(--on-primary);border:0}
-#note-more[aria-expanded=true]::after {content:' ↑'}
-#note-more[aria-expanded=false]::after {content:' ↓'}
+#cook-note-picks .live-line{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--hairline)}
+#cook-note-picks .live-line>div{min-width:0;overflow-wrap:anywhere}
+#cook-note-picks .live-line time{font-variant-numeric:tabular-nums}
+#cook-note-picks .live-results{color:var(--emi)}
+#cook-note-picks .note-direct .note-query{border:0;background:var(--soft);border-radius:14px;justify-content:center;overflow-wrap:anywhere;padding:12px;text-align:center}
+#fp-cook .note-dish .note-method a{display:inline-block;padding:12px 0;font-weight:650;color:var(--emi)}
+#cook-entry-status:empty{display:none}
+#fp-cook [data-act=findbasket] span{white-space:normal;min-width:0;line-height:1.2}
+@media(max-width:410px){#fp-cook [data-act=findbasket]{gap:6px;font-size:14px}#basket-submit-count{font-size:11px}}
 #fp-cook #cook-output [hidden] {display:none!important}
 #fp-cook .cook-result-head {flex-wrap:wrap;gap:4px 10px;align-items:center}
 #fp-cook .cook-result-head h2 {font-size:21px;line-height:1.25;text-transform:none;letter-spacing:-.55px}

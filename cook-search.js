@@ -130,5 +130,29 @@
   }
   return 'https://www.xiaohongshu.com/'+note[1].toLowerCase()+'/'+note[2]+(retained.length?'?'+retained.join('&'):'');
  }
- globalThis.CookSearch={query,url,noteURL,basket,pair};
+ // Keep ingredient aliases independent of any external recipe catalogue.
+ const ingredientAliases=new Map();
+ for(const line of [
+  'chicken breast|chicken breasts|skinless chicken breasts|boneless chicken breast|boneless skinless chicken breast|chicken breast fillet',
+  'chicken thighs|chicken thigh|boneless chicken thighs','chicken drumsticks|chicken drumstick',
+  'eggs|egg|free range eggs|medium eggs|large eggs','prawns|prawn|shrimp|shrimps|king prawns|raw king prawns|tiger prawns',
+  'spinach|baby spinach|english spinach|spinach leaves|baby spinach leaves','bok choy|baby bok choy|pak choi|pak choy',
+  'lettuce|little gem lettuce|romaine lettuce|cos lettuce|iceberg lettuce|butter lettuce|little gem lettuces',
+  'tomato|tomatoes|field tomatoes|truss tomatoes|plum tomatoes','bell pepper|capsicum|bell peppers|red pepper|red peppers|green peppers|red capsicum|green pepper',
+  'zucchini|courgettes|courgette','eggplant|egg plants|aubergine|aubergines','carrot|carrots','mushrooms|white mushrooms|chestnut mushrooms|button mushrooms',
+  'potatoes|potato|baby potatoes|white potatoes|new potatoes','sweet potato|sweet potatoes',
+  'barramundi|sea bass|seabass','beef steak|steak|rump steak|sirloin steak|ribeye steak|scotch fillet|eye fillet|porterhouse steak',
+  'beef mince|lean beef mince|ground beef|minced beef','salmon|salmon fillet|salmon fillets|salmon steaks',
+  'tuna|tuna steak|tuna steaks','canned tuna|tinned tuna|tuna in brine','tofu|firm tofu','edamame|edamame beans','green beans|string beans',
+  'onion|onions|brown onions|white onions','spring onions|spring onion|scallions|green onions','chickpeas|canned chickpeas|chick peas',
+  'bread|white bread|wholegrain bread|wholemeal bread','rice|white rice|jasmine rice|long grain rice','pasta|wholemeal pasta',
+  'banana|bananas','avocado|avocados','berries|mixed berries','milk|whole milk|reduced fat milk','greek yogurt|greek yoghurt',
+  'cucumber|cucumbers','apples|apple','blueberries|blueberry','strawberries|strawberry','parmesan|parmesan cheese','cheddar|cheddar cheese',
+  'broccoli|broccoli florets','cauliflower|cauliflower florets','brown rice|wholegrain rice','pork belly|pork belly slices','bean sprouts|beansprouts|mung bean sprouts','thinly sliced beef|beef hot pot slices','gochujang|gochujang paste','peanuts|roasted peanuts','penne|penne rigate|penne pasta'
+ ])for(const w of line.split('|'))ingredientAliases.set(w,line.split('|')[0]);
+ const norm=s=>String(s??'').toLowerCase().trim().replace(/[-_]/g,' ').replace(/\s+/g,' ').replace(/^(?:fresh|frozen|chopped) /,'');
+ const canonical=s=>ingredientAliases.get(norm(s))||norm(s);
+ const pantry=/^(?:(?:sea |table |kosher )?salt|(?:black |white |ground )?pepper|(?:warm |cold |hot |boiling )?water|sugar|brown sugar|caster sugar|honey|msg|cornstarch|corn flour|cornflour|garlic(?: clove[s]?)?|ginger(?: paste)?|ground cumin|cumin|(?:red |green )?chilli|chillies|chili|paprika|thyme|oregano|cinnamon|coriander|bay leaf|sesame seeds|spring onions|cooking wine|.+ vinegar|vinegar|oil|.+ oil|(?:dark |light )?soy sauce|oyster sauce|fish sauce|chicken stock powder|capers|hoisin sauce|chilli sauce|lemon juice|butter|salt and pepper|peppercorns|sichuan pepper|doubanjiang|star anise|rock sugar|five spice)$/i;
+ const isPantry=s=>pantry.test(canonical(s));
+ globalThis.CookSearch={query,url,noteURL,basket,pair,canonical,isPantry};
 })();
