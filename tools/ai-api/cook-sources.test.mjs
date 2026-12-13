@@ -73,17 +73,20 @@ test('pantry condiments and lettuce varieties no longer disqualify a social reci
  assert.equal(result.have.length,2);
  assert.equal(result.need.length,0);
 });
-test('the phone loads and caches only the Xiaohongshu recipe pipeline',()=>{
+test('the phone loads both social sources and the in-app recipe reader without the old catalogue',()=>{
  const sw=read('sw.js');
  for(const file of ['cook-index.js','cook-sources.js']){
   assert.ok(!sw.includes("'"+file+"'"));
   assert.ok(!html.includes('src="'+file+'"'));
  }
- for(const file of ['cook-search.js','cook-notes.js','cook-live.js']){
+ for(const file of ['cook-search.js','cook-notes.js','cook-ideas.js','cook-live.js']){
   assert.ok(sw.includes("'"+file+"'"));
   assert.ok(html.includes('src="'+file+'"'));
-  assert.doesNotMatch(read(file),/HowToCook|TheMealDB|CookSources|api\.fallback|noResult|tiktok\.com/i);
+  assert.doesNotMatch(read(file),/HowToCook|TheMealDB|CookSources|api\.fallback|noResult/i);
  }
  assert.doesNotMatch(html,/id="(?:photo-options|note-more)"|fallback:.*findCook/);
- assert.match(html,/Search Xiaohongshu/);
+ assert.match(html,/See recipes/);
+ assert.doesNotMatch(read('cook-notes.js'),/note-direct|live-results|Search on Xiaohongshu/);
+ assert.match(read('cook-notes.js'),/View recipe/);
+ assert.match(read('cook-live.js'),/searchQueries/);
 });

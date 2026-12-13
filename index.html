@@ -1109,7 +1109,7 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
   <header class="cook-hero">
    <img src="assets/cook-market-tote.webp" alt="" width="327" height="400">
    <h2 id="cook-basket-title">Build a basket</h2>
-   <p id="cook-intro">Choose ingredients and a cuisine to find recipes on Xiaohongshu.</p>
+   <p id="cook-intro">Pick ingredients and a cuisine. Get recipes here, with steps and portions.</p>
   </header>
   <details class="card cook-entry">
    <summary>Type or scan ingredients</summary>
@@ -1120,7 +1120,7 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
    <p id="cook-entry-status" class="d" role="status"></p>
   </details>
   <details class="card note-book" id="note-live">
-   <summary>Xiaohongshu</summary>
+   <summary>Recipe sources</summary>
    <form id="note-live-config" autocomplete="off">
     <p class="d" id="note-live-guide"></p>
     <label id="note-live-label" for="note-live-key"></label>
@@ -1179,11 +1179,12 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
    <div class="basket-search"><input type="search" id="basket-search" maxlength="70" autocomplete="off" enterkeyhint="search" placeholder="Search ingredients" aria-label="Search ingredients" aria-controls="basket-picker"></div>
    <div id="basket-picker"></div>
    <div class="basket-submit" id="basket-submit" hidden>
-    <button class="btn" type="button" data-act="findbasket" disabled><span>Search Xiaohongshu</span><small id="basket-submit-count" aria-hidden="true"></small></button>
+    <small id="cook-search-info"></small>
+    <button class="btn" type="button" data-act="findbasket" disabled><span>See recipes</span><small id="basket-submit-count" aria-hidden="true"></small></button>
    </div>
    <details class="basket-source"><summary>Ingredient sources</summary><p>Ingredient types inspired by Australian supermarket ranges.</p><p><a href="https://www.woolworths.com.au/shop/explore/international-foods" target="_blank" rel="noopener noreferrer">Woolworths</a> · <a href="https://www.coles.com.au/browse" target="_blank" rel="noopener noreferrer">Coles</a></p><label><input type="checkbox" id="cook-ai-icons" checked> <span id="cook-ai-icons-caption">Use AI for missing illustrations</span></label></details>
   </section>
-  <div class="cook-results" id="cook-output">
+  <div class="cook-results" id="cook-output" tabindex="-1">
    <div id="cook-note-picks"></div>
    <div id="cook-results"></div>
   </div>
@@ -1392,6 +1393,7 @@ button.ins-column:hover,button.ins-column[aria-pressed=true]{background:color-mi
 <script src="cook-library.js"></script>
 <script src="cook-sync.js"></script>
 <script src="day-guide.js"></script>
+<script src="cook-ideas.js"></script>
 <script src="cook-live.js"></script>
 <script src="cook-notes.js"></script>
 <script src="meal-rhythm.js"></script>
@@ -1423,7 +1425,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-13f';
+const VER='2026-12-14a';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -4268,7 +4270,7 @@ function cookDishHTML(d,i,basket=false){
   <button type="button" class="mini note-log" data-act="logcook" data-recipe-log="${esc(JSON.stringify({title:d.title,ingredients:d.ingredients.map(x=>x.name)}))}">Log one serving</button>`;
  const open=`data-co="${esc('cook:'+d.title)}"${S.copen.has('cook:'+d.title)?' open':''}`;
  const preview=cookServingHTML(d);
- const search=typeof CookNotes!=='undefined'&&(!basket||i>=2)?CookNotes.search(d,true):'';
+ const search='';
  const used=`Uses ${plu(d.used,'ingredient')} ${basket?'from your basket':'you have'}`;
  const body=i===0?`${caption}${preview}${search}<div class="cook-summary"><span>${used}</span>${match}</div>
   ${d.aiReason?`<p class="cook-pick-reason">${esc(d.aiReason)}</p>`:''}
@@ -4328,8 +4330,10 @@ function rBasket(newPick){
  $('#basket-submit').hidden=!basket.size;
  const find=$('[data-act="findbasket"]');
  find.disabled=!basket.size||busy||!!globalThis.CookNotes?.busy();
- find.querySelector('span').textContent=cookText('Search Xiaohongshu','搜小红书');
- $('#cook-intro').textContent=cookText('Choose ingredients and a cuisine to find recipes on Xiaohongshu.','选食材和菜系，从小红书找做法和成品图。');
+ find.querySelector('span').textContent=cookText('See recipes','查看菜谱');
+ $('#cook-intro').textContent=cookText('Pick ingredients and a cuisine. Get recipes here, with steps and portions.','选好食材和菜系，直接看推荐、用量和做法。');
+ const searchInfo=$('#cook-search-info');
+ if(searchInfo)searchInfo.textContent=LS.get('cook-apify-free')?cookText('Xiaohongshu + TikTok via Apify · AI recipes','小红书 + TikTok 检索 · AI 搭配'):cookText('AI recipes from your basket','AI 根据食材篮搭配');
  $('#basket-submit-count').textContent=(basket.size?plu(basket.size,'ingredient')+' · ':'')+'→';
  stock.hidden=!basket.size;
  const scroll=stock.scrollLeft;
@@ -4378,6 +4382,7 @@ function rCook(newPick){
  if(hint)hint.textContent=cookDraft.busy?cookText('Identifying ingredients…','正在识别食材…'):cookDraft.error;
  rBasket(newPick);
  const out=$('#cook-results'),open=!!cookDraft.result?.basket;
+ $('#fp-cook')?.classList?.toggle('reading-recipes',open&&typeof CookNotes!=='undefined');
  out.innerHTML='';
  if(typeof CookNotes!=='undefined')CookNotes.render(open);
  else if(open)out.textContent=cookText('Xiaohongshu search didn’t load. Reopen the app when online.','小红书检索模块未加载，请联网后重新打开。');
@@ -4404,6 +4409,7 @@ function showBasketDishes(){
  cookDraft.result={basket:true};cookDraft.error='';
  if(!globalThis.CookNotes?.autoMatch())rCook();
  ($('#cook-output')||$('#cook-results')).scrollIntoView?.({block:'start'});
+ $('#cook-output')?.focus?.({preventScroll:true});
 }
 function cookCatalogItem(name){
  if(typeof name!=='string'||!name.trim()||name.length>90)return null;
@@ -4439,7 +4445,7 @@ async function findCook(file){
   }
   for(const name of found)cookDraft.basket.add(name);
   LS.set('cook-basket',[...cookDraft.basket]);
-  cookDraft.error=cookText('Check your basket, then tap Search Xiaohongshu.','核对食材篮后，点“搜小红书”。');
+  cookDraft.error=cookText('Check your basket, then tap See recipes.','核对食材篮后，点“查看菜谱”。');
   $('#cook-basket')?.scrollIntoView?.({block:'start'});
  }catch(e){
   if(current()){aiFail(e);cookDraft.error=cookText('Couldn’t read these ingredients. Your list is still here.','暂时无法识别食材，已保留输入。')}
@@ -7544,7 +7550,11 @@ const H={
  findbasket:()=>showBasketDishes(),
  logcook:b=>logCookServing(JSON.parse(b.dataset.recipeLog),b),
  cuisineedit:()=>{$('#basket-cuisine').focus();$('#basket-cuisine').scrollIntoView({block:'center'})},
- basketedit:()=>$('#basket-search').focus(),
+ basketedit:()=>{
+  cookDraft.result=null;rCook();
+  $('#cook-basket').scrollIntoView({block:'start'});
+  $('#basket-cuisine').focus({preventScroll:true});
+ },
  basketaisle:(b,v)=>{
   if(!Object.hasOwn(COOK_AISLES,v))return;
   setBasketAisle(v);rBasketPicker();
@@ -8082,7 +8092,7 @@ if(typeof DailyTools!=='undefined')DailyTools.init({
 if(typeof CookNotes!=='undefined')CookNotes.init({
  catalog:COOK_INGREDIENTS,displayIngredient,ingredientWords,esc,LS,aiNow,aiJSON,aiFail,shrink,foodRule:FOOD_RULE,
  foodEnergy,foodBalance,foodBand,stars:DayGuide.stars,ask,phoFromAI,menuProfile,isPantry:name=>RECIPE_PANTRY.test(name),
- draft:cookDraft,refresh:rCook,find:showBasketDishes,
+ draft:cookDraft,refresh:rCook,art:cookFoodArt,find:showBasketDishes,
  log:logCookServing,toast,changed:()=>{ghSaved();ghShow()}
 });
 globalThis.ExerciseIcons?.install({LS,aiNow:()=>aiNow(),aiJSON:(...args)=>aiJSON(...args)});

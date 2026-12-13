@@ -8,6 +8,12 @@ const url='https://www.xiaohongshu.com/explore/'+id;
 const row={noteId:id,title:'虾仁鸡蛋',description:'做法：将虾仁煎熟后加入鸡蛋。',noteType:'image',url,coverUrl:'https://sns-img.xhscdn.com/dish',likes:45,collects:13,comments:17};
 const free={plan:{id:'Free',monthlyBasePriceUsd:0},isPaying:false};
 const token='apify_api_synthetic_test';
+const apiFor=(basket=['Prawns','Eggs'],cuisine='any')=>({
+ catalog:basket.map(name=>({name,aisle:name==='Cauliflower'?'Vegetables':'Protein',names:[name,name==='Eggs'?'鸡蛋':'']})),
+ draft:{basket:new Set(basket),cuisine},displayIngredient:s=>s,
+ balance:()=>({min:4,max:6}),rank:notes=>notes.map(note=>({note,have:note.ingredients.filter(n=>basket.includes(n)),need:[],score:10}))
+});
+const dish={post:0,title:'Eggs with prawns',ingredients:['Prawns','Eggs'],amounts:['150 g','2'],steps:['Pan-fry prawns.','Add eggs and cook.'],proof:'将虾仁煎熟后加入鸡蛋',reason:'Includes protein.',kcal:[180,290]};
 function setup(account=free,rows=[row]){
  const calls=[];
  const sandbox=vm.createContext({URL,Blob,AbortController,Response,setTimeout,clearTimeout,
@@ -17,10 +23,10 @@ function setup(account=free,rows=[row]){
    if(href==='https://sns-img.xhscdn.com/second')return new Response('mock-image',{headers:{'content-type':'image/jpeg'}});
    return new Response(JSON.stringify(href.endsWith('/users/me')?{data:account}:rows),{headers:{'content-type':'application/json'}});
   }});
- for(const file of ['cook-search.js','cook-live.js','day-guide.js']){
+ for(const file of ['cook-search.js','cook-cuisines.js','cook-ideas.js','cook-live.js','day-guide.js']){
   vm.runInContext(readFileSync(new URL('../../'+file,import.meta.url),'utf8'),sandbox,{filename:file});
  }
- return {calls,live:sandbox.CookLive,guide:sandbox.DayGuide};
+ return {calls,ideas:sandbox.CookIdeas,live:sandbox.CookLive,guide:sandbox.DayGuide};
 }
 
 test('auto-match never starts a run for a paid, missing or uncertain plan',async()=>{
@@ -67,30 +73,66 @@ test('require a matching photo post, a safe CDN and a verified method',()=>{
  const notes=live.normalise([{...row,xsecToken:'a/b+c='},row],'虾仁');
  assert.equal(notes.length,1);
  assert.equal(new URL(notes[0].url).searchParams.get('xsec_token'),'a/b+c=');
- const v={finishedDish:true,ingredients:['Prawns','Eggs'],steps:['Cook prawns and add eggs.'],reason:'Includes protein.'};
- const api={balance:()=>({min:4,max:6}),energy:()=>[175,250]};
- const make=mod=>live.recipe(notes[0],{cover:'local cover'},{...v,...mod},api,'test','虾仁');
- for(const change of [{finishedDish:false},{steps:[]},{steps:['https://example.org']},{ingredients:[]}]){
-  assert.equal(make(change),null);
+ const {ideas}=setup();
+ const make=mod=>ideas.parse({recipes:[{...dish,...mod}]},apiFor(),notes)[0];
+ for(const change of [{post:1},{steps:[]},{steps:['https://example.org','Cook']},{ingredients:[]},{proof:'unrelated'},{proof:'虾仁鸡蛋'}]){
+  assert.equal(make(change),undefined);
  }
- assert.equal(make({}).cover,'local cover');
+ assert.equal(make({}).cover,null);
  assert.equal(make({}).likes,45);
  assert.equal(make({}).comments,17);
  assert.equal(make({}).id,id);
+ assert.equal(make({url:'https://evil.invalid',preview:'https://evil.invalid'}).url,notes[0].url);
+ assert.equal(make({}).steps[1],'Add eggs and cook.');
 });
 test('the selected dish image comes from the same checked post, even if it is not first',()=>{
- const {live}=setup();
+ const {live,ideas}=setup();
  const note=live.normalise([{...row,images:[{url:'https://sns-img.xhscdn.com/dish-two'}]}],'虾仁')[0];
- const recipe={finishedDish:true,dishImage:2,ingredients:['Prawns','Eggs'],steps:['Cook together'],reason:'Includes protein.'};
  const media={cover:'collage',pages:['finished','step']};
- const api={balance:()=>({min:4,max:6}),energy:()=>[175,250]};
- const make=dishImage=>live.recipe(note,media,{...recipe,dishImage},api,'test','虾仁');
+ const make=dishImage=>ideas.parse({recipes:[{...dish,dishImage}]},apiFor(),[note],0,media)[0];
  assert.equal(make(2).cover,'finished');
  assert.deepEqual([...make(2).pages],['collage','step']);
  assert.equal(make(2).url,note.url);
- for(const index of [undefined,0,-1,1.5,4,'2'])assert.equal(make(index),null);
+ for(const index of [undefined,0,-1,1.5,4,'2'])assert.ok(!make(index).cover);
+ assert.equal(ideas.parse({recipes:[{...dish,post:1,proof:'',dishImage:2,methodInPhoto:true}]},apiFor(),[note,{...note,id:'different'}],0,media).length,0);
 });
-test('unreadable photos still allow a direct post link but cannot count as verified recipes',()=>{
+test('the two screenshot baskets yield in-app guides and parallel language queries',()=>{
+ const {ideas}=setup();
+ for(const [basket,style,query] of [[['Chicken breast','Cauliflower'],'french','法式鸡胸肉 花菜'],[['Tahini','Cauliflower'],'chinese','花菜 芝麻酱']]){
+  const app=apiFor(basket,style);
+  app.catalog.find(r=>r.name===basket[0]).aisle=style==='chinese'?'Pantry':'Protein';
+  if(style==='chinese')app.catalog[0].names=['芝麻酱'];
+  const [n]=ideas.guide(app);
+  assert.equal(n.platform,'guide');
+  assert.ok(n.steps.length>=3);
+  assert.ok(basket.every(x=>n.ingredients.includes(x)));
+  const q=ideas.queries(app);
+  assert.equal(q.xhs,query);
+  assert.match(q.tt,/cauliflower/);
+  assert.match(q.tt,/recipe/);
+ }
+});
+test('unrelated posts, restaurant reviews and recipe lists never reach the cards',()=>{
+ const {ideas}=setup(),app=apiFor(['Chicken breast','Cauliflower'],'french');
+ const entries=['从美食博主的视角，看巴黎女人的松弛感','经典法餐必点，每次巴黎都是这几样菜','16道抗炎家常菜附做法','高血脂必藏：36道家常菜食谱！'].map(title=>({title,post:'鸡胸肉切片做法',media:[]}));
+ entries[0].post='Paris';
+ assert.equal(ideas.shortlist(entries,app).length,0);
+});
+test('two bounded searches share one free-plan check. One provider may fail',async()=>{
+ const vid='7571414421311065346',url='https://www.tiktok.com/@recipe/video/'+vid;
+ const video={id:vid,url,description:'Toss prawns with eggs. Cook until firm.',coverUrl:'https://untrusted.invalid/file',likeCount:5};
+ const {live,ideas,calls}=setup(free,[video]);
+ const found=await live.search(token,'虾仁 鸡蛋',new AbortController().signal,()=>{},'prawns eggs recipe');
+ assert.equal(calls.length,3);
+ assert.equal(calls.slice(1).reduce((a,c)=>a+Number(new URL(c.href).searchParams.get('maxTotalChargeUsd')),0),.02);
+ assert.equal(found.length,1);
+ assert.equal(found[0].media.length,0);
+ assert.equal(ideas.shortlist(found,apiFor()).length,1);
+ assert.equal(ideas.parse({recipes:[{...dish,proof:'Toss prawns with eggs'}]},apiFor(),found)[0].url,url);
+ for(const bad of [{isAd:true},{authorPrivate:true},{url:'https://invalid.test'},{id:'9999999911111111'},{authorUsername:'someoneelse'}])
+  assert.equal(live.videos([{...video,...bad}]).length,0);
+});
+test('unreadable photos keep the caption for analysis and reject non-platform links',()=>{
  const {live}=setup();
  const input=[{...row,coverUrl:'https://other.invalid/pic'}];
  assert.equal(live.normalise(input,'虾仁').length,0);
