@@ -1425,7 +1425,7 @@ let TODAY=ymd(new Date());
 const ART=document.documentElement.getAttribute('data-env')==='art'||!!(window.claude&&typeof window.claude.use==='function');
 // 万一 Claude 的客户端不用框架直接显示页面：仍按 claude.ai 版运行，撤掉离线版的清单和图标
 if(ART&&document.documentElement.getAttribute('data-env')!=='art'){document.documentElement.setAttribute('data-env','art');for(const l of document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon]'))l.remove()}
-const VER='2026-12-14a';
+const VER='2026-12-14b';
 const APP_URL='https://shixuanzhang01.github.io/xiyan/';// 离线版的网址，发布后填上，claude.ai 版会显示链接
 
 /* ---------- 证据库：[简称, 等级, 出处, 结论, 链接] ---------- */
@@ -4333,7 +4333,7 @@ function rBasket(newPick){
  find.querySelector('span').textContent=cookText('See recipes','查看菜谱');
  $('#cook-intro').textContent=cookText('Pick ingredients and a cuisine. Get recipes here, with steps and portions.','选好食材和菜系，直接看推荐、用量和做法。');
  const searchInfo=$('#cook-search-info');
- if(searchInfo)searchInfo.textContent=LS.get('cook-apify-free')?cookText('Xiaohongshu + TikTok via Apify · AI recipes','小红书 + TikTok 检索 · AI 搭配'):cookText('AI recipes from your basket','AI 根据食材篮搭配');
+ if(searchInfo)searchInfo.textContent=LS.get('cook-apify-free')?cookText('Search Xiaohongshu & TikTok by dish name','按菜名匹配小红书和 TikTok 做法'):cookText('AI recipes from your basket','AI 根据食材篮搭配');
  $('#basket-submit-count').textContent=(basket.size?plu(basket.size,'ingredient')+' · ':'')+'→';
  stock.hidden=!basket.size;
  const scroll=stock.scrollLeft;
@@ -5916,6 +5916,14 @@ function keyBad(p,k){
  if(p==='anthropic'&&/^sk-ant-admin/.test(k))return "That's an Admin key, which can't call models. Use a normal API key that starts with sk-ant-api";
  const P=AIP[p];if(P&&P.kx&&!k.startsWith(P.kx))return P.n+' keys start with '+P.kx+'. Check you copied the key itself';
  return '';
+}
+// Prefer a configured personal Worker for Cook without changing other AI features.
+function cookAI(){
+ const c=aiCfg(),key=c.keys.cloudflare,endpoint=c.endpoints.cloudflare;
+ if(!ART&&key&&!keyBad('cloudflare',key)&&aiWorkerURL(endpoint)){
+  return {p:'cloudflare',n:AIP.cloudflare.n,img:true,key,model:AIP.cloudflare.model,endpoint};
+ }
+ return aiNow();
 }
 function aiNow(){
  if(ART)return S.sample?{p:'claude.ai',n:'Claude',img:S.img}:null;
@@ -8090,7 +8098,7 @@ if(typeof DailyTools!=='undefined')DailyTools.init({
  }
 });
 if(typeof CookNotes!=='undefined')CookNotes.init({
- catalog:COOK_INGREDIENTS,displayIngredient,ingredientWords,esc,LS,aiNow,aiJSON,aiFail,shrink,foodRule:FOOD_RULE,
+ catalog:COOK_INGREDIENTS,displayIngredient,ingredientWords,esc,LS,aiNow,cookAI,aiJSON,aiFail,shrink,foodRule:FOOD_RULE,
  foodEnergy,foodBalance,foodBand,stars:DayGuide.stars,ask,phoFromAI,menuProfile,isPantry:name=>RECIPE_PANTRY.test(name),
  draft:cookDraft,refresh:rCook,art:cookFoodArt,find:showBasketDishes,
  log:logCookServing,toast,changed:()=>{ghSaved();ghShow()}

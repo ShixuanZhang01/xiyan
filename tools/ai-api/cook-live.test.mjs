@@ -14,14 +14,15 @@ const apiFor=(basket=['Prawns','Eggs'],cuisine='any')=>({
  balance:()=>({min:4,max:6}),rank:notes=>notes.map(note=>({note,have:note.ingredients.filter(n=>basket.includes(n)),need:[],score:10}))
 });
 const dish={post:0,title:'Eggs with prawns',ingredients:['Prawns','Eggs'],amounts:['150 g','2'],steps:['Pan-fry prawns.','Add eggs and cook.'],proof:'将虾仁煎熟后加入鸡蛋',reason:'Includes protein.',kcal:[180,290]};
-function setup(account=free,rows=[row]){
+const allowance={limits:{maxMonthlyUsageUsd:5},current:{monthlyUsageUsd:0}};
+function setup(account=free,rows=[row],usage=allowance){
  const calls=[];
- const sandbox=vm.createContext({URL,Blob,AbortController,Response,setTimeout,clearTimeout,
-  document:{documentElement:{lang:'en'}},
+ const sandbox=vm.createContext({URL,Blob,AbortController,Response,setTimeout,clearTimeout,setInterval,clearInterval,
+  document:{documentElement:{lang:'en'},getElementById:()=>({append(){}}),createElement:()=>({}),querySelector:()=>null},
   fetch:async (href,options)=>{
    calls.push({href,options});
    if(href==='https://sns-img.xhscdn.com/second')return new Response('mock-image',{headers:{'content-type':'image/jpeg'}});
-   return new Response(JSON.stringify(href.endsWith('/users/me')?{data:account}:rows),{headers:{'content-type':'application/json'}});
+   return new Response(JSON.stringify(href.endsWith('/users/me')?{data:account}:href.endsWith('/users/me/limits')?{data:usage}:rows),{headers:{'content-type':'application/json'}});
   }});
  for(const file of ['cook-search.js','cook-cuisines.js','cook-ideas.js','cook-live.js','day-guide.js']){
   vm.runInContext(readFileSync(new URL('../../'+file,import.meta.url),'utf8'),sandbox,{filename:file});
@@ -40,7 +41,7 @@ test('auto-match never starts a run for a paid, missing or uncertain plan',async
 test('bounded search sends just catalogue terms, keeps credentials out of URLs and posts',async()=>{
  const {live,calls}=setup();
  const data=await live.search(token,'虾仁 鸡蛋',new AbortController().signal);
- assert.equal(calls.length,2);
+ assert.equal(calls.length,3);
  assert.equal(data[0].id,id);
  assert.equal(data[0].saves,13);
  for(const {href,options} of calls){
@@ -51,7 +52,7 @@ test('bounded search sends just catalogue terms, keeps credentials out of URLs a
   assert.equal(options.cache,'no-store');
   assert.ok(!href.includes(token)&&!options.body?.includes(token));
  }
- const {href,options}=calls[1],body=JSON.parse(options.body);
+ const {href,options}=calls[2],body=JSON.parse(options.body);
  assert.equal(options.method,'POST');
  assert.equal(new URL(href).searchParams.get('maxTotalChargeUsd'),'0.02');
  assert.deepEqual(body.urls,['虾仁 鸡蛋 做法']);
@@ -96,9 +97,9 @@ test('the selected dish image comes from the same checked post, even if it is no
  for(const index of [undefined,0,-1,1.5,4,'2'])assert.ok(!make(index).cover);
  assert.equal(ideas.parse({recipes:[{...dish,post:1,proof:'',dishImage:2,methodInPhoto:true}]},apiFor(),[note,{...note,id:'different'}],0,media).length,0);
 });
-test('the two screenshot baskets yield in-app guides and parallel language queries',()=>{
+test('the two screenshot baskets yield in-app guides and dish-specific queries',()=>{
  const {ideas}=setup();
- for(const [basket,style,query] of [[['Chicken breast','Cauliflower'],'french','法式鸡胸肉 花菜'],[['Tahini','Cauliflower'],'chinese','花菜 芝麻酱']]){
+ for(const [basket,style,query,en] of [[['Chicken breast','Cauliflower'],'french','法式芥末鸡胸肉','dijon chicken'],[['Tahini','Cauliflower'],'chinese','芝麻酱拌花菜','sesame cauliflower']]){
   const app=apiFor(basket,style);
   app.catalog.find(r=>r.name===basket[0]).aisle=style==='chinese'?'Pantry':'Protein';
   if(style==='chinese')app.catalog[0].names=['芝麻酱'];
@@ -106,10 +107,9 @@ test('the two screenshot baskets yield in-app guides and parallel language queri
   assert.equal(n.platform,'guide');
   assert.ok(n.steps.length>=3);
   assert.ok(basket.every(x=>n.ingredients.includes(x)));
-  const q=ideas.queries(app);
-  assert.equal(q.xhs,query);
-  assert.match(q.tt,/cauliflower/);
-  assert.match(q.tt,/recipe/);
+  const q=ideas.queries(app,[{...n,searchZh:query,searchEn:en}]);
+  assert.deepEqual([...q.xhs],[query]);
+  assert.deepEqual([...q.tt],[en+' recipe']);
  }
 });
 test('unrelated posts, restaurant reviews and recipe lists never reach the cards',()=>{
@@ -123,8 +123,8 @@ test('two bounded searches share one free-plan check. One provider may fail',asy
  const video={id:vid,url,description:'Toss prawns with eggs. Cook until firm.',coverUrl:'https://untrusted.invalid/file',likeCount:5};
  const {live,ideas,calls}=setup(free,[video]);
  const found=await live.search(token,'虾仁 鸡蛋',new AbortController().signal,()=>{},'prawns eggs recipe');
- assert.equal(calls.length,3);
- assert.equal(calls.slice(1).reduce((a,c)=>a+Number(new URL(c.href).searchParams.get('maxTotalChargeUsd')),0),.02);
+ assert.equal(calls.length,4);
+ assert.equal(calls.slice(2).reduce((a,c)=>a+Number(new URL(c.href).searchParams.get('maxTotalChargeUsd')),0),.02);
  assert.equal(found.length,1);
  assert.equal(found[0].media.length,0);
  assert.equal(ideas.shortlist(found,apiFor()).length,1);
@@ -160,6 +160,118 @@ test('a broken cover may use a different readable photo from that post only',asy
  assert.ok(calls.every(c=>new URL(c.href).hostname==='sns-img.xhscdn.com'&&!c.options.headers));
 });
 
+
+test('unknown, exhausted or near-empty allowance never starts either Actor',async()=>{
+ for(const [usage,error] of [
+  [null,'quota'],[{},'quota'],[{...allowance,current:{monthlyUsageUsd:'0'}},'quota'],
+  [{...allowance,current:{monthlyUsageUsd:-1}},'quota'],
+  [{...allowance,current:{monthlyUsageUsd:4.96}},'limit'],
+  [{...allowance,limits:{maxMonthlyUsageUsd:0}},'limit'],
+  [{current:{monthlyUsageUsd:5},limits:{maxMonthlyUsageUsd:100}},'limit']
+ ]){
+  const {live,calls}=setup(free,[],usage);
+  await assert.rejects(live.search(token,['番茄炒鸡蛋'],new AbortController().signal,()=>{},['tomato eggs recipe']),{code:error});
+  assert.equal(calls.length,2);
+  assert.ok(calls[1].href.endsWith('/users/me/limits'));
+  assert.ok(!calls.some(c=>c.options.method==='POST'));
+ }
+});
+test('three bilingual dishes are searched in two bounded runs, with no raw notes',async()=>{
+ const {ideas,live,calls}=setup(),app=apiFor();
+ const names=[['虾仁滑蛋','scrambled eggs with shrimp'],['虾仁蒸蛋','steamed egg with prawns'],['香煎虾饼','crispy prawn cakes']];
+ const recipes=names.map(([searchZh,searchEn])=>({...dish,title:searchEn,searchZh,searchEn}));
+ const plans=ideas.parse({recipes},app);
+ assert.equal(plans.length,3);
+ const {xhs,tt}=ideas.queries(app,plans);
+ assert.equal(xhs.length,3);assert.equal(tt.length,3);
+ await live.search(token,xhs,new AbortController().signal,()=>{},tt);
+ const requests=calls.filter(c=>c.options.method==='POST');
+ assert.equal(requests.length,2);
+ const [red,tiktok]=requests.map(c=>JSON.parse(c.options.body));
+ assert.deepEqual(red.urls,names.map(([zh])=>zh+' 做法'));
+ assert.deepEqual(tiktok.searchQueries,names.map(([,en])=>en+' recipe'));
+ assert.ok(red.maxItems*red.urls.length<=4);
+ assert.ok(tiktok.maxResultsPerQuery*tiktok.searchQueries.length<=10);
+ const malformed=['https://bad.invalid/虾','chicken stir fry','prawns @someone','eggplant soup','蛋','虾仁','tomato salad'];
+ for(const name of malformed){
+  const q=ideas.queries(app,[{...dish,searchZh:name,searchEn:name}]);
+  assert.equal(q.xhs.length+q.tt.length,0,name);
+ }
+});
+test('no eligible dish, extra terms or invalid URLs cannot trigger a run',async()=>{
+ const {live,calls}=setup();
+ for(const [zh,en] of [[[],[]],[['虾仁滑蛋','虾仁蒸蛋','香煎虾饼','鸡蛋汤'],[]],[['虾仁滑蛋'],['https://bad.invalid']]]){
+  await assert.rejects(live.search(token,zh,new AbortController().signal,()=>{},en),{code:'basket'});
+ }
+ assert.equal(calls.length,0);
+ await live.search(token,[],new AbortController().signal,()=>{},['shrimp rolls recipe']);
+ assert.equal(calls.filter(c=>c.options.method==='POST').length,1);
+ assert.ok(calls.at(-1).href.includes('maxTotalChargeUsd=0.005'));
+});
+test('device cache is bounded, restores vetted cards without captions, refuses unsafe links, and expires',()=>{
+ const {live,ideas}=setup(),app=apiFor();
+ let data=null;
+ app.LS={get:()=>JSON.parse(data),set:(key,value)=>{data=JSON.stringify(value)},rm:()=>{data=null}};
+ const cache=live.matchCache(app),picks=ideas.parse({recipes:[dish]},app,live.normalise([row],'虾仁'));
+ cache.put('scope',picks,[],'ok');
+ assert.ok(!data.includes(row.description)&&!data.includes(token));
+ assert.equal(cache.get('different'),null);
+ assert.equal(cache.get('scope').picks[0].url,url);
+ const copy=JSON.parse(data);
+ data=data.replace(url,'javascript:bad()');
+ assert.equal(cache.get('scope'),null);
+ copy[0].time-=86400001;data=JSON.stringify(copy);
+ assert.equal(cache.get('scope'),null);
+ for(let i=0;i<8;i++)cache.put('scope'+i,picks,[],'ok');
+ assert.equal(JSON.parse(data).length,6);
+ assert.equal(cache.get('scope0'),null);
+ cache.clear();assert.equal(cache.get('scope7'),null);
+});
+
+test('an English substring or a translated duplicate is not a new matching dish',()=>{
+ const {ideas}=setup();
+ const entry={id:'1',title:'Roasted eggplant',post:'Roast eggplant for 30 minutes.',media:[]};
+ assert.equal(ideas.shortlist([entry],apiFor(['Eggs'])).length,0);
+ const plans=[{title:'Prawns with soft eggs',searchZh:'虾仁滑蛋',searchEn:'scrambled shrimp eggs'},{title:'Steamed eggs'}];
+ const result=ideas.remaining(plans,[{id:'1',title:'Shrimp and egg stir fry'}],[{id:'1',title:'粤式虾仁滑蛋做法'}]);
+ assert.equal(result.length,1);
+ assert.equal(result[0].title,'Steamed eggs');
+});
+
+test('Cook plans before starting either job, reuses the device cache and isolates cuisines',async()=>{
+ const {live,calls}=setup();
+ const app=apiFor(),store=new Map([['cook-apify-free',token]]);
+ let aiCalls=0,resolve;
+ Object.assign(app,{
+  LS:{get:key=>store.get(key),set:(key,value)=>store.set(key,JSON.parse(JSON.stringify(value))),rm:key=>store.delete(key)},
+  aiNow:()=>({p:'other'}),cookAI:()=>({p:'cloudflare',img:false}),
+  aiJSON:async(prompt,images,job,ai)=>{
+   aiCalls++;
+   assert.equal(ai.p,'cloudflare');
+   if(prompt.startsWith('Read public'))return {recipes:[dish]};
+   assert.equal(calls.filter(c=>c.options.method==='POST').length,0);
+   return {recipes:[{...dish,cuisine:'Cantonese',searchZh:'虾仁滑蛋',searchEn:'Cantonese shrimp eggs'}]};
+  },
+  refresh:()=>{if(!instance.state().busy)resolve()}
+ });
+ app.draft.result={basket:true};
+ const instance=live.install(app);
+ const run=()=>new Promise(done=>{resolve=done;instance.start()});
+ await run();
+ assert.equal(instance.state().phase,'ok');
+ assert.equal(instance.matches()[0].note.url,url);
+ assert.equal(aiCalls,2);
+ assert.deepEqual(JSON.parse(calls[2].options.body).urls,['虾仁滑蛋 做法']);
+ assert.deepEqual(JSON.parse(calls[3].options.body).searchQueries,['cantonese shrimp eggs recipe']);
+ instance.cancel();app.draft.basket=new Set(['Eggs','Prawns']);
+ await run();assert.equal(instance.state().phase,'cache');
+ assert.equal(calls.length,4);assert.equal(aiCalls,2);
+ calls.length=0;
+ instance.cancel();app.draft.cuisine='french';
+ await run();
+ assert.equal(instance.state().phase,'analyse');
+ assert.equal(calls.length,0);assert.equal(aiCalls,3);
+});
 test('show half stars and uncertainty without changing the stored score',()=>{
  const {guide}=setup(),score={min:6,max:9};
  assert.equal(guide.value(score),'3–4.5');

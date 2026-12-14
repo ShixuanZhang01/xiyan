@@ -58,6 +58,7 @@ function mockRun(status){
   calls.push({url,options});
   const reply=data=>new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}});
   if(url.endsWith('users/me'))return reply({data:{plan:{id:'Free',monthlyBasePriceUsd:0}}});
+  if(url.endsWith('users/me/limits'))return reply({data:{limits:{maxMonthlyUsageUsd:5},current:{monthlyUsageUsd:0}}});
   if(options.method==='POST')return reply({data:{id:'test1234567890',status:'RUNNING'}});
   if(url.includes('actor-runs/test1234567890?'))return reply({data:{id:'test1234567890',status,defaultDatasetId:'dataset12345678'}});
   assert.match(url,/datasets\/dataset12345678\/items/);
@@ -71,18 +72,18 @@ test('A single capped search follows the same Apify run to its dataset',async()=
  const calls=mockRun('SUCCEEDED'),phases=[];
  assert.equal((await lookup(phases)).length,0);
  assert.deepEqual(phases,['starting','search','results']);
- assert.equal(calls.length,4);
+ assert.equal(calls.length,5);
  assert.equal(calls.filter(c=>c.options.method==='POST').length,1);
  assert.ok(calls.every(c=>!c.url.includes(token)&&c.options.headers.Authorization==='Bearer '+token));
- assert.match(calls[1].url,/maxTotalChargeUsd=0\.02/);
- assert.deepEqual(JSON.parse(calls[1].options.body).urls,['粤菜 虾仁 鸡蛋 做法']);
+ assert.match(calls[2].url,/maxTotalChargeUsd=0\.02/);
+ assert.deepEqual(JSON.parse(calls[2].options.body).urls,['粤菜 虾仁 鸡蛋 做法']);
 });
 
 test('Failure or timeouts stop polling and never read a partial dataset',async()=>{
  for(const [status,code] of [['TIMED-OUT','timeout'],['FAILED','failed'],['RUNNING','timeout']]){
   const calls=mockRun(status);
   await assert.rejects(lookup([]),{code});
-  assert.ok(calls.length<=14);
+  assert.ok(calls.length<=15);
   assert.ok(!calls.some(c=>c.url.includes('datasets/')));
  }
 });

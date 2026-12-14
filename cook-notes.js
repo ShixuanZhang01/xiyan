@@ -180,8 +180,8 @@
   box.classList.add('live-picks');
   box.innerHTML='<div class="cook-result-head"><h2>'+app.esc(label)+'</h2><button type="button" class="mini" data-act="basketedit">'+local('Edit basket','修改食材')+'</button></div>'+
    (!list.length&&current?.busy?'<div class="cook-wait" aria-hidden="true"><i></i><i></i><i></i></div>':'')+
-   list.map((m,i)=>card(m,i===0)).join('')+
-   (live?.panel()||'')+(list.length&&list[0].note.platform!=='guide'?'<details class="cook-adjust"><summary>'+local('Calorie preference','热量偏好')+'</summary>'+controls+'</details>':'');
+   (live?.panel()||'')+list.map((m,i)=>card(m,i===0)).join('')+
+   (list.length&&list[0].note.platform!=='guide'?'<details class="cook-adjust"><summary>'+local('Calorie preference','热量偏好')+'</summary>'+controls+'</details>':'');
   live?.bind(box);
   box.querySelectorAll('.note-dish').forEach((el,i)=>{
    if(before.includes(el.dataset.recipe))el.querySelector('details').open=true;
